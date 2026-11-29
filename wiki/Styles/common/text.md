@@ -16,11 +16,11 @@
 
 Sweep a soft highlight across existing text.
 
-Uses one non-repeating gradient clipped to existing text. Both the band percentage and sweep travel refer to the element background box, not glyph width. The band leaves the box before the loop restarts. Reduced motion renders plain text, including live preference changes.
+A masked highlight passes over a decorative copy of the text. The original text remains visible, selectable and accessible. On a truncated caption the highlight follows the visible ellipsis and keeps clipped characters hidden. Both percentage width and sweep travel use the element box. The band leaves the box before the loop restarts. Reduced motion renders plain text, including live preference changes.
 
 For running activity, use a content-sized text element and let application activity state enable or remove shimmer. Keep meaningful status text and stop the effect when work completes, fails or is cancelled. This decoration does not detect activity or measure progress.
 
-Owns the target background and CSS animation while enabled. Apply to a dedicated text element, not a surface with its own background or animation. Does not create text content or support text inside a shadow root.
+Apply to a dedicated light-DOM text element or a native slotted caption. Keep interactive content and icons outside the text target. The host retains its own background and animation.
 
 Positional order: `shimmer` → `color` → `highlight` → `width` → `duration` → `delay` → `easing` → `direction`.
 
@@ -29,13 +29,13 @@ Positional order: `shimmer` → `color` → `highlight` → `width` → `duratio
 | `shimmer` | `boolean` | `false` | Enable the repeating one-way sweep; false leaves plain text. |
 | `color` | `string` | Not supplied | Base text color; omitted preserves the current color. |
 | `highlight` | `string` | Runtime-determined (object) | Highlight color, defaulting to the theme foreground. |
-| `width` | `string` | `30%` | Highlight band width as a CSS length or plain percentage of the element box, capped at the box width. Percentage expressions such as calc(30%) are not supported. |
+| `width` | `string` | `30%` | Highlight band width as a CSS length or percentage of the element box, capped at the box width. |
 | `duration` | `number` | `2000` | Milliseconds per sweep. |
 | `delay` | `number` | `0` | Initial delay in milliseconds, not a pause between sweeps. |
 | `easing` | `string` | `linear` | CSS easing or a named framework easing. |
 | `direction` | `string` | `normal` | Normal sweeps left to right; reverse sweeps right to left. Neither alternates.<br>Options: `normal`, `reverse` |
 
-Use `styles: ['text.shimmer(shimmer:true;color:faint;duration:2000)']` on an existing text element. The default is disabled. This is a one-way sweep, never a back-and-forth animation. A plain percentage width and the sweep both use the element background box. On a full-width row with short text, much of the sweep crosses empty space. Use a content-sized label for an activity caption; keep a full-width host only when that behavior is intended.
+Use `styles: ['text.shimmer(shimmer:true;color:faint;duration:2000)']` on an existing text element. The default is disabled. The highlight sweeps in one direction across the element box. On a full-width row with short text, much of the sweep crosses empty space. Use a content-sized label to sweep across an activity caption.
 
 ```javascript jaml-playground
 export default {
