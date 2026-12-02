@@ -164,7 +164,7 @@
 
 分隔瓷砖使用 bento，交替行表面使用 stripy；此预设不改变数据模型。
 
-位置参数顺序: `rowWidth` → `colWidth` → `color` → `outlineWidth` → `outlineColor` → `neck`.
+位置参数顺序: `rowWidth` → `colWidth` → `color` → `outlineWidth` → `outlineColor` → `neck` → `ankle`.
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
@@ -174,6 +174,7 @@
 | `outlineWidth` | `numberOrString` | 未提供 | 外框<br>Unit: `px` |
 | `outlineColor` | `string` | 未提供 | 外框颜色 |
 | `neck` | `string` | `small` | 连接颈部<br>选项: `auto`, `small`, `none` |
+| `ankle` | `string` | 未提供 | tbody 与 tfoot 接合处的圆角。省略时沿用 neck。<br>选项: `auto`, `small`, `none` |
 
 ## `list.headless`
 

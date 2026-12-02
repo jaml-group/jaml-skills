@@ -280,11 +280,16 @@ Resettable
 
 Add a reset action to a resettable element.
 
-Creates an extra reset button which calls reset() when the host satisfies the resettable interface.
+Adds a localized reset button. Disabled and read-only hosts ignore clicks.
 
-Requires a host reset() contract; the button does not define the default value.
+The default action requires reset() on the host.
 
-Adds a reset button that restores the element's `defaultValue`. Requires the element to implement `IResettable`. No args.
+Positional order: `callback` → `label`.
+
+| Argument | Type | Default | Contract |
+| --- | --- | --- | --- |
+| `callback` | `function` | Runtime-determined (function) | Replaces reset(). Receives the host with the button as this.<br>Shorthand |
+| `label` | `functionOrString` | Not supplied | Tooltip and accessible name, as text or a function of the host. |
 
 ```javascript jaml-playground
 export default [
@@ -304,13 +309,18 @@ Clearable
 
 Add a clear action to a clearable element.
 
-Creates an extra clear button that calls clear() only when the host satisfies the clearable interface.
+Adds a localized clear button. Disabled and read-only hosts ignore clicks.
 
-The host must implement clear().
+The default action requires clear() on the host.
 
-The legacy button title is fixed text; localized applications should verify or replace that caption.
+The host determines the cleared value.
 
-Adds a clear button that sets the element's value to `null`. Requires the element to implement `IClearable`. No args.
+Positional order: `callback` → `label`.
+
+| Argument | Type | Default | Contract |
+| --- | --- | --- | --- |
+| `callback` | `function` | Runtime-determined (function) | Replaces clear(). Receives the host with the button as this.<br>Shorthand |
+| `label` | `functionOrString` | Not supplied | Tooltip and accessible name, as text or a function of the host. |
 
 ```javascript jaml-playground
 export default [

@@ -2,12 +2,13 @@
 
 **Class:** `SugarcaneSelect` · **Type:** `"select"` · **Extends:** `AbstractOptionElement`
 
-A native `<select>` dropdown with `<optgroup>` support, a configurable placeholder entry, and single/multi-select modes.
+A dropdown selector with `<optgroup>` support, a configurable placeholder entry, single/multi-select modes, and an optional searchable listbox.
 
-| Type shorthand       | Behavior                                              |
-| -------------------- | ----------------------------------------------------- |
-| `"select"` (default) | Single selection                                      |
-| `"select-checkbox"`  | Multi-selection; adds the native `multiple` attribute |
+| Type shorthand       | Behavior                                                                                                     |
+| -------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `"select"` (default) | Single selection                                                                                             |
+| `"select-checkbox"`  | Multi-selection; adds the native `multiple` attribute                                                        |
+| `"select-search"`    | Single selection with a popup listbox and live search input at the top (also enabled via `searchable: true`) |
 
 ---
 
@@ -34,9 +35,11 @@ For external labels, use `optionTextPolicy: 'literal'` and keep `autoTip` disabl
 
 Inherits all params from [AbstractOptionElement](./JAM-UI.md#section-3--abstractoptionelement).
 
-| Param         | Type                | Default                         | Description                                                                                                                           |
-| ------------- | ------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `placeholder` | `string \| boolean` | Translated `select.placeholder` | Placeholder option at the top of the dropdown (`Select an option` in English, `--请选择--` in Chinese). Pass `false` or `''` to hide. |
+| Param               | Type                | Default                                | Description                                                                                                                           |
+| ------------------- | ------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `placeholder`       | `string \| boolean` | Translated `select.placeholder`        | Placeholder option at the top of the dropdown (`Select an option` in English, `--请选择--` in Chinese). Pass `false` or `''` to hide. |
+| `searchable`        | `boolean`           | `false` (`true` for `"select-search"`) | Set at creation on a single select to filter by option name, value, or group.                                                         |
+| `searchPlaceholder` | `string`            | Translated `select.search`             | Placeholder and accessible label for the search input inside the searchable dropdown (`Search…` in English, `搜索…` in Chinese).      |
 
 ---
 
@@ -106,6 +109,25 @@ The application must publish option data to `categoryList` in this component’s
 }
 ```
 
+### Searchable dropdown
+
+Use `"select-search"` (or `searchable: true`) for long single-choice lists. Arrow keys move the active row, Enter commits it, and Escape returns to the trigger. Tab and Shift+Tab continue to neighboring controls. Replacing the options closes the popup.
+
+```json jaml-playground
+{
+    "type": "select-search",
+    "cap": "Provider",
+    "searchPlaceholder": "Search providers…",
+    "optionTextPolicy": "literal",
+    "data": [
+        { "name": "OpenAI", "value": "openai" },
+        { "name": "Anthropic", "value": "anthropic" },
+        { "name": "DeepSeek", "value": "deepseek" }
+    ],
+    "defaultValue": "openai"
+}
+```
+
 ### Disabled placeholder and custom styles
 
 ```json jaml-playground
@@ -127,6 +149,6 @@ The application must publish option data to `categoryList` in this component’s
 
 For a select without a visible caption, provide an accessible name through host `attrs` in the updated development runtime. See [native-agent naming](JAM-UI.md#naming-native-input-agents) for the bounded forwarding contract and a direct `oninit` fallback for older bundles.
 
--   The placeholder entry is always the first `<option>` and is hidden when `placeholder: false` or `placeholder: ''`.
--   The `jam-selected` CSS class is toggled when a non-null value is selected.
+-   The searchable trigger shows the placeholder until a choice is selected. The popup lists actual choices only.
+-   The `jam-selected` CSS class is toggled when a choice is selected.
 -   In multi-select mode (`"select-checkbox"`), the `<select>` element gets the native `multiple` attribute and the placeholder is automatically hidden.

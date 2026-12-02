@@ -43,6 +43,7 @@ Inherits all params from [CoconutContainer](./container.md) and [AbstractElement
 | `cap`          | Title text                                                                                               |
 | `extra`        | Extra content in the title row (e.g. action buttons). Set `slot="extra"` on children to place them here. |
 | default (body) | Card body content                                                                                        |
+| `footer`       | Optional bottom action bar separated by a hairline border (`part="footerslot"`). Hidden when empty.      |
 
 ---
 
@@ -114,4 +115,5 @@ When title, icon, and cap content are all absent, the card collapses its title r
 ## Notes
 
 -   To place a child in the `extra` slot, set `slot: "extra"` on the child, or add the `jam-extra-btn` CSS class. For a compact ghost action and its optional hover reveal, follow [extra buttons](button.md#extra-buttons).
+-   To group actions below the body, set `slot: "footer"` on the footer container or action buttons. The footer occupies a separate grid row. Give the body a scrollable layout when content must fit a bounded height.
 -   `CherryCard` extends `CoconutContainer`, so it inherits `clear()`, `isStable`, and automatic child observation.

@@ -280,11 +280,16 @@ export default [
 
 为可重置元素添加重置操作。
 
-创建额外的重置按钮，在宿主满足 resettable 接口时调用 reset()。
+添加本地化的重置按钮。禁用或只读时忽略点击。
 
-要求宿主提供 reset() 契约；按钮不会定义默认值。
+默认行为要求宿主实现 reset()。
 
-Adds a reset button that restores the element's `defaultValue`. Requires the element to implement `IResettable`. No args.
+位置参数顺序: `callback` → `label`.
+
+| 参数 | 类型 | 默认值 | 契约 |
+| --- | --- | --- | --- |
+| `callback` | `function` | 运行时决定 (function) | 替代 reset()，参数为宿主，this 为按钮。<br>支持简写 |
+| `label` | `functionOrString` | 未提供 | 提示文字和无障碍名称，接受文本或以宿主为参数的函数。 |
 
 ```javascript jaml-playground
 export default [
@@ -304,13 +309,18 @@ export default [
 
 为可清空元素添加清空操作。
 
-创建额外的清空按钮，仅在宿主满足 clearable 接口时调用 clear()。
+添加本地化的清除按钮。禁用或只读时忽略点击。
 
-宿主必须实现 clear()。
+默认行为要求宿主实现 clear()。
 
-旧版按钮的标题使用固定文本；本地化应用应核对或替换此文字。
+清除后的值由宿主决定。
 
-Adds a clear button that sets the element's value to `null`. Requires the element to implement `IClearable`. No args.
+位置参数顺序: `callback` → `label`.
+
+| 参数 | 类型 | 默认值 | 契约 |
+| --- | --- | --- | --- |
+| `callback` | `function` | 运行时决定 (function) | 替代 clear()，参数为宿主，this 为按钮。<br>支持简写 |
+| `label` | `functionOrString` | 未提供 | 提示文字和无障碍名称，接受文本或以宿主为参数的函数。 |
 
 ```javascript jaml-playground
 export default [

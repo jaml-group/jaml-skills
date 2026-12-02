@@ -357,6 +357,31 @@ Positional order: `display` → `position` → `order` → `overflow` → `gap` 
 | `transform` | `string` | Transform<br>`{"cssKey":"transform"}` |
 | `transition` | `string` | Transition<br>`{"cssKey":"transition"}` |
 
+## `card.footerslot.text`
+
+<a id="entry-card-footerslot-text"></a>
+
+Notes: [`text`](common/text.md#entry-text).
+
+Positional order: `font` → `size` → `weight` → `style` → `decoration` → `spacing` → `shadow` → `align` → `whitespace` → `lineheight` → `userselect` → `indent` → `caretColor` → `color`.
+
+| Argument | Type | Contract |
+| --- | --- | --- |
+| `font` | `string` | Font family<br>`{"cssKey":"fontFamily"}` |
+| `size` | `string` | Size<br>`{"cssKey":"fontSize"}` |
+| `weight` | `string` | Font weight<br>Options: `normal` — Normal, `bold` — Bold<br>`{"cssKey":"fontWeight"}` |
+| `style` | `string` | Style<br>Options: `normal` — Normal, `italic` — Italic<br>`{"cssKey":"fontStyle"}` |
+| `decoration` | `string` | Decoration<br>Options: `none` — None, `underline` — Underline<br>`{"cssKey":"textDecoration"}` |
+| `spacing` | `string` | Gap<br>`{"cssKey":"letterSpacing"}` |
+| `shadow` | `string` | Shadow<br>`{"cssKey":"textShadow"}` |
+| `align` | `string` | Alignment<br>Options: `left` — Left aligned, `center` — Center, `right` — Right aligned<br>`{"cssKey":"textAlign"}` |
+| `whitespace` | `string` | Whitespace<br>Options: `normal` — Normal, `nowrap` — No wrapping, `pre` — Preserve whitespace<br>`{"cssKey":"whiteSpace"}` |
+| `lineheight` | `string` | Line height<br>Options: `normal` — Normal, `1` — Compact, `1.5` — Loose<br>`{"cssKey":"lineHeight"}` |
+| `userselect` | `string` | User selection<br>Options: `auto` — Automatic, `none` — None<br>`{"cssKey":"userSelect"}` |
+| `indent` | `string` | Indent<br>`{"cssKey":"textIndent"}` |
+| `caretColor` | `string` | Caret color<br>`{"cssKey":"caretColor"}` |
+| `color` | `string` | Text color<br>`{"cssKey":"color"}` |
+
 ## `card.iconslot.layout`
 
 <a id="entry-card-iconslot-layout"></a>
@@ -377,9 +402,59 @@ Positional order: `display` → `position` → `order` → `overflow` → `gap` 
 | `transform` | `string` | Transform<br>`{"cssKey":"transform"}` |
 | `transition` | `string` | Transition<br>`{"cssKey":"transition"}` |
 
+## `card.footerslot.color`
+
+<a id="entry-card-footerslot-color"></a>
+
+Notes: [`color`](common/color.md#entry-color).
+
+Positional order: `h` → `s` → `l` → `a` → `color`.
+
+| Argument | Type | Contract |
+| --- | --- | --- |
+| `h` | `numberOrString` | Hue |
+| `s` | `numberOrString` | Saturation |
+| `l` | `numberOrString` | Lightness |
+| `a` | `numberOrString` | Opacity |
+| `color` | `string` | Color<br>Shorthand |
+
 ## `card.labelslot.layout`
 
 <a id="entry-card-labelslot-layout"></a>
+
+Notes: [`layout`](common/layout.md#entry-layout).
+
+Positional order: `display` → `position` → `order` → `overflow` → `gap` → `zIndex` → `boxSizing` → `transform` → `transition`.
+
+| Argument | Type | Contract |
+| --- | --- | --- |
+| `display` | `string` | Display mode<br>`{"cssKey":"display"}` |
+| `position` | `string` | Position<br>`{"cssKey":"position"}` |
+| `order` | `number` | Order<br>`{"cssKey":"order"}` |
+| `overflow` | `string` | Overflow<br>`{"cssKey":"overflow"}` |
+| `gap` | `numberOrString` | Gap |
+| `zIndex` | `number` | Layer order<br>`{"cssKey":"zIndex"}` |
+| `boxSizing` | `string` | Box sizing<br>`{"cssKey":"boxSizing"}` |
+| `transform` | `string` | Transform<br>`{"cssKey":"transform"}` |
+| `transition` | `string` | Transition<br>`{"cssKey":"transition"}` |
+
+## `card.footerslot.inline`
+
+<a id="entry-card-footerslot-inline"></a>
+
+Inline layout
+
+Opt the selected target into its framework inline presentation.
+
+Adds jam-inline to the path-selected target.
+
+The selected component or target stylesheet must implement the inline class.
+
+This is a class convention, not an unconditional inline display declaration.
+
+## `card.footerslot.layout`
+
+<a id="entry-card-footerslot-layout"></a>
 
 Notes: [`layout`](common/layout.md#entry-layout).
 
@@ -501,9 +576,31 @@ color.strong uses the strong foreground token; nested color.accent uses the prim
 
 These are different roles. The root color.accent path has a separate color-profile behavior and is not part of this shared preset group.
 
+## `card.footerslot.color.accent`
+
+<a id="entry-card-footerslot-color-accent"></a>
+
+Strong color
+
+Choose strong foreground emphasis or an accent foreground according to the path.
+
+color.strong uses the strong foreground token; nested color.accent uses the primary foreground token and adds the colored class.
+
+These are different roles. The root color.accent path has a separate color-profile behavior and is not part of this shared preset group.
+
 ## `card.bodyslot.background.tint`
 
 <a id="entry-card-bodyslot-background-tint"></a>
+
+Tint
+
+Sets background-color from sys.color.tint.default.
+
+Pair the fill with a foreground role appropriate to that surface. Choose the path for the intended host, slotted content, or slot wrapper; a slot wrapper and the content assigned to it are different targets.
+
+## `card.footerslot.background.tint`
+
+<a id="entry-card-footerslot-background-tint"></a>
 
 Tint
 
@@ -586,6 +683,86 @@ text.size.xxl uses the xxl typography size token.
 ## `card.bodyslot.text.size.xxs`
 
 <a id="entry-card-bodyslot-text-size-xxs"></a>
+
+Extra extra small
+
+text.size.xxs uses the xxs typography size token.
+
+## `card.footerslot.text.size.l`
+
+<a id="entry-card-footerslot-text-size-l"></a>
+
+Large
+
+text.size.l uses the l typography size token.
+
+## `card.footerslot.text.size.m`
+
+<a id="entry-card-footerslot-text-size-m"></a>
+
+Medium
+
+text.size.m uses the m typography size token.
+
+## `card.footerslot.text.size.s`
+
+<a id="entry-card-footerslot-text-size-s"></a>
+
+Small
+
+text.size.s uses the s typography size token.
+
+## `card.footerslot.text.size.xl`
+
+<a id="entry-card-footerslot-text-size-xl"></a>
+
+Extra large
+
+text.size.xl uses the xl typography size token.
+
+## `card.footerslot.text.size.xs`
+
+<a id="entry-card-footerslot-text-size-xs"></a>
+
+Extra small
+
+text.size.xs uses the xs typography size token.
+
+## `card.footerslot.text.size.3xl`
+
+<a id="entry-card-footerslot-text-size-3xl"></a>
+
+Triple extra large
+
+Apply the theme 3xl typography size to the selected content.
+
+Sets font-size from sys.typography.fontSize.3xl.
+
+Combine with the appropriate font, line height, and wrapping behavior; changing font size changes text metrics and can affect wrapping and layout.
+
+## `card.footerslot.text.size.4xl`
+
+<a id="entry-card-footerslot-text-size-4xl"></a>
+
+Quadruple extra large
+
+Apply the theme 4xl typography size to the selected content.
+
+Sets font-size from sys.typography.fontSize.4xl.
+
+Combine with the appropriate font, line height, and wrapping behavior; changing font size changes text metrics and can affect wrapping and layout.
+
+## `card.footerslot.text.size.xxl`
+
+<a id="entry-card-footerslot-text-size-xxl"></a>
+
+Extra extra large
+
+text.size.xxl uses the xxl typography size token.
+
+## `card.footerslot.text.size.xxs`
+
+<a id="entry-card-footerslot-text-size-xxs"></a>
 
 Extra extra small
 

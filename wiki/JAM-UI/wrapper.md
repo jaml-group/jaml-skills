@@ -4,10 +4,11 @@
 
 A labeled container with a title row (icon + cap + extra) and a default body slot. Suitable for grouping elements under a heading. Supports layout subtypes via the type shorthand.
 
-| Type shorthand        | `type`       | Behavior                                                |
-| --------------------- | ------------ | ------------------------------------------------------- |
-| `"wrapper"` (default) | —            | Standard labeled wrapper                                |
-| `"wrapper-vertical"`  | `"vertical"` | Applies `Styles.wrapper.vertical` for vertical stacking |
+| Type shorthand        | `type`       | Behavior                                                             |
+| --------------------- | ------------ | -------------------------------------------------------------------- |
+| `"wrapper"` (default) | —            | Standard labeled wrapper                                             |
+| `"wrapper-vertical"`  | `"vertical"` | Applies `Styles.wrapper.vertical` for vertical stacking              |
+| `"wrapper-foldable"`  | `"foldable"` | Click the header or press Enter or Space to fold or unfold the body. |
 
 ---
 
@@ -31,9 +32,15 @@ A labeled container with a title row (icon + cap + extra) and a default body slo
 
 Inherits all params from [CoconutContainer](./container.md) and [AbstractElement](./JAM-UI.md#section-1--abstractelement).
 
-| Param  | Type     | Default | Description                                                                                                                                                          |
-| ------ | -------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `type` | `string` | —       | Use `"wrapper-vertical"` for automatic vertical styling. For an application collection, use `stylize: "list"` and child `stylize: "item"`; select layout separately. |
+| Param    | Type      | Default | Description                                                                                                                                                                                                            |
+| -------- | --------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `type`   | `string`  | —       | Use `"wrapper-vertical"` for automatic vertical styling or `"wrapper-foldable"` for a collapsible section. For an application collection, use `stylize: "list"` and child `stylize: "item"`; select layout separately. |
+| `folded` | `boolean` | `false` | Initial/current collapsed state for `"wrapper-foldable"`. When `true`, only the header row stays visible (`jam-folded`, `aria-expanded="false"`).                                                                      |
+
+### Instance methods and events (`wrapper-foldable`)
+
+-   `wrapper.toggleFold(force?)` — returns the resulting state and emits `foldchange` with `detail.folded` when the state changes. Assigning `folded` directly is silent.
+-   `Styles.wrapper.foldable(folded?, framed?)` — applies the style to a labeled wrapper. Set `framed` to `false` for a plain header.
 
 ---
 
@@ -93,6 +100,20 @@ Inherits all params from [CoconutContainer](./container.md) and [AbstractElement
         ]
     },
     "components": [{ "type": "label", "stylize": "item", "buildFor": "item in items", "key": "id", "cap": "{{item.name}}" }]
+}
+```
+
+### Foldable section
+
+```json jaml-playground
+{
+    "type": "wrapper-foldable",
+    "cap": "Advanced options",
+    "folded": true,
+    "components": [
+        { "type": "input", "cap": "Timeout (ms)", "value": "30000" },
+        { "type": "switch", "cap": "Retry on transient errors", "defaultValue": true }
+    ]
 }
 ```
 

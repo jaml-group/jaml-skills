@@ -12,6 +12,25 @@ Wrapper inherits all container layout/grid basics plus `container.innershadow` a
 
 ## Variants
 
+### `wrapper.foldable`
+
+<a id="entry-wrapper-foldable"></a>
+
+Collapsible section
+
+Use on a labeled wrapper to let users hide its body. wrapper-foldable applies this style automatically.
+
+Click the header or press Enter or Space to toggle. The wrapper owns folded and emits foldchange on a toggle.
+
+Removing the style releases the header controls and shows the body without resetting folded.
+
+Positional order: `folded` → `framed`.
+
+| Argument | Type | Default | Contract |
+| --- | --- | --- | --- |
+| `folded` | `boolean` | Not supplied | Initial collapsed state. Omit to preserve the wrapper state. |
+| `framed` | `boolean` | `true` | Draw the header border and background. |
+
 ### `wrapper.vertical`
 
 <a id="entry-wrapper-vertical"></a>

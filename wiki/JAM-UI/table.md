@@ -356,13 +356,13 @@ The `styles` property on a `ThOption` registers a scoped stylesheet class for th
 
 ## Slots
 
-| Slot    | Binder          | Description                                                  |
-| ------- | --------------- | ------------------------------------------------------------ |
-| `label` | —               | Table title area (icon + cap) via `Templates.label`.         |
-| `thead` | —               | Column header row. Auto-populated from `theads`.             |
-| `tneck` | —               | Slot between thead and tbody (for custom filter rows, etc.). |
-| `tbody` | default, binder | Table body. Auto-populated from `data`.                      |
-| `tfoot` | —               | Table footer row.                                            |
+| Slot    | Binder          | Description                                                                                                                                               |
+| ------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label` | —               | Table title area (icon + cap) via `Templates.label`.                                                                                                      |
+| `thead` | —               | Column header row. Auto-populated from `theads`.                                                                                                          |
+| `tneck` | —               | Slot between thead and tbody (for custom filter rows, etc.). Styled by `table.gridline(neck:...)`.                                                        |
+| `tbody` | default, binder | Table body. Auto-populated from `data`.                                                                                                                   |
+| `tfoot` | —               | Table footer bar below tbody (e.g. summary counts or batch selection actions). With `table.gridline`, the join follows `neck` unless you specify `ankle`. |
 
 ---
 

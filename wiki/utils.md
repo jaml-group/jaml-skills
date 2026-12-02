@@ -188,6 +188,8 @@ Earlier bundles lack this integration. Verify the consuming runtime and preserve
 
 `jam.renderModal` accepts those options per call. Auto mode uses a bottom drawer when the supplied host width is at or below the breakpoint, otherwise a dialog. Host-width and root-rem changes preserve the mounted model. Forced drawer presentation uses the bottom edge. Existing modals retain their resolved options when global defaults change.
 
+A dialog card with `stylize: "modal"` centers inside its host using insets, leaving transforms available for animation. Set `--jam-modal-inset-top`, `--jam-modal-inset-inline`, or `--jam-modal-inset-bottom` to override `--jam-space-xl`. Floating cards and previewers retain their own placement.
+
 Presentation does not replace modal lifetime, curtain, dismissal callbacks or focus/background ownership. Unlike a retained [`jaml.drawer`](JAML/drawer-and-previewer.md#retained-drawers), closing a modal tears it down. The sixth argument of `jam.modalYesNo(container, prompt, onYes, onNo, styles?, options?)` also accepts `presentation` and `drawerBreakpoint`, alongside `dimmer` and `blur`. For file content, mount a [`jaml.previewer` definition](JAML/drawer-and-previewer.md#file-preview-definitions) through `renderModal`.
 
 ### `jam.closeTopModal()`

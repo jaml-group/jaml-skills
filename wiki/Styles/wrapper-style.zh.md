@@ -12,6 +12,25 @@ Wrapper inherits all container layout/grid basics plus `container.innershadow` a
 
 ## Variants
 
+### `wrapper.foldable`
+
+<a id="entry-wrapper-foldable"></a>
+
+可折叠分区
+
+用于带标题的 wrapper，让用户收起内容。wrapper-foldable 自动应用此样式。
+
+单击标题或按 Enter、空格键切换。wrapper 保存 folded，切换时触发 foldchange。
+
+移除样式后标题不再控制折叠，内容恢复显示，folded 保持不变。
+
+位置参数顺序: `folded` → `framed`.
+
+| 参数 | 类型 | 默认值 | 契约 |
+| --- | --- | --- | --- |
+| `folded` | `boolean` | 未提供 | 初始折叠状态。省略时保留 wrapper 的状态。 |
+| `framed` | `boolean` | `true` | 显示标题边框和背景。 |
+
 ### `wrapper.vertical`
 
 <a id="entry-wrapper-vertical"></a>

@@ -154,7 +154,7 @@ Applies gridline, neck treatment and separate inner/outer border variables throu
 
 Use bento for separated tiles or stripy for alternating row surfaces; this preset does not change the data model.
 
-Positional order: `rowWidth` → `colWidth` → `color` → `outlineWidth` → `outlineColor` → `neck`.
+Positional order: `rowWidth` → `colWidth` → `color` → `outlineWidth` → `outlineColor` → `neck` → `ankle`.
 
 | Argument | Type | Default | Contract |
 | --- | --- | --- | --- |
@@ -164,6 +164,7 @@ Positional order: `rowWidth` → `colWidth` → `color` → `outlineWidth` → `
 | `outlineWidth` | `numberOrString` | Not supplied | Outer frame<br>Unit: `px` |
 | `outlineColor` | `string` | Not supplied | Outer frame color |
 | `neck` | `string` | `small` | Connector neck<br>Options: `auto`, `small`, `none` |
+| `ankle` | `string` | Not supplied | Body and footer corner treatment at tfoot. Defaults to neck when omitted.<br>Options: `auto`, `small`, `none` |
 
 ## `steps.headless`
 
