@@ -198,13 +198,13 @@ export default [
 
 为重复卡片或方块使用由尺寸驱动的网格重复排列。
 
-根据 repeat 和尺寸参数构建 CSS 重复轨道。repeat 默认为 auto-fill；数值 repeat 固定重复数量，不会自动调整列数。
+根据 repeat 和尺寸参数构建 CSS 重复轨道。传入 width 会将每列锁定为固定宽度。传入数值 repeat 且省略 width 时，列宽默认使用 1fr 并忽略 minWidth/maxWidth。传入数值 repeat 且未解析出 height 时，隐式行使用 1fr；传入的 height、minHeight 和 maxHeight 仍直接作用于直接子元素。使用 auto-fill（默认，保留空轨道）或 auto-fit（合并空轨道）且省略 width 时，列轨道使用 minmax(minWidth, maxWidth)（默认 10rem 到 1fr）。
 
 加载框架样式表，并区分容器布局与子项位置设置。
 
-用 width 或 minWidth/maxWidth 表达轨道尺寸。需要明确的行列坐标时，使用 layout.grid。
+需要自适应弹性 minmax() 轨道时，省略 width 并使用 minWidth（项目较少且需铺满整行时配合 repeat:auto-fit）；需要固定列数的等宽 1fr 列时，省略 width 并传入数值 repeat；仅在需要固定尺寸方块时使用 width。对于应按自身内容宽度自动换行并等宽铺满各行的指标、卡片或表单，优先使用 layout.autoalign。需要明确的行列坐标时，使用 layout.grid。
 
-这是 CSS 网格重复排列，不是瀑布流或按内容智能排布。数值 repeat 选择固定数量；需结合可用空间验证轨道尺寸。
+这是 CSS 网格重复排列，不是瀑布流或按内容智能排布。固定 width 轨道不会伸展为 1fr，且内容更宽的子项会溢出并覆盖相邻轨道；数值 repeat 会在列轨道上忽略 minWidth/maxWidth（但 height/minHeight/maxHeight 仍作用于直接子元素）。需结合子项内容与可用空间验证轨道尺寸。
 
 位置参数顺序: `repeat` → `withHeader` → `width` → `minWidth` → `maxWidth` → `height` → `minHeight` → `maxHeight` → `size`.
 
@@ -212,21 +212,21 @@ export default [
 | --- | --- | --- | --- |
 | `repeat` | `numberOrString` | `auto-fill` | 轨道重复数量 |
 | `withHeader` | `boolean` | `false` | 是否有头部 |
-| `width` | `string` | 未提供 | 宽度<br>`{"cssKey":"width"}` |
-| `minWidth` | `string` | 未提供 | 最小宽度<br>`{"cssKey":"minWidth"}` |
-| `maxWidth` | `string` | 未提供 | 最大宽度<br>`{"cssKey":"maxWidth"}` |
+| `width` | `string` | 未提供 | 固定轨道宽度<br>`{"cssKey":"width"}` |
+| `minWidth` | `string` | 未提供 | 弹性轨道最小宽度（默认 10rem；传入 width 或数值 repeat 时忽略）<br>`{"cssKey":"minWidth"}` |
+| `maxWidth` | `string` | 未提供 | 弹性轨道最大宽度（默认 1fr；传入 width 或数值 repeat 时忽略）<br>`{"cssKey":"maxWidth"}` |
 | `height` | `string` | 未提供 | 高度<br>`{"cssKey":"height"}` |
 | `minHeight` | `string` | 未提供 | 最小高度<br>`{"cssKey":"minHeight"}` |
 | `maxHeight` | `string` | 未提供 | 最大高度<br>`{"cssKey":"maxHeight"}` |
 | `size` | `string` | 未提供 | 尺寸<br>支持简写 |
 
-Auto-fill grid — columns auto-wrap based on available width. A numeric `repeat` selects a fixed column count instead.
+Size-driven CSS grid repetition. With `repeat:auto-fill` (default) or `repeat:auto-fit` and no `width`, tracks use `minmax(minWidth, maxWidth)` (defaulting to `10rem` and `1fr`); `auto-fill` preserves empty tracks while `auto-fit` collapses them so fewer items stretch across the row. Passing `width` locks every column to that exact width instead of growing to `1fr`. A numeric `repeat` without `width` uses `1fr` per column and ignores `minWidth`/`maxWidth`. With numeric `repeat` and no resolved `height`, implicit rows use `1fr`; supplied `height`, `minHeight` and `maxHeight` still apply to direct children. Prefer `layout.autoalign` for content-sized card, metric or bento rows.
 
 ```javascript jaml-playground
 export default [
     {
         type: 'container',
-        styles: ['layout.autogrid(width:10rem)']
+        styles: ['layout.autogrid(repeat:auto-fit;minWidth:12rem)']
     }
 ];
 ```
@@ -334,7 +334,7 @@ export default [
 
 自动对齐
 
-将换行的子节点对齐到共同的网格轨道。
+按自然宽度自动换行内容型卡片、指标或表单项，并将每行拉伸到共享等宽网格轨道。
 
 在子项目插入、移除或尺寸变化时测量已渲染的行，更新共同的列跨度和可选的比例行轨道，然后调用 afterAlign。逐步插入时可启用 incremental，让新项目独立入场。
 
@@ -348,7 +348,7 @@ export default [
 | `scaledRows` | `boolean` | `true` | 缩放行 |
 | `incremental` | `boolean` | `false` | 让新项目独立于对齐过程播放入场动画。 |
 
-Measures wrapped rows and assigns shared grid tracks. Compose `layout.alignlabel` explicitly when field labels should align; use `layout.flex(direction:column)` for vertical stacking.
+Measures natural wrapped rows and assigns shared equal-width grid tracks—prefer this for responsive metric rows, bento cards and forms. Compose `layout.alignlabel` explicitly when field labels should align; use `layout.flex(direction:column)` for vertical stacking.
 
 Use `afterAlign` for work that depends on completed alignment. Incremental mode calls it before the updated layout paints. The default mode calls it after repaint. For children that arrive in separate updates, use `layout.autoalign(incremental:true)` to let the incoming child run its entry independently of alignment. Live JAMLL handles sibling FLIP when the grid changes. Reduced motion still aligns the grid.
 

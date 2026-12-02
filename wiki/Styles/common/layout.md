@@ -198,13 +198,13 @@ Automatic grid
 
 Use size-driven grid repetition for repeated cards or tiles.
 
-Builds CSS repeat tracks from repeat and sizing arguments. Its default repeat is auto-fill; a numeric repeat fixes a count rather than adapting the column count automatically.
+Builds CSS repeat tracks from repeat and sizing arguments. Passing width fixes every column to that exact width. With a numeric repeat and no width, columns default to 1fr and ignore minWidth/maxWidth. With numeric repeat and no resolved height, implicit rows use 1fr; supplied height, minHeight and maxHeight still apply to direct children. With auto-fill (default, preserving empty tracks) or auto-fit (collapsing empty tracks) and no width, columns use minmax(minWidth, maxWidth) (defaulting to 10rem and 1fr).
 
 Load the framework stylesheet and distinguish the container layout from child placement.
 
-Use width or minWidth/maxWidth to express track sizing. Use layout.grid when explicit row/column coordinates are required.
+Use minWidth (with repeat:auto-fit when fewer items should stretch across the row) and omit width for flexible minmax() tracks, numeric repeat without width for a fixed count of 1fr columns, or width only for fixed-size tiles. For content-sized cards, metrics or forms that should wrap by natural width and stretch across each row, prefer layout.autoalign. Use layout.grid when explicit row/column coordinates are required.
 
-This is CSS grid repetition, not masonry or content-aware packing. Numeric repeat selects a fixed count; verify track sizing against the available space.
+This is CSS grid repetition, not masonry or content-aware packing. Fixed width tracks do not grow to 1fr and let wider children overflow into neighboring tracks; numeric repeat ignores minWidth/maxWidth for column tracks (while height/minHeight/maxHeight still apply to direct children). Verify track sizing against child content and available space.
 
 Positional order: `repeat` → `withHeader` → `width` → `minWidth` → `maxWidth` → `height` → `minHeight` → `maxHeight` → `size`.
 
@@ -212,21 +212,21 @@ Positional order: `repeat` → `withHeader` → `width` → `minWidth` → `maxW
 | --- | --- | --- | --- |
 | `repeat` | `numberOrString` | `auto-fill` | Track repeat count |
 | `withHeader` | `boolean` | `false` | Include a header |
-| `width` | `string` | Not supplied | Width<br>`{"cssKey":"width"}` |
-| `minWidth` | `string` | Not supplied | Minimum width<br>`{"cssKey":"minWidth"}` |
-| `maxWidth` | `string` | Not supplied | Maximum width<br>`{"cssKey":"maxWidth"}` |
+| `width` | `string` | Not supplied | Fixed track width<br>`{"cssKey":"width"}` |
+| `minWidth` | `string` | Not supplied | Minimum flexible track width (default 10rem; ignored with width or numeric repeat)<br>`{"cssKey":"minWidth"}` |
+| `maxWidth` | `string` | Not supplied | Maximum flexible track width (default 1fr; ignored with width or numeric repeat)<br>`{"cssKey":"maxWidth"}` |
 | `height` | `string` | Not supplied | Height<br>`{"cssKey":"height"}` |
 | `minHeight` | `string` | Not supplied | Minimum height<br>`{"cssKey":"minHeight"}` |
 | `maxHeight` | `string` | Not supplied | Maximum height<br>`{"cssKey":"maxHeight"}` |
 | `size` | `string` | Not supplied | Dimensions<br>Shorthand |
 
-Auto-fill grid — columns auto-wrap based on available width. A numeric `repeat` selects a fixed column count instead.
+Size-driven CSS grid repetition. With `repeat:auto-fill` (default) or `repeat:auto-fit` and no `width`, tracks use `minmax(minWidth, maxWidth)` (defaulting to `10rem` and `1fr`); `auto-fill` preserves empty tracks while `auto-fit` collapses them so fewer items stretch across the row. Passing `width` locks every column to that exact width instead of growing to `1fr`. A numeric `repeat` without `width` uses `1fr` per column and ignores `minWidth`/`maxWidth`. With numeric `repeat` and no resolved `height`, implicit rows use `1fr`; supplied `height`, `minHeight` and `maxHeight` still apply to direct children. Prefer `layout.autoalign` for content-sized card, metric or bento rows.
 
 ```javascript jaml-playground
 export default [
     {
         type: 'container',
-        styles: ['layout.autogrid(width:10rem)']
+        styles: ['layout.autogrid(repeat:auto-fit;minWidth:12rem)']
     }
 ];
 ```
@@ -334,7 +334,7 @@ export default [
 
 Automatic alignment
 
-Align wrapped children into common grid tracks.
+Wrap content-sized cards, metrics or form fields by natural width and stretch each row across shared equal grid tracks.
 
 Measures rendered rows after child insertion or removal and on resize. Commits shared column spans and optional proportional row tracks, then calls afterAlign. Enable incremental to allow independent entry during progressive insertion.
 
@@ -348,7 +348,7 @@ Positional order: `afterAlign` → `scaledRows` → `incremental`.
 | `scaledRows` | `boolean` | `true` | Scale rows |
 | `incremental` | `boolean` | `false` | Let each new item enter independently of the alignment pass. |
 
-Measures wrapped rows and assigns shared grid tracks. Compose `layout.alignlabel` explicitly when field labels should align; use `layout.flex(direction:column)` for vertical stacking.
+Measures natural wrapped rows and assigns shared equal-width grid tracks—prefer this for responsive metric rows, bento cards and forms. Compose `layout.alignlabel` explicitly when field labels should align; use `layout.flex(direction:column)` for vertical stacking.
 
 Use `afterAlign` for work that depends on completed alignment. Incremental mode calls it before the updated layout paints. The default mode calls it after repaint. For children that arrive in separate updates, use `layout.autoalign(incremental:true)` to let the incoming child run its entry independently of alignment. Live JAMLL handles sibling FLIP when the grid changes. Reduced motion still aligns the grid.
 

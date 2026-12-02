@@ -8,6 +8,7 @@ JAML 2.0 expands native layout, previewing, streaming, reactive lifecycle and au
 -   Workspace registry discovery respects gitignore by default. Configure `respectGitignore` explicitly when intentional discovery includes ignored files; `registryExclude` remains additive.
 -   Modal presentation defaults to adaptive dialog/bottom-drawer selection based on host width. Set `presentation: 'dialog'` when an integration requires dialog presentation. Retained drawers and modal drawers have different close lifetimes; see [presentation](utils.md#adaptive-modal-presentation).
 -   Undeclared style/plugin arguments are accepted by default; explicit `allowUnknown: false` still opts out. Declared-field validation and unknown-capability diagnostics remain active.
+-   `PostMessenger` (including global `mayo`) now defaults to `messageConfig.format: 'structured'` (native `postMessage` Structured Clone, CSP-safe, no expression evaluation or XOR), and `WebSocketMessenger` defaults to `format: 'json'`. Existing projects bridging with an older Jam-UI window/peer that still speaks the legacy string format — or relying on non-cloneable literal payloads — must pass `messageConfig: { format: 'legacy' }` explicitly (passing custom `encode`/`decode` without `format` continues to infer `'legacy'`). Dedicated `PostMessenger` instances also support `allowedOrigins`, `allowedSources`, `responderTopics`, `BridgeOptions` retries, and `request`/`respond` RPC; see [Binders & Messaging](JAML/binder.md#brokers).
 
 ## Custom component removal overrides
 

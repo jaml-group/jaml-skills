@@ -95,8 +95,44 @@ export default [
 | `mango`   | In-memory      | Default in-page pub/sub. Fast, ephemeral. Most common.                                                                          |
 | `milo`    | LocalStorage   | Persists across page refreshes. Shared across tabs via storage events.                                                          |
 | `miso`    | SessionStorage | Persists for the browser session. Cleared when the tab closes.                                                                  |
-| `mayo`    | PostMessage    | Cross-frame / cross-window messaging via `postMessage`.                                                                         |
+| `mayo`    | PostMessage    | Cross-frame / cross-window messaging via `postMessage` (`format: 'structured'` by default).                                     |
 | `page`    | Alias          | Resolves to the broker of the current route (`rambutan.currRoute.broker`). Useful for page-scoped state in a router-driven app. |
+
+**Cross-window bridging, wire `format`, and RPC:**
+
+For cross-frame or cross-window apps (including an embedded iframe talking to a host), prefer a **dedicated `PostMessenger`** over sharing global `mayo` when you need origin/source isolation, multiple docked iframes, or topic scoping:
+
+```javascript
+const broker = new jam.BacuriBroker('host-dock');
+const dock = broker.newPostMessenger({
+    idSuffix: 'dock-1',
+    allowedOrigins: ['https://app.example.com'],
+    allowedSources: [iframe.contentWindow],
+    responderTopics: [/^app\.bridge\./],
+    messageConfig: { prefix: 'app-bridge', format: 'structured' }
+});
+
+// Inside the embedded iframe:
+const child = new jam.BacuriBroker('embedded').newPostMessenger({
+    idSuffix: 'child-1',
+    allowedOrigins: ['https://host.example.com'],
+    messageConfig: { prefix: 'app-bridge', format: 'structured' }
+});
+
+child.respond('app.bridge.describe', ({ scope }) => ({ scope, ready: true }));
+await child.bridge({ window: window.parent, origin: 'https://host.example.com' }, { topicsToBridge: [/^app\.bridge\./], timeoutMs: 5000, retries: 5, retryIntervalMs: 250 });
+
+// From the host:
+const info = await dock.request('app.bridge.describe', { scope: 'form' }, { timeoutMs: 3000 });
+```
+
+-   **Wire `format` (`messageConfig.format`):**
+    -   `'structured'` (**default on `PostMessenger` / `mayo`**): sends a tagged envelope over native `postMessage` Structured Clone (`Date`, `RegExp`, `Map`, `Set`, `undefined`, shared references, cycles, sparse arrays, and nested objects/arrays — including alongside managed reactive state). Avoids stringification, XOR obfuscation, and expression evaluation, so it is fast and compatible with strict CSP (`unsafe-eval` not required). Payloads must be structured-cloneable (no functions).
+    -   `'json'` (**default on `WebSocketMessenger`**): serializes envelopes with `JSON.stringify` / `JSON.parse` without expression evaluation.
+    -   `'legacy'`: retains the older literal-serialization + XOR/custom `encode`/`decode` string wire format. Inferred automatically when custom `encode`/`decode` callbacks are provided without `format`. Set `messageConfig: { format: 'legacy' }` explicitly when migrating an existing project that must communicate with an older Jam-UI peer still speaking the legacy `mayo` wire format.
+-   **Origin & topic boundaries:** Use `allowedOrigins` (`string | RegExp | (origin, event) => boolean`) and `allowedSources` (`Window | (source, event) => boolean`) to isolate concurrent iframes and reject untrusted senders before decoding. Both `topicsToBridge` (requester) and `responderTopics` (responder) accept exact strings, `RegExp`s, or predicate functions.
+-   **Bridge retries & teardown:** Pass `{ timeoutMs, retries, retryIntervalMs }` to `bridge()` when the target iframe boots asynchronously; timeouts and `unbridge()` reset bridge state cleanly so later retries succeed. `PostMessenger` tears down synchronously on `pagehide`/`beforeunload`, and manual `destroy()` detaches all listeners.
+-   **RPC (`request` / `respond`):** `respond(topic, handler)` returns a disposer; `request(topic, payload?, { timeoutMs?, localOnly? })` returns a Promise without storing values in the broker's `DataStore` or suppressing repeated identical payloads. Errors thrown by handlers propagate `message`, `name`, and `code`.
 
 These are globally available without any setup:
 

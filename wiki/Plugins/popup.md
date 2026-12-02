@@ -12,7 +12,7 @@ More actions for direct children
 
 Attach a reusable trailing action menu to selected direct children of a native container.
 
-Matches one target class, with an optional leading dot. Each matching child gets one button-ghost in its extra slot with the classes jam-extra-btn jam-silent. The trigger reserves space at rest, appears faintly on hover of the child and stays visible on keyboard focus or while expanded. Coarse or hoverless pointers see it at rest. Synchronous getcontent(target) runs at each opening and returns native JAML content or nodes. click2Hide delegates to the native dropdown default and event ordering; callbacks are not wrapped. By default the dropdown aligns with the trigger right edge, with cursor-based popup and arrow alignment disabled; native options can override this.
+Matches one target class, with an optional leading dot. Each matching child gets one button-ghost in its extra slot with the classes jam-extra-btn jam-silent. At rest on fine hover pointers the trigger stays out of flow so it reserves no caption width or flex gap while remaining keyboard-focusable; it enters flow faintly on hover of the child and stays visible on keyboard focus or while expanded. Coarse or hoverless pointers see it in flow at rest. Synchronous getcontent(target) runs at each opening and returns native JAML content or nodes. click2Hide delegates to the native dropdown default and event ordering; callbacks are not wrapped. By default the dropdown aligns with the trigger right edge, with cursor-based popup and arrow alignment disabled; native options can override this.
 
 Use native direct children with an inline extra slot. The injected trigger is keyboard-focusable. Give menu actions accessible names and role=menuitem.
 

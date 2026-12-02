@@ -178,26 +178,39 @@ For content and artifacts, complete lines mount progressively through native com
 
 ### JAMLL data lines
 
-On a host with data-line support, use data lines by default for flat collections owned by the native elements below. Declare the element with its usual configuration and omit `data`, `dataUrl`, and `dataWatcher` for that collection. Under the element, indent one `| ` followed by a strict JSON array or object per physical line. The immediately enclosing element owns the row. A row is a leaf and its values are strings, finite numbers, booleans, or null.
+On a host with data-line support, use data lines by default for flat collections owned by the native elements below. Declare the element with its usual configuration and omit `data`, `dataUrl`, and `dataWatcher` for that collection. Under the element, indent one `| ` followed by a strict JSON array or object per physical line. The immediately enclosing element owns the row. A row is a leaf record in the JAMLL tree (it cannot own indented child lines), and its values can be any strict JSON value (strings, finite numbers, booleans, `null`, arrays, or plain objects). Non-finite numbers and reserved prototype keys (`__proto__`, `constructor`, `prototype`) are rejected at any nesting depth.
 
-| Native element                                                  | Row shape                                                                                                                                                                           |
-| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `options`, `radio`, `checkbox`, `buttongroup`, `select`, `tags` | `[name, value]` or `{"name":"Email","value":"email","checked":true,"disable":false}`. Selectable choices take their initial checked state from enabled rows with `"checked": true`. |
-| `table`                                                         | Tuple in the order of the declared `dataDef` columns.                                                                                                                               |
-| `tree`, `list`, `list-todo`, `steps`                            | Flat `{"id":"review","name":"Review"}` records. The respective native option fields are `value` on trees, `finish` on lists, and `status` on steps.                                 |
-| `chart`                                                         | First row of distinct dimension names, followed by a category and numeric or null series cells on each row.                                                                         |
-| `map`                                                           | `[name, value]` or `{"name":"West","value":4}` with a numeric value and a region matching the map resource.                                                                         |
-| `calendar`                                                      | `[date, name]` or `{"date":"2026-11-19","name":"Ship"}` using a valid `YYYY-MM-DD` date.                                                                                            |
+| Native element                                                  | Row shape                                                                                                                                                                                                                                                                                                                                                      |
+| --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `options`, `radio`, `checkbox`, `buttongroup`, `select`, `tags` | `[name, value]` or `{"name":"Email","value":"email","checked":true,"disable":false,"color":"blue"}`. Selectable choices take their initial checked state from enabled rows with `"checked": true`. Plain option keys (`color`, `icon`, `tip`, `title`, `group`, `hide`, `class`, `styles`, etc.) pass through.                                                 |
+| `table`                                                         | Tuple in the order of the declared `dataDef` columns. Cells may be scalars or literal cell objects (`value` plus safe presentation keys `color`, `icon`, `tip`, `title`, `unit`, `class`, `style`), including in key columns when `value` is a scalar key; keep `styles` and executable `formatter`/`modifier`/`accessor` hooks on authored `dataDef` columns. |
+| `tree`, `list`, `list-todo`, `steps`                            | `{"id":"review","name":"Review"}` records. Built-in option fields are `value` on trees, `finish` on lists, and `status` on steps; additional plain-data keys (and nested `children` on trees/lists) pass through.                                                                                                                                              |
+| `chart`                                                         | First row of distinct dimension names, followed by a scalar category and numeric or null series cells on each row.                                                                                                                                                                                                                                             |
+| `map`                                                           | `[name, value]` or `{"name":"West","value":4}` with a numeric value and a region matching the map resource; additional plain-data keys (such as `itemStyle` or tooltip fields) pass through.                                                                                                                                                                   |
+| `calendar`                                                      | `[date, name]` or `{"date":"2026-11-19","name":"Ship","color":"green"}` using a valid `YYYY-MM-DD` date. Label presentation keys (`color`, `icon`, `tip`, `title`, `class`, `style`, `styles`) pass through to the rendered calendar mark.                                                                                                                     |
 
 ````text
 ```text jamll-content
-{ type: 'checkbox', cap: 'Notifications' }
-    | {"name":"Email","value":"email","checked":true}
-    | ["In-app","in-app"]
+{ type: 'tags', showCount: false, styles: ['tags.chip', 'tags.wrapped'] }
+    | {"name":"fast","value":"fast","color":"blue"}
+    | {"name":"cite","value":"cite","color":"green"}
+    | {"name":"trust","value":"trust","color":"yellow"}
 ```
 ````
 
-Content and artifact owners mount empty and receive their rows as complete lines arrive. A chart header alone leaves the plot empty. The host enables controls after whole-message success. Editable previews and saved replay use the same rows. Data lines are literal JSON and bypass the host's JavaScript evaluator. Use the element's ordinary data contract for nested records, cell descriptors, an existing data source, or hosts that support only element records.
+#### Denied and unsupported data-line keys
+
+To keep data lines strictly literal and prevent rows from injecting event handlers or clobbering internal element state, the following keys are **not** supported on data-line objects (including nested objects inside rows):
+
+-   **All object rows and nested objects**: event keys matching `/^on/i` (such as `onclick`), `attrs`, `components`, `plugins`, `_`-prefixed keys, and `Object.prototype` keys.
+-   **Choice elements** (`options`, `radio`, `checkbox`, `buttongroup`, `select`, `tags`): internal option/group fields and methods (`key`, `dom`, `input`, `optionGroup`, `rootGroup`, `inputName`, `autoGen`, `valueType`, `depth`, `checkType`, `indeterminate`, `target`, `autoExpand`, `click2Expand`, `children`, `bindChecked`, `bindIndeterminate`, `reset`, and internal group methods).
+-   **Steps** (`steps`): `children` (steps accept a flat sequence).
+-   **Table cell objects** (`table`): any key outside `value`, `color`, `icon`, `tip`, `title`, `unit`, `class`, and `style` (including `styles`, executable formatting setters such as `formatter`, `modifier`, and `accessor`, or incompatible presentation types).
+-   **Calendar** (`calendar`): any key other than `date`, `name`, `color`, `icon`, `tip`, `title`, `class`, `style`, and `styles` (or values with an incompatible presentation type).
+
+When a row includes a denied or unsupported key, the runtime **strips that key, logs a warning with the JAMLL line number, and continues rendering** rather than throwing a runtime error or halting the block. Structural and required-contract errors — malformed JSON, non-finite numbers, prototype keys, missing required fields (`name`, `value`, `id`, `date`), duplicate keys, wrong tuple length, or invalid built-in field types (`checked`, `disable`, `finish`, `status`, numeric `map`/`chart` values) — still stop the block.
+
+Content and artifact owners mount empty and receive their rows as complete lines arrive. A chart header alone leaves the plot empty. The host enables controls after whole-message success. Editable previews and saved replay use the same rows. Data lines are literal JSON and bypass the host's JavaScript evaluator. Use the element's ordinary data contract for handlers, an existing data source, or hosts that support only element records.
 
 ### Message outcome and host ownership
 
