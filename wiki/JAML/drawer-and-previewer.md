@@ -108,6 +108,8 @@ Options include `presentation` (`'modal'` by default or `'inline'`), `fit`, `lan
 
 `navigation` accepts a live owner with `navigate(request)` and optional `subscribe(refresh, detach)`. The originating view owns membership, order and selection; see [navigation](../Plugins/navigation.md). `preload` accepts `false` or `{ previous?, next? }`, defaulting to one candidate each way from enabled navigation. `mountBottom(host)` mounts caller-owned DOM and may return synchronous restoration cleanup. In modal presentation, empty footer and bottom-dock surroundings dismiss through the native modal curtain, respecting its click-to-close policy. Media, controls, mounted content and scrollbar gutters remain interactive. The previewer does not treat blank space inside caller-mounted content as its own dismissal surface.
 
+Use `unsupportedReason(resource)` to explain why a file cannot be previewed. A nonempty string shows the unsupported-file card and skips preview resolution. The card can still offer Download when the original is available. Use `downloadDisabledReason(resource)` to keep the toolbar Download action visible with an explanation when it cannot run. Both callbacks return localized, literal text. Return an empty string, `null`, or `undefined` for normal handling. A resource with neither `src` nor `resolve` uses the built-in unavailable state. Set `download: false` to hide Download.
+
 ### Inline previews
 
 On development runtimes with inline preview support, set `presentation: 'inline'` when embedding a preview in a tab, inspector or other caller-sized container. The default `'modal'` retains viewport positioning for `jam.renderModal`; the option chooses preview geometry/chrome, not mounting or modal policy.
@@ -126,13 +128,15 @@ export default jaml.tabs(
 );
 ```
 
+Use `inlineToolbar: 'top'` to place the filename, metadata, icon-only Download and caller actions above an inline preview. When the toolbar container is 36rem wide or narrower, it hides the file type and size badges and keeps the filename and actions. The default `'bottom'` places the toolbar below the content. Modal previews always use the bottom toolbar.
+
 The inline preview fills its parent, uses a native surface without the modal bottom scrim, and wraps metadata/Download alongside extra actions. It has no standalone close control, curtain forwarding or internal horizontal page resizer. Supply nonzero parent dimensions; the enclosing owner decides closing, resizing and focus containment. An optional `mountBottom` dock is bounded to 40% of the parent height and reserves space once for the stage and actions. Modal dock limits remain viewport-relative.
 
 Hiding a retained pane is not disposal: its preview session and pending read stay alive. Removing the pane, destroying its owner or unmounting the preview cancels pending resolution and releases session resources. A late resolver result cannot revive a removed view and still receives cleanup. Use a fresh tab occurrence when closing/reopening should create a new session. To expand a file, mount a separate default/modal preview through the existing modal API; the caller owns that session and any composer handoff.
 
 ### Custom preview actions
 
-Use `actions` for simple named callbacks. Use `extra: BaseComponentOption[]` for richer native controls, including a split control composed from buttons and a popup. The previewer copies these definitions into its extra slot: top-right in modal presentation and the bottom action row in inline presentation. Do not mutate the returned `components` array to add controls.
+Use `actions` for simple named callbacks. Use `extra: BaseComponentOption[]` for richer native controls, including a split control composed from buttons and a popup. The previewer copies these definitions into its extra slot: top-right in modal presentation and in the selected toolbar row for inline presentation. Do not mutate the returned `components` array to add controls.
 
 Extra controls inherit the read-only `currentResource` prop. Bind with `jaml.var('currentResource', callback)` or a string-path alias; watch `currentResource` when reacting to target changes. In native handlers, read `this.shared.currentResource`; `this` is the invoking control and can be used as a popup anchor. This value follows initial selection, navigation and `selectResource`, including while content loads or fails. Active-resource invalidation clears it to null. Unmount under a surviving model also clears it; terminal destruction removes the backing state. Treat null/missing as unavailable. Detached components can republish on remount under a surviving model; a closed modal is destroyed and must be rendered anew.
 

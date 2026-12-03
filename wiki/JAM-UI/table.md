@@ -44,24 +44,26 @@ See [Theme Style Variants](../Theme/theme.md#theme-style-variants).
 
 Inherits all params from [AbstractOptionElement](./JAM-UI.md#section-3--abstractoptionelement).
 
-| Param                            | Type                                              | Default                        | Description                                                                                       |
-| -------------------------------- | ------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------- |
-| `theads` / `dataDef` / `columns` | `ThOption[]`                                      | auto-detected                  | Column header definitions. Auto-detected from data keys if not provided. See column config below. |
-| `click2Check`                    | `boolean`                                         | `false`                        | Clicking a row selects it (same as clicking the row's checkbox/radio).                            |
-| `valueIndex`                     | `number`                                          | `-1`                           | Column index to use as the row value. `-1` uses the whole row.                                    |
-| `freezeLeft`                     | `number`                                          | `0`                            | Number of columns to freeze on the left (sticky positioning).                                     |
-| `freezeRight`                    | `number`                                          | `0`                            | Number of columns to freeze on the right (sticky positioning).                                    |
-| `cellMerges`                     | `TableCellMerge[]`                                | `[]`                           | Declared rectangular cell merges. See [worksheet geometry](#worksheet-geometry).                  |
-| `startRow`                       | `number`                                          | `1`                            | Starting row number for paginated display. Setting this auto-enables `paginated`.                 |
-| `hoveringRow`                    | `number`                                          | —                              | Get/set the currently hovered row index.                                                          |
-| `hoveringCol`                    | `number`                                          | —                              | Get/set the currently hovered column index.                                                       |
-| `rowHolder`                      | `HTMLElement \| string`                           | —                              | Custom element injected as a row background/holder.                                               |
-| `colHolder`                      | `HTMLElement \| string`                           | —                              | Custom element injected as a column background/holder.                                            |
-| `rowDecor`                       | `HTMLElement \| string`                           | —                              | Row decoration element (e.g. highlight bar).                                                      |
-| `colDecor`                       | `HTMLElement \| string`                           | —                              | Column decoration element.                                                                        |
-| `widthAdjustLimit`               | `number`                                          | `20`                           | Minimum column width (px) for user drag-to-resize.                                                |
-| `selectAllLabel`                 | `string \| ((table) => string)`                   | Translated `options.selectAll` | Accessible label for the header select-all switch in `table-checkbox`.                            |
-| `rowSelectLabel`                 | `string \| ((row, index, pKey, table) => string)` | Translated `table.selectRow`   | Accessible label for each row's selection switch in `table-checkbox` / `table-radio`.             |
+| Param                            | Type                                           | Default                        | Description                                                                                       |
+| -------------------------------- | ---------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------- |
+| `theads` / `dataDef` / `columns` | `ThOption[]`                                   | auto-detected                  | Column header definitions. Auto-detected from data keys if not provided. See column config below. |
+| `click2Check`                    | `boolean`                                      | `false`                        | Clicking a row selects it (same as clicking the row's checkbox/radio).                            |
+| `valueIndex`                     | `number`                                       | `-1`                           | Column index to use as the row value. `-1` uses the whole row.                                    |
+| `freezeLeft`                     | `number`                                       | `0`                            | Number of columns to freeze on the left (sticky positioning).                                     |
+| `freezeRight`                    | `number`                                       | `0`                            | Number of columns to freeze on the right (sticky positioning).                                    |
+| `cellMerges`                     | `TableCellMerge[]`                             | `[]`                           | Declared rectangular cell merges. See [worksheet geometry](#worksheet-geometry).                  |
+| `startRow`                       | `number`                                       | `1`                            | Starting row number for paginated display. Setting this auto-enables `paginated`.                 |
+| `hoveringRow`                    | `number`                                       | —                              | Get/set the currently hovered row index.                                                          |
+| `hoveringCol`                    | `number`                                       | —                              | Get/set the currently hovered column index.                                                       |
+| `rowHolder`                      | `HTMLElement \| string`                        | —                              | Custom element injected as a row background/holder.                                               |
+| `colHolder`                      | `HTMLElement \| string`                        | —                              | Custom element injected as a column background/holder.                                            |
+| `rowDecor`                       | `HTMLElement \| string`                        | —                              | Row decoration element (e.g. highlight bar).                                                      |
+| `colDecor`                       | `HTMLElement \| string`                        | —                              | Column decoration element.                                                                        |
+| `widthAdjustLimit`               | `number`                                       | `20`                           | Minimum column width (px) for user drag-to-resize.                                                |
+| `selectAllLabel`                 | `string \| (() => string)`                     | Translated `options.selectAll` | Accessible label for the header select-all switch in `table-checkbox`.                            |
+| `rowSelectLabel`                 | `string \| ((row, rowNumber, pKey) => string)` | Translated `table.selectRow`   | Accessible label for each row's selection switch in `table-checkbox` / `table-radio`.             |
+
+Both label callbacks receive the table as `this`. The header callback takes no arguments. The row callback receives the row data, its displayed one-based row number (including the pagination offset), and its row key. An empty label uses the translated default.
 
 Built-in column sort buttons expose localized accessible names combining the column caption and sort direction (for example `Model · Sort ascending`), and update automatically when the locale changes.
 

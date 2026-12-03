@@ -1,8 +1,8 @@
 {
     "formatVersion": 1,
     "sourcePackage": "@jam/jam-ui",
-    "sourceDigest": "sha256:1179:4d3fe2cc8569c05a92dfc859d21a3b18487ea06a4029227d5fa0f156177f98bc",
-    "compilerDigest": "c48652ed0bbf5295fdd706b5c7c04581746f537b939e6a7ce01703eb82dab407",
+    "sourceDigest": "sha256:1180:b5ed0ecfc25c883a77c0c63eff3fab20d64ee2cd9813e46813b978cee4721606",
+    "compilerDigest": "f80cabe52323de23c3ec836edc639ae9d83523db4d87f0d1280f9d6a913442db",
     "frameworkVersion": "2.0.0-beta.1",
     "declaredLicense": "MIT",
     "catalogDigest": "cfa4bb9c5f2d501849b3e16aa0ec3b08fabb5f63a409e9fdea337a1945118098",
