@@ -353,27 +353,27 @@ Proportional packed circular bubbles with centered auto-contrasted value labels 
 
 IEC 60599 **Duval Triangle 1** diagnostic chart for dissolved gas analysis (DGA) in mineral-oil power transformers. Plots relative percentages of Methane (`%CH4`, left axis upward to top apex), Ethylene (`%C2H4`, right axis downward to bottom-right), and Acetylene (`%C2H2`, bottom axis leftward to bottom-left) across the seven standard fault zones. Raw ppm inputs are automatically normalized to 100%.
 
-| Option           | Type                                 | Default                           | Description                                                                          |
-| ---------------- | ------------------------------------ | --------------------------------- | ------------------------------------------------------------------------------------ |
-| `showZoneLabels` | `boolean`                            | `true`                            | Show interior fault zone labels (`D1`, `D2`, `DT`, `T3`; `T1`/`T2` on wide plots)    |
-| `showTicks`      | `boolean`                            | `true`                            | Show `20`, `40`, `60`, `80` axis tick labels                                         |
-| `showArrows`     | `boolean`                            | `true`                            | Show directional axis arrows along the three edges                                   |
-| `markerShape`    | `'rect' \| 'circle'`                 | `'rect'`                          | Sample marker shape                                                                  |
-| `markerSize`     | `number \| string`                   | `'0.5rem'`                        | Sample marker size (CSS length or px)                                                |
-| `markerColor`    | `string`                             | theme `--jam-color-error-default` | Single-sample marker fill color (multi-sample charts use palette)                    |
-| `zoneColors`     | `Partial<Record<DuvalZone, string>>` | standard HSL DGA zone palette     | Override fill colors for individual zones (`PD`, `T1`, `T2`, `T3`, `DT`, `D1`, `D2`) |
+| Option           | Type                                 | Default                                        | Description                                                                          |
+| ---------------- | ------------------------------------ | ---------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `showZoneLabels` | `boolean`                            | `true`                                         | Show interior fault zone labels (`D1`, `D2`, `DT`, `T3`; `T1`/`T2` on wide plots)    |
+| `showTicks`      | `boolean`                            | `true`                                         | Show `20`, `40`, `60`, `80` axis tick labels                                         |
+| `showArrows`     | `boolean`                            | `true`                                         | Show directional axis arrows along the three edges                                   |
+| `markerShape`    | `'rect' \| 'circle'`                 | `'rect'`                                       | Sample marker shape                                                                  |
+| `markerSize`     | `number \| string`                   | `'0.5rem'`                                     | Sample marker size (CSS length or px)                                                |
+| `markerColor`    | `string`                             | theme `--jam-color-error-default`              | Single-sample marker fill color (multi-sample charts use palette)                    |
+| `zoneColors`     | `Partial<Record<DuvalZone, string>>` | chart `colorSet` (respects `tuner` and swatch) | Override fill colors for individual zones (`PD`, `T1`, `T2`, `T3`, `DT`, `D1`, `D2`) |
 
-**Default zone colors (HSL) and IEC 60599 fault zones:**
+**IEC 60599 fault zones (default fills follow the chart's active `colorSet` / `tuner` in order `D1`, `D2`, `DT`, `T3`, `T2`, `T1`, `PD` so adjacent zones stay distinct; override per zone via `zoneColors`):**
 
-| Zone | Fault meaning              | Default fill       |
-| ---- | -------------------------- | ------------------ |
-| `PD` | Partial discharge          | `hsl(355 82% 62%)` |
-| `T1` | Thermal fault `< 300 °C`   | `hsl(274 56% 52%)` |
-| `T2` | Thermal fault `300–700 °C` | `hsl(36 92% 54%)`  |
-| `T3` | Thermal fault `> 700 °C`   | `hsl(236 78% 54%)` |
-| `DT` | Thermal & electrical fault | `hsl(53 96% 52%)`  |
-| `D1` | Low-energy discharge       | `hsl(79 84% 55%)`  |
-| `D2` | High-energy discharge      | `hsl(164 78% 72%)` |
+| Zone | Fault meaning              |
+| ---- | -------------------------- |
+| `PD` | Partial discharge          |
+| `T1` | Thermal fault `< 300 °C`   |
+| `T2` | Thermal fault `300–700 °C` |
+| `T3` | Thermal fault `> 700 °C`   |
+| `DT` | Thermal & electrical fault |
+| `D1` | Low-energy discharge       |
+| `D2` | High-energy discharge      |
 
 **Data formats:**
 
