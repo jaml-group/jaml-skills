@@ -10,28 +10,6 @@
 
 ## Variants
 
-### `group.card`
-
-<a id="entry-group-card"></a>
-
-带边框的纵向分组
-
-将相关控件纵向排列在一个圆角边框内，并在行间添加分隔线。
-
-分隔线随布局更新，移除样式时一并清理。
-
-位置参数顺序: `padding` → `radius` → `direction` → `length` → `width` → `color` → `opacity`.
-
-| 参数 | 类型 | 默认值 | 契约 |
-| --- | --- | --- | --- |
-| `padding` | `numberOrString` | `var(--jam-space-xl)` | 框内的行内方向留白<br>Unit: `rem` |
-| `radius` | `string` | `l` | 主题圆角尺寸或 CSS 长度 |
-| `direction` | `string` | `horizontal` | horizontal 分隔行，vertical 分隔列，both 同时分隔行列。<br>选项: `horizontal`, `vertical`, `both` |
-| `length` | `numberOrString` | 未提供 | 分隔线长度 |
-| `width` | `numberOrString` | 未提供 | 分隔线粗细 |
-| `color` | `string` | 未提供 | 分隔线颜色 |
-| `opacity` | `number` | 未提供 | 分隔线不透明度 |
-
 ### `group.bento`
 
 <a id="entry-group-bento"></a>

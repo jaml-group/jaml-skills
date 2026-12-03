@@ -453,7 +453,7 @@ Use this when deciding between nearby values:
 Runtime `stylize` and `Styles.group.*` describe complementary parts of composition.
 
 -   Runtime `stylize: "sidebar"` names an element's presentation role.
--   Runtime `stylize: "group"` identifies related, same-purpose content or controls.
+-   Runtime `stylize: "group"` identifies related, same-purpose content or controls. Its built-in `variant: "inset"` (`jam-variant="inset"`) frames a vertical stack of controls on a subtle lower surface with a rounded border and zero gap, pairing cleanly with `Styles.group.divider` to separate rows.
 -   Runtime `stylize: "markdown"` and `stylize: "json"` identify framework-rendered content roots.
 -   Runtime `stylize: "item"` identifies a peer child whose list, map, or calendar parent supplies its context.
 -   Native `variant: "legend"` keeps the `list` role and selects an alternate recipe exposed through `jam-variant="legend"`; `stylize: "list-legend"` is its compact equivalent.

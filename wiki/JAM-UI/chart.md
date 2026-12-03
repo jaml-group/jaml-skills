@@ -65,8 +65,10 @@ Inherits all params from [AbstractOptionElement](./JAM-UI.md#section-3--abstract
 | `colorSet`       | `ColorType[]`                                                 | Color palette for the chart series. Auto-generated from accent color                                                                                                                                                                                    |
 | `tuner`          | `ColorTuner \| (color: chroma.Color) => chroma.Color \| null` | Immutably tunes each original `colorSet` entry before the chart option is drawn. Presets: `none`, `dopamine`, `neon`, `pastel`, `jewel`, `morandi`                                                                                                      |
 | `redrawOnResize` | `boolean`                                                     | When `true`, also redraws after an explicit framework resize or an observed plotting-container dimension change; unchanged passive notifications are skipped. Does not enable observation. Default `false`; see [sizing and resize](#sizing-and-resize) |
+| `prepare`        | `(ctx: ChartDrawContext) => any`                              | Sync or async draw hook run once per draw after `chartOption.color` is populated and before `renderItem` and `Styles.efuncs`. Receives `{ el, option, data, width, height }`; its return value is passed as `ctx.state` to `renderItem`                 |
+| `renderItem`     | `(params: any, api: any, ctx: ChartDrawContext) => any`       | Official ECharts custom-series renderer attached to `type: 'custom'` series without an explicit `renderItem`. Receives `(params, api, ctx)` with `{ el, option, data, width, height, state }`                                                           |
 
-**Available chart types (second part of composite `type`):** bar, line, pie, scatter, radar, gauge, funnel, k (candlestick), heatmap, treemap, tree, wordCloud, parallel, sankey, boxplot, graph, lines, themeRiver, map, map3d, custom. The second part becomes the ECharts `series.type`.
+**Available chart types (second part of composite `type`):** bar, line, pie, scatter, radar, gauge, funnel, k (candlestick), heatmap, treemap, tree, wordCloud, parallel, sankey, boxplot, graph, lines, themeRiver, map, map3d, custom — plus any chart registered in `jaml.chartRegistry` (built-in: `bubble`, `duvalTriangle`; see [Registered custom charts](#registered-custom-charts)). For native ECharts types, the second part becomes the ECharts `series.type`.
 
 When both the `cap` and `icon` slots are empty, the chart automatically switches to a headerless layout so the chart body fills the host. Adding or removing either slot updates the layout.
 
@@ -285,6 +287,117 @@ Styles.efuncs((chart, args) => {
 ```
 
 On Jam-UI 2.0.0-beta.1, a theme-level `Styles.efuncs` recipe can run on a newly mounted chart and be skipped when the theme is applied to an existing chart. Use the [theme recipe checks](../Theme/authoring.md#verify-native-recipes) for both entry paths and switching away.
+
+---
+
+## Custom series (`prepare` and `renderItem`)
+
+For custom ECharts graphics, supply `prepare` and/or `renderItem` directly on a `chart-custom` element instead of manually rewriting `chartOption.series` inside `Styles.efuncs`:
+
+```typescript signature
+interface ChartDrawContext {
+    el: CashewChart;
+    option: Dictionary; // current chartOption (already has theme colorSet and dataset)
+    data: any[]; // raw chart data
+    width: number; // plot content-box width in px
+    height: number; // plot content-box height in px
+    state?: any; // return value from prepare(ctx), if provided
+}
+```
+
+-   **Draw order:** `buildSeries` → theme `colorSet` → `prepare(ctx)` → attach `renderItem(params, api, ctx)` → user `Styles.efuncs` → run-last draw tasks (`echarts.border.custom`) → token/length cooking → `setOption` → `draw` event (`echarts.shadow.layered`, `automaticGrid`).
+-   **Dataset mapping:** On `chart-custom` with `renderItem`, a 2D dataset array emits a single custom series bound to `dataset[0]` rather than one series per value column. Series-object arrays still emit one custom series per object.
+-   **Non-Cartesian layouts:** Set `Styles.eopts({ series: { coordinateSystem: 'none' } })` so ECharts and `automaticGrid` skip Cartesian axes and grid padding, and set `redrawOnResize: true` when geometry depends on plot dimensions.
+-   **Theme compatibility:** Give the primary filled shape `name: 'shadow-target'` so `variant: 'standard'` themes (`echarts.border.custom`, `echarts.shadow.layered`) automatically outline and shadow the custom shapes.
+
+---
+
+## Registered custom charts
+
+Reusable custom series charts live in `jaml.chartRegistry` and are used via `type: 'chart-<name>'`, parameterized `type: 'chart-<name>(args)'`, or `jaml.chart.<name>(...)`. Registering custom chart types is documented in [`jaml.registerChart()`](../JAML/component.md#jamlregisterchart--custom-charts).
+
+### Built-in: `chart-bubble`
+
+Proportional packed circular bubbles with centered auto-contrasted value labels (`name: 'shadow-target'` for theme outlines/shadows), `redrawOnResize: true`, and confined hover tooltips.
+
+| Option       | Type               | Default     | Description                                                                  |
+| ------------ | ------------------ | ----------- | ---------------------------------------------------------------------------- |
+| `scale`      | `number`           | `1`         | Overall cluster size multiplier (alias: `bubbleScale`; shorthand number arg) |
+| `minRadius`  | `number \| string` | `'1.35rem'` | Minimum bubble radius (CSS length or px)                                     |
+| `gap`        | `number \| string` | `'0.25rem'` | Gap between adjacent bubbles (CSS length or px)                              |
+| `angle`      | `number`           | `155`       | Angle in degrees from the first bubble to the second                         |
+| `valueIndex` | `number`           | last column | Value column index in a 2D dataset                                           |
+| `labelIndex` | `number`           | `0`         | Category label column index for tooltips                                     |
+| `suffix`     | `string`           | `'%'`       | Text suffix appended to bubble and tooltip values                            |
+| `fontSize`   | `number \| string` | `'1rem'`    | Centered label font size                                                     |
+| `tooltip`    | `boolean`          | `true`      | Show hover tooltips                                                          |
+
+**Data formats:** 2-column dataset (`[['Category', 'Share'], ['Delivered', 48], ...]`), multi-column dataset (uses last column by default, or `valueIndex`), or object array (`[{ name: 'Delivered', value: 48 }, ...]`).
+
+```json jaml-playground
+{
+    "type": "chart-bubble(bubbleScale:0.85)",
+    "cap": "Email Delivery",
+    "variant": "standard",
+    "styles": ["css(height:18rem;width:22rem)"],
+    "data": [
+        ["Category", "Share"],
+        ["Delivered", 48],
+        ["Opened", 32],
+        ["Undeliverable", 20]
+    ]
+}
+```
+
+### Built-in: `chart-duvalTriangle`
+
+IEC 60599 **Duval Triangle 1** diagnostic chart for dissolved gas analysis (DGA) in mineral-oil power transformers. Plots relative percentages of Methane (`%CH4`, left axis upward to top apex), Ethylene (`%C2H4`, right axis downward to bottom-right), and Acetylene (`%C2H2`, bottom axis leftward to bottom-left) across the seven standard fault zones. Raw ppm inputs are automatically normalized to 100%.
+
+| Option           | Type                                 | Default                           | Description                                                                          |
+| ---------------- | ------------------------------------ | --------------------------------- | ------------------------------------------------------------------------------------ |
+| `showZoneLabels` | `boolean`                            | `true`                            | Show interior fault zone labels (`D1`, `D2`, `DT`, `T3`; `T1`/`T2` on wide plots)    |
+| `showTicks`      | `boolean`                            | `true`                            | Show `20`, `40`, `60`, `80` axis tick labels                                         |
+| `showArrows`     | `boolean`                            | `true`                            | Show directional axis arrows along the three edges                                   |
+| `markerShape`    | `'rect' \| 'circle'`                 | `'rect'`                          | Sample marker shape                                                                  |
+| `markerSize`     | `number \| string`                   | `'0.5rem'`                        | Sample marker size (CSS length or px)                                                |
+| `markerColor`    | `string`                             | theme `--jam-color-error-default` | Single-sample marker fill color (multi-sample charts use palette)                    |
+| `zoneColors`     | `Partial<Record<DuvalZone, string>>` | standard HSL DGA zone palette     | Override fill colors for individual zones (`PD`, `T1`, `T2`, `T3`, `DT`, `D1`, `D2`) |
+
+**Default zone colors (HSL) and IEC 60599 fault zones:**
+
+| Zone | Fault meaning              | Default fill       |
+| ---- | -------------------------- | ------------------ |
+| `PD` | Partial discharge          | `hsl(355 82% 62%)` |
+| `T1` | Thermal fault `< 300 °C`   | `hsl(274 56% 52%)` |
+| `T2` | Thermal fault `300–700 °C` | `hsl(36 92% 54%)`  |
+| `T3` | Thermal fault `> 700 °C`   | `hsl(236 78% 54%)` |
+| `DT` | Thermal & electrical fault | `hsl(53 96% 52%)`  |
+| `D1` | Low-energy discharge       | `hsl(79 84% 55%)`  |
+| `D2` | High-energy discharge      | `hsl(164 78% 72%)` |
+
+**Data formats:**
+
+-   4-column named dataset: `[["Sample", "CH4", "C2H4", "C2H2"], ["TX-204", 12, 37, 51]]`
+-   3-column dataset: `[["CH4", "C2H4", "C2H2"], [120, 370, 510]]` (raw ppm auto-normalized)
+-   Object array: `[{ name: "TX-204", value: [12, 37, 51] }]` or `[{ name: "TX-204", ch4: 12, c2h4: 37, c2h2: 51, color: "hsl(0 84% 54%)" }]`
+-   Omitted `data` (defaults to `[]`): renders the empty diagnostic triangle backdrop.
+
+You can also classify any gas triple programmatically via `jam.classifyDuvalZone(ch4, c2h4, c2h2)` → `'PD' | 'T1' | 'T2' | 'T3' | 'DT' | 'D1' | 'D2' | null`.
+
+```json jaml-playground
+{
+    "type": "chart-duvalTriangle(markerShape:circle;markerSize:0.625rem)",
+    "cap": "Transformer DGA (Duval Triangle 1)",
+    "variant": "standard",
+    "styles": ["css(height:20rem;width:24rem)"],
+    "data": [
+        ["Sample", "CH4", "C2H4", "C2H2"],
+        ["TX-204 (D2)", 12, 37, 51],
+        ["TX-108 (DT)", 50, 40, 10],
+        ["TX-305 (T3)", 18, 74, 8]
+    ]
+}
+```
 
 ---
 

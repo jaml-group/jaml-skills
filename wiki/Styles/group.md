@@ -10,28 +10,6 @@
 
 ## Variants
 
-### `group.card`
-
-<a id="entry-group-card"></a>
-
-Framed vertical group
-
-Stack related controls in a single rounded frame with dividers between rows.
-
-Dividers follow layout changes and are removed with the style.
-
-Positional order: `padding` → `radius` → `direction` → `length` → `width` → `color` → `opacity`.
-
-| Argument | Type | Default | Contract |
-| --- | --- | --- | --- |
-| `padding` | `numberOrString` | `var(--jam-space-xl)` | Inline padding inside the frame<br>Unit: `rem` |
-| `radius` | `string` | `l` | Theme radius size or CSS length |
-| `direction` | `string` | `horizontal` | Horizontal lines separate rows, vertical lines separate columns, both draws both.<br>Options: `horizontal`, `vertical`, `both` |
-| `length` | `numberOrString` | Not supplied | Divider length |
-| `width` | `numberOrString` | Not supplied | Divider thickness |
-| `color` | `string` | Not supplied | Divider color |
-| `opacity` | `number` | Not supplied | Divider opacity |
-
 ### `group.bento`
 
 <a id="entry-group-bento"></a>

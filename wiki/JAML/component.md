@@ -36,6 +36,7 @@ For retained tab workspaces, see [`jaml.tabs`](tabs.md). For auxiliary panels an
 | `jaml.md(content, options?, jamlOverride?)` | Parse Markdown into a component option                                     | [`jaml.md()`](#jamlmd--markdown-as-component-option)                |
 | `jaml.register(name, option)`               | Register a custom component (CC)                                           | [Custom Components](#custom-components-cc)                          |
 | `jaml.register(definition)`                 | Register a complete CC Definition and its variant styles                   | [CC Definitions](#cc-definitions)                                   |
+| `jaml.registerChart(name, option)`          | Register a custom chart series preset or factory (`chart-<name>`)          | [`jaml.registerChart()`](#jamlregisterchart--custom-charts)         |
 | `jaml.cc.*(...)`                            | Build conventional title, subtitle, and indicator nodes for CC Definitions | [CC builders](#cc-builders)                                         |
 | `jaml.registerUsage(name, option)`          | Register a reusable action preset                                          | [`jaml.registerUsage()`](#jamlregisterusage--custom-usages)         |
 | `jaml.var(key, cb?)`                        | JS-first reactive binder builder                                           | [Binder syntax](./binder.md#jamlvar-programmatic-binder)            |
@@ -1094,6 +1095,83 @@ jaml.registerUsage('notify', (msg, level = 'info') => ({
 ```javascript
 jaml.usageRegistry.has('reset'); // → boolean
 Object.keys(jaml.usageRegistry.registry); // ['reset', 'clear', 'cancel', 'dateBadge', ...]
+```
+
+---
+
+### `jaml.registerChart()` — custom charts
+
+Register a reusable custom ECharts chart preset or factory under a short name. Use it at runtime as `type: 'chart-<name>'`, parameterized `type: 'chart-<name>(args)'`, or `jaml.chart.<name>(...)`.
+
+```typescript signature
+// Signature
+jaml.registerChart(name: string, option: BaseComponentOption | ((...args: any[]) => BaseComponentOption))
+```
+
+-   **Built-in root type:** Entries default to `type: 'chart-custom'` (or may target another `chart-*` base type). Built-in ECharts chart types (`bar`, `line`, `pie`, `scatter`, `radar`, `map`, `custom`, etc.) cannot be overwritten.
+-   **`data` override:** Unlike array styles/watchers, caller `data` or `dataURL` **replaces** any default `data` on the registered chart instead of concatenating arrays. `styles`, `watchers`, `on`, `once`, and `class` merge as usual.
+-   **Official `CashewChart` hooks:** Use `prepare` and `renderItem` directly inside the registered chart option so the series stays declarative and works with theme recipes (`variant: 'standard'`, `name: 'shadow-target'`). See [Custom series](../JAM-UI/chart.md#custom-series-prepare-and-renderitem).
+
+```javascript jaml-playground
+jaml.registerChart('pillMeter', ({ barHeight = '1.25rem' } = {}) => ({
+    redrawOnResize: true,
+    styles: [Styles.eopts({ tooltip: { trigger: 'item', confine: true }, series: { coordinateSystem: 'none' } })],
+    prepare({ el, option, data, width, height }) {
+        const rows = (option.dataset?.[0]?.source ?? data).slice(1);
+        const max = Math.max(...rows.map((r) => Number(r[1]) || 0), 1);
+        const barH = jam.convert2Px(barHeight, el);
+        const padX = jam.rem(1);
+        const labelW = jam.rem(5);
+        const trackW = Math.max(0, width - padX * 2 - labelW - jam.rem(3));
+        const rowGap = Math.max(barH + jam.rem(0.75), (height - jam.rem(1.5)) / Math.max(rows.length, 1));
+        const startY = (height - rowGap * rows.length) / 2 + rowGap / 2;
+        return { rows, max, barH, padX, labelW, trackW, rowGap, startY };
+    },
+    renderItem(params, _api, { el, option, state }) {
+        const row = state?.rows?.[params.dataIndex];
+        if (!row || state.trackW <= 0) return null;
+        const value = Number(row[1]) || 0;
+        const fill = option.color[params.dataIndex % option.color.length];
+        const fg = getComputedStyle(el).getPropertyValue('--jam-color-fg-default').trim() || 'hsl(210 15% 20%)';
+        const y = state.startY + params.dataIndex * state.rowGap;
+        const x = state.padX + state.labelW;
+        return {
+            type: 'group',
+            children: [
+                { type: 'text', silent: true, style: { text: String(row[0]), x: state.padX, y, textAlign: 'left', textVerticalAlign: 'middle', fill: fg, fontSize: jam.rem(0.8125) } },
+                { type: 'rect', name: 'shadow-target', shape: { x, y: y - state.barH / 2, width: Math.max(state.barH, (state.trackW * value) / state.max), height: state.barH, r: state.barH / 2 }, style: { fill } }
+            ]
+        };
+    }
+}));
+
+export default {
+    type: 'chart-pillMeter(barHeight:1.125rem)',
+    cap: 'Feeder Load',
+    variant: 'standard',
+    styles: ['css(height:14rem;width:24rem)'],
+    data: [
+        ['Feeder', 'Load'],
+        ['North', 84],
+        ['Central', 62],
+        ['South', 45]
+    ]
+};
+```
+
+**Built-in registered charts:**
+
+| Type                  | Description                                                                | See                                                                      |
+| --------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `chart-bubble`        | Packed proportional bubbles with centered auto-contrasted value labels     | [`chart-bubble`](../JAM-UI/chart.md#built-in-chart-bubble)               |
+| `chart-duvalTriangle` | IEC 60599 Duval Triangle 1 DGA fault-zone chart (`%CH4`, `%C2H4`, `%C2H2`) | [`chart-duvalTriangle`](../JAM-UI/chart.md#built-in-chart-duvaltriangle) |
+
+**Inspecting and unregistering:**
+
+```javascript
+jaml.chartRegistry.has('duvalTriangle'); // → true
+Object.keys(jaml.chartRegistry.registry); // ['bubble', 'duvalTriangle', ...]
+jaml.chartRegistry.unregister('pillMeter'); // → boolean
 ```
 
 ---
