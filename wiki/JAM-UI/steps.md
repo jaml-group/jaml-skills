@@ -8,13 +8,14 @@ Use `steps` for instructions in order or for the stages of a process. Use a [che
 
 Supply a flat `data` array of records. Give each a stable `id` and a caption in `name` or `cap`. IDs compare as strings, so `7` and `"7"` collide. Omit `children` from the records.
 
-| Param     | Type                       | Default | Description                                                                                   |
-| --------- | -------------------------- | ------- | --------------------------------------------------------------------------------------------- |
-| `data`    | `ListRecord[]`             | `[]`    | Ordered records with optional `status`.                                                       |
-| `cap`     | `string`                   | —       | Caption above the sequence.                                                                   |
-| `current` | `string \| number \| null` | `null`  | ID of the current stage, independent of status. Use `null` to clear it.                       |
-| `connect` | `boolean`                  | `true`  | Include the default marker rails. Set `false` at initialization to omit them.                 |
-| `itemDef` | `object`                   | —       | Item cell definition. Set it before assigning `data`. See [rich items](./list.md#rich-items). |
+| Param        | Type                       | Default | Description                                                                                                                                                 |
+| ------------ | -------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data`       | `ListRecord[]`             | `[]`    | Ordered records with optional `status`.                                                                                                                     |
+| `cap`        | `string`                   | —       | Caption above the sequence.                                                                                                                                 |
+| `current`    | `string \| number \| null` | `null`  | ID of the current stage, independent of status. Use `null` to clear it.                                                                                     |
+| `connect`    | `boolean`                  | `true`  | Include the default marker rails. Set `false` at initialization to omit them.                                                                               |
+| `showStatus` | `boolean`                  | `true`  | Display localized status captions below each step label. Set `false` to keep them visually hidden for assistive technology while markers still show status. |
+| `itemDef`    | `object`                   | —       | Item cell definition. Set it before assigning `data`. See [rich items](./list.md#rich-items).                                                               |
 
 Replace `data` when records change. See [shared record update rules](./list.md#updating-records).
 
@@ -37,7 +38,7 @@ Omit `status` from every record for how-to instructions. The element shows numbe
 
 ## Progress
 
-To report progress, give at least one record a `status`. The whole sequence then displays localized status captions, and records without a status display `wait`. Use `status` for the visual state and its standard caption. Put the exact stage wording or a blocker detail in `name`. A `process` step shows a spinner. `current` highlights the viewed step independently of status, and its incoming rail flows. Motion stops under reduced motion.
+To report progress, give at least one record a `status`. The whole sequence then displays localized status captions, and records without a status display `wait`. Set `showStatus: false` for a compact checklist whose markers still convey status while keeping the localized status captions available to assistive technology; toggling `showStatus` updates the layout and connecting rails live. Use `status` for the visual state and its standard caption. Put the exact stage wording or a blocker detail in `name`. A `process` step shows a spinner. `current` highlights the viewed step independently of status, and its incoming rail flows. Motion stops under reduced motion.
 
 | `status`  | Caption (en) | Colour  |
 | --------- | ------------ | ------- |

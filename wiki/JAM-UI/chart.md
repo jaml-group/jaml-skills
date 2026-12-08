@@ -22,7 +22,19 @@ The current development runtime automatically resizes the chart after initial re
 
 Automatic grid defaults follow the completed series coordinate systems, including mixed charts; they are not limited to bar/line. Explicit non-Cartesian overrides do not acquire a grid. Automatic grid does not create axes; supply any axes not already provided by the selected chart style. See [grid defaults, opt-out and layout limits](../Styles/echarts.md#echartsgrid) before customizing legend spacing.
 
-The default `containLabel: true` accounts for tick labels, not axis-title clearance. When adding an axis `name`, reserve space with `echarts.grid` on the side where the title appears. End-position Y names need top space; end-position X names need right space for the usual left/bottom axes. Other positions and centered names need corresponding margins and, where needed, a suitable `nameGap`. See [named-axis layout](../Styles/echarts.md#named-axis-with-location). Example margins are starting values; check the actual titles, fonts and chart size.
+Jam-UI's automatic Cartesian grid defaults inject `containLabel: true` (alongside default percentage margins) into every Cartesian chart's `grid` option unless overridden. That default `containLabel: true` accounts for tick labels, not axis-title clearance. When adding an axis `name`, reserve space with `echarts.grid` on the side where the title appears. End-position Y names need top space; end-position X names need right space for the usual left/bottom axes. Other positions and centered names need corresponding margins and, where needed, a suitable `nameGap`. See [named-axis layout](../Styles/echarts.md#named-axis-with-location). Example margins are starting values; check the actual titles, fonts and chart size.
+
+Because ECharts 6+ keeps legacy label-containment sizing and ignores `grid.outerBounds` while `containLabel: true` is active, raw `Styles.eopts` configs that opt into `outerBounds` on a Jam-UI Cartesian chart must explicitly set `containLabel: false` (or apply `'echarts.grid(containLabel:false)'`):
+
+```javascript
+Styles.eopts({
+    grid: {
+        containLabel: false,
+        outerBoundsMode: 'auto',
+        outerBounds: { left: '6%', right: '30%', top: '8%', bottom: '8%' }
+    }
+});
+```
 
 For charts without a grid or radar placement owner, `echarts.legend` places one visible horizontal legend at a `0.5rem` top inset when both vertical offsets are unset or `auto`. Explicit offsets, horizontal alignment, responsive media and multiple legends retain their own placement. Radar and active grid policies retain ownership. Use `echarts.legend.position` for explicit placement; a Cartesian grid is unnecessary just to move a non-Cartesian legend.
 

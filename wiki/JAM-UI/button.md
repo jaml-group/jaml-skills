@@ -23,13 +23,13 @@ A standard click button with icon and cap slots. Supports keyboard binding, hold
 
 Inherits all params from [AbstractElement](./JAM-UI.md). For a disclosure with different collapsed, expanded and hover/focus icons, see [pointer and focus presentation states](./JAM-UI.md#pointer-and-focus-presentation-states).
 
-| Param         | Type                        | Default | Description                                                                                                                  |
-| ------------- | --------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `cap`         | `string \| Text \| Element` | —       | Fills the `cap` slot; strings can contain authored HTML. See [literal slot text](./JAM-UI.md#slot-content-and-literal-text). |
-| `icon`        | `string`                    | —       | Icon content. Fills the `icon` slot. Can be emoji, text, or icon name.                                                       |
-| `bindKey`     | `string`                    | —       | Keyboard shortcut. Pressing the key fires a `click` event.                                                                   |
-| `repeat`      | `boolean \| number`         | `0`     | Hold-to-repeat interval in ms. `true` defaults to 50ms.                                                                      |
-| `repeatDelay` | `number`                    | `500`   | Delay in ms before repeat starts.                                                                                            |
+| Param         | Type                        | Default | Description                                                                                                                                                                                                                                                   |
+| ------------- | --------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cap`         | `string \| Text \| Element` | —       | Fills the `cap` slot; strings can contain authored HTML. See [literal slot text](./JAM-UI.md#slot-content-and-literal-text).                                                                                                                                  |
+| `icon`        | `string`                    | —       | Icon content. Fills the `icon` slot. Emoji or single symbols work directly; font-icon names (such as `'rotate-right'`) require a matching `icon.*` style such as `'icon.solid'` in `styles`—without `icon.*`, multi-character strings render as literal text. |
+| `bindKey`     | `string`                    | —       | Keyboard shortcut. Pressing the key fires a `click` event.                                                                                                                                                                                                    |
+| `repeat`      | `boolean \| number`         | `0`     | Hold-to-repeat interval in ms. `true` defaults to 50ms.                                                                                                                                                                                                       |
+| `repeatDelay` | `number`                    | `500`   | Delay in ms before repeat starts.                                                                                                                                                                                                                             |
 
 ---
 

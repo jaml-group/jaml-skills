@@ -66,11 +66,11 @@ Reuses one owned popup for delegated hover targets. Default matching tests the e
 
 Install on a containing element and annotate intended targets.
 
-Repeated application does not duplicate listeners. content(target, popup) runs synchronously after native delay; onshow starts subscriptions after mounting/positioning. onhidestart stops async work while preserving exit visuals. oncontentretire disposes each created presentation once with reason replace, hide or destroy, including content canceled before onshow. Slot/sub-tip swaps do not retire it. Unplug removes listeners and destroys the popup through that same retirement path. Retained targets that become hidden, including through a hidden ancestor, cancel pending display or hide the visible tip through the same lifecycle.
+Repeated application does not duplicate listeners. content(target, popup) runs synchronously after native delay; onshowstart runs after content mounts and connects, before positioning and onshow (on initial openings placement is still pending, and calling detail.popup.hide(0) suppresses visibility before the first painted frame even on same-container visible hover retargets and skips onshow; the canceled content retires once with reason hide when exit completes, replace if interrupted by another target, or destroy on teardown); onshow runs after mounting and positioning are ready. onhidestart stops async work while preserving exit visuals. oncontentretire disposes each created presentation once with reason replace, hide or destroy, including content canceled before onshowstart or onshow. Slot/sub-tip swaps do not retire it. Unplug removes listeners and destroys the popup through that same retirement path. Retained targets that become hidden, including through a hidden ancestor, cancel pending display or hide the visible tip through the same lifecycle.
 
 Without hoverClosest, nested descendants do not inherit ancestor hover matching. A factory that never runs has no content to retire. Lifecycle callbacks have a null receiver and frozen detail snapshots; referenced DOM objects remain live. Promise content factories are unsupported. Sub-tips need an already showing main popup. hoverClosest does not add keyboard help or change focus behavior. dismissOn:'click' does not change row activation, generic click-dropdown policy or focus matching.
 
-Positional order: `tipAttr` → `subTip` → `subTipAttr` → `selector` → `content` → `showDelay` → `hideDelay` → `type` → `onshow` → `dynamic` → `position` → `bias` → `snapTo` → `autoFlip` → `focus` → `onhidestart` → `oncontentretire` → `hoverClosest` → `dismissOn`.
+Positional order: `tipAttr` → `subTip` → `subTipAttr` → `selector` → `content` → `showDelay` → `hideDelay` → `type` → `onshow` → `dynamic` → `position` → `bias` → `snapTo` → `autoFlip` → `focus` → `onhidestart` → `oncontentretire` → `hoverClosest` → `dismissOn` → `onshowstart`.
 
 | Argument | Type | Default | Contract |
 | --- | --- | --- | --- |
@@ -82,7 +82,7 @@ Positional order: `tipAttr` → `subTip` → `subTipAttr` → `selector` → `co
 | `showDelay` | `number` | Not supplied | Delay in milliseconds before showing. |
 | `hideDelay` | `number` | Not supplied | Delay in milliseconds before hiding. |
 | `type` | `string` | Not supplied | Popup profile type. |
-| `onshow` | `function` | Not supplied | Receives a frozen { target, content, container, popup } snapshot after mounting and native positioning readiness. Start async subscriptions here; use detail, not this (null receiver). |
+| `onshow` | `function` | Not supplied | Receives a frozen { target, content, container, popup } snapshot after mounting and native positioning readiness. Start post-paint work here; use detail, not this (null receiver). |
 | `dynamic` | `boolean` | Not supplied | Keep content/position dynamic. |
 | `position` | `string` | Not supplied | Popup position. |
 | `bias` | `numberOrString` | Not supplied | Popup position bias. |
@@ -93,6 +93,7 @@ Positional order: `tipAttr` → `subTip` → `subTipAttr` → `selector` → `co
 | `oncontentretire` | `function` | Not supplied | Receives the presentation snapshot plus reason replace, hide or destroy exactly once. Dispose created content here, including results canceled before onshow. Null receiver. |
 | `hoverClosest` | `boolean` | `false` | False by default. True resolves the nearest selector match within the plugin host; movement among its descendants preserves the delay, while nested matching targets stay distinct. Focus behavior is unchanged. |
 | `dismissOn` | `string` | Not supplied | Optional click dismissal. 'click' captures activation on the nearest matching row inside the host and hides only its pending, visible or focused tip through native exit. Omission preserves existing behavior; the click still reaches the row action.<br>Options: `click` |
+| `onshowstart` | `function` | Not supplied | Receives a frozen { target, content, container, popup } snapshot after content mounts and connects, before positioning and onshow. On initial openings placement is still pending (opacity: 0); start async subscriptions, populate cached state, or call detail.popup.hide(0) (which also suppresses visibility on same-container visible hover retargets) before the replacement paints. Use detail, not this (null receiver). |
 
 Shows a tooltip on hover over `jam-tip` targets (configurable via `tipAttr` or `selector`). By default, pointer matching tests the event target directly. Set `hoverClosest:true` to use the nearest selector match inside the plugin host: moving among one row’s labels and icons preserves the pending delay and visible presentation, while nested matching rows remain distinct targets. This option does not change focus matching or keyboard behavior.
 
@@ -127,21 +128,22 @@ Retained targets that become hidden, including through a hidden ancestor, cancel
 
 `content(target, popup)` is synchronous and returns supported popup slot content. Native delay and target eligibility checks run first; a Promise is not a supported return. The popup keeps ownership of delay, positioning and exit animation.
 
-- `onshow(detail)` runs after content is mounted and native positioning is ready. Start asynchronous subscriptions here.
+- `onshowstart(detail)` runs after content mounts and connects, before positioning and `'showing'` (`onshow`). On initial openings, placement is still pending (`opacity: 0`) until positioning completes; on same-container visible hover retargets, calling `detail.popup.hide(0)` suppresses visibility before the replacement paints and skips `onshow`. The canceled content still receives `oncontentretire` once with `reason: 'hide'` when exit completes, `'replace'` if another target takes over during exit, or `'destroy'` on teardown.
+- `onshow(detail)` runs after content is mounted and native positioning is ready.
 - `onhidestart(detail)` runs when hiding begins. Stop subscriptions and invalidate pending writes, but retain the visual content for the exit animation.
-- `oncontentretire(detail)` releases the logical content exactly once on committed replacement, completed hiding, or destruction. Unsubscribe defensively and dispose owned resources here, even if `onshow` never ran.
+- `oncontentretire(detail)` releases the logical content exactly once on committed replacement, completed hiding, or destruction. Unsubscribe defensively and dispose owned resources here, even if `onshowstart` or `onshow` never ran.
 
-The first two callbacks receive a frozen `{ target, content, container, popup }` snapshot; retirement adds `reason: 'replace' | 'hide' | 'destroy'`. The snapshot identifies that presentation, rather than later mutable popup fields; referenced DOM objects remain live. Callbacks use a null receiver: read `detail`, not `this`.
+The first three callbacks receive a frozen `{ target, content, container, popup }` snapshot; retirement adds `reason: 'replace' | 'hide' | 'destroy'`. The snapshot identifies that presentation, rather than later mutable popup fields; referenced DOM objects remain live. Callbacks use a null receiver: read `detail`, not `this`.
 
-If the factory never runs, there is no created content to retire. If its result is canceled before mounting or showing, it still receives retirement. Merely queueing a replacement does not retire the visible content; canceled exits cannot retire a successor. A temporary sub-tip or `setContent`/`reapplyContent` slot change is not a new logical content lifetime.
+If the factory never runs, there is no created content to retire. If its result is canceled before mounting, during `onshowstart`, or before `onshow`, it still receives retirement. Merely queueing a replacement does not retire the visible content; canceled exits cannot retire a successor. A temporary sub-tip or `setContent`/`reapplyContent` slot change is not a new logical content lifetime.
 
-This JavaScript integration fragment accepts a caller-owned `EventTarget` named `updates`. The caller can publish text with `updates.dispatchEvent(new CustomEvent('change', { detail: 'Updated text' }))`. The returned plugin goes in a containing element’s `plugins` array; `.row` identifies its tooltip targets. DOM nodes and event subscriptions use standard browser APIs.
+This JavaScript integration fragment accepts a caller-owned `EventTarget` named `updates` and an optional synchronous `readCache(target)` function. Starting the subscription in `onshowstart` populates cached state before positioning and entry fade-in (or cancels with `popup.hide(0)` when the target has nothing to preview), while `onhidestart` stops updates and `oncontentretire` disposes resources.
 
 ```javascript
-function liveTip(updates) {
+function liveTip(updates, readCache) {
     const _owners = new WeakMap();
     const _stop = (content) => _owners.get(content)?.abort();
-    return Plugins.popup.tip({
+    return Plugins.popup.floatingTip({
         selector: '.row',
         hoverClosest: true,
         subTip: false,
@@ -151,10 +153,23 @@ function liveTip(updates) {
             _owners.set(_content, new AbortController());
             return _content;
         },
-        onshow({ content }) {
-            updates.addEventListener('change', (event) => {
-                content.textContent = String(event.detail);
-            }, { signal: _owners.get(content).signal });
+        onshowstart({ target, content, popup }) {
+            const _cached = readCache?.(target);
+            if (_cached === null) {
+                _stop(content);
+                popup.hide(0);
+                return;
+            }
+            if (_cached !== undefined) {
+                content.textContent = String(_cached);
+            }
+            updates.addEventListener(
+                'change',
+                (event) => {
+                    content.textContent = String(event.detail);
+                },
+                { signal: _owners.get(content).signal }
+            );
         },
         onhidestart({ content }) {
             _stop(content);
@@ -182,11 +197,11 @@ Reuses one owned popup for delegated hover targets. Default matching tests the e
 
 Install on a containing element and annotate intended targets.
 
-Repeated application does not duplicate listeners. content(target, popup) runs synchronously after native delay; onshow starts subscriptions after mounting/positioning. onhidestart stops async work while preserving exit visuals. oncontentretire disposes each created presentation once with reason replace, hide or destroy, including content canceled before onshow. Slot/sub-tip swaps do not retire it. Unplug removes listeners and destroys the popup through that same retirement path. Retained targets that become hidden, including through a hidden ancestor, cancel pending display or hide the visible tip through the same lifecycle.
+Repeated application does not duplicate listeners. content(target, popup) runs synchronously after native delay; onshowstart runs after content mounts and connects, before positioning and onshow (on initial openings placement is still pending, and calling detail.popup.hide(0) suppresses visibility before the first painted frame even on same-container visible hover retargets and skips onshow; the canceled content retires once with reason hide when exit completes, replace if interrupted by another target, or destroy on teardown); onshow runs after mounting and positioning are ready. onhidestart stops async work while preserving exit visuals. oncontentretire disposes each created presentation once with reason replace, hide or destroy, including content canceled before onshowstart or onshow. Slot/sub-tip swaps do not retire it. Unplug removes listeners and destroys the popup through that same retirement path. Retained targets that become hidden, including through a hidden ancestor, cancel pending display or hide the visible tip through the same lifecycle.
 
 Without hoverClosest, nested descendants do not inherit ancestor hover matching. A factory that never runs has no content to retire. Lifecycle callbacks have a null receiver and frozen detail snapshots; referenced DOM objects remain live. Promise content factories are unsupported. Sub-tips need an already showing main popup. hoverClosest does not add keyboard help or change focus behavior. dismissOn:'click' does not change row activation, generic click-dropdown policy or focus matching.
 
-Positional order: `tipAttr` → `subTip` → `subTipAttr` → `selector` → `content` → `showDelay` → `hideDelay` → `type` → `onshow` → `dynamic` → `position` → `bias` → `snapTo` → `autoFlip` → `focus` → `onhidestart` → `oncontentretire` → `hoverClosest` → `dismissOn`.
+Positional order: `tipAttr` → `subTip` → `subTipAttr` → `selector` → `content` → `showDelay` → `hideDelay` → `type` → `onshow` → `dynamic` → `position` → `bias` → `snapTo` → `autoFlip` → `focus` → `onhidestart` → `oncontentretire` → `hoverClosest` → `dismissOn` → `onshowstart`.
 
 Common arguments: [popup.tip](#entry-popup-tip).
 

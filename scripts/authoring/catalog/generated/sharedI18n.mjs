@@ -541,6 +541,7 @@ const JamEvents = [
     'onrowchildrenchange',
     'onrowdetailchange',
     'onshowing',
+    'onshowstart',
     'onstatechange',
     'onswatchchange',
     'ontagremove',

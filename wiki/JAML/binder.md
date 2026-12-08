@@ -358,7 +358,21 @@ JAML definitions are trusted application code. Authored `vars` initializers, par
 
 Use per-key writes to `model.vars`, `Object.assign(model.vars, record)`, or the existing model data/broker path for runtime data. Binder-looking strings stay data and update existing authored bindings without a second binder compilation. Writing through an existing authored prop alias also reaches that data path; assigning a new unaliased prop is still editing a declaration. Whole `model.vars = {...}` assignment is not a dictionary-replacement API.
 
-To populate external data before first render, construct the model, write through its vars proxy, then render. This imperative example assumes a connected `#app` host and an initialized Jam-UI runtime:
+To populate external data before first render, either initialize placeholder keys (such as `null`) in the authored `vars` object and assign the external record inside `oninit()`, or construct the model, write through its `vars` proxy, then render. Static `vars` object literals compile `{{...}}` strings as binders at definition time, whereas runtime `this.vars` / `model.vars` assignments keep binder-looking strings literal.
+
+```javascript
+// Declarative JAML option: keep static vars empty/null and assign external records in oninit().
+const rowCard = (externalRecord) => ({
+    type: 'container',
+    vars: { record: null },
+    oninit() {
+        this.vars.record = externalRecord;
+    },
+    components: [{ type: 'label', cap: jaml.var('record.title', (text) => document.createTextNode(String(text ?? ''))) }]
+});
+```
+
+This imperative example assumes a connected `#app` host and an initialized Jam-UI runtime:
 
 ```javascript
 const model = new jam.Model({
@@ -371,6 +385,31 @@ const model = new jam.Model({
 model.vars.report = { title: '<b>External {{text}}</b>' };
 model.render(document.querySelector('#app'));
 ```
+
+### Reactive proxy identity and in-place reconciliation
+
+Nested plain objects and arrays managed under `model.vars` reconcile in-place through reactive proxies. When a parent map or object is reassigned with updated fields (for example `model.vars.reports = { [id]: nextReport }`), the reactive proxy at `model.vars.reports[id]` can keep the exact same object reference (`===`) while its nested leaf properties update in place.
+
+Because proxy identity stays stable across in-place reconciliation, avoid memoizing derived results in a `WeakMap` keyed by a reactive proxy object or assuming `prevProxy === nextProxy` means no leaf fields changed. Instead, key or validate caches by extracted scalar values (such as identifiers, versions, or presentation fields) and return a cached plain projection only when those values match:
+
+```javascript
+const rowsById = new Map();
+const sameSummary = (cached, items) => cached.length === items.length && cached.every((row, i) => row.id === items[i].id && row.label === items[i].label);
+
+// Inside a computed binder watching a shared map:
+const projectRows = (reports, id) => {
+    const _items = reports?.[id]?.items ?? [];
+    const _cached = rowsById.get(id);
+    if (_cached && sameSummary(_cached, _items)) {
+        return _cached;
+    }
+    const _next = _items.map((item) => ({ id: item.id, label: item.label }));
+    rowsById.set(id, _next);
+    return _next;
+};
+```
+
+Computed binders (`jaml.var()` with a transform callback, multi-key binders, and expression binders) skip redundant element parameter writes when they return the same primitive or unchanged cached reference, while still re-applying updates when a returned reactive proxy subtree mutates in place.
 
 Data interpretation and display interpretation are separate. An input value is text, while a caption string may be interpreted as HTML. For literal caption content, return a `Text` node or an Element populated through `textContent`; see [slot content and literal text](../JAM-UI/JAM-UI.md#slot-content-and-literal-text) for runtime compatibility. `noBinder` and `jaml.pre()` do not sanitize HTML.
 

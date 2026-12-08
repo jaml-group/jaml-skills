@@ -66,11 +66,11 @@ Popup plugins attach tooltip, help, floating-tip, or more-action popups. Each va
 
 安装在容纳目标的元素上，并标注预期目标。
 
-重复应用不会重复添加监听器。content(target, popup) 在原生延迟后同步执行；onshow 在挂载和定位就绪后启动订阅。onhidestart 停止异步任务并保留退场视觉。oncontentretire 以 replace、hide 或 destroy 为原因，对每份已创建内容执行一次最终释放，包括 onshow 前被取消的内容。插槽或子提示切换不触发最终释放。卸载移除监听器并销毁弹出层，沿用同一释放路径。 保留在 DOM 中的目标自身或其祖先变为隐藏时，取消待显示提示或沿同一生命周期隐藏已显示提示。
+重复应用不会重复添加监听器。content(target, popup) 在原生延迟后同步执行；onshowstart 在内容挂载连接完成且定位与 onshow 之前触发（首次打开时处于待定位隐藏状态，调用 detail.popup.hide(0) 即使在同容器可见悬浮切换时也会在替代内容绘制前抑制显示并跳过 onshow；取消后的内容会在退场完成时以 hide、被新目标接管时以 replace 或销毁时以 destroy 原因释放一次）；onshow 在挂载和定位就绪后触发。onhidestart 停止异步任务并保留退场视觉。oncontentretire 以 replace、hide 或 destroy 为原因，对每份已创建内容执行一次最终释放，包括 onshowstart 或 onshow 前被取消的内容。插槽或子提示切换不触发最终释放。卸载移除监听器并销毁弹出层，沿用同一释放路径。保留在 DOM 中的目标自身或其祖先变为隐藏时，取消待显示提示或沿同一生命周期隐藏已显示提示。
 
 未启用 hoverClosest 时，嵌套后代不会继承祖先的悬停匹配。工厂未执行就没有需要释放的内容。生命周期回调接收者为 null，detail 是冻结快照，但其引用的 DOM 对象仍可变化。不支持返回 Promise 的内容工厂。子提示需要主弹出层已经显示。hoverClosest 不新增键盘帮助，也不改变焦点行为。 dismissOn:'click' 不改变行激活行为、普通点击下拉弹窗策略或焦点匹配。
 
-位置参数顺序: `tipAttr` → `subTip` → `subTipAttr` → `selector` → `content` → `showDelay` → `hideDelay` → `type` → `onshow` → `dynamic` → `position` → `bias` → `snapTo` → `autoFlip` → `focus` → `onhidestart` → `oncontentretire` → `hoverClosest` → `dismissOn`.
+位置参数顺序: `tipAttr` → `subTip` → `subTipAttr` → `selector` → `content` → `showDelay` → `hideDelay` → `type` → `onshow` → `dynamic` → `position` → `bias` → `snapTo` → `autoFlip` → `focus` → `onhidestart` → `oncontentretire` → `hoverClosest` → `dismissOn` → `onshowstart`.
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
@@ -82,7 +82,7 @@ Popup plugins attach tooltip, help, floating-tip, or more-action popups. Each va
 | `showDelay` | `number` | 未提供 | 显示前的延迟（毫秒）。 |
 | `hideDelay` | `number` | 未提供 | 隐藏前的延迟（毫秒）。 |
 | `type` | `string` | 未提供 | 弹出层配置类型。 |
-| `onshow` | `function` | 未提供 | 内容挂载且原生定位就绪后，接收冻结的 { target, content, container, popup } 快照。可在此开始异步订阅；使用 detail，不依赖 this（接收者为 null）。 |
+| `onshow` | `function` | 未提供 | 内容挂载且原生定位就绪后，接收冻结的 { target, content, container, popup } 快照。可在此启动绘制后逻辑；使用 detail，不依赖 this（接收者为 null）。 |
 | `dynamic` | `boolean` | 未提供 | 保持内容和位置动态更新。 |
 | `position` | `string` | 未提供 | 弹出层位置。 |
 | `bias` | `numberOrString` | 未提供 | 弹出层位置偏移。 |
@@ -93,6 +93,7 @@ Popup plugins attach tooltip, help, floating-tip, or more-action popups. Each va
 | `oncontentretire` | `function` | 未提供 | 接收展示快照及 reason（replace、hide 或 destroy），每份已创建内容恰好回调一次。在此释放内容资源，包括 onshow 前被取消的结果。接收者为 null。 |
 | `hoverClosest` | `boolean` | `false` | 默认 false。true 时使用插件宿主内最近的选择器匹配元素；在其后代间移动保留显示延迟，嵌套匹配目标仍各自独立。不改变焦点行为。 |
 | `dismissOn` | `string` | 未提供 | 可选的点击关闭方式。'click' 在捕获阶段处理宿主内最近匹配行的激活，仅通过原生退场路径关闭该行待显示、已显示或由焦点触发的提示。省略时保留原有行为；点击仍会执行行操作。<br>选项: `click` |
+| `onshowstart` | `function` | 未提供 | 内容挂载连接完成且在定位和 onshow 之前接收冻结的 { target, content, container, popup } 快照。首次打开时仍处于待定位隐藏状态（opacity: 0）；可在此启动异步订阅、同步写入缓存状态，或调用 detail.popup.hide(0)（在同容器可见悬浮切换时同样会立即抑制显示）以在替代内容绘制前取消。使用 detail，不依赖 this（接收者为 null）。 |
 
 Shows a tooltip on hover over `jam-tip` targets (configurable via `tipAttr` or `selector`). By default, pointer matching tests the event target directly. Set `hoverClosest:true` to use the nearest selector match inside the plugin host: moving among one row’s labels and icons preserves the pending delay and visible presentation, while nested matching rows remain distinct targets. This option does not change focus matching or keyboard behavior.
 
@@ -127,21 +128,22 @@ Retained targets that become hidden, including through a hidden ancestor, cancel
 
 `content(target, popup)` is synchronous and returns supported popup slot content. Native delay and target eligibility checks run first; a Promise is not a supported return. The popup keeps ownership of delay, positioning and exit animation.
 
-- `onshow(detail)` runs after content is mounted and native positioning is ready. Start asynchronous subscriptions here.
+- `onshowstart(detail)` runs after content mounts and connects, before positioning and `'showing'` (`onshow`). On initial openings, placement is still pending (`opacity: 0`) until positioning completes; on same-container visible hover retargets, calling `detail.popup.hide(0)` suppresses visibility before the replacement paints and skips `onshow`. The canceled content still receives `oncontentretire` once with `reason: 'hide'` when exit completes, `'replace'` if another target takes over during exit, or `'destroy'` on teardown.
+- `onshow(detail)` runs after content is mounted and native positioning is ready.
 - `onhidestart(detail)` runs when hiding begins. Stop subscriptions and invalidate pending writes, but retain the visual content for the exit animation.
-- `oncontentretire(detail)` releases the logical content exactly once on committed replacement, completed hiding, or destruction. Unsubscribe defensively and dispose owned resources here, even if `onshow` never ran.
+- `oncontentretire(detail)` releases the logical content exactly once on committed replacement, completed hiding, or destruction. Unsubscribe defensively and dispose owned resources here, even if `onshowstart` or `onshow` never ran.
 
-The first two callbacks receive a frozen `{ target, content, container, popup }` snapshot; retirement adds `reason: 'replace' | 'hide' | 'destroy'`. The snapshot identifies that presentation, rather than later mutable popup fields; referenced DOM objects remain live. Callbacks use a null receiver: read `detail`, not `this`.
+The first three callbacks receive a frozen `{ target, content, container, popup }` snapshot; retirement adds `reason: 'replace' | 'hide' | 'destroy'`. The snapshot identifies that presentation, rather than later mutable popup fields; referenced DOM objects remain live. Callbacks use a null receiver: read `detail`, not `this`.
 
-If the factory never runs, there is no created content to retire. If its result is canceled before mounting or showing, it still receives retirement. Merely queueing a replacement does not retire the visible content; canceled exits cannot retire a successor. A temporary sub-tip or `setContent`/`reapplyContent` slot change is not a new logical content lifetime.
+If the factory never runs, there is no created content to retire. If its result is canceled before mounting, during `onshowstart`, or before `onshow`, it still receives retirement. Merely queueing a replacement does not retire the visible content; canceled exits cannot retire a successor. A temporary sub-tip or `setContent`/`reapplyContent` slot change is not a new logical content lifetime.
 
-This JavaScript integration fragment accepts a caller-owned `EventTarget` named `updates`. The caller can publish text with `updates.dispatchEvent(new CustomEvent('change', { detail: 'Updated text' }))`. The returned plugin goes in a containing element’s `plugins` array; `.row` identifies its tooltip targets. DOM nodes and event subscriptions use standard browser APIs.
+This JavaScript integration fragment accepts a caller-owned `EventTarget` named `updates` and an optional synchronous `readCache(target)` function. Starting the subscription in `onshowstart` populates cached state before positioning and entry fade-in (or cancels with `popup.hide(0)` when the target has nothing to preview), while `onhidestart` stops updates and `oncontentretire` disposes resources.
 
 ```javascript
-function liveTip(updates) {
+function liveTip(updates, readCache) {
     const _owners = new WeakMap();
     const _stop = (content) => _owners.get(content)?.abort();
-    return Plugins.popup.tip({
+    return Plugins.popup.floatingTip({
         selector: '.row',
         hoverClosest: true,
         subTip: false,
@@ -151,10 +153,23 @@ function liveTip(updates) {
             _owners.set(_content, new AbortController());
             return _content;
         },
-        onshow({ content }) {
-            updates.addEventListener('change', (event) => {
-                content.textContent = String(event.detail);
-            }, { signal: _owners.get(content).signal });
+        onshowstart({ target, content, popup }) {
+            const _cached = readCache?.(target);
+            if (_cached === null) {
+                _stop(content);
+                popup.hide(0);
+                return;
+            }
+            if (_cached !== undefined) {
+                content.textContent = String(_cached);
+            }
+            updates.addEventListener(
+                'change',
+                (event) => {
+                    content.textContent = String(event.detail);
+                },
+                { signal: _owners.get(content).signal }
+            );
         },
         onhidestart({ content }) {
             _stop(content);
@@ -182,11 +197,11 @@ function liveTip(updates) {
 
 安装在容纳目标的元素上，并标注预期目标。
 
-重复应用不会重复添加监听器。content(target, popup) 在原生延迟后同步执行；onshow 在挂载和定位就绪后启动订阅。onhidestart 停止异步任务并保留退场视觉。oncontentretire 以 replace、hide 或 destroy 为原因，对每份已创建内容执行一次最终释放，包括 onshow 前被取消的内容。插槽或子提示切换不触发最终释放。卸载移除监听器并销毁弹出层，沿用同一释放路径。 保留在 DOM 中的目标自身或其祖先变为隐藏时，取消待显示提示或沿同一生命周期隐藏已显示提示。
+重复应用不会重复添加监听器。content(target, popup) 在原生延迟后同步执行；onshowstart 在内容挂载连接完成且定位与 onshow 之前触发（首次打开时处于待定位隐藏状态，调用 detail.popup.hide(0) 即使在同容器可见悬浮切换时也会在替代内容绘制前抑制显示并跳过 onshow；取消后的内容会在退场完成时以 hide、被新目标接管时以 replace 或销毁时以 destroy 原因释放一次）；onshow 在挂载和定位就绪后触发。onhidestart 停止异步任务并保留退场视觉。oncontentretire 以 replace、hide 或 destroy 为原因，对每份已创建内容执行一次最终释放，包括 onshowstart 或 onshow 前被取消的内容。插槽或子提示切换不触发最终释放。卸载移除监听器并销毁弹出层，沿用同一释放路径。保留在 DOM 中的目标自身或其祖先变为隐藏时，取消待显示提示或沿同一生命周期隐藏已显示提示。
 
 未启用 hoverClosest 时，嵌套后代不会继承祖先的悬停匹配。工厂未执行就没有需要释放的内容。生命周期回调接收者为 null，detail 是冻结快照，但其引用的 DOM 对象仍可变化。不支持返回 Promise 的内容工厂。子提示需要主弹出层已经显示。hoverClosest 不新增键盘帮助，也不改变焦点行为。 dismissOn:'click' 不改变行激活行为、普通点击下拉弹窗策略或焦点匹配。
 
-位置参数顺序: `tipAttr` → `subTip` → `subTipAttr` → `selector` → `content` → `showDelay` → `hideDelay` → `type` → `onshow` → `dynamic` → `position` → `bias` → `snapTo` → `autoFlip` → `focus` → `onhidestart` → `oncontentretire` → `hoverClosest` → `dismissOn`.
+位置参数顺序: `tipAttr` → `subTip` → `subTipAttr` → `selector` → `content` → `showDelay` → `hideDelay` → `type` → `onshow` → `dynamic` → `position` → `bias` → `snapTo` → `autoFlip` → `focus` → `onhidestart` → `oncontentretire` → `hoverClosest` → `dismissOn` → `onshowstart`.
 
 公共参数: [popup.tip](#entry-popup-tip).
 

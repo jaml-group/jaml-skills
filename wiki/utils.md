@@ -794,6 +794,21 @@ String case conversion utilities.
 
 `jam.Theme.assetsPath` controls the directory used by initial theme discovery and defaults to `assets/themes`. Set it before automatic initialization begins; for classic scripts, use the [pre-load theme asset attribute](#theme-assets-for-classic-script-embedding). `jam.Theme.reload()` reloads the current page by default and may be overridden by hosts such as an IDE webview that owns its reload lifecycle.
 
+### `jam.setTheme(name | theme | option)` vs `jam.applyTheme(el, target)`
+
+Use `jam.setTheme(name)` when selecting a registered theme by name (such as `'Studio'`); it looks up `jam.Theme.registry` and delegates to `applyTheme(document.body, theme)`. Calling `jam.applyTheme(document.body, 'Studio')` with a non-URL string fails because `applyTheme` treats string arguments as module URLs (`addResource(url)`), not registry names—reserve `applyTheme(el, target)` for explicit module URLs, `Theme` instances, or raw `ThemeOption` objects. In standalone hosts without `stylize: 'app'`, root page surfaces also depend on `themes.json` being reachable (or explicit root surface styling).
+
+### Standalone i18n and theme asset serving
+
+Outside the Playground, Jam-UI initializes themes automatically (`jam.themeReady`) when `themes.json` is served under `jam.Theme.assetsPath` (default `assets/themes`), whereas i18n does not auto-load file catalogs on startup (`jam.i18nReady` starts resolved with built-in English defaults only). To load file-backed translations such as `assets/i18n/<lang>/common.json`, serve those catalogs and explicitly start and await `jam.initI18n(...)` before rendering:
+
+```javascript
+jam.initI18n({ rootPath: 'assets/i18n', catalogs: ['common'] });
+await Promise.all([jam.themeReady, jam.i18nReady]);
+```
+
+Omit `catalogs` to default to `['common']`, or include custom catalog names (for example `catalogs: ['common', 'app']`). Pass `catalogs: []` only when supplying inline translations via `messages` (or later `registerTranslations`) with no file catalog fetches; calling `jam.initI18n({ rootPath, catalogs: [] })` without inline messages updates `locale` without loading `common.json`, leaving built-in framework strings in English. When file catalogs are enabled, each configured catalog requests all tags on the active locale's fallback chain concurrently together with `fallbackLocale` (for example `zh-CN`, `zh`, and `en`, or `en-US` and `en`), and succeeds as long as at least one path resolves. Because shipped framework assets include base `en` and `zh` catalogs rather than regional directories, regional browser locales emit expected fallback requests for missing regional files unless regional catalogs are served or `catalogs: []` is used with inline `messages`.
+
 ---
 
 ## Logging (`lime.*`)
@@ -855,6 +870,7 @@ lime.green('Success in green');
 | `jam.holdSpace(el, option?)` / `jam.unholdSpace(el, option?)` | Hold/release element dimensions to prevent layout shift.                                                              |
 | `jam.keepSize(el, type?)` / `jam.releaseSize(el, type?)`      | Keep/release element size by setting CSS custom properties.                                                           |
 | `jam.syncSize(el, option?)`                                   | Sync element size to CSS custom properties for later use.                                                             |
+| `jam.observeIntersection(root, callbacks, option?)`           | Observe element visibility via `IntersectionObserver`; pass `root: null` to clip against the document viewport.       |
 
 ### Layout invalidation
 
@@ -880,7 +896,7 @@ This notification schedules the owner's existing geometry work; it is not a sync
 | `jam.applyTransform(el, transform, method?, varName?, prepend?)` | Apply CSS transform, compositing with existing transforms.                                                                                                     |
 | `jam.compositeTransform(oldValue, newValue, method?, prepend?)`  | Merge two transform strings (add/replace/accumulate).                                                                                                          |
 | `jam.convert2Px(value, el?)`                                     | Convert any CSS unit to pixels.                                                                                                                                |
-| `jam.convert2Rem(value)`                                         | Convert px value to rem number.                                                                                                                                |
+| `jam.convert2Rem(value, rootFontSize?)`                          | Convert a CSS length or px value to a rem number. Pass optional `rootFontSize` (px) to reuse a measured root font size.                                        |
 | `jam.rem(n)`                                                     | Convert `n` rem to pixel value.                                                                                                                                |
 | `jam.convert2Pct(value, denominator?)`                           | Convert value to a percentage number.                                                                                                                          |
 | `jam.getRootFontSize()`                                          | Get computed root font-size in pixels.                                                                                                                         |
@@ -935,38 +951,38 @@ This notification schedules the owner's existing geometry work; it is not a sync
 
 ### Object & array utilities
 
-| Method                                              | Description                                                                                                          |
-| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `jam.cloneDeep(value)`                              | Clone through built-in handling or a registered constructor handler; see the registration and import boundary below. |
-| `jam.registerCloner(Constructor, handler)`          | Register or replace an exact-constructor clone handler.                                                              |
-| `jam.clone(source, deep?)`                          | Shallow or deep clone.                                                                                               |
-| `jam.nullOrUndefined(value)`                        | Check if value is null or undefined.                                                                                 |
-| `jam.notNullOrUndefined(value)`                     | Inverse check.                                                                                                       |
-| `jam.isEmpty(value)`                                | Check if value is null, undefined, empty array, empty object, or empty string.                                       |
-| `jam.isValid(value)`                                | Not null, not undefined, and not NaN.                                                                                |
-| `jam.isSame(a, b)`                                  | Deep equality comparison (recursive, handles Date, RegExp, arrays).                                                  |
-| `jam.isDictionary(o)`                               | Check if value is a plain object (not array, not wrapper).                                                           |
-| `jam.isArrayLike(o)`                                | Check if object is array-like (numeric keys).                                                                        |
-| `jam.isPrimitive(value)`                            | Check for primitive type.                                                                                            |
-| `jam.findIndex(array, item, compare?)`              | Find index of an item with deep equality.                                                                            |
-| `jam.indexOf(array, item)`                          | Alias for `jam.findIndex` with default deep comparison.                                                              |
-| `jam.removeFirstFromArray(array, target, inplace?)` | Remove first matching element from array.                                                                            |
-| `jam.removeAllFromArray(array, target, inplace?)`   | Remove all matching elements from array.                                                                             |
-| `jam.dedupArray(array, compare?, inplace?)`         | Remove duplicate values from array.                                                                                  |
-| `jam.mergeArrays(target, source, compare?)`         | Merge two arrays without duplicates.                                                                                 |
-| `jam.diffArray(target, source)`                     | Get added and removed elements between two arrays.                                                                   |
-| `jam.flattenArray(arr)`                             | Flatten nested arrays to any depth.                                                                                  |
-| `jam.groupBy(array, keyFn)`                         | Group array elements by a key function.                                                                              |
-| `jam.merge(target, source, option?)`                | Deep merge objects with join mode control.                                                                           |
-| `jam.assign(target, source, option?)`               | Assign properties from source to target (with join control).                                                         |
-| `jam.omit(o, ...keys)` / `jam.pick(o, ...keys)`     | Return a new object excluding/including specific keys.                                                               |
-| `jam.getByPath(obj, path, fallback?)`               | Access nested property by dot-separated path string.                                                                 |
-| `jam.setByPath(obj, path, value)`                   | Set nested property, creating intermediate objects/arrays as needed.                                                 |
-| `jam.findDescriptor(target, property)`              | Find an own or inherited property descriptor.                                                                        |
-| `jam.flattenObject(o, flattenArray?, parent?)`      | Flatten nested object to dot-separated keys.                                                                         |
-| `jam.unFlattenObject(o)`                            | Revert a flattened object back to nested form.                                                                       |
-| `jam.prune(o)`                                      | Remove keys with `undefined` values from an object.                                                                  |
-| `jam.proxy(target, overrides)`                      | Create a Proxy with property overrides.                                                                              |
+| Method                                              | Description                                                                                                                              |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `jam.cloneDeep(value)`                              | Clone through built-in handling or a registered constructor handler; see the registration and import boundary below.                     |
+| `jam.registerCloner(Constructor, handler)`          | Register or replace an exact-constructor clone handler.                                                                                  |
+| `jam.clone(source, deep?)`                          | Shallow or deep clone.                                                                                                                   |
+| `jam.nullOrUndefined(value)`                        | Check if value is null or undefined.                                                                                                     |
+| `jam.notNullOrUndefined(value)`                     | Inverse check.                                                                                                                           |
+| `jam.isEmpty(value)`                                | Check if value is null, undefined, empty array, empty object, or empty string.                                                           |
+| `jam.isValid(value)`                                | Not null, not undefined, and not NaN.                                                                                                    |
+| `jam.isSame(a, b)`                                  | Deep equality comparison (recursive, handles Date, RegExp, arrays).                                                                      |
+| `jam.isDictionary(o)`                               | Check if value is a plain object (not array, not wrapper).                                                                               |
+| `jam.isArrayLike(o)`                                | Check if object is array-like (numeric keys).                                                                                            |
+| `jam.isPrimitive(value)`                            | Check for primitive type.                                                                                                                |
+| `jam.findIndex(array, item, compare?)`              | Find index of an item with deep equality.                                                                                                |
+| `jam.indexOf(array, item)`                          | Alias for `jam.findIndex` with default deep comparison.                                                                                  |
+| `jam.removeFirstFromArray(array, target, inplace?)` | Remove first matching element from array.                                                                                                |
+| `jam.removeAllFromArray(array, target, inplace?)`   | Remove all matching elements from array.                                                                                                 |
+| `jam.dedupArray(array, compare?, inplace?)`         | Remove duplicate values from array.                                                                                                      |
+| `jam.mergeArrays(target, source, compare?)`         | Merge two arrays without duplicates.                                                                                                     |
+| `jam.diffArray(target, source)`                     | Get added and removed elements between two arrays.                                                                                       |
+| `jam.flattenArray(arr)`                             | Flatten nested arrays to any depth.                                                                                                      |
+| `jam.groupBy(array, keyFn)`                         | Group array elements by a key function.                                                                                                  |
+| `jam.merge(target, source, option?)`                | Deep merge objects with join mode control.                                                                                               |
+| `jam.assign(target, source, option?)`               | Assign properties from source to target (with join control).                                                                             |
+| `jam.omit(o, ...keys)` / `jam.pick(o, ...keys)`     | Return a new object excluding/including specific keys.                                                                                   |
+| `jam.getByPath(obj, path, fallback?)`               | Access nested property by dot-separated path string.                                                                                     |
+| `jam.setByPath(obj, path, value)`                   | Set nested property, creating intermediate objects/arrays as needed.                                                                     |
+| `jam.findDescriptor(target, property)`              | Find an own or inherited property descriptor.                                                                                            |
+| `jam.flattenObject(o, flattenArray?, parent?)`      | Flatten nested object to dot-separated keys.                                                                                             |
+| `jam.unFlattenObject(o)`                            | Revert a flattened object back to nested plain-object containers; ignores unsafe segment keys (`__proto__`, `constructor`, `prototype`). |
+| `jam.prune(o)`                                      | Remove keys with `undefined` values from an object.                                                                                      |
+| `jam.proxy(target, overrides)`                      | Create a Proxy with property overrides.                                                                                                  |
 
 #### Clone registration and imports
 
@@ -991,24 +1007,26 @@ The registration API is part of the development runtime; verify availability in 
 
 ### Runtime & async
 
-| Method                                                                                                        | Description                                                                                               |
-| ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `jam.Runtime.env`                                                                                             | Runtime environment info: `os`, `browser`, `build`, `mode`, `laterThan()`, `earlierThan()`.               |
-| `jam.Constants`                                                                                               | Internal constants: `a2Z0`, `jamlogo`, `jamuilogo`, `State` enum, and more.                               |
-| `jam.asyncCall(fn, context?, ...args)`                                                                        | Invoke immediately in Runtime.syncMode; otherwise schedule a microtask. Does not await returned promises. |
-| `jam.riskCall(fn, context?, ...args)`                                                                         | Catch and log synchronous invocation errors; returned promise rejections are not caught.                  |
-| `jam.safeCall(fn, context?, ...args)`                                                                         | Call function if it's a function (does not catch errors).                                                 |
-| `jam.beforeNextRepaint(callback?)`                                                                            | Schedule callback before next repaint (rAF).                                                              |
-| `jam.afterNextRepaint(callback?)`                                                                             | Schedule callback after next repaint (double rAF).                                                        |
-| `jam.sleep(ms)`                                                                                               | Async sleep (Promise-based timeout).                                                                      |
-| `jam.until(fn, interval?, retryCount?, check?)`                                                               | Poll a function until it returns a truthy value.                                                          |
-| `jam.windowLoaded`                                                                                            | Promise that resolves when `window.load` fires.                                                           |
-| `jam.getSessionId()`                                                                                          | Get or generate a unique session ID.                                                                      |
-| `jam.isBrowser()` / `jam.isNode()` / `jam.isElectron()` / `jam.isMac()` / `jam.isSafari()` / `jam.isChrome()` | Environment detection helpers.                                                                            |
-| `jam.makeThrottle(fn, delay, finish?, context?)`                                                              | Create a throttled function wrapper.                                                                      |
-| `jam.rafThrottle(fn, context?, withLock?)`                                                                    | Create a rAF-throttled function wrapper.                                                                  |
-| `jam.makeDebounce(fn, delay, context?)`                                                                       | Create a debounced function wrapper.                                                                      |
-| `jam.bindInterval(el, callback, interval, fixedRate?, alignToInterval?)`                                      | Start an interval tied to element lifecycle (auto-cleared on unmount).                                    |
+| Method                                                                                                        | Description                                                                                                                                                                                                                              |
+| ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `jam.Runtime.env`                                                                                             | Runtime environment info: `os`, `browser`, `build`, `mode`, `laterThan()`, `earlierThan()`.                                                                                                                                              |
+| `jam.Constants`                                                                                               | Internal constants: `a2Z0`, `jamlogo`, `jamuilogo`, `State` enum, and more.                                                                                                                                                              |
+| `jam.asyncCall(fn, context?, ...args)`                                                                        | Invoke immediately in Runtime.syncMode; otherwise schedule a microtask. Does not await returned promises.                                                                                                                                |
+| `jam.riskCall(fn, context?, ...args)`                                                                         | Catch and log synchronous invocation errors; returned promise rejections are not caught.                                                                                                                                                 |
+| `jam.safeCall(fn, context?, ...args)`                                                                         | Call function if it's a function (does not catch errors).                                                                                                                                                                                |
+| `jam.beforeNextRepaint(callback?)`                                                                            | Schedule callback before next repaint (rAF).                                                                                                                                                                                             |
+| `jam.batchBeforeNextRepaint(task)`                                                                            | Coalesce concurrent `{ key?, prepare?, read, cleanup?, apply? }` tasks into one `beforeNextRepaint` read/write frame with shared per-frame `context.getRootFontSize()`, optional object-key deduplication, and per-task error isolation. |
+| `jam.createBeforeNextRepaintBatcher(schedule?, readRootFontSize?)`                                            | Create an isolated frame measurement batcher using a custom scheduler or root-font-size reader.                                                                                                                                          |
+| `jam.afterNextRepaint(callback?)`                                                                             | Schedule callback after next repaint (double rAF).                                                                                                                                                                                       |
+| `jam.sleep(ms)`                                                                                               | Async sleep (Promise-based timeout).                                                                                                                                                                                                     |
+| `jam.until(fn, interval?, retryCount?, check?)`                                                               | Poll a function until it returns a truthy value.                                                                                                                                                                                         |
+| `jam.windowLoaded`                                                                                            | Promise that resolves when `window.load` fires.                                                                                                                                                                                          |
+| `jam.getSessionId()`                                                                                          | Get or generate a unique session ID.                                                                                                                                                                                                     |
+| `jam.isBrowser()` / `jam.isNode()` / `jam.isElectron()` / `jam.isMac()` / `jam.isSafari()` / `jam.isChrome()` | Environment detection helpers.                                                                                                                                                                                                           |
+| `jam.makeThrottle(fn, delay, finish?, context?)`                                                              | Create a throttled function wrapper.                                                                                                                                                                                                     |
+| `jam.rafThrottle(fn, context?, withLock?)`                                                                    | Create a rAF-throttled function wrapper.                                                                                                                                                                                                 |
+| `jam.makeDebounce(fn, delay, context?)`                                                                       | Create a debounced function wrapper.                                                                                                                                                                                                     |
+| `jam.bindInterval(el, callback, interval, fixedRate?, alignToInterval?)`                                      | Start an interval tied to element lifecycle (auto-cleared on unmount).                                                                                                                                                                   |
 
 ### Easing
 
@@ -1042,13 +1060,17 @@ The registration API is part of the development runtime; verify availability in 
 
 ### Web utilities
 
-| Method                             | Description                                                                |
-| ---------------------------------- | -------------------------------------------------------------------------- |
-| `jam.parseParams(url)`             | Parse URL query or hash parameters into a dictionary.                      |
-| `jam.getUrlParams()`               | Get current URL parameters as an `EasyGet` object (hash params preferred). |
-| `jam.mergeParam2Url(url, params)`  | Merge parameters into a URL, preserving existing params.                   |
-| `jam.removeParamFromUrl(url, key)` | Remove a parameter from a URL.                                             |
-| `jam.popNewWindow(url, option?)`   | Open a new browser window with specified features.                         |
+| Method                             | Description                                                                                                                                                                                           |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `jam.parseParams(url)`             | Parse URL query or hash parameters (`#/route?a=1`) into a dictionary via `URLSearchParams` semantics, then unflatten dot keys through own plain-object containers while ignoring unsafe segment keys. |
+| `jam.paramsToString(params)`       | Serialize a parameter dictionary into a `?key=value` query string with `encodeURIComponent` on keys and stringified values.                                                                           |
+| `jam.removeUrlParams(url)`         | Strip the query portion from a URL (stopping at `#` only when `#` follows `?`, so hash-router queries are stripped while hashes stay).                                                                |
+| `jam.getUrlParams()`               | Get current URL parameters as an `EasyGet` object (hash params preferred).                                                                                                                            |
+| `jam.mergeParam2Url(url, params)`  | Merge parameters into a URL, preserving existing params.                                                                                                                                              |
+| `jam.removeParamFromUrl(url, key)` | Remove a parameter from a URL.                                                                                                                                                                        |
+| `jam.popNewWindow(url, option?)`   | Open a new browser window with specified features.                                                                                                                                                    |
+
+`parseParams` extracts the query after `?` (stopping at `#` only when `#` appears after `?`) and decodes pairs with `URLSearchParams`: both `+` and `%20` decode to spaces, component-reserved escapes (`%23`, `%26`, `%3D`, `%2B`, `%2F`, etc.) decode cleanly, `=` inside values is preserved, valueless flags (`?flag`) resolve to `''`, malformed `%` sequences do not throw, and duplicate keys promote to arrays. `jam.unFlattenObject` (and therefore `parseParams`) expands dot-separated paths through own plain-object containers (converting zero-indexed object branches into arrays), and any path containing `__proto__`, `constructor`, or `prototype` as a segment is ignored at any depth. `paramsToString` pairs with it using `encodeURIComponent`, so router navigation, `mergeParam2Url`, `removeParamFromUrl`, and network requests round-trip special characters safely.
 
 ### Miscellaneous utilities
 

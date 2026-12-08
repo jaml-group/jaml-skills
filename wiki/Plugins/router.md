@@ -86,6 +86,8 @@ rambutan.addRoute({
 // params.id will be '42'
 ```
 
+Query parameters passed to `switchTo` or `setParams` are serialized with `encodeURIComponent` (path slash-squeezing applies only to the route path, not the query string) and decoded using `URLSearchParams` semantics matching [`jam.parseParams`](../utils.md#web-utilities). Reserved characters (`+`, `#`, `&`, `=`, `/`, spaces) and valueless flags round-trip consistently in both `'hash'` and `'history'` modes.
+
 ## Route Lifecycle Hooks
 
 The navigation lifecycle follows this order:

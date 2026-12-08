@@ -98,7 +98,7 @@ When a theme paints a region with an accent fill itself, rather than through `wi
 
 ### Button group — `jam-buttongroup`
 
--   Each option is a light-DOM `jam-button.jam-button-style`; style options as buttons.
+-   Each option is a light-DOM `jam-button.jam-button-style.jam-option`; style options as buttons (built-in option rules scope to `.jam-option` so non-option buttons inside a button group are not styled as options).
 -   Group subtypes: `radio`, `checkbox`, `none`, `ghost`, `outline`, `ghostradio`, `ghostcheckbox`, `outlineradio`, `outlinecheckbox`.
 -   Selected options carry `.jam-checked` and consume `--jam-checked-*`.
 -   Ghost groups (`[type='ghost' | 'ghostradio' | 'ghostcheckbox']`) set their own tinted `--jam-checked-*` values on `jam-buttongroup[type^='ghost'] .jam-button-style`. Override them at that selector or a more specific one, such as `.jam-sidebar-style jam-buttongroup[type^='ghost'] .jam-button-style.jam-checked` for selected sidebar navigation.
@@ -117,7 +117,7 @@ When a theme paints a region with an accent fill itself, rather than through `wi
 -   The slider renders a light-DOM `input[type='range'][slot='slider']`.
 -   States: `.jam-checked`, `.jam-indeterminate`, `[disabled]`.
 -   Button-like subtypes read `--jam-checked-*`.
--   The checkbox and radio `.box` draws a `--jam-input-border-width` border in `--jam-color-fg-faint` over `--jam-input-background-color`. Set its border color, radii and mark color through the `checkbox` and `radio` tokens (`cmpt.radio.borderRadius: '50%'` gives round radio boxes; the dot follows). For other treatments, restyle `jam-switch[type='checkbox'] > .box` through its local properties `--border-width`, `--transform`, `--opacity`, `--transition`, and on checkboxes `--mask-image` (the check mark shape). The checkbox mark is drawn by `.box .check::before`; the radio dot is `.box .check`.
+-   The checkbox and radio `.box` draws a `--jam-input-border-width` border in `--jam-color-fg-faint` over `--jam-input-background-color`. Set its border color, radii, mark color, mark/indeterminate SVG masks, mark `filter` shadow, and checked mark transform through the `checkbox` and `radio` tokens (`cmpt.checkbox.markImage`, `indeterminateImage`, `markShadow`, `markTransform`; `cmpt.radio.borderRadius: '50%'` gives round radio boxes and the dot follows). For local overrides on an individual control, restyle `jam-switch[type='checkbox'] > .box` through `--jam-checkbox-*` or its local properties `--border-width`, `--transform`, `--opacity`, `--transition`, and `--mask-image`. The checkbox mark is drawn by `.box .check::before`; the radio dot is `.box .check`.
 
 `checkbox` and `radio` are not separate elements: an options group renders each choice as `jam-switch[type='checkbox' | 'radio']`.
 

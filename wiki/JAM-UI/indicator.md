@@ -26,14 +26,14 @@ A read-only value display with icon, cap, value, and unit slots. Used for KPI da
 
 Inherits all params from [AbstractInputElement](./JAM-UI.md#section-2--abstractinputelement).
 
-| Param         | Type             | Default | Description                                 |
-| ------------- | ---------------- | ------- | ------------------------------------------- |
-| `value`       | `any`            | —       | The value to display.                       |
-| `cap`         | `string`         | —       | Caption / label text.                       |
-| `icon`        | `string`         | —       | Icon (emoji, text, or icon name).           |
-| `unit`        | `string`         | —       | Unit label shown to the right of the value. |
-| `formatter`   | `(value) => any` | —       | Transform value for display.                |
-| `placeholder` | `string \| null` | `null`  | Shown when value is `null` or `undefined`.  |
+| Param         | Type             | Default | Description                                                                                                                                                                                                                            |
+| ------------- | ---------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `value`       | `any`            | —       | The value to display.                                                                                                                                                                                                                  |
+| `cap`         | `string`         | —       | Caption / label text.                                                                                                                                                                                                                  |
+| `icon`        | `string`         | —       | Icon content. Emoji or single symbols work directly; font-icon names (such as `'rotate-right'`) require a matching `icon.*` style such as `'icon.solid'` in `styles`—without `icon.*`, multi-character strings render as literal text. |
+| `unit`        | `string`         | —       | Unit label shown to the right of the value.                                                                                                                                                                                            |
+| `formatter`   | `(value) => any` | —       | Transform value for display.                                                                                                                                                                                                           |
+| `placeholder` | `string \| null` | `null`  | Shown when value is `null` or `undefined`.                                                                                                                                                                                             |
 
 The value display format is controlled by the element subtype (e.g. `"indicator-number"`, `"indicator-percent"`, `"indicator-date"`). See the Value types table below.
 

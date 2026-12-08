@@ -44,24 +44,25 @@ See [Theme Style Variants](../Theme/theme.md#theme-style-variants).
 
 Inherits all params from [AbstractOptionElement](./JAM-UI.md#section-3--abstractoptionelement).
 
-| Param                            | Type                                           | Default                        | Description                                                                                       |
-| -------------------------------- | ---------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------- |
-| `theads` / `dataDef` / `columns` | `ThOption[]`                                   | auto-detected                  | Column header definitions. Auto-detected from data keys if not provided. See column config below. |
-| `click2Check`                    | `boolean`                                      | `false`                        | Clicking a row selects it (same as clicking the row's checkbox/radio).                            |
-| `valueIndex`                     | `number`                                       | `-1`                           | Column index to use as the row value. `-1` uses the whole row.                                    |
-| `freezeLeft`                     | `number`                                       | `0`                            | Number of columns to freeze on the left (sticky positioning).                                     |
-| `freezeRight`                    | `number`                                       | `0`                            | Number of columns to freeze on the right (sticky positioning).                                    |
-| `cellMerges`                     | `TableCellMerge[]`                             | `[]`                           | Declared rectangular cell merges. See [worksheet geometry](#worksheet-geometry).                  |
-| `startRow`                       | `number`                                       | `1`                            | Starting row number for paginated display. Setting this auto-enables `paginated`.                 |
-| `hoveringRow`                    | `number`                                       | —                              | Get/set the currently hovered row index.                                                          |
-| `hoveringCol`                    | `number`                                       | —                              | Get/set the currently hovered column index.                                                       |
-| `rowHolder`                      | `HTMLElement \| string`                        | —                              | Custom element injected as a row background/holder.                                               |
-| `colHolder`                      | `HTMLElement \| string`                        | —                              | Custom element injected as a column background/holder.                                            |
-| `rowDecor`                       | `HTMLElement \| string`                        | —                              | Row decoration element (e.g. highlight bar).                                                      |
-| `colDecor`                       | `HTMLElement \| string`                        | —                              | Column decoration element.                                                                        |
-| `widthAdjustLimit`               | `number`                                       | `20`                           | Minimum column width (px) for user drag-to-resize.                                                |
-| `selectAllLabel`                 | `string \| (() => string)`                     | Translated `options.selectAll` | Accessible label for the header select-all switch in `table-checkbox`.                            |
-| `rowSelectLabel`                 | `string \| ((row, rowNumber, pKey) => string)` | Translated `table.selectRow`   | Accessible label for each row's selection switch in `table-checkbox` / `table-radio`.             |
+| Param                            | Type                                           | Default                        | Description                                                                                                                                                  |
+| -------------------------------- | ---------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `theads` / `dataDef` / `columns` | `ThOption[]`                                   | auto-detected                  | Column header definitions. Auto-detected from data keys if not provided. See column config below.                                                            |
+| `click2Check`                    | `boolean`                                      | `false`                        | Clicking a row selects it (same as clicking the row's checkbox/radio).                                                                                       |
+| `valueIndex`                     | `number`                                       | `-1`                           | Column index to use as the row value. `-1` uses the whole row.                                                                                               |
+| `freezeLeft`                     | `number`                                       | `0`                            | Number of columns to freeze on the left (sticky positioning).                                                                                                |
+| `freezeRight`                    | `number`                                       | `0`                            | Number of columns to freeze on the right (sticky positioning).                                                                                               |
+| `cellMerges`                     | `TableCellMerge[]`                             | `[]`                           | Declared rectangular cell merges. See [worksheet geometry](#worksheet-geometry).                                                                             |
+| `startRow`                       | `number`                                       | `1`                            | Starting row number for paginated display. Setting this auto-enables `paginated`.                                                                            |
+| `hoveringRow`                    | `number`                                       | —                              | Get/set the currently hovered row index.                                                                                                                     |
+| `hoveringCol`                    | `number`                                       | —                              | Get/set the currently hovered column index.                                                                                                                  |
+| `rowHolder`                      | `HTMLElement \| string`                        | —                              | Custom element injected as a row background/holder.                                                                                                          |
+| `colHolder`                      | `HTMLElement \| string`                        | —                              | Custom element injected as a column background/holder.                                                                                                       |
+| `rowDecor`                       | `HTMLElement \| string`                        | —                              | Row decoration element (e.g. highlight bar).                                                                                                                 |
+| `colDecor`                       | `HTMLElement \| string`                        | —                              | Column decoration element.                                                                                                                                   |
+| `widthAdjustLimit`               | `number`                                       | `20`                           | Minimum column width (px) for user drag-to-resize.                                                                                                           |
+| `selectAllLabel`                 | `string \| (() => string)`                     | Translated `options.selectAll` | Accessible label for the header select-all switch in `table-checkbox`.                                                                                       |
+| `rowSelectLabel`                 | `string \| ((row, rowNumber, pKey) => string)` | Translated `table.selectRow`   | Accessible label for each row's selection switch in `table-checkbox` / `table-radio`.                                                                        |
+| `deferRender`                    | `boolean`                                      | `false`                        | Opt in to viewport-deferred rendering until viewport approach, printing, `hydrate()`, or `prepareForPrint()`. See [deferred rendering](#deferred-rendering). |
 
 Both label callbacks receive the table as `this`. The header callback takes no arguments. The row callback receives the row data, its displayed one-based row number (including the pagination offset), and its row key. An empty label uses the translated default.
 
@@ -213,6 +214,60 @@ export default {
     ]
 };
 ```
+
+### Reusing cell DOM elements in keyed formatters
+
+In a keyed table (`isKey: true`), column `formatter(value)` runs with `this` bound to the cell element. When a formatter returns the exact same DOM `Element` already mounted in the cell's value slot, slot assignment preserves that node in place rather than detaching and recreating it. Keeping the same element preserves keyboard focus, pointer hover state, active tooltips, and nested child JAML views across row updates.
+
+Store per-cell child views in a `WeakMap` keyed by `this` (the cell element), update the child model's `vars` in place when presentation fields change, and dispose the child model when it is replaced or when the cell is destroyed:
+
+```javascript
+const cellViews = new WeakMap();
+
+const fileColumn = {
+    key: 'item',
+    cap: 'File',
+    formatter(item) {
+        const _existing = this && typeof this === 'object' ? cellViews.get(this) : undefined;
+        if (_existing && _existing.id === item.id) {
+            _existing.model.vars.label = item.label;
+            _existing.model.vars.status = item.status;
+            return _existing.model.element;
+        }
+        _existing?.dispose();
+        let _disposed = false;
+        let _model;
+        const _dispose = () => {
+            if (_disposed) {
+                return;
+            }
+            _disposed = true;
+            _model?.destroy();
+        };
+        _model = jaml(document.createElement('div'), {
+            type: 'container',
+            vars: { label: null, status: null },
+            oninit() {
+                this.vars.label = item.label;
+                this.vars.status = item.status;
+            },
+            ondestroy() {
+                _dispose();
+            },
+            components: [
+                { type: 'label', cap: jaml.var('label', (text) => document.createTextNode(String(text ?? ''))) },
+                { type: 'label', cap: jaml.var('status', (text) => document.createTextNode(String(text ?? ''))) }
+            ]
+        });
+        if (this && typeof this === 'object') {
+            cellViews.set(this, { id: item.id, model: _model, dispose: _dispose });
+        }
+        return _model.element;
+    }
+};
+```
+
+Keyed updates also skip re-applying unchanged retained cells whose value and descriptor parameters did not change, and swap outgoing and incoming row DOM atomically during redraw so nearby scroll containers and hovered tooltips remain stable.
 
 ### Using `ontdbuild` for custom cell setup
 
@@ -378,10 +433,12 @@ The `styles` property on a `ThOption` registers a scoped stylesheet class for th
 
 | Method                          | Description                                                                                                                                                                                                                                          |
 | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `table.redraw()`                | Rebuild thead and tbody from current data/theads. Debounced 50ms.                                                                                                                                                                                    |
+| `table.redraw()`                | Rebuild thead and tbody from current data/theads. Coalesced per microtask; returns `Promise<void>` (no-op while deferred).                                                                                                                           |
 | `table.clear(theadOnly?)`       | Clear rows, data, headers, expansion, filters and sort state. `true` retains only the `tneck` and `tfoot` slot contents; it still clears rows and data. This structural operation does not honor the inherited `clearable: false` value-reset guard. |
-| `table.recalculateSize()`       | Schedule native column sizing. The returned promise is not a final-geometry barrier.                                                                                                                                                                 |
+| `table.recalculateSize()`       | Coalesce and schedule native column sizing on the next paint frame. The returned promise is not a final-geometry barrier.                                                                                                                            |
 | `table.adjustWidth(col, delta)` | Manually adjust a column's width by `delta` pixels.                                                                                                                                                                                                  |
+| `table.hydrate()`               | Immediately hydrate a `deferRender` table, rendering headers and body and emitting `'hydrate'`. Returns `Promise<void>`.                                                                                                                             |
+| `table.prepareForPrint()`       | Hydrate if deferred and await pending/in-flight redraws, column sizing, and scheduled `adjustWidth` / horizontal-scroll width writes before printing. Returns `Promise<void>`.                                                                       |
 
 ### Row/column access
 
@@ -463,13 +520,14 @@ Each cell is a `TomatoTd` instance, accessible via `this.jamtd` or the return va
 
 ### Additional table properties
 
-| Property                | Type         | Description                                                                |
-| ----------------------- | ------------ | -------------------------------------------------------------------------- |
-| `table.rowTotal`        | `number`     | Total number of visible (non-filtered, non-excluded) rows.                 |
-| `table.sortedPKeys`     | `PKey[]`     | Array of all row primary keys in current sort order.                       |
-| `table.pKeys2Draw`      | `PKey[]`     | Array of row keys currently visible after filtering and sort.              |
-| `table.th2Draw`         | `TomatoTh[]` | Array of column headers currently visible (not hidden, sorted by `order`). |
-| `table.colIndices2Draw` | `number[]`   | Indices of currently visible columns in draw order.                        |
+| Property                 | Type         | Description                                                                                             |
+| ------------------------ | ------------ | ------------------------------------------------------------------------------------------------------- |
+| `table.rowTotal`         | `number`     | Total number of visible (non-filtered, non-excluded) rows.                                              |
+| `table.sortedPKeys`      | `PKey[]`     | Array of all row primary keys in current sort order.                                                    |
+| `table.pKeys2Draw`       | `PKey[]`     | Array of row keys currently visible after filtering and sort.                                           |
+| `table.th2Draw`          | `TomatoTh[]` | Array of column headers currently visible (not hidden, sorted by `order`).                              |
+| `table.colIndices2Draw`  | `number[]`   | Indices of currently visible columns in draw order.                                                     |
+| `table.isRenderDeferred` | `boolean`    | Read-only flag: `true` while `deferRender` is holding header and cell DOM construction until hydration. |
 
 ---
 
@@ -669,4 +727,12 @@ Object rows can contain a `children` array. Define stable primary keys with `isK
 | `getCheckedOptions()`                                             | Selected rows as arrays of `{ name, value }` cell options                 |
 | `getCheckedDoms()`                                                | Selected rows' rendered cell DOMs                                         |
 
-`table.fixedrowheight` temporarily renders the full visible body while details are expanded, allowing panels to use their natural height. Virtual scrolling resumes when all visible detail panels are folded. Grid lines, stripes, and bento styling also apply to detail panels.
+`table.fixedrowheight` temporarily renders the full visible body while details are expanded, allowing panels to use their natural height. Virtual scrolling resumes when all visible detail panels are folded. It also refreshes `rem`-based row heights and tree row gaps live when root font size changes. Grid lines, stripes, and bento styling also apply to detail panels.
+
+## Deferred rendering
+
+Set `deferRender: true` to defer header and cell DOM construction on offscreen tables until they approach the viewport (Markdown tables enable this automatically outside `printMode`).
+
+-   While deferred (`table.isRenderDeferred === true`, host class `jam-table-deferred`), `<jam-table>` keeps its DOM identity, `theads`, row model (`data`, `pKeys`, `addRows`, `setRow`), and an estimated minimum height (`--jam-deferred-height`), while skipping header/cell DOM creation, resize observation, and column sizing.
+-   Hydration runs when the host approaches the document viewport (`IntersectionObserver` with `rootMargin: '600px 0px'`), on `beforeprint`, when `deferRender` is set to `false`, or when calling `await table.hydrate()` or `await table.prepareForPrint()`.
+-   Hydration emits the `'hydrate'` event after headers and body finish rendering. `prepareForPrint()` awaits hydration, pending or in-flight redraws, column sizing, and scheduled column-width writes after `adjustWidth()` or horizontal-scroll `recalculateSize()` before resolving so immediately following print reads see the final column geometry.

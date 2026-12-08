@@ -36,7 +36,7 @@ The global `jamd` function is an alias for `MandarinMarkdown.render()`.
 | `onAnnotationActivate` | `(annotation) => void`                         | `undefined`  | Host action for an annotation explicitly marked `actionable: true`.                                                                               |
 | `playground`           | `MarkdownPlayground`                           | `undefined`  | Application-owned executor and context for eligible playground fences.                                                                            |
 | `eagerEditor`          | `boolean`                                      | `false`      | Request code editors immediately, including offscreen code.                                                                                       |
-| `printMode`            | `boolean`                                      | `false`      | Enable eager code-editor initialization for print-oriented documents.                                                                             |
+| `printMode`            | `boolean`                                      | `false`      | Enable eager code-editor and table rendering (`deferRender: false`) for print-oriented documents.                                                 |
 
 ## Host image destination resolution
 
@@ -120,7 +120,7 @@ Verify parent scroll growth during streaming, upward wheel over reasoning and an
 | `MandarinMarkdown.parse(markdown, option?)`                     | Parse markdown into a `ModelOption` without rendering.                                                                               |
 | `MandarinMarkdown.stream(container, option?)`                   | Mount a document and return a `MarkdownStream` session.                                                                              |
 | `MandarinMarkdown.updateAnnotations(documentRoot, annotations)` | Replace descriptors on an eligible static safe document; returns `boolean`. See [static safe annotations](#static-safe-annotations). |
-| `MandarinMarkdown.prepareForPrint(container)`                   | Publish queued fragments and await scoped editors and enhancements; returns `Promise<void>`.                                         |
+| `MandarinMarkdown.prepareForPrint(container)`                   | Publish queued fragments and await scoped code editors, deferred tables, and enhancements; returns `Promise<void>`.                  |
 
 ## Streaming
 
@@ -270,9 +270,11 @@ await jam.MandarinMarkdown.prepareForPrint('#answer');
 window.print();
 ```
 
-Preparation initializes code editors within the supplied container and waits for current math/diagram work. It publishes queued stream fragments without finishing the stream. A missing container rejects. Calling it repeatedly retains editor identity and selection.
+Preparation initializes code editors, hydrates and settles deferred Markdown tables (via `table.prepareForPrint()`), and waits for current math/diagram work within the supplied container. It publishes queued stream fragments without finishing the stream. A missing container rejects. Calling it repeatedly retains editor identity and selection.
 
-Ordinary browser Print also has a synchronous source fallback for deferred code editors. Browser print events cannot wait for asynchronous bundles: the fallback preserves all literal code while an editor loads, and `afterprint` removes it. Explicit preparation is the path to fully initialized editor output. `eagerEditor: true` or `printMode: true` requests early initialization but does not itself return a readiness promise.
+Outside `printMode`, offscreen Markdown tables opt into `deferRender: true` automatically and hydrate on viewport approach, `beforeprint`, or `prepareForPrint()`, settling host references and annotations when hydrated. Lazy code blocks observe against the document viewport (`root: null`), so offscreen code blocks — including streamed non-`autoFormat` blocks — stay deferred even in content-height embedded documents.
+
+Ordinary browser Print also has a synchronous source fallback for deferred code editors. Browser print events cannot wait for asynchronous bundles: the fallback preserves all literal code while an editor loads, and `afterprint` removes it. Explicit preparation is the path to fully initialized editor and table output. `eagerEditor: true` or `printMode: true` requests early initialization but does not itself return a readiness promise.
 
 ## Syntax profiles and content ownership
 
