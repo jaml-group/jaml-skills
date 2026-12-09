@@ -1,5 +1,7 @@
 # Stylize Wireframes
 
+[中文](stylize-wireframes.zh.md)
+
 These wireframes show the most common `stylize` placements. Use them as naming references before writing theme stylesheets or tokens.
 
 They are intentionally plain. The wireframes decide role names; themes decide visual treatment.

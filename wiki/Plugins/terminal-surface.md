@@ -1,5 +1,7 @@
 # Optional terminal surface
 
+[中文](terminal-surface.zh.md)
+
 `@jam/terminal-surface` hosts the non-React xterm emulator inside a native JAML container. Choose it for an interactive terminal screen that needs ANSI parsing, cursor movement and terminal input. Use native JAML buttons, labels and layout around the screen. A code editor or Markdown renderer is not a terminal substitute.
 
 This is a separately delivered development extension, not a built-in element or a promise attached to the core framework version. Load its JavaScript and xterm stylesheet before use. The verified engine pair is xterm 6.0.0 and addon-fit 0.11.0. Loading the extension does not create a process or connect a transport.

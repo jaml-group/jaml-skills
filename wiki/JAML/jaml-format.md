@@ -2,6 +2,8 @@
 
 # JAML® Format Reference
 
+[中文](jaml-format.zh.md)
+
 [toc]
 
 A JAML object is a plain JSON object or JavaScript object that describes a UI component. The parser reads it at runtime, creates the element, wires up reactive data, and renders it to the DOM.

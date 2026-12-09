@@ -1,5 +1,7 @@
 # StrawberrySocket — WebSocket Manager
 
+[中文](socket.zh.md)
+
 `StrawberrySocket` is a WebSocket connection manager extending `AbstractConnect`. It provides an `openReady` promise and connection lifecycle hooks. Reconnection and backoff belong to the application.
 
 ## Constructor Options

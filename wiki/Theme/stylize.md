@@ -1,5 +1,7 @@
 # Theme Stylize
 
+[中文](stylize.zh.md)
+
 JAML elements use the runtime `stylize` key to designate a presentation profile. Author-facing profiles include layout-owned shell roles and semantic content/interaction roles; framework renderers also use the specialized `markdown` and `json` profiles. Use `none` when an element must opt out of profile-class styling.
 
 ```json
@@ -210,7 +212,7 @@ A peer region absent from the selected layout can live beside one application la
 -   `footer`: primary app-level bottom structure, present zero or one time in a normal shell.
 -   `sidebar`: primary persistent side area, present zero or one time in a normal shell.
 -   `nav`: navigation list, tabs, menu, breadcrumb, route picker, or table-of-contents-like structure. It can live in `header`, `sidebar`, `panel`, `main`, or a local `tile`.
--   `main`: primary semantic document/work area. A normal application has one `main`.
+-   `main`: primary semantic document/work area. A normal application has one `main`. In guttered shell mode, an unframed `main` remains a transparent canvas (suitable for tile grids); use `stylize: 'main-surface'` (or wrap in `frame`) when `main` should render as a bordered, rounded surface panel alongside a guttered sidebar.
 
 ### Sidebar navigation composition
 

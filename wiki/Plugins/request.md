@@ -1,5 +1,7 @@
 # RaspberryRequest — HTTP Request Engine
 
+[中文](request.zh.md)
+
 `RaspberryRequest` (exposed globally as `raspberry`) is a unified HTTP request engine supporting two built-in backends: `fetch` (native `fetch` API) and `axios` (when the Axios library is loaded). It provides content-type auto-detection, caching, batch requests, mock fallback, and custom engine registration.
 
 ## Global API: `raspberry.*`

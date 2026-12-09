@@ -1,5 +1,7 @@
 # table
 
+[中文](table.zh.md)
+
 **Class:** `TomatoTable` · **Type:** `"table"` · **Extends:** `AbstractOptionElement`
 
 A feature-rich data table with column headers, sorting, filtering, frozen columns, row selection (radio/checkbox), drag-to-select rows, hover indicators, and custom cell rendering.
@@ -28,7 +30,7 @@ A feature-rich data table with column headers, sorting, filtering, frozen column
 
 ### Theme style variant
 
-Set `variant: "standard"` when the application wants the active theme to define the table's presentation and recipe behaviors. It selects the theme's `table-standard` recipe. The built-in recipe supplies an accent header, pill row numbers, gridlines, alternating row fills, and hover highlighting. A theme can replace that recipe and choose which treatments to provide. The table's `type`, column definitions, and data still configure selection, sorting, filtering, and row identity.
+Set `variant: "standard"` when the application wants the active theme to define the table's presentation and recipe behaviors. It selects the theme's `table-standard` recipe. The built-in recipe supplies an accent header, pill row numbers, gridlines, alternating row fills, and hover highlighting. A theme can replace that recipe and choose which treatments to provide (for example elevated headers, plain row numbers, `neck: 'none'` gridlines, or a row `hovermarker`). Because `table-standard` owns those presentation plugins, do not also stack `table.stripy`, `table.gridline`, `table.thead.*`, `table.showrownum`, `table.hoverhighlight`, or `table.hovermarker` on a `variant: "standard"` table—doing so overrides the theme's choices and can collide with a theme's own hover marker. Keep only sizing or scrolling plugins such as `table.stretchrow`, `table.xscrollable`, or `table.fixedrowheight` when needed. The table's `type`, column definitions, and data still configure selection, sorting, filtering, and row identity.
 
 For an application-owned recipe, start with the base table and compose the corresponding [table styles](../Styles/table-style.md) explicitly. Theme authors can compare [header, row-number, and neck treatments](../Theme/authoring.md#verify-native-recipes) when defining the recipe.
 
@@ -535,13 +537,13 @@ Each cell is a `TomatoTd` instance, accessible via `this.jamtd` or the return va
 
 ### Typed columns in a reply
 
-Give each column the element that fits its values: `menu` maps codes to labels, `indicator-number` adds a unit, and `progress` with `valueStates` and `color.stateMap` shows a rate with its state.
+Use `variant: 'standard'` so the active theme owns table headers, row numbers, gridlines, striping and hover feedback, and keep `table.stretchrow` for row sizing. Give each column the element that fits its values: `menu` maps codes to labels, `indicator-number` adds a unit, and `progress` with `valueStates` and `color.stateMap` shows a rate with its state.
 
 <!-- generated-reply-demo:table:start -->
 
 ````text
 ```text jamll-content
-{ type: 'table', cap: 'Delivery by region', style: { width: '100%' }, styles: ['table.stripy', 'table.gridline', 'table.stretchrow', 'table.thead.accent', 'table.hovermarker(style:arrow)'], dataDef: [{ key: 'region', cap: 'Region', sort: 'ascend' }, { key: 'tier', cap: 'Tier', align: 'center', filterable: true, menu: { 1: 'Priority', 2: 'Standard' } }, { key: 'orders', cap: 'Orders', type: 'indicator-number', unit: 'orders', styles: ['indicator.capslot.hide', 'indicator.unit.color.accent'] }, { key: 'onTime', cap: 'On time', type: 'progress', width: '8rem', valueStates: { good: 'value>=0.9', watch: 'value>=0.7', late: 'value<0.7' }, styles: ['color.stateMap(good:success;watch:warn;late:error)'] }] }
+{ type: 'table', variant: 'standard', cap: 'Delivery by region', style: { width: '100%' }, styles: ['table.stretchrow'], dataDef: [{ key: 'region', cap: 'Region', sort: 'ascend' }, { key: 'tier', cap: 'Tier', align: 'center', filterable: true, menu: { 1: 'Priority', 2: 'Standard' } }, { key: 'orders', cap: 'Orders', type: 'indicator-number', unit: 'orders', styles: ['indicator.capslot.hide', 'indicator.unit.color.accent'] }, { key: 'onTime', cap: 'On time', type: 'progress', width: '8rem', valueStates: { good: 'value>=0.9', watch: 'value>=0.7', late: 'value<0.7' }, styles: ['color.stateMap(good:success;watch:warn;late:error)'] }] }
     | ["North",1,482,0.97]
     | ["Central",1,391,0.88]
     | ["South",2,256,0.64]

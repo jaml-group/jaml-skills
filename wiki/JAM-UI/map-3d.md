@@ -1,5 +1,7 @@
 # map3d
 
+[中文](map-3d.zh.md)
+
 **Class:** `MulberryMap` · **Type:** `"map3d"` · **Extends:** `AbstractElement`
 
 Declare `type: 'map3d'`. Map 3D mounts as `<jam-map3d>`. Use `jam-map3d` in CSS and DOM selectors.

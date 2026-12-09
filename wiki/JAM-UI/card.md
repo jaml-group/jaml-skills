@@ -1,5 +1,7 @@
 # card
 
+[中文](card.zh.md)
+
 **Class:** `CherryCard` · **Type:** `"card"` · **Extends:** `CoconutContainer`
 
 A card component with a title section (icon + cap + extra) and a body (default) section. Suitable for content blocks, panels, and info cards. Inherits container behavior including child observation and stable-state detection.

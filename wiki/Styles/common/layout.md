@@ -678,6 +678,34 @@ Developer examples require a matching Playground that serves these fixtures:
 
 - `#/testground?jaml=intent-layout-page`
 
+## `layout.gutter`
+
+<a id="entry-layout-gutter"></a>
+
+Shell gutter container
+
+Opt a standalone split container outside jaml.application into switchable flush or guttered shell framing.
+
+Adds the jam-layout-shell class and writes the jam-gutter attribute (auto, on, or off) so framework and theme shell rules control outer padding, interior seams, and island framing.
+
+In guttered mode, applies --jam-shell-gutter outer padding and seams with --jam-shell-radius and theme borders/shadows on direct shell children; in flush mode, removes outer padding and margins for edge-to-edge hairlines.
+
+Load the framework stylesheet and place direct shell-role children (sidebar, header, footer, frame, main-surface, or panel-inspector) inside the host.
+
+Uses reversible class and attrs plugins (jam-layout-shell and jam-gutter); it does not construct, destroy, or observe children.
+
+Use layout.application or jaml.application for full application shells; use layout.gutter('auto') on nested split containers (such as a route view inside a flush outer shell) and pair unframed main regions with stylize: 'main-surface' when main should render as a card.
+
+Does not establish display mode or grid tracks itself; pair with layout.flex or layout.grid. Avoid nesting two auto-guttered shells without locking the outer shell to off.
+
+Positional order: `mode`.
+
+| Argument | Type | Default | Contract |
+| --- | --- | --- | --- |
+| `mode` | `string` | `on` | Gutter presentation mode<br>Shorthand<br>Options: `auto` — Follow active theme and user preference, `on` — Always guttered, `off` — Always flush |
+
+hosts: `HTMLElement`.
+
 ## `layout.lazyload`
 
 <a id="entry-layout-lazyload"></a>
@@ -709,25 +737,26 @@ Bounded application layout
 
 Use for a bounded workspace shell with author-supplied regions and an explicit scroll owner.
 
-Adds a grid shell and classes for viewport, frame and scroll mode. content makes the designated main/content region scroll; regions hides its overflow so the author can provide inner scrollers.
+Adds a grid shell, classes for viewport, frame and scroll mode, and the jam-gutter attribute for switchable flush or guttered presentation. content makes the designated main/content region scroll; regions hides its overflow so the author can provide inner scrollers.
 
 The default grid reserves sidebar, header, content and footer areas. frame switches to a row layout with a column frame region.
 
 Provide a bounded-height parent unless viewport is true. Load the framework stylesheet and supply children carrying the expected role classes.
 
-Uses reversible class plugins; it does not construct, destroy or observe regions.
+Uses reversible class and attrs plugins (writing jam-gutter); it does not construct, destroy or observe regions.
 
 Direct children use jam-sidebar-style, jam-header-style, jam-main-style or jam-layout-content, and jam-footer-style. With frame true, place header/main/footer inside jam-frame-style. In regions mode explicitly size and enable scrolling on inner regions.
 
 The style does not infer regions, create children or automatically make each region scroll. A tabs/navigation builder and application routing remain separate responsibilities.
 
-Positional order: `viewport` → `scroll` → `frame`.
+Positional order: `viewport` → `scroll` → `frame` → `gutter`.
 
 | Argument | Type | Default | Contract |
 | --- | --- | --- | --- |
 | `viewport` | `boolean` | `false` | Fill the viewport |
 | `scroll` | `string` | `content` | Scrolling region policy<br>Options: `content` — Content scrolls, `regions` — Regions scroll independently |
 | `frame` | `boolean` | `false` | Use a content frame |
+| `gutter` | `string` | `auto` | Shell gutter mode<br>Options: `auto` — Follow active theme and user preference, `on` — Always guttered, `off` — Always flush |
 
 hosts: `HTMLElement`.
 

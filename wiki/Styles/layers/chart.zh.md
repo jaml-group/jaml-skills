@@ -24,7 +24,7 @@
 
 通过图层自身的参数或 css 配置该图层。再次应用图层样式会创建另一个子节点，而不是更新第一个图层。
 
-追加的隐藏图表附属元素样式位于调用方样式之后，且图层不接收指针事件。交互式数据探索应使用独立图表元素。
+新代码已不推荐使用：请优先在宿主 components 中放置真实图表组件并设置 usage: 'sparkline' 或 usage: 'backdropChart'（slot: 'layer'），以获得完整的 JAML 数据绑定与样式顺序控制。追加的隐藏图表附属元素样式位于调用方样式之后，且图层不接收指针事件。交互式数据探索应使用独立图表元素。
 
 位置参数顺序: `type` → `data` → `dataUrl` → `styles` → `width` → `height` → `aspectRatio` → `zIndex` → `dropShadow` → `boxShadow` → `mask` → `filter` → `padding` → `borderRadius` → `transform` → `border` → `clipPath` → `animation` → `opacity` → `css` → `depth` → `class` → `attrs` → `rotateX` → `rotateY` → `translateY` → `slot` → `content` → `entryAnimation` → `exitAnimation` → `alignSelf` → `alignItems` → `alignContent` → `justifySelf` → `justifyItems` → `justifyContent` → `align`.
 

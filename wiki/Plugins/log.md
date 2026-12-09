@@ -1,5 +1,7 @@
 # LimeLog — Logging Utility
 
+[中文](log.zh.md)
+
 `LimeLog` wraps `console.*` methods with timestamped, level-based prefixes. The browser singleton `lime` also accepts color strings as method names for colored debug output. Access the class as `jam.LimeLog`, or import it from `@jam/jam-ui`.
 
 ## Log Levels

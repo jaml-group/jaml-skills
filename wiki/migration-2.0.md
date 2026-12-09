@@ -1,5 +1,7 @@
 # Migrating to JAML 2.0
 
+[中文](migration-2.0.zh.md)
+
 JAML 2.0 expands native layout, previewing, streaming, reactive lifecycle and authoring support. Rebuild the runtime and use matching language-server, MCP and editor-extension artifacts; a development branch name does not identify a compatible bundle.
 
 -   Classified framework events now use local subscriptions. Replace native listeners and ancestor capture for notifications such as `pannzoom`, lifecycle and named-slot changes with JAML handlers, `.on`/`.off` or `jam.bindEvent`/`jam.unbindEvent` on the emitting element. Native browser events retain their behavior; see [event subscriptions](JAM-UI/JAM-UI.md#framework-event-subscriptions).

@@ -1,5 +1,7 @@
 # SantolSortable — Child Sorting Plugin
 
+[中文](sortable.zh.md)
+
 Use [`interact.sortable`](../Styles/interact.md#interactsortable) to reorder direct children or transfer them between containers with the same group. It can be combined with `animation.flipchild` for layout transitions.
 
 ```json jaml-playground

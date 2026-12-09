@@ -1,5 +1,7 @@
 # locator
 
+[中文](locator-style.zh.md)
+
 `Styles.locator.*` -- visual locator elements used to highlight or frame other elements.
 
 ---

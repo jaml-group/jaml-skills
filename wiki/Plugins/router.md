@@ -1,5 +1,7 @@
 # RambutanRouter — SPA Router
 
+[中文](router.zh.md)
+
 `RambutanRouter` is a single-page application router supporting hash-based and history-based routing. It is exposed globally as `rambutan` via a `Proxy` that delegates property access to the underlying `AbstractRouter` instance.
 
 The router supports path parameters, route lifecycle hooks, pre-render resource loading, URL parameter syncing via the messenger system, and parameter preservation across navigations.

@@ -1,5 +1,7 @@
 # label
 
+[中文](label.zh.md)
+
 **Class:** `LeekLabel` · **Type:** `"label"` · **Extends:** `AbstractElement`
 
 A text label element with optional icon. Commonly used as a static display or heading inside containers. Supports three visual subtypes: plain label, tag/badge, and outline.

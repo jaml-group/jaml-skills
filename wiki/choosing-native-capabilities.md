@@ -1,5 +1,7 @@
 # Choose native capabilities
 
+[中文](choosing-native-capabilities.zh.md)
+
 For an ambiguous intent, choose the relevant topic below, compare its candidates and no-fit conditions, then retrieve exact contracts. Known capabilities go straight to their contracts. Load this guide when a choice remains open; a resolved design or known capability needs no second selection pass. Record the result as `need → owner → parts → gap`. This guide supplies selection context; the linked family guides and curated owners supply current contracts.
 
 Read the relevant section below, then follow its owning guide. Use the [style index](Styles/index.md) and [plugin index](Plugins/index.md) to locate a known capability directly.
@@ -70,16 +72,16 @@ Drawer serves one host-relative retained panel and selects docked/overlay modes,
 
 ## Container layout and child placement
 
-| Decision                                                | Inspect these styles                |
-| ------------------------------------------------------- | ----------------------------------- |
-| Content-led page or bounded application shell           | `layout.page`, `layout.application` |
-| Responsive cards, metrics, bento panels or form rows    | `layout.autoalign`                  |
-| Explicit rows and columns                               | `layout.grid`                       |
-| Repeated tracks driven by count or sizing               | `layout.autogrid`                   |
-| Row/column flow and alignment                           | `layout.flex`                       |
-| Starting grid lines and spans for a child               | `layout.gridpos`, `layout.gridsize` |
-| Existing button-group overflow fallback                 | `layout.navigator`                  |
-| Local clipping/scroll policy                            | `layout.overflow`                   |
+| Decision                                             | Inspect these styles                |
+| ---------------------------------------------------- | ----------------------------------- |
+| Content-led page or bounded application shell        | `layout.page`, `layout.application` |
+| Responsive cards, metrics, bento panels or form rows | `layout.autoalign`                  |
+| Explicit rows and columns                            | `layout.grid`                       |
+| Repeated tracks driven by count or sizing            | `layout.autogrid`                   |
+| Row/column flow and alignment                        | `layout.flex`                       |
+| Starting grid lines and spans for a child            | `layout.gridpos`, `layout.gridsize` |
+| Existing button-group overflow fallback              | `layout.navigator`                  |
+| Local clipping/scroll policy                         | `layout.overflow`                   |
 
 Read [layout contracts and examples](Styles/common/layout.md) before combining these layers. Put container geometry on the container and grid placement on its children. Prefer `layout.autoalign` for responsive metric, card, bento or form rows so children wrap by their natural width and stretch cleanly across each row. Use `layout.autogrid` for size-driven CSS grid tracks: pass `minWidth` (with `repeat:auto-fit` when fewer items should stretch across the row) for flexible `minmax()` tracks, because `width` locks fixed-width columns that do not grow to `1fr` and a numeric `repeat` fixes the column count. For explicit placement, pair a grid parent with gridpos/gridsize children.
 
@@ -208,7 +210,7 @@ Provide a measurable host and the required chart integration. A nested text shad
 
 ## Decoration and motion
 
-Choose [layer](Styles/layers/layer.md) families by what they render: [backgrounds](Styles/layers/background.md), [borders](Styles/layers/border.md), [canvas](Styles/layers/canvas.md), [chart overlays](Styles/layers/chart.md), [ribbons](Styles/layers/ribbon.md), [watermarks](Styles/layers/watermark.md), [glare](Styles/layers/glare.md) or [scrollers](Styles/layers/scroller.md). Query the exact `style layer.*` identity before combining them.
+Choose [layer](Styles/layers/layer.md) families by what they render: [backgrounds](Styles/layers/background.md), [borders](Styles/layers/border.md), [canvas](Styles/layers/canvas.md), [ribbons](Styles/layers/ribbon.md) (including `medal`, `stamp`, `corner`, and `dogear`, with an optional `onclick` hook), [watermarks](Styles/layers/watermark.md), [glare](Styles/layers/glare.md) or [scrollers](Styles/layers/scroller.md). For background KPI sparklines or backdrop charts, prefer placing a real `chart-*` child in `components` (`slot: 'layer'`) with [`usage: 'sparkline'` or `usage: 'backdropChart'`](JAML/component.md#jamlregisterusage--custom-usages) instead of deprecated [`layer.chart`](Styles/layers/chart.md). Query the exact `style layer.*` identity before combining them.
 
 A layer style generally creates its own decorative child, so configure one layer's related properties through that layer's arguments/CSS. Background fills, full borders and width-only border presets need different setup, and `combo.masked` variants each state their own mask behavior. Inspect activation prerequisites for movement, pointer following and scrolling.
 

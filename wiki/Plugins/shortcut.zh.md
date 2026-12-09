@@ -43,6 +43,79 @@ export default {
 
 ---
 
+## `shortcut.selection`
+
+<a id="entry-shortcut-selection"></a>
+
+选区快捷操作
+
+为容器内当前选中的文本提供快捷操作，无需手写弹出层和滚动跟踪。
+
+在存在选区时监听 selectionchange、滚动、窗口尺寸和布局变化，在容器内挂载共享的 SafouShortcuts，按可见容器范围裁剪选区，并通过 moveToTarget 原地更新位置而不重播入场动画。在弹出层上按下指针不会清除文本选区；按 Tab 可聚焦首个可用操作，按 Escape 可关闭当前选区的快捷栏。
+
+提供 optionsGetter，并将插件挂载到可滚动容器或可选中内容的祖先元素上。
+
+卸载时隐藏弹出层；拔除插件时释放文档/视口监听器、ResizeObserver、动画帧并销毁弹出层。
+
+交互控件、隐藏元素、contenteditable 区域与 jam-shortcuts 默认被排除。若外部应用状态变化导致操作不可用而选区仍存在，可调用 plugin.refresh() 或 plugin.dismiss()。
+
+位置参数顺序: `selector` → `excludeSelector` → `optionsGetter` → `container` → `clipContainer` → `position` → `align` → `autoFlip` → `allowOverflow` → `bias` → `edgePadding` → `class` → `dismissOnAction`.
+
+| 参数 | 类型 | 默认值 | 契约 |
+| --- | --- | --- | --- |
+| `selector` | `string` | 未提供 | 宿主内可选中区域的可选选择器；选区起止必须位于同一匹配元素内。 |
+| `excludeSelector` | `string` | 未提供 | 选区提取时额外排除的元素 CSS 选择器。 |
+| `optionsGetter` | `function` | 未提供 | 接收 { target, text, range, selection, rect, dismiss } 并返回 ElementOption[]；返回空数组时隐藏弹出层。 |
+| `container` | `functionOrAny` | 未提供 | 弹出层容器元素、选择器或解析函数，默认使用插件宿主。 |
+| `clipContainer` | `functionOrAny` | 未提供 | 用于裁剪可见选区矩形的滚动/裁剪容器，默认与 container 相同。 |
+| `position` | `string` | `top` | 弹出层相对于可见选区矩形的首选方向。 |
+| `align` | `arrayOrString` | `right` | 弹出层在交叉轴上的对齐方式。 |
+| `autoFlip` | `boolean` | `true` | 首选方向超出容器边界时自动翻转到对侧。 |
+| `allowOverflow` | `boolean` | `false` | 允许弹出层超出容器边界。 |
+| `bias` | `number` | `5` | 与可见选区矩形之间的像素间距。 |
+| `edgePadding` | `numberOrString` | `0.5rem` | 容器边缘留白。 |
+| `class` | `string` | 未提供 | 弹出层 CSS 类名。 |
+| `dismissOnAction` | `boolean` | `true` | 点击操作按钮后自动关闭快捷栏。 |
+
+Shows a shared `<jam-shortcuts>` action bar anchored to the visible bounds of a non-collapsed text selection inside a scrollable container. During drag selection, scroll, or layout reflow, the popup repositions in place without replaying its entrance animation.
+
+```javascript jaml-playground
+export default {
+    type: 'container',
+    styles: ['css(max-height:14rem;overflow:auto;padding:1rem;display:grid;gap:0.75rem)'],
+    plugins: [
+        Plugins.shortcut.selection({
+            selector: '[data-quote-source]',
+            optionsGetter: ({ text, dismiss, selection }) => [
+                {
+                    name: 'Quote',
+                    icon: 'fas fa-quote-left',
+                    onclick: () => {
+                        dismiss();
+                        selection.removeAllRanges();
+                        jam.nutmeg.info(`Quoted: ${text.slice(0, 40)}`);
+                    }
+                }
+            ]
+        })
+    ],
+    components: [
+        {
+            type: 'container',
+            attrs: { 'data-quote-source': 'msg-1' },
+            components: [
+                {
+                    type: 'vanilla-p',
+                    textContent: 'Select any part of this message to open the native selection shortcut above the visible range.'
+                }
+            ]
+        }
+    ]
+};
+```
+
+---
+
 ## `shortcut.search`
 
 <a id="entry-shortcut-search"></a>

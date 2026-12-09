@@ -1,5 +1,7 @@
 # PineappleParallax
 
+[中文](parallax.zh.md)
+
 PineappleParallax computes mouse-driven tilt or translation and depth offsets for a host and its descendants. For JAML, use [`hover.parallax`](../Styles/hover.md#hoverparallax): that style waits for connection and owns attaching/removing the engine's listeners.
 
 ## Style usage

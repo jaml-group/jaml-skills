@@ -1,5 +1,7 @@
 # list and list-todo
 
+[中文](list.zh.md)
+
 **Class:** `LettuceList` · **Types:** `list`, `list-todo` · **Extends:** [`table`](./table.md)
 
 Native collections of records. `list` shows items and `list-todo` adds a completion checkbox to each item. They own item presentation and roles. Checklist items also own native checkbox keyboard interaction.

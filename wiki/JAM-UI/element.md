@@ -1,5 +1,7 @@
 # element
 
+[中文](element.zh.md)
+
 **Class:** `EndiveElement` · **Type:** `"element"` · **Extends:** `AbstractInputElement`
 
 A lightweight generic element wrapper with a single value slot and no pre-built UI chrome (no label, icon, or agent). Use it as a minimal building block when you need the full `AbstractInputElement` API (value, rules, formatter, etc.) without the overhead of a full-featured element.

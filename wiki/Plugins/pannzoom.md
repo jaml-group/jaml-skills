@@ -1,5 +1,7 @@
 # PearPanNZoom — Pan + Zoom Plugin
 
+[中文](pannzoom.zh.md)
+
 Provides interactive panning (via drag) and zooming (via scroll wheel) on any HTML element. The plugin manages a CSS `translate` + `scale` transform on the target element and exposes both imperative and declarative (style-based) APIs.
 
 ---

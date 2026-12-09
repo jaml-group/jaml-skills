@@ -678,6 +678,34 @@ hosts: `HTMLElement`.
 
 - `#/testground?jaml=intent-layout-page`
 
+## `layout.gutter`
+
+<a id="entry-layout-gutter"></a>
+
+外壳留白容器
+
+让 jaml.application 之外的独立分栏容器接入可切换的贴边或留白外壳样式。
+
+添加 jam-layout-shell 类并写入 jam-gutter 属性（auto、on 或 off），由框架与主题外壳规则统一控制外边距、内部缝隙与岛式卡片外观。
+
+留白模式下按 --jam-shell-gutter 与 --jam-shell-radius 为直接外壳子区域应用外边距、缝隙、圆角及主题边框/阴影；贴边模式下移除外边距与圆角，采用边到边分割线。
+
+需加载框架样式表，并在宿主下放置直接的外壳角色子元素（sidebar、header、footer、frame、main-surface 或 panel-inspector）。
+
+使用可撤销的类与 attrs 插件（jam-layout-shell 与 jam-gutter）；不会创建、销毁或观察子元素。
+
+完整应用外壳应使用 layout.application 或 jaml.application；在嵌套分栏容器（如贴边外层外壳内的路由视图）中使用 layout.gutter('auto')，需要卡片化主区时将未包裹 frame 的 main 搭配 stylize: 'main-surface'。
+
+本身不设置 display 模式或网格轨道，需与 layout.flex 或 layout.grid 配合使用。避免嵌套两层 auto 留白外壳而不将外层锁定为 off。
+
+位置参数顺序: `mode`.
+
+| 参数 | 类型 | 默认值 | 契约 |
+| --- | --- | --- | --- |
+| `mode` | `string` | `on` | 留白呈现模式<br>支持简写<br>选项: `auto` — 跟随当前主题与用户偏好, `on` — 始终留白, `off` — 始终贴边 |
+
+hosts: `HTMLElement`.
+
 ## `layout.lazyload`
 
 <a id="entry-layout-lazyload"></a>
@@ -709,25 +737,26 @@ hosts: `HTMLElement`.
 
 用于含调用方提供的区域和明确滚动主体的有界工作区外壳。
 
-添加网格外壳，以及视口、框架与滚动模式对应的类。content 使指定的主内容区域滚动；regions 隐藏该区域的溢出，由调用方提供内部滚动容器。
+添加网格外壳、视口/框架/滚动模式对应的类，以及用于切换贴边或留白呈现的 jam-gutter 属性。content 使指定的主内容区域滚动；regions 隐藏该区域的溢出，由调用方提供内部滚动容器。
 
 默认网格预留侧边栏、页眉、内容和页脚区域；frame 切换为行布局，并在框架区域使用列布局。
 
 viewport 不为 true 时，父级需有受约束的高度；加载框架样式表，并提供带预期角色类的子元素。
 
-使用可撤销的类插件；不会创建、销毁或观察区域。
+使用可撤销的类与 attrs 插件（写入 jam-gutter）；不会创建、销毁或观察区域。
 
 直接子元素使用 jam-sidebar-style、jam-header-style、jam-main-style 或 jam-layout-content，以及 jam-footer-style。frame 为 true 时，将页眉、主体、页脚放入 jam-frame-style。regions 模式下，需明确设置内部区域尺寸并启用滚动。
 
 不会推断区域、创建子元素，也不会自动让各区域滚动。标签页或导航构建器与应用路由由其他部分负责。
 
-位置参数顺序: `viewport` → `scroll` → `frame`.
+位置参数顺序: `viewport` → `scroll` → `frame` → `gutter`.
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
 | `viewport` | `boolean` | `false` | 占满视口 |
 | `scroll` | `string` | `content` | 滚动区域策略<br>选项: `content` — 内容滚动, `regions` — 区域独立滚动 |
 | `frame` | `boolean` | `false` | 使用内容框架 |
+| `gutter` | `string` | `auto` | 外壳留白模式<br>选项: `auto` — 跟随当前主题与用户偏好, `on` — 始终留白, `off` — 始终贴边 |
 
 hosts: `HTMLElement`.
 

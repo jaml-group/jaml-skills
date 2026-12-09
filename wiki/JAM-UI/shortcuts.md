@@ -1,5 +1,7 @@
 # shortcuts
 
+[中文](shortcuts.zh.md)
+
 **Class:** `SafouShortcuts` · **Type:** `"shortcuts"` · **Extends:** `PapayaPopup`
 
 `SafouShortcuts` displays a button-group popup anchored to a target. For hover actions in JAML, attach `Plugins.shortcut({ selector, optionsGetter })` to the container that owns the targets. The plugin owns its popup and removes its host listener and popup when unplugged.

@@ -1,5 +1,7 @@
 # progress
 
+[中文](progress.zh.md)
+
 **Class:** `PeachProgress` · **Type:** `"progress"` · **Extends:** `AbstractInputElement`
 
 A progress bar backed by a native `<progress>` element. Accepts values from `0` to `1` or percentage strings like `"75%"`.
@@ -68,6 +70,23 @@ Inherits all `AbstractInputElement` methods, plus:
 ---
 
 ## Examples
+
+### Goals & budgets in a reply
+
+Keep goal bars neutral until completion (`value>=1` → `success`); apply warning/error thresholds to consumption limits (budgets, quotas) where approaching `1` is bad.
+
+<!-- generated-reply-demo:goalProgress:start -->
+
+````text
+```text jamll-content
+{ type: 'container', style: { width: '100%' }, styles: ['layout.flex(direction:column)', 'group.bento', 'css(gap:m;padding:l;align-items:stretch)'] }
+    { type: 'progress', cap: 'Running goal · 62 of 100 km', value: 0.62, valueStates: { done: 'value>=1' }, styles: ['color.stateMap(done:success)'] }
+    { type: 'progress', cap: 'Storage quota · 71 of 128 GB', value: 0.55, valueStates: { ok: 'value<0.8', near: 'value<1', over: 'value>=1' }, styles: ['color.stateMap(ok:success;near:warn;over:error)'] }
+    { type: 'progress', cap: 'Cloud budget · 940 of 1,000 USD', value: 0.94, valueStates: { ok: 'value<0.8', near: 'value<1', over: 'value>=1' }, styles: ['color.stateMap(ok:success;near:warn;over:error)'] }
+```
+````
+
+<!-- generated-reply-demo:goalProgress:end -->
 
 ### Basic progress bar
 

@@ -1,5 +1,7 @@
 # LycheeLine — SVG Connection Lines
 
+[中文](line.zh.md)
+
 `LycheeLine` draws SVG connections between elements or explicit `EndiveElement` magnets. It is exposed globally as `lychee` for owner-to-owner connections; the exported class provides lower-level route, layout, and endpoint-editing APIs.
 
 ## Global API: `lychee.*`

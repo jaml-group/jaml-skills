@@ -1,5 +1,7 @@
 # SaigonScroll — Virtual Scrolling Plugin
 
+[中文](scroll.zh.md)
+
 A row-window engine that mounts visible rows and an optional buffer, and removes rows outside that range. Prefer the native table/style integration for ordinary JAML. Direct engine use requires an application-owned layout that preserves total scroll extent and positions each mounted row; the engine does not create spacers or a complete list layout.
 
 ---

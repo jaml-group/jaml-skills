@@ -1,5 +1,7 @@
 # Loading indicators
 
+[中文](loader.zh.md)
+
 For a decorative loading indicator, use a public [spinner layer](./spinner.md) on a sized host:
 
 ```json jaml-playground

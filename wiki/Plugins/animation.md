@@ -1,5 +1,7 @@
 # AvocadoAnimation — Animation Engine
 
+[中文](animation.zh.md)
+
 A requestAnimationFrame-based animation engine powering most of jam-ui's animations. It provides a rich set of named easing curves (`TimingBeziers`), utility functions for generating easing functions, and a full animation class with lifecycle control (start, pause, resume, cancel, finish).
 
 ---

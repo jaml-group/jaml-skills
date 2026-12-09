@@ -500,6 +500,26 @@ Positional order: `h` → `s` → `l` → `a` → `color`.
 | `a` | `numberOrString` | Opacity |
 | `color` | `string` | Color<br>Shorthand |
 
+## `indicator.delta`
+
+<a id="entry-indicator-delta"></a>
+
+KPI delta pill
+
+Render a nested child indicator as a tinted directional change pill (e.g. ▲ +12% vs last month or ▼ -140 ms faster).
+
+Places the child indicator on its own sub-row beneath the parent metric, attaches icon.arrow for automatic up/down direction, orders arrow, value, unit, and caption inline inside a unified semantic tinted pill, and adds a leading '+' for positive values when showPlus is true.
+
+Apply to a direct child indicator-number or indicator-percent with slot: 'layer' inside a parent indicator.
+
+Pair with valueStates and color.stateMap(good:success;bad:error) to control whether positive or negative movement is good (for example value<=0 for lower-is-better latency).
+
+Positional order: `showPlus`.
+
+| Argument | Type | Default | Contract |
+| --- | --- | --- | --- |
+| `showPlus` | `boolean` | `true` | Prefix positive numeric values with '+' |
+
 ## `indicator.lefted`
 
 <a id="entry-indicator-lefted"></a>

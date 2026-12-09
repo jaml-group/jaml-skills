@@ -1,5 +1,7 @@
 # Theme Stylesheets
 
+[中文](stylesheets.zh.md)
+
 Theme stylesheets express selector logic and styling recipes. They are attached when a theme is applied and intentionally remain unwrapped so their specificity stays aligned with the framework stylesheet.
 
 The theme's `styles` section registers global CSS and native style recipes on matching roles.

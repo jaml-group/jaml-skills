@@ -1,5 +1,7 @@
 # vanilla
 
+[中文](vanilla.zh.md)
+
 **Type:** `"vanilla"` or `"vanilla-<tag>"` · **Element:** ordinary HTML
 
 Use this representer when the browser element itself is the intended content, such as an image preview. `vanilla` creates a `<div>`; `vanilla-img` creates an `<img>`. It does not turn the element into a Jam-UI label or input. Prefer the native framework control when you need its selection, keyboard or value behavior.

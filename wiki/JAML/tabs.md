@@ -1,5 +1,7 @@
 # Retained tabs
 
+[中文](tabs.zh.md)
+
 Use `jaml.tabs(items, options?, jamlOverride?)` for a tabbed workspace whose panels retain component identity, local input and scroll state when switching. It returns a component definition; the caller mounts it through normal JAML composition. This builder requires a development runtime with native tabs support; check the installed runtime before using it in an older application.
 
 Choose `buttongroup-radio` for selecting a value without managing tab panels. Choose [a drawer or foldable layout](drawer-and-previewer.md#choose-the-folding-owner) for changing the visibility or size of an outer region. Tabs own selection, keyboard navigation, user-initiated removal and retained panel lifetime. The application owns its destination identities and persistence. Tabs do not supply an outer drawer, modal or background focus trap.

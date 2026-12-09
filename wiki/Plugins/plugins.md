@@ -1,5 +1,7 @@
 # JAML Plugins
 
+[中文](plugins.zh.md)
+
 Find an exported capability's family guide through the [plugin index](index.md). This page explains plugin ownership and composition across families.
 
 Plugins attach behavior to an element through `plug(el)` and release their owned resources through `unplug(el)`. Public `Styles.*` recipes often compose plugins internally. The `styles` key resolves style entries through `Styles`; the `plugins` key resolves behavior entries through `Plugins`.

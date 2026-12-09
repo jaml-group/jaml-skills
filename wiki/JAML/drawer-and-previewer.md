@@ -1,5 +1,7 @@
 # Retained drawers and file previews
 
+[中文](drawer-and-previewer.zh.md)
+
 ## Choose the folding owner
 
 Use `jaml.drawer` for one retained host-relative edge panel whose presentation may switch between docked and overlay. For multiple independently foldable grid regions, use [layout.accordion](../Styles/common/layout.md#entry-layout-accordion) on the explicit-template parent and [interact.foldable](../Styles/interact.md#entry-interact-foldable) on each single-track region. A legacy paired sibling expansion uses [interact.expandable](../Styles/interact.md#entry-interact-expandable); its accordion adapter delegates state and sizing to the neighboring foldable. Keep persistent navigation rail controls outside folded hosts, because even a visible nonzero folded strip is inert.

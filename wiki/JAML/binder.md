@@ -1,5 +1,7 @@
 # Binders & Messaging
 
+[中文](binder.zh.md)
+
 [toc]
 
 A **binder** describes data dependencies and how to calculate a value. Applying one to a supported element parameter or component control key creates a reactive subscription through the **messenger** (broker) system. Reading a binder through [`props`](./jaml-format.md#props) instead resolves its current value on demand; that getter does not itself create a subscription. Keep prop alias chains acyclic: a same-name alias does not implicitly jump to outer data. See [self-referencing aliases](./jaml-format.md#avoid-self-referencing-aliases).

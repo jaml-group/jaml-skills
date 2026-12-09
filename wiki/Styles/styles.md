@@ -1,5 +1,7 @@
 # JAML Styles
 
+[中文](styles.zh.md)
+
 Find an exported capability's family guide through the [style index](index.md). This page explains style ownership and composition across families.
 
 The style system in JAM-UI is a plugin-based declarative styling layer. Styles are applied as an ordered array — the order matters, and styles can be reverted or toggled.

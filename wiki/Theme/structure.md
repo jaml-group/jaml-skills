@@ -1,5 +1,7 @@
 # Theme Structure
 
+[中文](structure.zh.md)
+
 Do not hardcode the parent package or workspace folder in theme architecture. A user may place a theme folder wherever their project needs it.
 
 Use the theme name as the folder root:

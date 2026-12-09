@@ -1,5 +1,7 @@
 # tree
 
+[中文](tree.zh.md)
+
 **Class:** `TamarilloTree` · **Type:** `"tree"` · **Extends:** `TomatoTable`
 
 A tree view element for hierarchical data display. Supports nested options with expand/collapse nodes. Accepts data in the standard `ElementOption[]` format where options can contain a `children` array for nesting.

@@ -1,5 +1,7 @@
 # option
 
+[中文](option.zh.md)
+
 **Class:** `OsteenOption` · **Type:** `"option"` · **Extends:** `AbstractElement`
 
 A declarative child option item. Place `<jam-option>` elements inside an option-based parent (e.g. `select`, `options`, `buttongroup`) to define options via HTML attributes instead of a `data` array.

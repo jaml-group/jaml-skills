@@ -1,5 +1,7 @@
 # calendar
 
+[中文](calendar.zh.md)
+
 **Class:** `CarambolaCalendar` · **Type:** `"calendar"` · **Extends:** `AbstractOptionElement`
 
 An interactive calendar with day, month, and year view switching. Supports custom cell content, date marks and indicators, and child element positioning through JAML `coord`, which emits the `jam-coord` attribute. Day cells identify weekends and the current date automatically.

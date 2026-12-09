@@ -1,5 +1,7 @@
 # Theme Styling Anatomy
 
+[中文](anatomy.zh.md)
+
 Theme stylesheets restyle native elements through the hooks on this page. Each hook is framework-owned: a host tag, a role class, an attribute, a state class, a slot, a shadow part, or a component custom property. Read [Stylesheets](./stylesheets.md) for the selector boundary and [Tokens](./tokens.md#cmpt) for the component token values these hooks consume.
 
 ## Reaching Inside An Element

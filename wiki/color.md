@@ -1,5 +1,7 @@
 # Color & Lumi System
 
+[中文](color.zh.md)
+
 JAM-UI provides adaptive color profiles for light and dark modes. A global **accent color** (`jam.accolor`) generates a **color set** (`jam.colorSet`) using a **color scheme** (`jam.colorScheme`). Elements can inherit that profile or establish a local one; literal CSS colors do not automatically become adaptive.
 
 ---

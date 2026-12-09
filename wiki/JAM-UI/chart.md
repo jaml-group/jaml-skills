@@ -1,5 +1,7 @@
 # chart
 
+[中文](chart.zh.md)
+
 **Class:** `CashewChart` · **Type:** `"chart"` · **Extends:** `AbstractOptionElement`
 
 An ECharts-powered chart element. The `type` second part maps directly to the ECharts series type. Use composite shorthand like `"chart-bar"`, `"chart-line"`, `"chart-pie"`, `"chart-radar"`, `"chart-scatter"`, etc.
@@ -459,7 +461,7 @@ CashewChart.debounce = 100;
 
 ### Choose a chart for a reply
 
-Each chart type already applies its `basic` style, so these records list only what they add. A label child in `slot: 'layer'` gives a short summary of the data or explains how to read the chart, such as "smaller is better". Set `style: { order: -1 }` on the detail label to place it above the chart caption and plot.
+Each chart type already applies its `basic` style, so these records list only what they add. Set `variant: 'standard'` so the chart inherits the active theme's `chart-standard` recipe (such as layered shadows, outlines, or chamfered bars). A label child in `slot: 'layer'` gives a short summary of the data or explains how to read the chart, such as "smaller is better". Set `style: { order: -1 }` on the detail label to place it above the chart caption and plot.
 
 Match the detail label's horizontal alignment to the chart's native `cap`. Center the detail when the caption is centered. When the caption is left-aligned, use the same left edge for the caption row and detail. Apply the text alignment to the detail label itself so wrapped lines follow it.
 
@@ -472,7 +474,7 @@ Compare several series over time:
 
 ````text
 ```text jamll-content
-{ type: 'chart-line', cap: 'Visits by channel', style: { width: '100%', height: '16rem' }, styles: ['echarts.legend', 'echarts.line.symbol(show:true)'] }
+{ type: 'chart-line', variant: 'standard', cap: 'Visits by channel', style: { width: '100%', height: '16rem' }, styles: ['echarts.legend', 'echarts.line.symbol(show:true)'] }
     | ["Month","Search","Direct"]
     | ["Jan",120,80]
     | ["Feb",132,90]
@@ -490,7 +492,7 @@ Show one series with its area:
 
 ````text
 ```text jamll-content
-{ type: 'chart-line', cap: 'Revenue', style: { width: '100%', height: '16rem' }, styles: ['echarts.line.gradientBg', 'echarts.line.symbol(show:true)'] }
+{ type: 'chart-line', variant: 'standard', cap: 'Revenue', style: { width: '100%', height: '16rem' }, styles: ['echarts.line.gradientBg', 'echarts.line.symbol(show:true)'] }
     | ["Month","Revenue"]
     | ["Jan",42]
     | ["Feb",48]
@@ -502,13 +504,31 @@ Show one series with its area:
 
 <!-- generated-reply-demo:singleTrend:end -->
 
+Compare 2–3 non-additive series side by side across categories:
+
+<!-- generated-reply-demo:grouped:start -->
+
+````text
+```text jamll-content
+{ type: 'chart-bar', variant: 'standard', cap: 'Sales by quarter', style: { width: '100%', height: '16rem' }, styles: ['echarts.legend', 'echarts.bar(maxWidth:20)'] }
+    | ["Quarter","Last year","This year"]
+    | ["Q1",42,51]
+    | ["Q2",48,55]
+    | ["Q3",45,59]
+    | ["Q4",57,63]
+    { type: 'label', cap: 'Up in every quarter; Q3 gained most (+14)', slot: 'layer', styles: ['cap.sub(0.5)', 'cap.text(align:center;whitespace:normal)'], style: { order: -1 } }
+```
+````
+
+<!-- generated-reply-demo:grouped:end -->
+
 Show parts of a total. Each stack rounds its outer end:
 
 <!-- generated-reply-demo:stacked:start -->
 
 ````text
 ```text jamll-content
-{ type: 'chart-bar', cap: 'Output by source', style: { width: '100%', height: '16rem' }, styles: ['echarts.legend', 'echarts.bar(stack:output;maxWidth:28)'] }
+{ type: 'chart-bar', variant: 'standard', cap: 'Output by source', style: { width: '100%', height: '16rem' }, styles: ['echarts.legend', 'echarts.bar(stack:output;maxWidth:28)'] }
     | ["Quarter","Solar","Wind"]
     | ["Q1",30,44]
     | ["Q2",52,38]
@@ -526,7 +546,7 @@ Point out the highest value:
 
 ````text
 ```text jamll-content
-{ type: 'chart-bar', cap: 'Sales by store', style: { width: '100%', height: '16rem' }, styles: ['echarts.bar(maxWidth:28)', 'echarts.bar.maxHightLight', 'echarts.bar.label(show:true;position:top)'] }
+{ type: 'chart-bar', variant: 'standard', cap: 'Sales by store', style: { width: '100%', height: '16rem' }, styles: ['echarts.bar(maxWidth:28)', 'echarts.bar.maxHighlight', 'echarts.bar.label(show:true;position:top)'] }
     | ["Store","Sales"]
     | ["Elm",42]
     | ["Oak",68]
@@ -538,13 +558,13 @@ Point out the highest value:
 
 <!-- generated-reply-demo:leader:end -->
 
-Compare a benchmark where smaller is better. List the slowest first, so the best sits on top, and say so in the detail line:
+Compare a benchmark where smaller is better. Use `echarts.bar.benchmark` to apply the horizontal benchmark layout in one style string (hides axis lines, ticks, gridlines and x-axis labels, forces every y-axis category label with `interval: 0`, sets `maxWidth: 16`, `categoryGap: '50%'`, right grid clearance and right value labels), and scale chart height with row count (about `2rem` per category plus `4rem` for caption and margins). List the slowest first, so the best sits on top, and say so in the detail line:
 
 <!-- generated-reply-demo:ranked:start -->
 
 ````text
 ```text jamll-content
-{ type: 'chart-bar', cap: 'Page load time', style: { width: '100%', height: '16rem' }, styles: ['echarts.bar(maxWidth:20)', 'echarts.bar.flipXY', 'echarts.grid(right:3.5rem)', 'echarts.bar.label(show:true;position:right)'] }
+{ type: 'chart-bar', variant: 'standard', cap: 'Page load time', style: { width: '100%', height: '16rem' }, styles: ['echarts.bar.benchmark'] }
     | ["Page","Load time"]
     | ["Checkout",1380]
     | ["Search",1140]
@@ -556,13 +576,40 @@ Compare a benchmark where smaller is better. List the slowest first, so the best
 
 <!-- generated-reply-demo:ranked:end -->
 
+Spotlight the top three leaders as a sports-style podium above the full horizontal benchmark: attach tilted gold, silver and bronze medals via [`layer.ribbon.medal`](../Styles/layers/ribbon.md#entry-layer-ribbon-medal) on the three podium tiles (`overflow:visible` keeps the tilted coin and swallowtail ribbons unclipped), and pass `echarts.bar.benchmark(3)` so the top three horizontal bars carry matching gold, silver and bronze fills:
+
+<!-- generated-reply-demo:podium:start -->
+
+````text
+```text jamll-content
+{ type: 'container', style: { width: '100%' }, styles: ['layout.flex(direction:column)', 'css(gap:m)'] }
+    { type: 'wrapper', stylize: 'list', style: { width: '100%' }, styles: ['layout.autoalign', 'group.bento'], childStyles: ['params(stylize:item)', 'indicator.vertical', 'indicator.lefted', 'value.major()', 'cap.main(0.75)', 'value.color.primary', 'value.grouped', 'css(padding:l;gap:xs;overflow:visible)'] }
+        { type: 'indicator-number', cap: 'Home', value: 820, unit: 'ms', styles: ['layer.ribbon.medal(gold)'] }
+            { type: 'label', cap: '1st · Fastest', slot: 'layer', styles: ['indicator.sub', 'cap.sub'] }
+        { type: 'indicator-number', cap: 'Product', value: 960, unit: 'ms', styles: ['layer.ribbon.medal(silver)'] }
+            { type: 'label', cap: '2nd · +140 ms', slot: 'layer', styles: ['indicator.sub', 'cap.sub'] }
+        { type: 'indicator-number', cap: 'Search', value: 1140, unit: 'ms', styles: ['layer.ribbon.medal(bronze)'] }
+            { type: 'label', cap: '3rd · +320 ms', slot: 'layer', styles: ['indicator.sub', 'cap.sub'] }
+    { type: 'chart-bar', variant: 'standard', cap: 'Full benchmark', style: { width: '100%', height: '16rem' }, styles: ['echarts.bar.benchmark(3)'] }
+        | ["Page","Load time"]
+        | ["Checkout",1380]
+        | ["Cart",1260]
+        | ["Search",1140]
+        | ["Product",960]
+        | ["Home",820]
+        { type: 'label', cap: 'Load time in ms, smaller is better', slot: 'layer', styles: ['cap.sub(0.85)', 'cap.text(align:center;whitespace:normal)'], style: { order: -1 } }
+```
+````
+
+<!-- generated-reply-demo:podium:end -->
+
 Show shares of a whole. A pie has no value axis, so put the numbers beside it: an inline indicator group in the `layer` slot, each dot coloured with the slice's palette entry (`ac0`, `ac1`, …), takes the place of slice labels:
 
 <!-- generated-reply-demo:ring:start -->
 
 ````text
 ```text jamll-content
-{ type: 'chart-pie', cap: 'Traffic share', style: { width: '100%', height: '16rem' }, styles: ['echarts.tooltip(trigger:item)', 'echarts.pie.ring', 'echarts.pie.position(innerR:45%;outerR:70%;cX:35%)'] }
+{ type: 'chart-pie', variant: 'standard', cap: 'Traffic share', style: { width: '100%', height: '16rem' }, styles: ['echarts.tooltip(trigger:item)', 'echarts.pie.ring', 'echarts.pie.position(innerR:45%;outerR:70%;cX:35%)'] }
     | ["Source","Share"]
     | ["Search",46]
     | ["Direct",31]

@@ -1,5 +1,7 @@
 # input
 
+[中文](input.zh.md)
+
 **Class:** `ImbeInput` · **Type:** `"input"` · **Extends:** `AbstractInputElement`
 
 A versatile text input supporting plain text, textarea, number, password, color picker, code editor, compose editor, and file upload modes.
@@ -44,6 +46,9 @@ The input mode is selected with a composite type such as `"input-number"`, `"inp
 | `reserveUndo`    | `boolean`                                                      | `false`       | Preserve undo history in code editor.                                                                                                                                                 |
 | `lang`           | `string`                                                       | auto-detected | Preferred language hint for code mode. Overrides auto-detection when the value is set.                                                                                                |
 | `codeLang`       | `string`                                                       | auto-detected | Current CodeMirror language name / attribute. Usually set through `lang` or auto-detection.                                                                                           |
+| `min`            | `number \| string`                                             | —             | Minimum bound forwarded to `'number'` / `'range'` / date inputs (declare before `value` on `'range'` so initial values are not clamped to the browser default `0–100`).               |
+| `max`            | `number \| string`                                             | —             | Maximum bound forwarded to `'number'` / `'range'` / date inputs.                                                                                                                      |
+| `step`           | `number \| 'any'`                                              | —             | Step increment forwarded to `'number'` / `'range'` inputs.                                                                                                                            |
 | `showValueTip`   | `boolean`                                                      | `true`        | Show a value tooltip when hovering a `'range'` input.                                                                                                                                 |
 | `dropzone`       | `HTMLElement \| string \| null`                                | `null`        | Dropzone element for file drag-and-drop (file type only).                                                                                                                             |
 | `prompt`         | `string \| null`                                               | `null`        | Prompt text for file dropzone.                                                                                                                                                        |
@@ -75,7 +80,7 @@ Use a composite JAML `type` directly — for example `"type": "input-number"`.
 
 ## Number input publication
 
-In the current development runtime, `input-number` reads and publishes finite numbers, including zero. Clearing the input, whitespace-only input and non-finite numeric conversion produce `null`. This normalization belongs to number inputs; it does not normalize computed indicator values.
+In the current development runtime, `input-number` and `input-range` read and publish finite numbers, including zero. Clearing a number input, whitespace-only input and non-finite numeric conversion produce `null`. This normalization belongs to numeric inputs; it does not normalize computed indicator values.
 
 Publication and validation are separate: an optional empty field can be valid, while a partial native number or numeric overflow remains invalid. The input preserves native editing behavior. For a derived result that should remain empty until both operands exist, test for null before calculating: `value: '{{quantity == null || price == null ? null : quantity * price}}'`. Multiplication alone coerces null to zero.
 

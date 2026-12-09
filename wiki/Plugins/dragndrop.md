@@ -1,5 +1,7 @@
 # DamsonDragNDrop — Drag-and-Drop Engine
 
+[中文](dragndrop.zh.md)
+
 A comprehensive drag-and-drop engine supporting moving (dragging to reposition) and resizing (dragging edges/corners). It also provides native HTML5 drag-and-drop helpers for draggable/droppable interactions.
 
 ---

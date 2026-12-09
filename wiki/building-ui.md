@@ -1,5 +1,7 @@
 # Building a JAML UI
 
+[中文](building-ui.zh.md)
+
 Use this shared path for a dashboard, landing page, form or application. Combine the scenario choices below when a product contains several of them. For language syntax, start with the [tutorial](tutorial.md); API details remain in their linked owner pages. A design or dry run produces a plan; implementation needs its own authorization.
 
 ## Shared design-to-verification path

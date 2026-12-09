@@ -1,5 +1,7 @@
 # locator
 
+[中文](locator.zh.md)
+
 **Class:** `LoganLocator` · **Type:** `"locator"` · **Extends:** `AbstractElement`
 
 A visual locator/highlighter element that draws a frame, crosshair, or axis line around a target element. Used for tutorials, walkthroughs, focus indicators, and hover effects.

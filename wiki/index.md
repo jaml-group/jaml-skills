@@ -1,5 +1,7 @@
 # JAML reference map
 
+[中文](index.zh.md)
+
 Start here when writing, explaining, or diagnosing JAML. These documents are shared by people, the documentation viewer, and the `jaml` skill. Each contract has one owning page, and topic indexes point to it. Read progressively: this map, then the owning page, then the section the task needs.
 
 For element contracts, follow the actual links in the [element catalog](JAM-UI/JAM-UI.md); the skill entry includes a compact map generated from that index. Documented specializations share their base element’s guide. Use an indexed link or a focused search result to reach a page. When the complete needed contract is already in context, no additional lookup is necessary.

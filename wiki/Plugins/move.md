@@ -1,5 +1,7 @@
 # MelonMove — Geometry Positioning Plugin
 
+[中文](move.zh.md)
+
 A geometry-based positioning engine that places an element relative to a target (snap target) within a container, with automatic overflow detection and flip positioning. Used extensively by tooltips, popovers, dropdowns, and context menus.
 
 ---

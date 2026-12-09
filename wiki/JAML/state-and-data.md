@@ -1,5 +1,7 @@
 # State and data composition
 
+[中文](state-and-data.zh.md)
+
 Use the native semantic owner, then decide who publishes state and who consumes it. Prefer listening consumers for shared application state. JAML is opinionated but permissive: direct event handlers, component-to-component calls, private fetches and shared data owners are all supported. Choose the simplest ownership model that fits the relationship.
 
 For the larger composition model, see [purpose and independent business modules](purpose-and-composition.md#compose-independent-business-modules). A module declares its own data/state contract; the page connects it without taking over its internals.

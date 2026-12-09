@@ -211,7 +211,7 @@ export default {
 
 柱形外观使用 itemStyle、label、hover 和 bg 子样式。会转换数据集的装饰预设有额外的数据假设。
 
-位置参数顺序: `minHeight` → `width` → `minWidth` → `maxWidth` → `minAngle` → `gap` → `colorBy` → `showBackground` → `stack` → `stackStrategy`.
+位置参数顺序: `minHeight` → `width` → `minWidth` → `maxWidth` → `minAngle` → `gap` → `colorBy` → `showBackground` → `stack` → `stackStrategy` → `categoryGap`.
 
 | 参数 | 类型 | 契约 |
 | --- | --- | --- |
@@ -225,17 +225,19 @@ export default {
 | `showBackground` | `boolean` | 是否显示背景<br>`{"optKey":"showBackground"}` |
 | `stack` | `string` | 堆叠 |
 | `stackStrategy` | `string` | 堆叠策略 |
+| `categoryGap` | `numberOrString` | 类目间柱形距离（barCategoryGap）<br>`{"optKey":"barCategoryGap"}` |
 
-Bar chart. Args: `minHeight`, `width`, `minWidth`, `maxWidth`, `minAngle`, `gap`, `colorBy`, `showBackground`, `stack`, `stackStrategy`.
+Bar chart. Args: `minHeight`, `width`, `minWidth`, `maxWidth`, `minAngle`, `gap`, `colorBy`, `showBackground`, `stack`, `stackStrategy`, `categoryGap`.
 
 **Variants:**
 
+-   **`bar.benchmark`** — one-liner horizontal benchmark preset: flips axes, hides axis lines, ticks, gridlines and x-labels, shows every y-axis category label (`interval: 0`), widens category spacing (`categoryGap: '50%'`), reserves right label space (`labelSpace: '3.5rem'`) and optionally tints the top 1–3 bars metallic gold/silver/bronze (`highlightTop`, shorthand).
 -   **`bar.flipXY`** — swaps the existing Cartesian or polar axis type/data pairing and moves bar labels inside. A default category-x/value-y chart becomes horizontal; the inverse pairing becomes vertical. No args.
 -   **`bar.gradientBg`** — gradient fill per bar series. No args.
 -   **`bar.votageLevelColor`** — color a single-series bar chart by resolving each category label through the Jam color registry. Args: `gradient` (default `false`) fades each resolved color toward transparency. The current API spelling is `votageLevelColor`.
 -   **`bar.tz`** — legacy composite bar preset. Its `barWidth`, `barGap`, and `barMinHeight` names do not match the base bar argument keys in this baseline. Set `width`, `gap`, and `minHeight` on `echarts.bar` separately. Prefer explicit bar, border, split-line, legend and grid styles when these settings must be predictable.
 -   **`bar.floatingBar`** — floating bar with mark points. Args: `show`, `size`, `offset`, `iconColor`, `labelColor`.
--   **`bar.maxHightLight`** — highlight max value per series, dim others. Args: `opacity` (default 0.3 for dimmed).
+-   **`bar.maxHighlight`** (legacy alias: `bar.maxHightLight`) — highlight max value per series, dim others. Args: `opacity` (default 0.2 for dimmed).
 -   **`bar.singleSwitchStyle`** — toggle-style single bar. Args: `color`, `width`, `radius`, `bgColor`.
 -   **`bar.stackBar`** — stacked bar with interval spacers. Args: `interval`, `radius`.
 -   **`bar.itemStyle`** — item color, opacity, border, shadow.
@@ -308,6 +310,7 @@ Line chart. Args: `step`, `smooth`, `sampling`, `selectMode`, `stack`, `stackStr
 -   **`line.parts`** — Y-axis region partitioning. Args: `part` (number of regions, default 5).
 -   **`line.avgAMax`** — adds average markLine and max markPoint. Args: `size`.
 -   **`line.bigSymbol`** — large symbols for sparse data. Args: `symbol`, `size`, `show`. Its declared `smooth` argument is not forwarded; set `smooth` on `echarts.line` separately.
+-   **`line.endDot`** — glowing terminal scatter dot on the latest point of each line series (used by `usage: 'sparkline'` / `usage: 'backdropChart'` KPI cards or standalone trend charts). Args: `size` (shorthand, default `7`), `glow` (default `12`), `ripple` (default `false`).
 -   **`line.itemStyle`**, **`line.label`**, **`line.hover`** — standard styling sub-variants.
 
 ```javascript jaml-playground
@@ -2252,6 +2255,26 @@ y轴区域切割
 
 此样式移除选项，而非仅改变 legend.show。
 
+## `echarts.line.endDot`
+
+<a id="entry-echarts-line-enddot"></a>
+
+终点光点
+
+在每条折线系列的最后一个数据点上叠加发光终点标记。
+
+为每条折线系列追加一个静默的 scatter（或启用 ripple 时的 effectScatter）终点系列，继承该系列颜色并添加同色阴影光晕。
+
+可通过 usage: 'sparkline'（或 usage: 'backdropChart'）与 echarts.line.gradientBg 组合制作 KPI 迷你趋势图，或直接用于独立折线图。
+
+位置参数顺序: `size` → `glow` → `ripple`.
+
+| 参数 | 类型 | 默认值 | 契约 |
+| --- | --- | --- | --- |
+| `size` | `number` | `7` | 光点直径（ECharts 像素，简写，默认 7）<br>支持简写 |
+| `glow` | `number` | `12` | 光晕模糊半径（ECharts 像素，默认 12） |
+| `ripple` | `boolean` | `false` | 是否在终点启用涟漪动效（effectScatter） |
+
 ## `echarts.line.jagged`
 
 <a id="entry-echarts-line-jagged"></a>
@@ -2558,6 +2581,29 @@ pie.ring 用它显示中心内容；title.text 需单独设置。
 用单个坐标轴名称字符串选择该轴；没有字符串选择器时，辅助函数会为 x、y、angle 和 radius 轴输出可选的 axisTick show=false 选项。
 
 使用单个坐标轴名称字符串进行选择。数组或对象不会被展开为轴选择器；没有单个字符串时，会回退到全部四类坐标轴。
+
+## `echarts.bar.benchmark`
+
+<a id="entry-echarts-bar-benchmark"></a>
+
+横向基准对比柱图
+
+用一条样式渲染简洁无轴的横向基准对比柱状图。
+
+组合 echarts.bar、flipXY、隐藏轴线/刻度/网格线/X 轴标签、yAxis.axisLabel.interval=0、右侧标签边距与右侧数值标签；当 highlightTop 为 1–3 时，将顶部柱条着色为金、银、铜色。
+
+可将 highlightTop:3 与带 layer.ribbon.medal(gold|silver|bronze) 的前三名领奖台磁贴搭配使用，并按行数缩放图表高度（约每行 2rem 加 4rem）。
+
+ECharts 横向类目轴将首行画在底部、末行画在顶部；请按从低到高排列，使排名前列位于顶部并获得 highlightTop 高亮色。
+
+位置参数顺序: `highlightTop` → `maxWidth` → `categoryGap` → `labelSpace`.
+
+| 参数 | 类型 | 默认值 | 契约 |
+| --- | --- | --- | --- |
+| `highlightTop` | `number` | `0` | 使用金/银/铜金属色高亮顶部前 0–3 名柱条（简写）<br>支持简写 |
+| `maxWidth` | `number` | `16` | 柱条最大厚度（px） |
+| `categoryGap` | `numberOrString` | `50%` | 类目间柱形距离（barCategoryGap） |
+| `labelSpace` | `numberOrString` | `3.5rem` | 为右侧数值标签预留的绘图区右边距 |
 
 ## `echarts.bar.itemStyle`
 
@@ -3311,6 +3357,26 @@ color 参数被输出为 grid.color，而非 grid.borderColor；要设置映射�
 | `status` | `string` | 未提供 | 指示器状态 |
 | `show` | `boolean` | `true` | 显示 |
 
+## `echarts.bar.maxHighlight`
+
+<a id="entry-echarts-bar-maxhighlight"></a>
+
+最大值高亮
+
+强调每个柱状系列中的最大值。
+
+将数据集的每个数值列转换为逐项数据，使其他项淡化至配置的透明度，并为并列最大值保留配色；同时隐藏 y 轴和 x 基线及刻度。推荐优先使用 maxHighlight（maxHightLight 为历史兼容别名）。
+
+需要带表头数据集、配色项、匹配的系列和 xAxis 对象。
+
+最大值累积变量从 -1 开始，因此整列数值均小于 -1 时无法正确高亮。透明度超出零到一的范围时回退为 0.2。
+
+位置参数顺序: `opacity`.
+
+| 参数 | 类型 | 默认值 | 契约 |
+| --- | --- | --- | --- |
+| `opacity` | `number` | `0.2` | 灰显颜色透明度<br>支持简写 |
+
 ## `echarts.legend.itemStyle`
 
 <a id="entry-echarts-legend-itemstyle"></a>
@@ -3411,7 +3477,7 @@ color 参数被输出为 grid.color，而非 grid.borderColor；要设置映射�
 
 强调每个柱状系列中的最大值。
 
-将数据集的每个数值列转换为逐项数据，使其他项淡化至配置的透明度，并为并列最大值保留配色；同时隐藏 y 轴和 x 基线及刻度。
+将数据集的每个数值列转换为逐项数据，使其他项淡化至配置的透明度，并为并列最大值保留配色；同时隐藏 y 轴和 x 基线及刻度。推荐优先使用 maxHighlight（maxHightLight 为历史兼容别名）。
 
 需要带表头数据集、配色项、匹配的系列和 xAxis 对象。
 

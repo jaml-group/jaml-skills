@@ -1,5 +1,7 @@
 # options
 
+[中文](options.zh.md)
+
 **Class:** `OliveOptions` · **Types:** `"radio"`, `"checkbox"` · **Extends:** `AbstractOptionElement`
 
 An inline radio or checkbox option list. Renders each option as a styled `<input>` + label pair. Supports "select all", option groups, and auto-tip. See [generated-option listener and CSP boundaries](./JAM-UI.md#generated-options-and-csp) for the built-in input behavior.

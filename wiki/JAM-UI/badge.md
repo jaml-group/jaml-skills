@@ -1,5 +1,7 @@
 # badge
 
+[中文](badge.zh.md)
+
 **Class:** `BetelnutBadge` · **Type:** `"badge"` · **Extends:** `AbstractInputElement`
 
 A compact tag-style value display with icon, cap, and content/value slots. Typically used to show a labelled value, status indicator, or data chip. Supports `badge` and `datetime` subtypes.

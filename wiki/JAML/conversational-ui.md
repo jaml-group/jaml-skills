@@ -1,5 +1,7 @@
 # Choose UI for a reply
 
+[中文](conversational-ui.zh.md)
+
 Honor the user's requested response format, including prose, tables and Mermaid. Use Markdown by default. Apply the capability tiers below only after choosing JAML. Include interactive JAML on your own initiative when a choice, form, visualization or reusable business view helps the user more than prose. A short factual answer or simple comparison usually needs only text or a table. Keep each useful interactive chunk self-contained, with normal prose around it. Choose a supported complete-definition or progressive JAMLL format from the target host's advertised renderer contract. Ordinary Markdown and other supported formats stay available alongside JAML execution markers.
 
 ## Check the task's inputs
@@ -24,7 +26,7 @@ These levels describe the reuse boundary. Native `indicator`, `chart-*`, `table`
 
 For an application collection, use a meaningful container or [wrapper](../JAM-UI/wrapper.md) with `stylize: 'list'` and give each native peer `stylize: 'item'`. Choose the peer by its purpose, such as an indicator for a metric or an input for an editable field. Use [buildFor](jaml-format.md#buildfor) for data-driven repetition and select layout separately. The [list/item roles](../Theme/stylize.md) provide theme context, while selection, fetching and disclosure stay with their owners.
 
-When the operation requires native rows, choose [table](../JAM-UI/table.md) for columns or [tree](../JAM-UI/tree.md) for hierarchy. To reveal batches of already-loaded rows, retrieve [showMore](../Plugins/show-more.md): it attaches to table/tree, owns the reveal/reset counts and works on rows that are already loaded.
+When the operation requires native rows, choose [table](../JAM-UI/table.md) (with `variant: 'standard'` to follow the active theme) for columns or [tree](../JAM-UI/tree.md) for hierarchy. To reveal batches of already-loaded rows, retrieve [showMore](../Plugins/show-more.md): it attaches to table/tree, owns the reveal/reset counts and works on rows that are already loaded.
 
 Build application collections with the roles above, and use Markdown itself for document bullets, numbering or task lists.
 
@@ -104,12 +106,14 @@ Choose a supported complete-definition fence when the task calls for JSON or mod
 
 For a JAMLL-enabled host, use `text jamll-content` for lightweight views between paragraphs or `text jamll-artifact` for a distinct view. This choice is separate from L3/L2/L1. Independent records mount under the native result owner, and native child styles arrange them. Use the complete-definition or editable-source fallback above when its contract is needed.
 
-| Need                   | Native choice              | Minimal contract / boundary                                                                                                                                              |
-| ---------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| One metric             | `indicator-number`         | `cap`, numeric `value`, optional `unit`/`icon`; owns all four parts.                                                                                                     |
-| Fraction as percentage | `indicator-percent`        | `value: 0.84` displays 84%.                                                                                                                                              |
-| Trend or comparison    | `chart-line` / `chart-bar` | Header-plus-rows `data`; ECharts must already be loaded; author a nonzero height. Named axes also need [title clearance](../Styles/echarts.md#named-axis-with-location). |
-| Local action           | `button`                   | `cap`, `onclick`; assistant input needs the host's response contract.                                                                                                    |
+| Need                   | Native choice              | Minimal contract / boundary                                                                                                                                                                                                                                                                                                                                                      |
+| ---------------------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| One metric             | `indicator-number`         | `cap`, numeric `value`, optional `unit`/`icon`; owns all four parts. Add a nested `indicator.delta` child (`slot: 'layer'`) for directional change pills, a `{ type: 'chart-line', usage: 'sparkline' }` child for a background trendline, or `layer.ribbon.{medal,stamp,corner,dogear}` for rank/status callouts.                                                               |
+| Fraction as percentage | `indicator-percent`        | `value: 0.84` displays 84%.                                                                                                                                                                                                                                                                                                                                                      |
+| Trend or comparison    | `chart-line` / `chart-bar` | Set `variant: 'standard'`; header-plus-rows `data`; ECharts must already be loaded; author a nonzero height. Named axes also need [title clearance](../Styles/echarts.md#named-axis-with-location). For horizontal benchmark bars, use `echarts.bar.benchmark` (or `echarts.bar.benchmark(3)` with top-three `layer.ribbon.medal` podium tiles) and scale height with row count. |
+| Typed-column records   | `table`                    | Set `variant: 'standard'` so the active theme owns table headers, row numbers, gridlines, striping and hover feedback; do not stack conflicting theme-owned table styles such as `table.stripy`, `table.gridline`, `table.thead.*` or `table.hovermarker`.                                                                                                                       |
+| Geographic view        | `map` / `map3d`            | Set `variant: 'standard'` for theme region fills, overlays and terrain finish; requires host geographic assets.                                                                                                                                                                                                                                                                  |
+| Local action           | `button`                   | `cap`, `onclick`; assistant input needs the host's response contract.                                                                                                                                                                                                                                                                                                            |
 
 Default content wraps at intrinsic sizes. Native child styles provide explicit sizing; a full-width chart can follow compact metrics without an outer wrapper. The chart below uses illustrative supplied data, not a live source.
 
@@ -117,7 +121,7 @@ Default content wraps at intrinsic sizes. Native child styles provide explicit s
 ```text jamll-content
 { type: 'indicator-number', cap: 'Orders', value: 128, unit: 'orders' }
 { type: 'indicator-percent', cap: 'Completion', value: 0.84 }
-{ type: 'chart-bar', cap: 'Orders by month', style: { width: '100%', height: '16rem' }, data: [['Month', 'Orders'], ['Jan', 40], ['Feb', 88]] }
+{ type: 'chart-bar', variant: 'standard', cap: 'Orders by month', style: { width: '100%', height: '16rem' }, data: [['Month', 'Orders'], ['Jan', 40], ['Feb', 88]] }
 ```
 ````
 
@@ -132,14 +136,14 @@ For several related views, compose a panel. `layout.autoalign` fits the tiles to
         { type: 'label', cap: 'Four weeks to date', slot: 'layer', styles: ['indicator.sub', 'cap.sub'] }
     { type: 'indicator-percent', icon: '🚚', cap: 'On time', value: 0.94, valueStates: { good: 'value>=0.9', watch: 'value>=0.7', late: 'value<0.7' }, styles: ['indicator.trailingIcon', 'indicator.vertical', 'indicator.lefted', 'value.major()', 'cap.main(0.75)', 'color.stateMap(good:success;watch:warn;late:error)', 'value.color.primary'] }
         { type: 'label', cap: 'Target 90%', slot: 'layer', styles: ['indicator.sub', 'cap.sub'] }
-    { type: 'chart-line', cap: 'Orders by week', style: { width: '100%', height: '14rem' }, styles: ['echarts.line.gradientBg'] }
+    { type: 'chart-line', variant: 'standard', cap: 'Orders by week', style: { width: '100%', height: '14rem' }, styles: ['echarts.line.gradientBg'] }
         | ["Week","Orders"]
         | ["W1",280]
         | ["W2",312]
         | ["W3",305]
         | ["W4",387]
         { type: 'label', cap: 'W1–W4: up from 280 to 387', slot: 'layer', styles: ['cap.sub(0.5)', 'cap.text(align:center;whitespace:normal)'], style: { order: -1 } }
-    { type: 'table', cap: 'Regions', styles: ['table.stripy', 'table.stretchrow'], dataDef: [{ key: 'region', cap: 'Region' }, { key: 'orders', cap: 'Orders', type: 'indicator-number', styles: ['indicator.capslot.hide'] }] }
+    { type: 'table', variant: 'standard', cap: 'Regions', styles: ['table.stretchrow'], dataDef: [{ key: 'region', cap: 'Region' }, { key: 'orders', cap: 'Orders', type: 'indicator-number', styles: ['indicator.capslot.hide'] }] }
         | ["North",482]
         | ["South",256]
 ```
@@ -182,10 +186,11 @@ An emptied number input publishes `null`, and `null` multiplies as zero. Keep an
 
 ````text
 ```text jamll-content
-{ type: 'container', vars: { packs: 4, price: 7.5 }, styles: ['layout.autoalign', 'group.bento'] }
-    { type: 'input-number', cap: 'Packs', value: '{{packs}}' }
-    { type: 'input-number', cap: 'Price', decimalPos: 2, value: '{{price}}' }
-    { type: 'indicator-number', cap: 'Total', decimalPos: 2, unit: 'credits', placeholder: '—', value: '{{packs == null || price == null ? null : packs * price}}', styles: ['value.major()'] }
+{ type: 'container', vars: { seats: 5, hours: 40, annual: false }, styles: ['layout.autoalign', 'group.bento'] }
+    { type: 'input-number', cap: 'Seats', value: '{{seats}}' }
+    { type: 'input-range', cap: 'Usage hours / month', min: 0, max: 160, step: 10, value: '{{hours}}' }
+    { type: 'switch', cap: 'Annual billing (−20%)', value: '{{annual}}' }
+    { type: 'indicator-number', cap: 'Estimated monthly cost', decimalPos: 2, unit: 'USD', placeholder: '—', value: '{{seats == null ? null : (seats * 12 + hours * 0.5) * (annual ? 0.8 : 1)}}', styles: ['value.major()'] }
 ```
 ````
 

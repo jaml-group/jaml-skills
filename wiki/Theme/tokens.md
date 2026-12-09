@@ -1,5 +1,7 @@
 # Theme Tokens
 
+[中文](tokens.zh.md)
+
 JAML theme authoring uses a project-scope primitive foundation, registration layers, a hybrid runtime token projection, and a deferred chart recipe:
 
 ```text

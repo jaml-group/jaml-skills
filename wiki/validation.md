@@ -1,5 +1,7 @@
 # Static validation
 
+[中文](validation.zh.md)
+
 The shared JAML language validator is an optional mechanical check. Use it when syntax, element/argument contracts or bindings are uncertain; a familiar reply using complete current contracts needs no routine tool call. Explicitly requested validation and required project checks still apply. It parses authored source without executing it or starting a browser. JSON, JavaScript modules and explicit JAMLL records use the same element, binding, style/plugin and argument diagnostics.
 
 Choose the response and establish its required business inputs first. A validation result cannot decide whether UI is useful or supply missing facts. Keep [task inputs](JAML/conversational-ui.md#check-the-tasks-inputs) separate from API discovery, and retrieve only the contract needed to interpret a diagnostic or resolve an unanswered question.

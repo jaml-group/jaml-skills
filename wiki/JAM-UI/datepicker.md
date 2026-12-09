@@ -1,5 +1,7 @@
 # datepicker
 
+[中文](datepicker.zh.md)
+
 **Class:** `DateDatePicker` · **Type:** `"datepicker"` · **Extends:** `AbstractInputElement`
 
 A native date input using the browser's built-in date picker UI. Supports format patterns, timestamp conversion, and validation rules.

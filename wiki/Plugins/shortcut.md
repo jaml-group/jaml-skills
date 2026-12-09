@@ -43,6 +43,79 @@ export default {
 
 ---
 
+## `shortcut.selection`
+
+<a id="entry-shortcut-selection"></a>
+
+Selection actions
+
+Offer actions for the currently selected text inside a container without building a manual popup or scroll tracker.
+
+Listens to selectionchange, scroll, resize, and layout changes while text is selected, mounts one shared SafouShortcuts inside container, clips the range to visible container bounds, and repositions with moveToTarget without replaying the entry animation. Pointerdown on the popup preserves text selection; Tab focuses the first enabled action and Escape dismisses the current range.
+
+Supply optionsGetter and plug onto the scrollable container or an ancestor of the selectable content.
+
+Unmount hides the popup; unplug releases document/viewport listeners, ResizeObserver, animation frames, and destroys the popup.
+
+Interactive controls, hidden elements, contenteditable regions, and jam-shortcuts are excluded by default. Call plugin.refresh() or plugin.dismiss() if external application state disables actions while a selection remains active.
+
+Positional order: `selector` → `excludeSelector` → `optionsGetter` → `container` → `clipContainer` → `position` → `align` → `autoFlip` → `allowOverflow` → `bias` → `edgePadding` → `class` → `dismissOnAction`.
+
+| Argument | Type | Default | Contract |
+| --- | --- | --- | --- |
+| `selector` | `string` | Not supplied | Optional selector for eligible selectable regions within the host; start and end must stay within one matched element. |
+| `excludeSelector` | `string` | Not supplied | Additional CSS selector of elements excluded from selection extraction. |
+| `optionsGetter` | `function` | Not supplied | Provider receiving { target, text, range, selection, rect, dismiss } and returning ElementOption[]; empty result hides the popup. |
+| `container` | `functionOrAny` | Not supplied | Popup container element, selector, or resolver; defaults to the plugged host. |
+| `clipContainer` | `functionOrAny` | Not supplied | Scroll/clip bounds container for the visible selection rect; defaults to container. |
+| `position` | `string` | `top` | Preferred popup placement side relative to the visible selection rect. |
+| `align` | `arrayOrString` | `right` | Popup alignment along the cross axis. |
+| `autoFlip` | `boolean` | `true` | Flip to the opposite side when the preferred side overflows container. |
+| `allowOverflow` | `boolean` | `false` | Allow the popup to overflow container bounds. |
+| `bias` | `number` | `5` | Offset distance in pixels from the visible selection rect. |
+| `edgePadding` | `numberOrString` | `0.5rem` | Container edge clearance. |
+| `class` | `string` | Not supplied | Popup CSS class. |
+| `dismissOnAction` | `boolean` | `true` | Dismiss the shortcut after an action button click completes. |
+
+Shows a shared `<jam-shortcuts>` action bar anchored to the visible bounds of a non-collapsed text selection inside a scrollable container. During drag selection, scroll, or layout reflow, the popup repositions in place without replaying its entrance animation.
+
+```javascript jaml-playground
+export default {
+    type: 'container',
+    styles: ['css(max-height:14rem;overflow:auto;padding:1rem;display:grid;gap:0.75rem)'],
+    plugins: [
+        Plugins.shortcut.selection({
+            selector: '[data-quote-source]',
+            optionsGetter: ({ text, dismiss, selection }) => [
+                {
+                    name: 'Quote',
+                    icon: 'fas fa-quote-left',
+                    onclick: () => {
+                        dismiss();
+                        selection.removeAllRanges();
+                        jam.nutmeg.info(`Quoted: ${text.slice(0, 40)}`);
+                    }
+                }
+            ]
+        })
+    ],
+    components: [
+        {
+            type: 'container',
+            attrs: { 'data-quote-source': 'msg-1' },
+            components: [
+                {
+                    type: 'vanilla-p',
+                    textContent: 'Select any part of this message to open the native selection shortcut above the visible range.'
+                }
+            ]
+        }
+    ]
+};
+```
+
+---
+
 ## `shortcut.search`
 
 <a id="entry-shortcut-search"></a>

@@ -1,5 +1,7 @@
 # container
 
+[中文](container.zh.md)
+
 **Class:** `CoconutContainer` · **Type:** `"container"` · **Extends:** `AbstractElement`
 
 The root layout container with a single default slot for children. Commonly used as the outermost element of a JAML render tree. Supports child mutation observation and an initial child-stability promise.

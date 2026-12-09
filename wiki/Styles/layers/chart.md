@@ -24,7 +24,7 @@ Creates a separate child layer; reverting its style ownership removes the create
 
 Configure one layer through its own arguments or css. Applying another layer style creates another child rather than updating the first layer.
 
-The appended hidden-chrome styles follow caller styles, and the layer is pointer-transparent. Use a standalone chart element for interactive data exploration.
+Deprecated for new work: prefer placing an actual chart component in components with usage: 'sparkline' or usage: 'backdropChart' (slot: 'layer') so it supports full JAML data bindings and style ordering. The appended hidden-chrome styles follow caller styles, and the layer is pointer-transparent. Use a standalone chart element for interactive data exploration.
 
 Positional order: `type` → `data` → `dataUrl` → `styles` → `width` → `height` → `aspectRatio` → `zIndex` → `dropShadow` → `boxShadow` → `mask` → `filter` → `padding` → `borderRadius` → `transform` → `border` → `clipPath` → `animation` → `opacity` → `css` → `depth` → `class` → `attrs` → `rotateX` → `rotateY` → `translateY` → `slot` → `content` → `entryAnimation` → `exitAnimation` → `alignSelf` → `alignItems` → `alignContent` → `justifySelf` → `justifyItems` → `justifyContent` → `align`.
 

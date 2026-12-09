@@ -1,5 +1,7 @@
 # Think in JAML: purpose and composition
 
+[中文](purpose-and-composition.zh.md)
+
 JAML describes what a piece of UI is for. Start with the business purpose and data it represents, then select an element or module that owns that purpose. Its native parts, state and behavior are already a composition you can specialize.
 
 An `input` owns editing a value, including its caption, icon and control; a number input can also own a unit. An `indicator` owns representing a metric, including icon, caption, value and unit. A metric presented as a tile can still be one indicator. A container owns a genuine relationship such as grouping independent operations or arranging modules; it need not reconstruct the parts of each child.

@@ -1,5 +1,7 @@
 # tags
 
+[中文](tags.zh.md)
+
 **Class:** `ToughpearTags` · **Type:** `"tags"` · **Extends:** `AbstractOptionElement`
 
 A tag list that renders each selected option as a visual tag/chip. Supports adding, removing, clearing, and maintaining insertion order. The value is an array of tag values.

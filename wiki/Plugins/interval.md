@@ -1,5 +1,7 @@
 # ImbuInterval — Smarter setInterval
 
+[中文](interval.zh.md)
+
 `ImbuInterval` is a managed interval timer with pause/resume and optional alignment to clock boundaries. Use `jam.setInterval` and its paired helpers in the browser, or import them from `@jam/jam-ui`. They do not replace the browser’s `window.setInterval` or share its handler IDs.
 
 Construction and resuming start a tick without waiting for the interval; `fixedRate: true` may defer its callback through the framework scheduler. Returned promises are not awaited; applications own asynchronous overlap, error handling and cancellation.

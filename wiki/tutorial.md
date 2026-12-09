@@ -1,5 +1,7 @@
 # Getting Started with JAML®
 
+[中文](tutorial.zh.md)
+
 **JAML** (JSON Assembly Markup Language) lets you describe a complete UI as a plain JSON object or JavaScript object. At runtime the JAML parser walks the object, creates JAM-UI web components, wires up reactive data, and renders everything to the DOM.
 
 ---

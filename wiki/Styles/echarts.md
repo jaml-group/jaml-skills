@@ -211,7 +211,7 @@ Select the bar chart type on the chart element; this style does not set series.t
 
 Use itemStyle, label, hover and bg children for bar appearance. Dataset-transforming decorative presets impose additional data assumptions.
 
-Positional order: `minHeight` → `width` → `minWidth` → `maxWidth` → `minAngle` → `gap` → `colorBy` → `showBackground` → `stack` → `stackStrategy`.
+Positional order: `minHeight` → `width` → `minWidth` → `maxWidth` → `minAngle` → `gap` → `colorBy` → `showBackground` → `stack` → `stackStrategy` → `categoryGap`.
 
 | Argument | Type | Contract |
 | --- | --- | --- |
@@ -225,17 +225,19 @@ Positional order: `minHeight` → `width` → `minWidth` → `maxWidth` → `min
 | `showBackground` | `boolean` | Show background<br>`{"optKey":"showBackground"}` |
 | `stack` | `string` | Stacking |
 | `stackStrategy` | `string` | Stacking strategy |
+| `categoryGap` | `numberOrString` | Gap between categories (barCategoryGap)<br>`{"optKey":"barCategoryGap"}` |
 
-Bar chart. Args: `minHeight`, `width`, `minWidth`, `maxWidth`, `minAngle`, `gap`, `colorBy`, `showBackground`, `stack`, `stackStrategy`.
+Bar chart. Args: `minHeight`, `width`, `minWidth`, `maxWidth`, `minAngle`, `gap`, `colorBy`, `showBackground`, `stack`, `stackStrategy`, `categoryGap`.
 
 **Variants:**
 
+-   **`bar.benchmark`** — one-liner horizontal benchmark preset: flips axes, hides axis lines, ticks, gridlines and x-labels, shows every y-axis category label (`interval: 0`), widens category spacing (`categoryGap: '50%'`), reserves right label space (`labelSpace: '3.5rem'`) and optionally tints the top 1–3 bars metallic gold/silver/bronze (`highlightTop`, shorthand).
 -   **`bar.flipXY`** — swaps the existing Cartesian or polar axis type/data pairing and moves bar labels inside. A default category-x/value-y chart becomes horizontal; the inverse pairing becomes vertical. No args.
 -   **`bar.gradientBg`** — gradient fill per bar series. No args.
 -   **`bar.votageLevelColor`** — color a single-series bar chart by resolving each category label through the Jam color registry. Args: `gradient` (default `false`) fades each resolved color toward transparency. The current API spelling is `votageLevelColor`.
 -   **`bar.tz`** — legacy composite bar preset. Its `barWidth`, `barGap`, and `barMinHeight` names do not match the base bar argument keys in this baseline. Set `width`, `gap`, and `minHeight` on `echarts.bar` separately. Prefer explicit bar, border, split-line, legend and grid styles when these settings must be predictable.
 -   **`bar.floatingBar`** — floating bar with mark points. Args: `show`, `size`, `offset`, `iconColor`, `labelColor`.
--   **`bar.maxHightLight`** — highlight max value per series, dim others. Args: `opacity` (default 0.3 for dimmed).
+-   **`bar.maxHighlight`** (legacy alias: `bar.maxHightLight`) — highlight max value per series, dim others. Args: `opacity` (default 0.2 for dimmed).
 -   **`bar.singleSwitchStyle`** — toggle-style single bar. Args: `color`, `width`, `radius`, `bgColor`.
 -   **`bar.stackBar`** — stacked bar with interval spacers. Args: `interval`, `radius`.
 -   **`bar.itemStyle`** — item color, opacity, border, shadow.
@@ -308,6 +310,7 @@ Line chart. Args: `step`, `smooth`, `sampling`, `selectMode`, `stack`, `stackStr
 -   **`line.parts`** — Y-axis region partitioning. Args: `part` (number of regions, default 5).
 -   **`line.avgAMax`** — adds average markLine and max markPoint. Args: `size`.
 -   **`line.bigSymbol`** — large symbols for sparse data. Args: `symbol`, `size`, `show`. Its declared `smooth` argument is not forwarded; set `smooth` on `echarts.line` separately.
+-   **`line.endDot`** — glowing terminal scatter dot on the latest point of each line series (used by `usage: 'sparkline'` / `usage: 'backdropChart'` KPI cards or standalone trend charts). Args: `size` (shorthand, default `7`), `glow` (default `12`), `ripple` (default `false`).
 -   **`line.itemStyle`**, **`line.label`**, **`line.hover`** — standard styling sub-variants.
 
 ```javascript jaml-playground
@@ -2252,6 +2255,26 @@ Emits the deletion marker for legend during option merging.
 
 This removes the option rather than only changing legend.show.
 
+## `echarts.line.endDot`
+
+<a id="entry-echarts-line-enddot"></a>
+
+Terminal point dot
+
+Highlight the latest data point on each line series with a glowing terminal dot.
+
+Appends a silent scatter (or effectScatter when ripple is true) series containing the last point of every line series, styled with that series color and shadow glow.
+
+Combine with echarts.line.gradientBg via usage: 'sparkline' (or usage: 'backdropChart') for KPI sparklines, or on standalone trend charts.
+
+Positional order: `size` → `glow` → `ripple`.
+
+| Argument | Type | Default | Contract |
+| --- | --- | --- | --- |
+| `size` | `number` | `7` | Dot diameter in ECharts pixels (shorthand, default 7)<br>Shorthand |
+| `glow` | `number` | `12` | Shadow glow blur in ECharts pixels (default 12) |
+| `ripple` | `boolean` | `false` | Use an animated effectScatter ripple ring on the final point |
+
 ## `echarts.line.jagged`
 
 <a id="entry-echarts-line-jagged"></a>
@@ -2558,6 +2581,29 @@ Hide axis ticks.
 A scalar axis-name string selects that axis; with no string selector, the helper emits optional axisTick show=false options for x, y, angle, and radius axes.
 
 Use a single axis-name string for selection. Arrays or objects are not unpacked as axis selectors; with no scalar string they fall back to all four axis families.
+
+## `echarts.bar.benchmark`
+
+<a id="entry-echarts-bar-benchmark"></a>
+
+Horizontal benchmark bar
+
+Render a clean axis-free horizontal benchmark comparison with one style string.
+
+Composes echarts.bar, flipXY, hidden axis lines/ticks/gridlines/x-labels, yAxis.axisLabel.interval=0, right grid clearance and right-side bar labels; when highlightTop is 1–3, tints the top-most bars metallic gold, silver and bronze.
+
+Pair highlightTop:3 with top-three podium tiles using layer.ribbon.medal(gold|silver|bronze). Scale chart height with row count (~2rem per row plus 4rem).
+
+ECharts draws the first category row at the bottom and the last row at the top; list entries from worst to best so the top-ranked entries sit at the top and receive highlightTop colors.
+
+Positional order: `highlightTop` → `maxWidth` → `categoryGap` → `labelSpace`.
+
+| Argument | Type | Default | Contract |
+| --- | --- | --- | --- |
+| `highlightTop` | `number` | `0` | Number of top-ranked bars (0–3, shorthand) to tint metallic gold, silver and bronze<br>Shorthand |
+| `maxWidth` | `number` | `16` | Maximum bar thickness in px |
+| `categoryGap` | `numberOrString` | `50%` | Gap between categories (barCategoryGap) |
+| `labelSpace` | `numberOrString` | `3.5rem` | Right grid margin reserved for bar value labels |
 
 ## `echarts.bar.itemStyle`
 
@@ -3311,6 +3357,26 @@ Positional order: `type` → `snap` → `z` → `triggerEmphasis` → `triggerTo
 | `status` | `string` | Not supplied | Pointer status |
 | `show` | `boolean` | `true` | Show |
 
+## `echarts.bar.maxHighlight`
+
+<a id="entry-echarts-bar-maxhighlight"></a>
+
+Highlight the maximum value
+
+Emphasize maximum values within each bar series.
+
+Converts each dataset value column to per-item data, fades other items to the configured opacity and preserves the palette color for tied maxima; also hides y axis and x baseline/ticks. Prefer maxHighlight over the legacy maxHightLight alias.
+
+Requires a header-row dataset, palette entries, matching series and an xAxis object.
+
+The maximum accumulator starts at -1, so an all-negative column below -1 is not highlighted correctly. Opacity outside zero through one falls back to 0.2.
+
+Positional order: `opacity`.
+
+| Argument | Type | Default | Contract |
+| --- | --- | --- | --- |
+| `opacity` | `number` | `0.2` | Dimmed color opacity<br>Shorthand |
+
 ## `echarts.legend.itemStyle`
 
 <a id="entry-echarts-legend-itemstyle"></a>
@@ -3411,7 +3477,7 @@ Highlight the maximum value
 
 Emphasize maximum values within each bar series.
 
-Converts each dataset value column to per-item data, fades other items to the configured opacity and preserves the palette color for tied maxima; also hides y axis and x baseline/ticks.
+Converts each dataset value column to per-item data, fades other items to the configured opacity and preserves the palette color for tied maxima; also hides y axis and x baseline/ticks. Prefer maxHighlight over the legacy maxHightLight alias.
 
 Requires a header-row dataset, palette entries, matching series and an xAxis object.
 

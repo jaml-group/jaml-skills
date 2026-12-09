@@ -1,5 +1,7 @@
 # Run and test JAML
 
+[中文](running-and-testing.zh.md)
+
 Choose the runtime before writing a page. The agent skill teaches authoring and includes Wiki references; the Jam-UI runtime executes the application. Installing the skill does not install that runtime or configure an MCP server.
 
 ## Choose a starting point

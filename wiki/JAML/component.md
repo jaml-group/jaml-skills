@@ -1,5 +1,7 @@
 # JAML® Component Layer
 
+[中文](component.zh.md)
+
 The component layer is the engine that parses JAML objects, creates elements, and manages lifecycle, reactivity, and messaging.
 
 ```mermaid
@@ -187,6 +189,15 @@ Set `stylize` in the JAML definition so the framework processes it and supplies 
 On runtimes that support `cmpt.header.height`, choose a height that fits the title and controls, especially when a desktop shell shares the row with native window controls. For example, use `header: { cap: 'Workspace', style: { '--jam-header-height': '3rem' } }` in `jaml.application`. Check the fit with the target font size, theme and narrow layout. Native window-control placement and drag regions belong to the desktop host.
 
 The token sizes the application header’s border box, including inside a frame. Theme gutters sit outside that box. Set the property on the header for a local choice, or on the app root when nested shells should inherit it. The built-in value is `initial`, which preserves theme sizing until a theme or app chooses a length. Sidebar and inspector headings size independently. [Component tokens](../Theme/tokens.md#cmpt)
+
+### Switchable shell gutter layout
+
+Every `jaml.application` shell and standalone split shell using `Styles.layout.gutter(...)` supports switching between **flush** (edge-to-edge dividers) and **guttered** (floating island panels) layouts across all built-in themes.
+
+-   **Per-shell control (`jaml.application`)**: Pass `gutter: 'auto' | true | false` in the application layout descriptor (default `'auto'`). `'auto'` follows the active theme's preference and the user's global shell layout override; `false` locks the shell flush (recommended on outer shells that host nested routes or nested split views so outer gutters never stack); `true` locks the shell guttered regardless of theme.
+-   **Standalone split shells**: Attach `Styles.layout.gutter('auto' | 'on' | 'off')` to a container that directly hosts shell roles (`sidebar`, `header`, `footer`, `frame`, `main`, `panel-inspector`) outside `jaml.application`.
+-   **Main surface in guttered mode**: An unframed `main` remains a transparent canvas in guttered mode so tile dashboards sit directly on the backdrop. Use `stylize: 'main-surface'` (or wrap inside `frame`) when `main` should render as a bordered, rounded surface panel.
+-   **Global user switch & tokens**: Users can switch live between `Flush`, `Guttered`, and `Auto` via the Theme Panel (`Shell layout`) or programmatically via `jam.setShellGutter('auto' | true | false)` / `jam.shellGutter`. Themes expose `cmpt.shell.gutter` (`--jam-shell-gutter`) and `cmpt.shell.radius` (`--jam-shell-radius`), and declare their default preference with `shellGutter: true | false`.
 
 ### Sidebar builder and application integration
 
@@ -1109,12 +1120,14 @@ jaml.registerUsage('notify', (msg, level = 'info') => ({
 
 **Built-in usages:**
 
-| Value                | Effect                                                                                                                         |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `"reset"`            | Calls `model.resetAll()` — resets all inputs to `defaultValue`                                                                 |
-| `"clear"`            | Calls `model.clearAll()` — clears all inputs to `null`                                                                         |
-| `"cancel"`           | Closes the nearest `.jam-closable` ancestor                                                                                    |
-| `"dateBadge(year?)"` | Formats a date-like value as a date caption plus `HH:mm:ss`; invalid values render empty. `year`: `true`, `false`, or `'auto'` |
+| Value                               | Effect                                                                                                                                                |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `"reset"`                           | Calls `model.resetAll()` — resets all inputs to `defaultValue`                                                                                        |
+| `"clear"`                           | Calls `model.clearAll()` — clears all inputs to `null`                                                                                                |
+| `"cancel"`                          | Closes the nearest `.jam-closable` ancestor                                                                                                           |
+| `"dateBadge(year?)"`                | Formats a date-like value as a date caption plus `HH:mm:ss`; invalid values render empty. `year`: `true`, `false`, or `'auto'`                        |
+| `"backdropChart(height?,opacity?)"` | Turns a `components` chart (`slot: 'layer'`, default `chart-line`) into a chrome-free backdrop anchored behind the host card                          |
+| `"sparkline(height?,endDot?)"`      | Ready-made KPI background sparkline (`chart-line` in `slot: 'layer'`) with bottom `60%` framing, smooth area gradient, left fade, and glowing end-dot |
 
 **Inspecting the usage registry:**
 

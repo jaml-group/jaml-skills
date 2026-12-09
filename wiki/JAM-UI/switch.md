@@ -1,5 +1,7 @@
 # switch
 
+[中文](switch.zh.md)
+
 **Class:** `SunflowerSwitch` · **Type:** `"switch"` · **Extends:** `AbstractInputElement`
 
 A boolean toggle control available in six visual subtypes. The value is always a `boolean` (the internal `modifier` defaults to `toBoolean`, so any truthy input becomes `true`).

@@ -1,5 +1,7 @@
 # notify
 
+[中文](notify.zh.md)
+
 **Class:** `NutmegNotify` · **Type:** `"notify"` · **Extends:** `AbstractElement` · **Global:** `nutmeg`
 
 `NutmegNotify` owns a notification stack: presentation, level defaults, close/pin controls and timed dismissal. Trigger it through `nutmeg`, `jam.notify()` or `NutmegNotify.appendNotify()`; pass JAML as content when the notification needs another native purpose, such as a metric or an action. The current development runtime uses the `tooltip` stylize profile; earlier builds use `modal`. Check the target runtime before relying on that profile.

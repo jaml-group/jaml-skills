@@ -1,5 +1,7 @@
 # indicator
 
+[中文](indicator.zh.md)
+
 **Class:** `IcacoIndicator` · **Type:** `"indicator"` · **Extends:** `AbstractInputElement`
 
 A read-only value display with icon, cap, value, and unit slots. Used for KPI dashboards, metric cards, and status displays.
@@ -102,10 +104,10 @@ A parent's `childStyles` gives every card one treatment: `stylize: 'list'` with 
 
 ````text
 ```text jamll-content
-{ type: 'wrapper', stylize: 'list', style: { width: '100%' }, styles: ['layout.autoalign', 'stylize.bento'], childStyles: ['params(stylize:item)', 'value.major()', 'cap.main(0.75)', 'value.color.primary', 'value.grouped', 'css(padding:l;gap:xs)'] }
+{ type: 'wrapper', stylize: 'list', style: { width: '100%' }, styles: ['layout.autoalign', 'group.bento'], childStyles: ['params(stylize:item)', 'value.major()', 'cap.main(0.75)', 'value.color.primary', 'value.grouped', 'css(padding:l;gap:xs)'] }
     { type: 'indicator-number', icon: '📦', cap: 'Orders', value: 1284 }
         { type: 'hr', slot: 'layer', styles: ['indicator.sub(above)'] }
-        { type: 'label', cap: '+8% vs last week', slot: 'layer', styles: ['indicator.sub(above)', 'cap.sub'] }
+        { type: 'label', cap: 'Four weeks to date', slot: 'layer', styles: ['indicator.sub(above)', 'cap.sub'] }
     { type: 'indicator-percent', icon: '🚚', cap: 'On time', value: 0.94 }
         { type: 'hr', slot: 'layer', styles: ['indicator.sub(above)'] }
         { type: 'label', cap: 'Target 90%', slot: 'layer', styles: ['indicator.sub(above)', 'cap.sub'] }
@@ -145,19 +147,69 @@ Compact facts: `indicator.inline` puts caption and value on one row; a shared wi
 
 <!-- generated-reply-demo:inlineFacts:end -->
 
-A stat card stacks caption, a large value and one line of context: `indicator.vertical` with `indicator.lefted`, inside a `stylize.bento` container for the card surface. The context line is an `indicator.sub` layer child; give it a semantic `color` with `color.primary`, and `cap.sub(1)` to keep it at full strength.
+A stat card stacks caption, a large value and a directional change pill (`indicator.delta`): `indicator.vertical` with `indicator.lefted`, inside a `group.bento` wrapper. Place a child `indicator-number` or `indicator-percent` in `slot: 'layer'` with `indicator.delta` and `valueStates` + `color.stateMap(good:success;bad:error)` (`indicator.delta` attaches `icon.arrow`, adds a leading `+` for positive numbers, orders `[arrow] [+value][unit] [cap]` inline, and styles the pill in a unified semantic tint).
 
 <!-- generated-reply-demo:statCard:start -->
 
 ````text
 ```text jamll-content
-{ type: 'container', styles: ['stylize.bento'] }
-    { type: 'indicator-number', cap: 'Monthly revenue', value: 48200, unit: 'USD', styles: ['css(padding:l)', 'indicator.vertical', 'indicator.lefted', 'value.major()', 'cap.main(0.75)', 'value.color.primary', 'value.grouped'] }
-        { type: 'label', cap: '+12% vs last month', color: 'success', slot: 'layer', styles: ['indicator.sub', 'cap.sub(1)', 'color.primary'] }
+{ type: 'wrapper', stylize: 'list', style: { width: '100%' }, styles: ['layout.autoalign', 'group.bento'], childStyles: ['params(stylize:item)', 'indicator.vertical', 'indicator.lefted', 'value.major()', 'cap.main(0.75)', 'value.grouped', 'css(padding:l;gap:xs)'] }
+    { type: 'indicator-number', cap: 'Monthly revenue', value: 48200, unit: 'USD' }
+        { type: 'indicator-percent', cap: 'vs last month', value: 0.12, slot: 'layer', valueStates: { good: 'value>=0', bad: 'value<0' }, styles: ['indicator.delta', 'color.stateMap(good:success;bad:error)'] }
+    { type: 'indicator-number', cap: 'Page load', value: 820, unit: 'ms' }
+        { type: 'indicator-number', cap: 'vs last release', value: -140, unit: 'ms', slot: 'layer', valueStates: { good: 'value<=0', bad: 'value>0' }, styles: ['indicator.delta', 'color.stateMap(good:success;bad:error)'] }
 ```
 ````
 
 <!-- generated-reply-demo:statCard:end -->
+
+For a background KPI sparkline, place a real `chart-line` child in `components` (or indented in JAMLL with data lines) using `usage: 'sparkline'` (or `usage: 'backdropChart'` for bar/custom backdrops) instead of `layer.chart`.
+
+<!-- generated-reply-demo:sparklineCard:start -->
+
+````text
+```text jamll-content
+{ type: 'wrapper', stylize: 'list', style: { width: '100%' }, styles: ['layout.autoalign', 'group.bento'], childStyles: ['params(stylize:item)', 'indicator.vertical', 'indicator.lefted', 'value.major()', 'cap.main(0.75)', 'value.grouped', 'css(padding:l;gap:xs;min-width:15rem)'] }
+    { type: 'indicator-number', cap: 'Revenue', value: 57400, unit: 'USD' }
+        { type: 'chart-line', usage: 'sparkline' }
+            | ["Month","Revenue"]
+            | ["Jan",34]
+            | ["Feb",42]
+            | ["Mar",39]
+            | ["Apr",51]
+            | ["May",47]
+            | ["Jun",57]
+    { type: 'indicator-number', cap: 'Active users', value: 12840 }
+        { type: 'chart-line', usage: 'sparkline' }
+            | ["Month","Users"]
+            | ["Jan",9200]
+            | ["Feb",9850]
+            | ["Mar",10400]
+            | ["Apr",11100]
+            | ["May",11950]
+            | ["Jun",12840]
+```
+````
+
+<!-- generated-reply-demo:sparklineCard:end -->
+
+For side-by-side option or plan comparisons with a single recommended choice, attach `layer.ribbon.corner(TOP PICK)` to the recommended tile (`overflow:visible`):
+
+<!-- generated-reply-demo:compareOptions:start -->
+
+````text
+```text jamll-content
+{ type: 'wrapper', stylize: 'list', style: { width: '100%' }, styles: ['layout.autoalign', 'group.bento'], childStyles: ['params(stylize:item)', 'indicator.vertical', 'indicator.lefted', 'value.major()', 'cap.main(0.75)', 'value.grouped', 'css(padding:l;gap:xs;overflow:visible)'] }
+    { type: 'indicator-number', cap: 'Starter', value: 9, unit: 'USD / mo' }
+        { type: 'label', cap: '1 seat · 10 GB', slot: 'layer', styles: ['indicator.sub', 'cap.sub'] }
+    { type: 'indicator-number', cap: 'Pro', value: 24, unit: 'USD / mo', styles: ['layer.ribbon.corner(TOP PICK)'] }
+        { type: 'label', cap: '5 seats · 100 GB', slot: 'layer', styles: ['indicator.sub', 'cap.sub'] }
+    { type: 'indicator-number', cap: 'Team', value: 59, unit: 'USD / mo' }
+        { type: 'label', cap: '20 seats · 1 TB', slot: 'layer', styles: ['indicator.sub', 'cap.sub'] }
+```
+````
+
+<!-- generated-reply-demo:compareOptions:end -->
 
 Tags added the same way list what stands behind the number.
 
@@ -165,7 +217,7 @@ Tags added the same way list what stands behind the number.
 
 ````text
 ```text jamll-content
-{ type: 'container', styles: ['stylize.bento'] }
+{ type: 'container', styles: ['group.bento'] }
     { type: 'indicator-number', cap: 'Open tickets', value: 23, styles: ['css(padding:l)', 'indicator.vertical', 'indicator.lefted', 'value.major()', 'cap.main(0.75)', 'value.color.primary'] }
         { type: 'label', cap: 'Most reported', slot: 'layer', styles: ['indicator.sub', 'cap.sub'] }
         { type: 'tags', showCount: false, slot: 'layer', styles: ['indicator.sub', 'tags.chip'] }
@@ -176,6 +228,22 @@ Tags added the same way list what stands behind the number.
 ````
 
 <!-- generated-reply-demo:tagCard:end -->
+
+For approval or release-gate verdicts, attach `layer.ribbon.stamp` directly to the metric tile (`color: 'success'` or `'error'`). All `layer.ribbon.*` ornaments stay pointer-transparent by default and accept an optional `onclick(e, ribbonEl)` hook (enabling click and `Enter`/`Space` activation without bubbling to the host) when interactive corner actions are needed.
+
+<!-- generated-reply-demo:verdictCards:start -->
+
+````text
+```text jamll-content
+{ type: 'wrapper', stylize: 'list', style: { width: '100%' }, styles: ['layout.autoalign', 'group.bento'], childStyles: ['params(stylize:item)', 'indicator.vertical', 'indicator.lefted', 'value.major()', 'cap.main(0.75)', 'value.grouped', 'css(padding:l;gap:xs;overflow:visible;min-width:15rem;min-height:9.5rem;align-content:end)'] }
+    { type: 'indicator-number', cap: 'Release v2.0', value: 42, unit: 'checks', color: 'success', styles: ['layer.ribbon.stamp(APPROVED)'] }
+        { type: 'label', cap: 'Ready to ship', slot: 'layer', styles: ['indicator.sub', 'cap.sub'] }
+    { type: 'indicator-number', cap: 'Security audit', value: 2, unit: 'blockers', color: 'error', styles: ['layer.ribbon.stamp(content:BLOCKED;tilt:-12deg)'] }
+        { type: 'label', cap: 'Needs review', slot: 'layer', styles: ['indicator.sub', 'cap.sub'] }
+```
+````
+
+<!-- generated-reply-demo:verdictCards:end -->
 
 ### KPI card with percent formatting
 

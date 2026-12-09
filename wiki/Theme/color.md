@@ -1,5 +1,7 @@
 # Theme Color
 
+[中文](color.zh.md)
+
 Theme colors belong in `sys.color`. They should use semantic families and decorators, not static palette refs.
 
 Do not model semantic colors as:

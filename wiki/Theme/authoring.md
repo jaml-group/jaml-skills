@@ -1,5 +1,7 @@
 # Theme Authoring
 
+[中文](authoring.zh.md)
+
 Use this checklist when designing or reviewing a JAML theme.
 
 ## Four Governing Rules

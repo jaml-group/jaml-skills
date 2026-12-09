@@ -500,6 +500,26 @@ export default {
 | `a` | `numberOrString` | 透明度 |
 | `color` | `string` | 颜色<br>支持简写 |
 
+## `indicator.delta`
+
+<a id="entry-indicator-delta"></a>
+
+KPI 涨跌胶囊
+
+将嵌套子指标渲染为带方向箭头和语义浅底的涨跌变化胶囊（如 ▲ +12% vs last month 或 ▼ -140 ms faster）。
+
+将子指标排布在父指标数值下方的独立辅助行，自动附带 icon.arrow 按正负切换上下箭头，在统一语义色浅底胶囊内按“箭头 + 数值 + 单位 + 说明”横排显示，并在 showPlus 为 true 时为正数自动补全 '+' 号。
+
+应用于父指标内设置 slot: 'layer' 的直接子 indicator-number 或 indicator-percent。
+
+配合 valueStates 与 color.stateMap(good:success;bad:error) 灵活决定上涨或下降为利好（例如延迟指标用 value<=0 表示越低越好）。
+
+位置参数顺序: `showPlus`.
+
+| 参数 | 类型 | 默认值 | 契约 |
+| --- | --- | --- | --- |
+| `showPlus` | `boolean` | `true` | 正值自动添加 '+' 前缀 |
+
 ## `indicator.lefted`
 
 <a id="entry-indicator-lefted"></a>

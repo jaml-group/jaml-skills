@@ -1,5 +1,7 @@
 # wrapper
 
+[中文](wrapper.zh.md)
+
 **Class:** `WalnutWrapper` · **Type:** `"wrapper"` · **Extends:** `CoconutContainer`
 
 A labeled container with a title row (icon + cap + extra) and a default body slot. Suitable for grouping elements under a heading. Supports layout subtypes via the type shorthand.

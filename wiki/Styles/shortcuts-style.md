@@ -1,5 +1,7 @@
 # shortcuts
 
+[中文](shortcuts-style.zh.md)
+
 `Styles.shortcuts.*` -- keyboard shortcuts popup element.
 
 No extended style variants. The shortcuts element is a popup-based button group triggered on hover.

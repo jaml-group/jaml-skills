@@ -1,5 +1,7 @@
 # select
 
+[中文](select.zh.md)
+
 **Class:** `SugarcaneSelect` · **Type:** `"select"` · **Extends:** `AbstractOptionElement`
 
 A dropdown selector with `<optgroup>` support, a configurable placeholder entry, and single/multi-select modes. For a searchable single-choice dropdown, use the built-in [`combobox`](../JAML/component.md#built-in-registered-components) component.

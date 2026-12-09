@@ -1,5 +1,7 @@
 # timepicker
 
+[中文](timepicker.zh.md)
+
 **Class:** `TangerineTimePicker` · **Type:** `"timepicker"` · **Extends:** `AbstractInputElement`
 
 A time input that uses the browser's native `<input type="time">` UI, with configurable format pattern. Accepts `'HH:mm'` strings or numeric timestamps as value.

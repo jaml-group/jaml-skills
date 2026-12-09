@@ -1,5 +1,7 @@
 # steps
 
+[中文](steps.zh.md)
+
 **Class:** `ShaddockSteps` · **Type:** `steps` · **Extends:** [`list`](./list.md)
 
 Use `steps` for instructions in order or for the stages of a process. Use a [checklist](./list.md#checklists) when readers need to tick off tasks.

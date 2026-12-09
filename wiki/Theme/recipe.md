@@ -1,5 +1,7 @@
 # Recipe
 
+[中文](recipe.zh.md)
+
 A recipe is a design-time address for a style target.
 
 It lets Design, Engineering, tools, and agents refer to the same place in a theme without sharing CSS selectors or DOM details.

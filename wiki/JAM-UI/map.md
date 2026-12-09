@@ -1,5 +1,7 @@
 # map
 
+[中文](map.zh.md)
+
 **Class:** `MedlarMap` · **Type:** `"map"` · **Extends:** `CashewChart`
 
 A geographic map chart built on ECharts with drill-down, coordinate-aware children, editable connection routes, and custom coordinate overrides. It loads a map profile through `MedlarMap.loader` and supports custom GeoJSON through `mapJSON`.
@@ -24,6 +26,7 @@ The regional examples below are integration snippets for a host with a China pro
 ```json
 {
     "type": "map",
+    "variant": "standard",
     "cap": "Jiangsu Population",
     "region": "江苏",
     "styles": ["css(height:25rem;width:35rem)"],
@@ -253,6 +256,7 @@ A custom loader module must default-export a class instantiated as `new Loader(m
 ```json
 {
     "type": "map",
+    "variant": "standard",
     "cap": "Jiangsu Population",
     "region": "江苏",
     "styles": ["css(height:25rem;width:35rem)"],

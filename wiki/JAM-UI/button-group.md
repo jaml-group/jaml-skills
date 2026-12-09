@@ -1,5 +1,7 @@
 # button-group
 
+[中文](button-group.zh.md)
+
 **Class:** `BlackberryButtonGroup` · **Type:** `"buttongroup"` · **Extends:** `OliveOptions` (`AbstractOptionElement`)
 
 A row of buttons, with each option rendered as a `BananaButton`. Plain `"buttongroup"` defaults to `checkType: "none"`; use `"buttongroup-radio"` for exclusive single selection or `"buttongroup-checkbox"` for multiple selection. Visual subtypes such as `"buttongroup-ghost"` and `"buttongroup-outline"` do not enable selection by themselves; combine style and mode with `"buttongroup-ghostradio"` or `"buttongroup-outlineradio"` when needed.

@@ -1,5 +1,7 @@
 # Theme
 
+[中文](theme.zh.md)
+
 A JAML theme combines semantic roles, token values, and stylesheet recipes. Page authors describe what each region does; the theme selects its appearance using role, variant, parent context, and state.
 
 ```text

@@ -1,5 +1,7 @@
 # CurrantComposable — Dashboard Grid Composability
 
+[中文](dashboard.zh.md)
+
 `CurrantComposable` provides drag-and-drop grid composability for dashboard-style layouts. It manages a CSS Grid-based canvas where cards can be moved, resized, closed, and added dynamically. The grid layout configuration is persisted to localStorage.
 
 ## Constructor

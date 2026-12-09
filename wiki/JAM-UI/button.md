@@ -1,5 +1,7 @@
 # button
 
+[中文](button.zh.md)
+
 **Class:** `BananaButton` · **Type:** `"button"` · **Extends:** `AbstractElement`
 
 A standard click button with icon and cap slots. Supports keyboard binding, hold-to-repeat, and visual specializations. Use composite types such as `"button-cta"`, `"button-ghost"`, `"button-outline"`, `"button-fab"`, or `"button-link"`.

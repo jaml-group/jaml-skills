@@ -1,5 +1,7 @@
 # JAM-UI® — The Element Base
 
+[中文](JAM-UI.zh.md)
+
 All JAM-UI elements are custom HTML elements that extend one of three abstract base classes. This document covers the full public API shared across every element in the library.
 
 ```
