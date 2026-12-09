@@ -133,9 +133,9 @@ jaml.gitdiff({ before: 'const count = 1;', after: 'const count = 2;', language: 
 
 挂载完成后，`onReady(view)` 会提供公开句柄；`onError(error)` 负责处理挂载/加载失败。句柄支持以下方法：
 
--   `update(content, options?)`：合并选项并更新对比内容。
--   `selectRange(range, { reveal? }?)`：选中指定范围，并返回该请求是否被接受。
--   `destroy()`：释放此查看器；重复销毁无副作用。
+- `update(content, options?)`：合并选项并更新对比内容。
+- `selectRange(range, { reveal? }?)`：选中指定范围，并返回该请求是否被接受。
+- `destroy()`：释放此查看器；重复销毁无副作用。
 
 范围对象形如 `{ side?: 'before' | 'after', from: { line, column? }, to: { line, column? } }`。行号从 1 开始，列号为从 0 开始的 UTF-16 偏移量。起始列默认为 0；开区间结束列默认为该行末尾。空范围与文档末尾光标均有效。默认侧为 `after`；选择 `before` 侧需要分栏模式。无效、起止倒置或越界的范围，以及不可用/已退役句柄，都会返回 `false` 且不改变当前选区。就绪前的调用不会排队缓存。与选区相交的已折叠未变更上下文会在两侧对齐窗格中一并展开。`reveal` 默认为 `'center'`，即使对于跨多行的范围也会将起始行居中；`'start'` 将其对齐到顶部，而 `false` 仅选中/展开而不触发显式滚动定位。程序化滚动定位仅作用于查看器内部，不会抢夺焦点。
 
@@ -212,10 +212,10 @@ model.vars.title = 'Updated'; // reactive — updates all bound {{title}} elemen
 
 每个 `jaml.application` 外壳以及使用 `Styles.layout.gutter(...)` 的独立分栏外壳，均支持在所有内置主题下实时切换**贴边（flush）**（边到边分割线）与**留白（guttered）**（独立浮动岛式面板）布局。
 
--   **单外壳控制（`jaml.application`）**：在应用布局描述中传入 `gutter: 'auto' | true | false`（默认 `'auto'`）。`'auto'` 跟随当前主题偏好及用户全局外壳布局覆盖；`false` 将外壳锁定为贴边（建议用于承载嵌套路由或嵌套分栏的外层外壳，避免外层留白叠加）；`true` 将外壳锁定为留白，不受主题默认值影响。
--   **独立分栏外壳**：在 `jaml.application` 之外直接承载外壳角色（`sidebar`、`header`、`footer`、`frame`、`main`、`panel-inspector`）的容器，可挂载 `Styles.layout.gutter('auto' | 'on' | 'off')`。
--   **留白模式下的主区表面**：未包裹 `frame` 的 `main` 在留白模式下默认保持透明画布，使瓦片仪表盘可直接落在背景上。若希望 `main` 呈现为带边框和圆角的独立卡片表面，请使用 `stylize: 'main-surface'`（或包裹在 `frame` 中）。
--   **全局用户切换与令牌**：用户可通过主题面板中的「外壳布局（Shell layout）」实时切换 `贴边`、`留白` 或 `自动`，也可通过 `jam.setShellGutter('auto' | true | false)` / `jam.shellGutter` 编程控制。主题通过 `cmpt.shell.gutter`（`--jam-shell-gutter`）与 `cmpt.shell.radius`（`--jam-shell-radius`）控制间距和圆角，并在主题定义中通过 `shellGutter: true | false` 声明默认偏好。
+- **单外壳控制（`jaml.application`）**：在应用布局描述中传入 `gutter: 'auto' | true | false`（默认 `'auto'`）。`'auto'` 跟随当前主题偏好及用户全局外壳布局覆盖；`false` 将外壳锁定为贴边（建议用于承载嵌套路由或嵌套分栏的外层外壳，避免外层留白叠加）；`true` 将外壳锁定为留白，不受主题默认值影响。
+- **独立分栏外壳**：在 `jaml.application` 之外直接承载外壳角色（`sidebar`、`header`、`footer`、`frame`、`main`、`panel-inspector`）的容器，可挂载 `Styles.layout.gutter('auto' | 'on' | 'off')`。
+- **留白模式下的主区表面**：未包裹 `frame` 的 `main` 在留白模式下默认保持透明画布，使瓦片仪表盘可直接落在背景上。若希望 `main` 呈现为带边框和圆角的独立卡片表面，请使用 `stylize: 'main-surface'`（或包裹在 `frame` 中）。
+- **全局用户切换与令牌**：用户可通过主题面板中的「外壳布局（Shell layout）」（在锁定外壳间距的应用中可传入 `jaml.themePanel({ shellLayout: false })` 隐藏该项）实时切换 `贴边`、`留白` 或 `自动`，也可通过 `jam.setShellGutter('auto' | true | false)` / `jam.shellGutter` 编程控制。主题通过 `cmpt.shell.gutter`（`--jam-shell-gutter`）与 `cmpt.shell.radius`（`--jam-shell-radius`）控制间距和圆角，并在主题定义中通过 `shellGutter: true | false` 声明默认偏好。
 
 ### 侧边栏构建器与应用集成
 
@@ -764,8 +764,8 @@ CC 不应自行定义 `vars`，也不应直接引用调用方未来可能使用�
 
 请使用 `props` 声明 CC 的公开输入与局部状态句柄：
 
--   字面量配置：`props: { step: 2 }`
--   响应式别名：`props: { count: '{{firstCount}}' }`
+- 字面量配置：`props: { step: 2 }`
+- 响应式别名：`props: { count: '{{firstCount}}' }`
 
 当嵌套子组件需要读写 CC 根节点的 props 时，在 CC 根节点上设置 `share: true`，并在子组件钩子中通过 `this.shared` 访问。这可让事件处理器面向 CC 自身契约，而非耦合到根模型的 `vars`。
 
@@ -1217,9 +1217,9 @@ Object.keys(jaml.usageRegistry.registry); // ['reset', 'clear', 'cancel', 'dateB
 jaml.registerChart(name: string, option: BaseComponentOption | ((...args: any[]) => BaseComponentOption))
 ```
 
--   **内置根类型：**注册条目默认使用 `type: 'chart-custom'`（也可指向其他 `chart-*` 基础类型）。内置 ECharts 图表类型（`bar`、`line`、`pie`、`scatter`、`radar`、`map`、`custom` 等）不可被覆盖。
--   **`data` 覆盖：**与数组型的 styles/watchers 不同，调用方传入的 `data` 或 `dataURL` 会**替换**已注册图表上的默认 `data`，而不会拼接数组。`styles`、`watchers`、`on`、`once` 与 `class` 仍按常规合并。
--   **官方 `CashewChart` 钩子：**直接在注册图表选项中使用 `prepare` 与 `renderItem`，既可保持系列声明式，又能与主题配方（`variant: 'standard'`、`name: 'shadow-target'`）配合工作。请参阅[自定义系列](../JAM-UI/chart.zh.md#custom-series-prepare-and-renderitem)。
+- **内置根类型：**注册条目默认使用 `type: 'chart-custom'`（也可指向其他 `chart-*` 基础类型）。内置 ECharts 图表类型（`bar`、`line`、`pie`、`scatter`、`radar`、`map`、`custom` 等）不可被覆盖。
+- **`data` 覆盖：**与数组型的 styles/watchers 不同，调用方传入的 `data` 或 `dataURL` 会**替换**已注册图表上的默认 `data`，而不会拼接数组。`styles`、`watchers`、`on`、`once` 与 `class` 仍按常规合并。
+- **官方 `CashewChart` 钩子：**直接在注册图表选项中使用 `prepare` 与 `renderItem`，既可保持系列声明式，又能与主题配方（`variant: 'standard'`、`name: 'shadow-target'`）配合工作。请参阅[自定义系列](../JAM-UI/chart.zh.md#custom-series-prepare-and-renderitem)。
 
 ```javascript jaml-playground
 jaml.registerChart('pillMeter', ({ barHeight = '1.25rem' } = {}) => ({
@@ -1358,7 +1358,7 @@ export default {
 
 对于打包后的运行时，请确认其产物身份与注册状态（例如 `typeof jaml.themePanel === 'function'`），再实际验证所需的打开、模式与偏好行为。仅凭版本标签或在压缩包中找不到可读符号都不足以判定支持情况。缺少注册或就绪契约属于明确的集成缺口，切勿自行伪造替代 API。
 
-标准打开按钮请使用 `{ type: 'themebutton' }`。其可选工厂参数接受相同的 `icons`、`iconStyles`、`popupEdgePadding` 与 `confirmation` 面板选项。每个按钮管理自身的延迟构建面板及紧凑弹窗宽度（`20rem`，受视口约束）。
+标准打开按钮请使用 `{ type: 'themebutton' }`。其可选工厂参数接受相同的 `icons`、`iconStyles`、`popupEdgePadding`、`confirmation` 与 `shellLayout` 面板选项。当应用已锁定外壳间距（例如 `jaml.application({ ..., gutter: false })`）且不需要展示全局外壳布局开关时，可传入 `shellLayout: false`。每个按钮管理自身的延迟构建面板及紧凑弹窗宽度（`20rem`，受视口约束）。
 
 请在标题栏与编辑器工具栏中统一使用同一 CC，使弹窗尺寸与打开行为保持单一所有者：
 

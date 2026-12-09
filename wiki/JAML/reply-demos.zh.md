@@ -10,7 +10,7 @@
 
 宿主声明的能力决定了哪些示例可以直接使用。有关呈现、交互与回退规则，请参考[回复指南](conversational-ui.zh.md)。
 
-对于受支持的扁平集合，JAMLL 示例使用[数据行](../Plugins/markdown.zh.md#jamll-data-lines)在元素出现后流式追加数据行。请确保宿主支持数据行功能。
+对于受支持的扁平集合，JAMLL 示例使用[数据行](../Plugins/markdown.zh.md#jamll-data-lines)在元素出现后流式追加数据行；每条缩进的 `| ` 数据行都必须是严格 JSON（字符串与对象键需使用双引号）。请确保宿主支持数据行功能。
 
 **快速选型路由：**
 

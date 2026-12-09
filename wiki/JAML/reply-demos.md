@@ -10,7 +10,7 @@ The chart examples put a short detail above the caption and plot using `style: {
 
 The host's advertised capabilities establish which examples are ready. Use the [reply guide](conversational-ui.md) for presentation, interaction and fallback rules.
 
-For supported flat collections, the JAMLL examples use [data lines](../Plugins/markdown.md#jamll-data-lines) to stream rows after the element appears. Use a host with data-line support.
+For supported flat collections, the JAMLL examples use [data lines](../Plugins/markdown.md#jamll-data-lines) to stream rows after the element appears; each indented `| ` row must be strict JSON (double-quoted strings and object keys). Use a host with data-line support.
 
 **Quick selection routing:**
 

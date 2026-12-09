@@ -70,7 +70,7 @@ Once interactive JAML is chosen, default to **JAMLL (JAML Lines)** when the host
 
 Author `text jamll-content` for lightweight content between paragraphs, `text jamll-artifact` for a distinct panel, or `text jamll-playground` for editable records and a preview. The first token identifies the source syntax. The second chooses the presentation. Write each element as one complete JavaScript expression on its own physical line. A [documented synchronous builder](../Plugins/markdown.md#record-grammar-and-composition) returning one element object can be a record, including the first line. Start the first record at column one, indent children with spaces and close the fence.
 
-For supported option elements with flat collections, default to [JAMLL data lines](../Plugins/markdown.md#jamll-data-lines) when the host supports them. Declare the element first with its column definitions, styles or other configuration, then add its rows on separate indented lines. Use the matching [reply demo](reply-demos.md) for tables, charts, tags, checklists and steps.
+For supported option elements with flat collections, default to [JAMLL data lines](../Plugins/markdown.md#jamll-data-lines) when the host supports them. Declare the element first with its column definitions, styles or other configuration, then add its rows on separate indented `| ` strict-JSON lines (double-quoted strings and object keys). Use the matching [reply demo](reply-demos.md) for tables, charts, tags, checklists and steps.
 
 For supplied metrics, emit native indicators directly. Each owns its icon, caption, value and unit, and independent records need no authored wrapper. `valueStates` derives a state from the value, and `color.stateMap` gives that state its semantic color:
 

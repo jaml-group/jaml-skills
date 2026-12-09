@@ -80,7 +80,7 @@
 
 段落之间的轻量内容使用 `text jamll-content`，独立面板使用 `text jamll-artifact`，可编辑记录加实时预览使用 `text jamll-playground`。第一个词元标识源码语法，第二个词元选择呈现形式。每个元素写成独占一个物理行的完整 JavaScript 表达式。返回单个元素对象的[文档化同步构建器](../Plugins/markdown.zh.md#record-grammar-and-composition)也可以作为一条记录（包括第一行）。第一条记录从第 1 列开始，子元素使用空格缩进，最后关闭代码块围栏。
 
-对于支持扁平集合的选项类元素，在宿主支持时默认使用 [JAMLL 数据行](../Plugins/markdown.zh.md#jamll-data-lines)。先声明元素及其列定义、样式或其他配置，再在后续缩进行中逐行追加数据。表格、图表、标签、清单和步骤条请参见对应的[回复示例](reply-demos.zh.md)。
+对于支持扁平集合的选项类元素，在宿主支持时默认使用 [JAMLL 数据行](../Plugins/markdown.zh.md#jamll-data-lines)。先声明元素及其列定义、样式或其他配置，再在后续缩进的 `| ` 严格 JSON 行中逐行追加数据（字符串与对象键需使用双引号）。表格、图表、标签、清单和步骤条请参见对应的[回复示例](reply-demos.zh.md)。
 
 对于已提供的度量指标，直接输出原生指标元素。每个指标都自带图标、标题、数值和单位，彼此独立的记录无需外层包装。`valueStates` 根据数值派生状态，`color.stateMap` 为该状态赋予语义色：
 

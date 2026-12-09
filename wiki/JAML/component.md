@@ -125,9 +125,9 @@ Use `fontSize` as a positive finite rem number, for example `1.125`. Without tha
 
 `onReady(view)` supplies the public handle after mounting; `onError(error)` handles mount/loading failures. The handle supports:
 
--   `update(content, options?)`: merge options and update the comparison.
--   `selectRange(range, { reveal? }?)`: select a range and return whether the request was accepted.
--   `destroy()`: release this viewer; repeated destruction is harmless.
+- `update(content, options?)`: merge options and update the comparison.
+- `selectRange(range, { reveal? }?)`: select a range and return whether the request was accepted.
+- `destroy()`: release this viewer; repeated destruction is harmless.
 
 A range is `{ side?: 'before' | 'after', from: { line, column? }, to: { line, column? } }`. Lines are one-based and columns are zero-based UTF-16 offsets. Start columns default to zero; the exclusive end defaults to the end of its line. Empty ranges and end-of-document cursors are valid. The default side is after; before-side selection requires split mode. Invalid/reversed/out-of-bounds ranges and unavailable/retired handles return false without changing selection. Calls are not queued before readiness. Hidden unchanged context intersecting the selection expands in both aligned panes. `reveal` defaults to `'center'`, centering the starting line even for a tall range; `'start'` aligns it at the top, and `false` selects/expands without explicit reveal. Programmatic reveal stays inside the viewer and does not steal focus.
 
@@ -194,10 +194,10 @@ The token sizes the application header’s border box, including inside a frame.
 
 Every `jaml.application` shell and standalone split shell using `Styles.layout.gutter(...)` supports switching between **flush** (edge-to-edge dividers) and **guttered** (floating island panels) layouts across all built-in themes.
 
--   **Per-shell control (`jaml.application`)**: Pass `gutter: 'auto' | true | false` in the application layout descriptor (default `'auto'`). `'auto'` follows the active theme's preference and the user's global shell layout override; `false` locks the shell flush (recommended on outer shells that host nested routes or nested split views so outer gutters never stack); `true` locks the shell guttered regardless of theme.
--   **Standalone split shells**: Attach `Styles.layout.gutter('auto' | 'on' | 'off')` to a container that directly hosts shell roles (`sidebar`, `header`, `footer`, `frame`, `main`, `panel-inspector`) outside `jaml.application`.
--   **Main surface in guttered mode**: An unframed `main` remains a transparent canvas in guttered mode so tile dashboards sit directly on the backdrop. Use `stylize: 'main-surface'` (or wrap inside `frame`) when `main` should render as a bordered, rounded surface panel.
--   **Global user switch & tokens**: Users can switch live between `Flush`, `Guttered`, and `Auto` via the Theme Panel (`Shell layout`) or programmatically via `jam.setShellGutter('auto' | true | false)` / `jam.shellGutter`. Themes expose `cmpt.shell.gutter` (`--jam-shell-gutter`) and `cmpt.shell.radius` (`--jam-shell-radius`), and declare their default preference with `shellGutter: true | false`.
+- **Per-shell control (`jaml.application`)**: Pass `gutter: 'auto' | true | false` in the application layout descriptor (default `'auto'`). `'auto'` follows the active theme's preference and the user's global shell layout override; `false` locks the shell flush (recommended on outer shells that host nested routes or nested split views so outer gutters never stack); `true` locks the shell guttered regardless of theme.
+- **Standalone split shells**: Attach `Styles.layout.gutter('auto' | 'on' | 'off')` to a container that directly hosts shell roles (`sidebar`, `header`, `footer`, `frame`, `main`, `panel-inspector`) outside `jaml.application`.
+- **Main surface in guttered mode**: An unframed `main` remains a transparent canvas in guttered mode so tile dashboards sit directly on the backdrop. Use `stylize: 'main-surface'` (or wrap inside `frame`) when `main` should render as a bordered, rounded surface panel.
+- **Global user switch & tokens**: Users can switch live between `Flush`, `Guttered`, and `Auto` via the Theme Panel (`Shell layout`, which can be hidden on locked shells with `jaml.themePanel({ shellLayout: false })`) or programmatically via `jam.setShellGutter('auto' | true | false)` / `jam.shellGutter`. Themes expose `cmpt.shell.gutter` (`--jam-shell-gutter`) and `cmpt.shell.radius` (`--jam-shell-radius`), and declare their default preference with `shellGutter: true | false`.
 
 ### Sidebar builder and application integration
 
@@ -712,8 +712,8 @@ A CC should not define its own `vars` or refer to the caller's future `vars` nam
 
 Use `props` for the CC's public inputs and local state handles:
 
--   Literal configuration: `props: { step: 2 }`
--   Reactive aliases: `props: { count: '{{firstCount}}' }`
+- Literal configuration: `props: { step: 2 }`
+- Reactive aliases: `props: { count: '{{firstCount}}' }`
 
 When nested children need to read or write the CC root props, set `share: true` on the CC root and use `this.shared` from child hooks. This keeps event handlers pointed at the CC contract instead of the root model's `vars`.
 
@@ -1147,9 +1147,9 @@ Register a reusable custom ECharts chart preset or factory under a short name. U
 jaml.registerChart(name: string, option: BaseComponentOption | ((...args: any[]) => BaseComponentOption))
 ```
 
--   **Built-in root type:** Entries default to `type: 'chart-custom'` (or may target another `chart-*` base type). Built-in ECharts chart types (`bar`, `line`, `pie`, `scatter`, `radar`, `map`, `custom`, etc.) cannot be overwritten.
--   **`data` override:** Unlike array styles/watchers, caller `data` or `dataURL` **replaces** any default `data` on the registered chart instead of concatenating arrays. `styles`, `watchers`, `on`, `once`, and `class` merge as usual.
--   **Official `CashewChart` hooks:** Use `prepare` and `renderItem` directly inside the registered chart option so the series stays declarative and works with theme recipes (`variant: 'standard'`, `name: 'shadow-target'`). See [Custom series](../JAM-UI/chart.md#custom-series-prepare-and-renderitem).
+- **Built-in root type:** Entries default to `type: 'chart-custom'` (or may target another `chart-*` base type). Built-in ECharts chart types (`bar`, `line`, `pie`, `scatter`, `radar`, `map`, `custom`, etc.) cannot be overwritten.
+- **`data` override:** Unlike array styles/watchers, caller `data` or `dataURL` **replaces** any default `data` on the registered chart instead of concatenating arrays. `styles`, `watchers`, `on`, `once`, and `class` merge as usual.
+- **Official `CashewChart` hooks:** Use `prepare` and `renderItem` directly inside the registered chart option so the series stays declarative and works with theme recipes (`variant: 'standard'`, `name: 'shadow-target'`). See [Custom series](../JAM-UI/chart.md#custom-series-prepare-and-renderitem).
 
 ```javascript jaml-playground
 jaml.registerChart('pillMeter', ({ barHeight = '1.25rem' } = {}) => ({
@@ -1282,7 +1282,7 @@ On development runtimes with popup-based theme confirmation, omitting `confirmat
 
 For a packaged runtime, confirm its artifact identity and registration (for example `typeof jaml.themePanel === 'function'`), then exercise the needed opening, mode and preference behavior. A version label or absence of a readable symbol in a minified bundle alone does not establish support. Missing registration or readiness is a precise integration gap; do not fabricate a replacement API.
 
-Use `{ type: 'themebutton' }` for the standard opening button. Its optional factory argument accepts the same `icons`, `iconStyles`, `popupEdgePadding`, and `confirmation` panel options. Each button owns its deferred panel and the compact popup width (`20rem`, constrained to the viewport).
+Use `{ type: 'themebutton' }` for the standard opening button. Its optional factory argument accepts the same `icons`, `iconStyles`, `popupEdgePadding`, `confirmation`, and `shellLayout` panel options. Pass `shellLayout: false` when an application locks its shell gutter mode (for example `jaml.application({ ..., gutter: false })`) and should not display the global Shell layout switch. Each button owns its deferred panel and the compact popup width (`20rem`, constrained to the viewport).
 
 Use the same CC in headers and editor toolbars so popup sizing and opening behavior have one owner:
 
