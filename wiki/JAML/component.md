@@ -889,25 +889,51 @@ jaml.registry.entry('userCard'); // → current registered option or factory
 
 JAM-UI ships a small built-in component registry. These names can be used directly as the JAML `type` value.
 
-| Type                        | Description                                                                             | Props                                                         |
-| --------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `notifycntr`                | Notification container that applies `NutmegNotify.config()` before build                | —                                                             |
-| `themebutton`, `themepanel` | [Theme and color-scheme panel](#theme-panel-composition-and-readiness)                  | —                                                             |
-| `composablebuttons`         | Toolbar actions for composable dashboards                                               | `addPageModalPath`, `registerModalPath`                       |
-| `breadcrumb`                | Router breadcrumb built from the nearest installed router or `rambutan`                 | `separator`, `subpath`, `scoped`, `items`, `onactivate`       |
-| `minimap`                   | [Ordered navigation rail with multiple visible items](#minimap-navigation)              | `items`, `orientation`, `tickAlign`, dimensions and callbacks |
-| `dropdown`                  | Tags-based multi-select control that opens a hidden checkbox menu with `jam.dropDown()` | `value`, `data`                                               |
+| Type                        | Description                                                                                                         | Props                                                                                                                                  |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `notifycntr`                | Notification container that applies `NutmegNotify.config()` before build                                            | —                                                                                                                                      |
+| `themebutton`, `themepanel` | [Theme and color-scheme panel](#theme-panel-composition-and-readiness)                                              | —                                                                                                                                      |
+| `composablebuttons`         | Toolbar actions for composable dashboards                                                                           | `addPageModalPath`, `registerModalPath`                                                                                                |
+| `breadcrumb`                | Router breadcrumb built from the nearest installed router or `rambutan`                                             | `separator`, `subpath`, `scoped`, `items`, `onactivate`                                                                                |
+| `minimap`                   | [Ordered navigation rail with multiple visible items](#minimap-navigation)                                          | `items`, `orientation`, `tickAlign`, dimensions and callbacks                                                                          |
+| `dropdown`                  | Tags-based multi-select control that opens a checkbox menu with `jam.dropDown()`; supports optional live filtering  | `value`, `data`, `searchable`, `searchPlaceholder`, `optionTextPolicy`, `disabled`, `readOnly`, `ariaLabel`, `onchange`                |
+| `combobox`                  | Single-select searchable dropdown composed from an input-styled button trigger, `input-search`, and `radio` options | `value`, `data`, `placeholder`, `searchPlaceholder`, `searchable`, `optionTextPolicy`, `disabled`, `readOnly`, `ariaLabel`, `onchange` |
+
+Both `combobox` and `dropdown` accept either reactive `{{...}}` bindings (two-way for `value`) or plain literal values in `props` without colliding across sibling instances. `optionTextPolicy` defaults to `'trusted'`; pass `'literal'` when option text comes from untrusted or user-supplied data. On `combobox`, the outer `cap` names the trigger button via `aria-labelledby`; pass `props.ariaLabel` to override that accessible name when no visible `cap` is rendered.
+
+**Availability:** `combobox` and searchable `dropdown` require a runtime containing those CCs. Older bundles may not register `combobox` or the `searchable` dropdown props; the package version alone does not establish availability.
 
 ```javascript jaml-playground
 export default {
     type: 'wrapper',
+    vars: {
+        provider: 'deepseek',
+        scopes: ['read']
+    },
     styles: ['layout.autoalign'],
     components: [
         { type: 'breadcrumb', props: { separator: '/', scoped: false } },
         {
-            type: 'dropdown',
+            type: 'combobox',
+            cap: 'Provider',
             props: {
-                value: ['read'],
+                value: '{{provider}}',
+                data: [
+                    { name: 'DeepSeek', value: 'deepseek' },
+                    { name: 'OpenAI', value: 'openai', group: 'External' },
+                    { name: 'Anthropic', value: 'anthropic', group: 'External' }
+                ],
+                optionTextPolicy: 'literal',
+                searchPlaceholder: 'Search providers…'
+            }
+        },
+        {
+            type: 'dropdown',
+            cap: 'Permissions',
+            props: {
+                value: '{{scopes}}',
+                searchable: true,
+                optionTextPolicy: 'literal',
                 data: [
                     { name: 'Read', value: 'read' },
                     { name: 'Write', value: 'write' }
