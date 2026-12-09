@@ -786,19 +786,46 @@ String case conversion utilities.
 
 ## Runtime config
 
-| Property           | Type      | Description               |
-| ------------------ | --------- | ------------------------- |
-| `jam.version`      | `string`  | Library version           |
-| `jam.sessionId`    | `string`  | Unique session identifier |
-| `jam.debugMode`    | `boolean` | Enable verbose logging    |
-| `jam.logLevel`     | `Level`   | Log level threshold       |
-| `jam.defaultTheme` | `string`  | Default theme name        |
+| Property           | Type                                        | Description                                                                                                  |
+| ------------------ | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `jam.version`      | `string`                                    | Library version                                                                                              |
+| `jam.sessionId`    | `string`                                    | Unique session identifier                                                                                    |
+| `jam.debugMode`    | `boolean`                                   | Enable verbose logging                                                                                       |
+| `jam.logLevel`     | `Level`                                     | Log level threshold                                                                                          |
+| `jam.defaultTheme` | `string`                                    | Default theme name                                                                                           |
+| `jam.shellGutter`  | `boolean` (get) / `'auto' \| boolean` (set) | Effective shell gutter state (`get`) or preference (`set`: `'auto'` follows active theme, or `true`/`false`) |
 
 `jam.Theme.assetsPath` controls the directory used by initial theme discovery and defaults to `assets/themes`. Set it before automatic initialization begins; for classic scripts, use the [pre-load theme asset attribute](#theme-assets-for-classic-script-embedding). `jam.Theme.reload()` reloads the current page by default and may be overridden by hosts such as an IDE webview that owns its reload lifecycle.
 
 ### `jam.setTheme(name | theme | option)` vs `jam.applyTheme(el, target)`
 
 Use `jam.setTheme(name)` when selecting a registered theme by name (such as `'Studio'`); it looks up `jam.Theme.registry` and delegates to `applyTheme(document.body, theme)`. Calling `jam.applyTheme(document.body, 'Studio')` with a non-URL string fails because `applyTheme` treats string arguments as module URLs (`addResource(url)`), not registry names—reserve `applyTheme(el, target)` for explicit module URLs, `Theme` instances, or raw `ThemeOption` objects. In standalone hosts without `stylize: 'app'`, root page surfaces also depend on `themes.json` being reachable (or explicit root surface styling).
+
+### Shell gutter control
+
+Shells opted into `'auto'` mode (such as `jaml.application` by default or `layout.gutter('auto')`) switch between flush and guttered framing from the active theme's `shellGutter` default unless overridden by the saved user preference (`jam-shell-gutter`).
+
+| API                         | Signature / behavior                                                                                                                                                |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `jam.shellGutter`           | Getter returns the effective `boolean`; setter accepts `'auto' \| boolean` (`ShellGutterMode`) and persists the preference.                                         |
+| `jam.setShellGutter(value)` | Persist `'auto'` or a boolean override (`null`, `undefined`, or any non-boolean normalizes to `'auto'`), sync `body[jam-theme-gutter]`, and notify listeners.       |
+| `jam.unsetShellGutter()`    | Reset the saved preference back to `'auto'` so the active theme's `shellGutter` default governs.                                                                    |
+| `jam.getShellGutter()`      | Return the effective shell gutter boolean currently active on `document.body`.                                                                                      |
+| `jam.syncShellGutter(el?)`  | Recompute and synchronize the `jam-theme-gutter` attribute on `el` (default `document.body`) from saved preference and active theme; returns the effective boolean. |
+
+```javascript
+// Follow the active theme's shellGutter default
+jam.unsetShellGutter();
+
+// Override globally to guttered or flush
+jam.shellGutter = true;
+jam.setShellGutter(false);
+
+// Read the effective boolean active on document.body
+const isGuttered = jam.getShellGutter();
+```
+
+See [switchable shell gutter layout](JAML/component.md#switchable-shell-gutter-layout) for container-level `'auto'`/`'on'`/`'off'` overrides and [switchable flush and guttered shells](Theme/stylesheets.md#switchable-flush-and-guttered-shells) for theme recipes.
 
 ### Standalone i18n and theme asset serving
 

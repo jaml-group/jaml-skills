@@ -88,7 +88,7 @@ body {
 }
 ```
 
-`index.mjs` 通过显式的配方导入来组装主题声明、样式表、样式、配色板和令牌。请勿在此模块中进行导入时的翻译注册。第一个配色板承载令牌桶，后续配色板会继承它们。
+`index.mjs` 通过显式的配方导入来组装主题声明、样式表、样式、配色板和令牌。请勿在此模块中进行导入时的翻译注册。当主题默认偏好分离式留白外壳时，设置 `shellGutter: true`（省略或设为 `false` 表示默认贴边分割线外壳；用户与应用仍可实时在贴边与留白模式间切换）。第一个配色板承载令牌桶，后续配色板会继承它们。
 
 ```js
 import indexStyle from './styles/index.scss';
@@ -98,6 +98,7 @@ import { darkSys, sys } from './tokens/sys.mjs';
 export default {
     name: 'Harbor',
     author: 'Example',
+    shellGutter: false,
     styles: {
         'document.header': [Styles.stylesheet(indexStyle)]
     },

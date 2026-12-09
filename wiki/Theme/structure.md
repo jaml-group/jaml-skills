@@ -86,7 +86,7 @@ body {
 }
 ```
 
-`index.mjs` assembles the theme declaration, stylesheet, styles, swatches and tokens through explicit recipe imports. Keep import-time translation registration out of this module. The first swatch carries the token buckets, and later swatches inherit them.
+`index.mjs` assembles the theme declaration, stylesheet, styles, swatches and tokens through explicit recipe imports. Keep import-time translation registration out of this module. Set `shellGutter: true` when the theme prefers separated guttered shells by default (omit or set `false` for flush hairline shells; users and apps can still switch live between flush and guttered modes). The first swatch carries the token buckets, and later swatches inherit them.
 
 ```js
 import indexStyle from './styles/index.scss';
@@ -96,6 +96,7 @@ import { darkSys, sys } from './tokens/sys.mjs';
 export default {
     name: 'Harbor',
     author: 'Example',
+    shellGutter: false,
     styles: {
         'document.header': [Styles.stylesheet(indexStyle)]
     },

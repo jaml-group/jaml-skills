@@ -312,6 +312,68 @@ styles/sidebar.scss
 }
 ```
 
+### 可切换的贴边与留白外壳
+
+<a id="switchable-flush-and-guttered-shells"></a>
+
+每套主题都必须在 `jaml.application(...)` 与独立 `Styles.layout.gutter(...)` 外壳下同时良好支持**贴边（flush）**（边到边分割线）和**留白（guttered）**（独立浮动岛式面板）两种模式。
+
+-   **布局负责外壳几何：** 框架样式表统一管理外壳外边距（`--jam-shell-gutter`）、折叠安全的内部缝隙、折叠手柄偏移、浮层缩进、嵌套外壳的外边距去重、未包裹透明 `main` 的内边距/间距对齐以及 `--jam-shell-radius`。**切勿**直接在 `.jam-sidebar-style`、`.jam-header-style`、`.jam-footer-style`、`.jam-frame-style`、`.jam-panel-style[jam-variant='inspector']` 或 `.jam-layout-inspector` 上编写未限定作用域的外边距（`margin`）或固定岛式圆角/阴影。
+-   **主题负责默认偏好、令牌与作用域内外观：** 在主题对象（`index.mjs`）上声明 `shellGutter: true | false`，在 `tokens/cmpt.mjs` 中调整 `cmpt.shell.{gutter, radius}`（直角主题将 `radius` 设为 `'0rem'`），并将外壳边框与阴影限定在留白与贴边选择器块内：
+
+```scss
+// Active guttered shells (explicit gutter: true / 'on', or auto when body[jam-theme-gutter] is active)
+:is(.jam-layout-application, .jam-layout-shell)[jam-gutter='on'],
+:where(body[jam-theme-gutter]) :is(.jam-layout-application, .jam-layout-shell)[jam-gutter='auto'] {
+    > .jam-sidebar-style,
+    > .jam-header-style,
+    > .jam-footer-style,
+    > .jam-frame-style,
+    > .jam-panel-style[jam-variant='inspector'],
+    > .jam-layout-inspector,
+    > .jam-main-style[jam-variant='surface'] {
+        border: var(--jam-border-width-xs) solid var(--jam-color-outline-subtle);
+        box-shadow: var(--jam-shadow-m);
+    }
+}
+
+// Active flush shells (explicit gutter: false / 'off', or auto when body[jam-theme-gutter] is absent)
+:is(.jam-layout-application, .jam-layout-shell)[jam-gutter='off'],
+:where(body:not([jam-theme-gutter])) :is(.jam-layout-application, .jam-layout-shell)[jam-gutter='auto'] {
+    > .jam-sidebar-style {
+        border: 0rem;
+        border-inline-end: var(--jam-border-width-xs) solid var(--jam-color-outline-faint);
+        box-shadow: none;
+    }
+
+    > .jam-panel-style[jam-variant='inspector'],
+    > .jam-layout-inspector {
+        border: 0rem;
+        border-inline-start: var(--jam-border-width-xs) solid var(--jam-color-outline-faint);
+        box-shadow: none;
+    }
+
+    > .jam-header-style {
+        border: 0rem;
+        border-block-end: var(--jam-border-width-xs) solid var(--jam-color-outline-faint);
+        box-shadow: none;
+    }
+
+    > .jam-footer-style {
+        border: 0rem;
+        border-block-start: var(--jam-border-width-xs) solid var(--jam-color-outline-faint);
+        box-shadow: none;
+    }
+
+    > .jam-frame-style {
+        border: 0rem;
+        box-shadow: none;
+    }
+}
+```
+
+在 `body[jam-theme-gutter]` 祖先条件上使用 `:where(...)`，使 `[jam-gutter='auto']` 与 `[jam-gutter='on']`/`[jam-gutter='off']` 保持完全一致的选择器权重。未包裹 `frame` 的 `.jam-main-style` 保持透明画布，让瓦片仪表盘直接落在背景上；面向文档或阅读器外壳的 `.jam-main-style[jam-variant='surface']` 则在留白块中着色与描边。
+
 ## 保持色彩与上下文一致
 
 <a id="keep-color-contextual"></a>

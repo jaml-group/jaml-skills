@@ -77,6 +77,8 @@ authoring ref -> registered sys / cmpt / chart
 
 每个主题拥有独立的目录，仅在需要时导入共享的编写期基础模块。模块与色板组合请参阅[主题结构](./structure.zh.md)，明暗模式取值请参阅[模式覆盖](./tokens.zh.md#mode-specific-overrides)。
 
+每个主题通过 `shellGutter?: boolean` 声明默认的外壳间距模式（默认为 `false`，即贴边外壳；设为 `true` 则默认采用留白悬浮面板），并借助 [`cmpt.shell` 令牌](./tokens.zh.md#cmpt)与[可切换外壳配方](./stylesheets.zh.md#switchable-flush-and-guttered-shells)同时支持两种模式。用户与应用均可在运行时通过 [`jam.shellGutter`](../utils.zh.md#shell-gutter-control) 覆盖该偏好。
+
 ## 设计规范采纳策略
 
 <a id="design-spec-adoption-policy"></a>

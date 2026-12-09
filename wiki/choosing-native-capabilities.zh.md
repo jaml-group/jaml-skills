@@ -85,6 +85,7 @@ Drawer 服务于单个相对于宿主的保留面板并选择停靠/浮层模式
 | 决策场景                                    | 查阅这些样式                        |
 | ------------------------------------------- | ----------------------------------- |
 | 内容驱动页面或有界应用外壳                  | `layout.page`、`layout.application` |
+| 可切换贴边/留白的分栏外壳（应用外壳之外）   | `layout.gutter`                     |
 | 响应式卡片、指标、便当（bento）面板或表单行 | `layout.autoalign`                  |
 | 显式行列定义                                | `layout.grid`                       |
 | 按数量或尺寸驱动的重复轨道                  | `layout.autogrid`                   |
@@ -95,7 +96,7 @@ Drawer 服务于单个相对于宿主的保留面板并选择停靠/浮层模式
 
 组合这些层之前，请先阅读[布局契约与示例](Styles/common/layout.zh.md)。将容器几何定义放在容器上，将网格定位放在子元素上。对于响应式指标、卡片、bento 面板或表单行，优先使用 `layout.autoalign`，使子元素按自然宽度换行并在每行内整齐拉伸。如需按尺寸驱动的 CSS 网格轨道，使用 `layout.autogrid`：传入 `minWidth`（条目较少时如需铺满整行可搭配 `repeat:auto-fit`）以获得弹性 `minmax()` 轨道，因为 `width` 会锁定固定列宽而不会增长到 `1fr`，而数字型 `repeat` 会固定列数。若需显式定位，将网格父容器与 `gridpos`/`gridsize` 子元素配合使用。
 
-将外壳区域及其滚动归属保留在[布局拥有的样式角色](Theme/stylize.zh.md#layout-owned-stylize-profiles)中。navigator 辅助样式要求已存在按钮组并负责其溢出处理；`buttongroup.tilted` 则是外观样式。如果经核实的归属方无法满足所需交互，请保留该能力缺口并选择合适的[扩展机制](JAML/component.zh.md)。
+将外壳区域及其滚动归属保留在[布局拥有的样式角色](Theme/stylize.zh.md#layout-owned-stylize-profiles)中。`jaml.application` 已通过 `gutter` 选项原生负责贴边/留白外壳切换（默认为 `'auto'`，`true`/`false` 可锁定模式）；仅当位于 `jaml.application` 之外的 flex 或 grid 分栏容器也需要跟随主题外壳间距时，才单独使用 `layout.gutter`（默认 `'on'`，也支持 `'auto'` / `'off'`）。对于无外框的 `main` 面板，如需在留白模式下以带边框卡片呈现而非作为嵌套瓷贴的透明包裹层，可指定 `stylize: 'main-surface'`（参见[可切换的外壳留白布局](JAML/component.zh.md#switchable-shell-gutter-layout)与[可切换的贴边与留白外壳](Theme/stylesheets.zh.md#switchable-flush-and-guttered-shells)）。navigator 辅助样式要求已存在按钮组并负责其溢出处理；`buttongroup.tilted` 则是外观样式。如果经核实的归属方无法满足所需交互，请保留该能力缺口并选择合适的[扩展机制](JAML/component.zh.md)。
 
 如需根据单元格值高亮整行表格，请结合表格的 `descStyles` 与 `rowHolder` 上的类名，在 `ontdbuild` 中初始化，并由单元格的 `onvaluechange` 更新。请阅读[该配方及钩子限制](JAM-UI/table.zh.md#whole-row-styling-from-a-cell-value)：赋予相等值不会提供通用的行状态事件，且可编辑单元格需要显式的回写归属方。
 

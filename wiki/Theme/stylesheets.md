@@ -292,6 +292,66 @@ Follow [the role ownership contract](./stylize.md#content-composition-values) wh
 }
 ```
 
+### Switchable flush and guttered shells
+
+Every theme must work cleanly in both **flush** (edge-to-edge dividers) and **guttered** (floating island panels) modes across `jaml.application(...)` and standalone `Styles.layout.gutter(...)` shells.
+
+-   **Layout owns shell geometry:** The framework stylesheet owns outer shell padding (`--jam-shell-gutter`), fold-safe interior seams, fold-handle offsets, overlay insets, nested-shell outer-padding deduplication, unframed transparent `main` padding/gap parity, and `--jam-shell-radius`. **Never** write unscoped outer `margin` or fixed island `border-radius` / `box-shadow` directly on `.jam-sidebar-style`, `.jam-header-style`, `.jam-footer-style`, `.jam-frame-style`, `.jam-panel-style[jam-variant='inspector']`, or `.jam-layout-inspector`.
+-   **Theme owns default preference, tokens, and scoped paint:** Declare `shellGutter: true | false` on the theme object (`index.mjs`), tune `cmpt.shell.{gutter, radius}` in `tokens/cmpt.mjs` (set `radius: '0rem'` for square-cornered themes), and scope shell borders and shadows under the active guttered and flush selectors:
+
+```scss
+// Active guttered shells (explicit gutter: true / 'on', or auto when body[jam-theme-gutter] is active)
+:is(.jam-layout-application, .jam-layout-shell)[jam-gutter='on'],
+:where(body[jam-theme-gutter]) :is(.jam-layout-application, .jam-layout-shell)[jam-gutter='auto'] {
+    > .jam-sidebar-style,
+    > .jam-header-style,
+    > .jam-footer-style,
+    > .jam-frame-style,
+    > .jam-panel-style[jam-variant='inspector'],
+    > .jam-layout-inspector,
+    > .jam-main-style[jam-variant='surface'] {
+        border: var(--jam-border-width-xs) solid var(--jam-color-outline-subtle);
+        box-shadow: var(--jam-shadow-m);
+    }
+}
+
+// Active flush shells (explicit gutter: false / 'off', or auto when body[jam-theme-gutter] is absent)
+:is(.jam-layout-application, .jam-layout-shell)[jam-gutter='off'],
+:where(body:not([jam-theme-gutter])) :is(.jam-layout-application, .jam-layout-shell)[jam-gutter='auto'] {
+    > .jam-sidebar-style {
+        border: 0rem;
+        border-inline-end: var(--jam-border-width-xs) solid var(--jam-color-outline-faint);
+        box-shadow: none;
+    }
+
+    > .jam-panel-style[jam-variant='inspector'],
+    > .jam-layout-inspector {
+        border: 0rem;
+        border-inline-start: var(--jam-border-width-xs) solid var(--jam-color-outline-faint);
+        box-shadow: none;
+    }
+
+    > .jam-header-style {
+        border: 0rem;
+        border-block-end: var(--jam-border-width-xs) solid var(--jam-color-outline-faint);
+        box-shadow: none;
+    }
+
+    > .jam-footer-style {
+        border: 0rem;
+        border-block-start: var(--jam-border-width-xs) solid var(--jam-color-outline-faint);
+        box-shadow: none;
+    }
+
+    > .jam-frame-style {
+        border: 0rem;
+        box-shadow: none;
+    }
+}
+```
+
+Use `:where(...)` on the `body[jam-theme-gutter]` ancestor predicate so `[jam-gutter='auto']` keeps the exact same specificity as `[jam-gutter='on']` and `[jam-gutter='off']`. Keep unframed `.jam-main-style` transparent so tile dashboards sit directly on the backdrop, and style `.jam-main-style[jam-variant='surface']` inside the guttered block for document/reader shells.
+
 ## Keep Color Contextual
 
 Choose colors by usage and background, including border colors. Tune `sys.color` first; do not assign a signature color merely because an element is a sidebar, card, label, or border.

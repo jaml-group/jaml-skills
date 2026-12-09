@@ -65,6 +65,8 @@ Use [standard role recipes](./authoring.md#standard-role-recipes) to give a them
 
 A theme owns its folder and imports shared authoring foundations only where needed. See [Structure](./structure.md) for module and swatch composition and [mode overrides](./tokens.md#mode-specific-overrides) for light/dark values.
 
+Each theme declares its default shell spacing with `shellGutter?: boolean` (`false` by default for flush shells, `true` for guttered floating panels) and supports both modes through [`cmpt.shell` tokens](./tokens.md#cmpt) and [switchable shell recipes](./stylesheets.md#switchable-flush-and-guttered-shells). Users and apps can override that preference at runtime via [`jam.shellGutter`](../utils.md#shell-gutter-control).
+
 ## Design Spec Adoption Policy
 
 Use external design systems, Figma inventories, and component tables as vocabulary and coverage checks. Translate their useful semantic concepts into the owning JAML layer. They do not replace JAML role semantics or require a parallel runtime token tree. Import/export grammar belongs to [Recipe](./recipe.md).

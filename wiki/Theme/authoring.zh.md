@@ -324,7 +324,7 @@ tokens: {
 
 当一套主题对以下各个方面均作出有意识的设计覆盖时，即可视为基本完备：
 
--   应用外壳：`app`、`header`、`footer`、`sidebar`、`nav`、`main`
+-   应用外壳：`app`、`header`、`footer`、`sidebar`、`nav`、`main`（同时声明 `shellGutter`、`cmpt.shell.{gutter, radius}`，并在[贴边与留白外壳选择器](./stylesheets.zh.md#switchable-flush-and-guttered-shells)内编写受控外观配方，不写未限定作用域的外壳外边距）
 -   表面：`panel`、`popup`、`modal`、`tile`、`card`
 -   内容组合：`section`、`group`、`list`、`item`；`item` 同时标识地图或日历下归属坐标系的同级子项
 -   命令与表单：`toolbar`、`form`、`field`、`actions`
@@ -350,6 +350,7 @@ tokens: {
 
 <a id="verify-native-recipes"></a>
 
+-   **外壳布局模式。** 在主题面板中实时切换**贴边（Flush）**与**留白（Guttered）**（并检查**自动（Auto）**是否符合 `shellGutter`）。在明暗两种模式下核查外围边距、页眉/侧边栏/主区与瓦片间距一致性、折叠手柄在展开与折叠态的贴合度、浮层侧边栏/检查器对齐、嵌套外壳无双重外边距，以及 `main-surface` 卡片边框。
 -   **表格。** 应用端选择 [`variant: 'standard'`](../JAM-UI/table.zh.md#theme-style-variant) 会将外观与配方行为委托给主题。替换 `table-standard` 时，请完整包含主题应提供的每项处理。统筹考虑表头表面、[行号样式](../Styles/table-style.zh.md#entry-table-showrownum)与[网格线颈部（neck）](../Styles/table-style.zh.md#entry-table-gridline)。当 `neck: 'none'` 时，表头框架会去掉底边框，表体以整行宽度的分隔线起始；请结合表头单元格下划线一并检查该衔接处。在明暗两种模式下检查行号墨色、排序标记与键盘焦点。
 -   **地图。** 在明暗模式下结合真实区域填充检查[标准地图配方](#standard-map-recipe)。分别在最浅和最深填充上检查地名可读性，并在同一视图中检查坐标子项与所有附加地理图层。通过主题选择器的 **Apply theme** 重载流程验证主题替换；在已挂载地图上直接调用 `jam.setTheme()` 可能会残留之前的前景调色板。
 -   **树。** 在预览中展开父级与子级分支，检查每条引导线是否与父级展开控件对齐、各级标题是否按层级缩进。若主题设置了表格单元格内边距，请核查[树内边距约束](./tokens.zh.md#tree-cell-padding)。
@@ -384,4 +385,5 @@ tokens: {
 -   这条配方路径是否仅作为设计期元数据存在，而非运行时 CSS？
 -   这条配方路径是否仅以节点上的 `-[trait]` 形式声明特性？
 -   这条配方路径是否以真实的驼峰式 CSS 属性或经批准的 Figma 拆分复合部件结尾？
+-   主题是否声明了 `shellGutter` 与 `cmpt.shell.{gutter, radius}`，并将外壳边框与阴影限定在[贴边与留白外壳选择器](./stylesheets.zh.md#switchable-flush-and-guttered-shells)内、不含未限定作用域的外壳外边距？
 -   当元素不设置自定义 `stylize`、仅保留自身元素类型时，该主题是否依然呈现良好？

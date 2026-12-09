@@ -838,19 +838,48 @@ jam.random(10, 20); // integer from 10 through 20
 
 <a id="runtime-config"></a>
 
-| 属性               | 类型      | 说明           |
-| ------------------ | --------- | -------------- |
-| `jam.version`      | `string`  | 库版本号       |
-| `jam.sessionId`    | `string`  | 唯一会话标识符 |
-| `jam.debugMode`    | `boolean` | 启用详细日志   |
-| `jam.logLevel`     | `Level`   | 日志级别阈值   |
-| `jam.defaultTheme` | `string`  | 默认主题名称   |
+| 属性               | 类型                                       | 说明                                                                                   |
+| ------------------ | ------------------------------------------ | -------------------------------------------------------------------------------------- |
+| `jam.version`      | `string`                                   | 库版本号                                                                               |
+| `jam.sessionId`    | `string`                                   | 唯一会话标识符                                                                         |
+| `jam.debugMode`    | `boolean`                                  | 启用详细日志                                                                           |
+| `jam.logLevel`     | `Level`                                    | 日志级别阈值                                                                           |
+| `jam.defaultTheme` | `string`                                   | 默认主题名称                                                                           |
+| `jam.shellGutter`  | `boolean`（读）/ `'auto' \| boolean`（写） | 生效中的外壳留白状态（读），或偏好设置（写：`'auto'` 跟随当前主题，或 `true`/`false`） |
 
 `jam.Theme.assetsPath` 控制初始主题发现所使用的目录，默认为 `assets/themes`。请在自动初始化开始之前设置该属性；对于经典脚本，请使用[预加载主题资源属性](#theme-assets-for-classic-script-embedding)。`jam.Theme.reload()` 默认重新加载当前页面，可被自行管理重载生命周期的宿主（例如 IDE webview）覆盖。
 
 ### `jam.setTheme(name | theme | option)` vs `jam.applyTheme(el, target)`
 
 按名称选择已注册的主题（例如 `'Studio'`）时，请使用 `jam.setTheme(name)`；它会在 `jam.Theme.registry` 中查找并委托给 `applyTheme(document.body, theme)`。使用非 URL 字符串调用 `jam.applyTheme(document.body, 'Studio')` 会失败，因为 `applyTheme` 会将字符串参数当作模块 URL（`addResource(url)`），而非注册表名称——请仅在传入显式模块 URL、`Theme` 实例或原始 `ThemeOption` 对象时使用 `applyTheme(el, target)`。在未使用 `stylize: 'app'` 的独立宿主中，根页面表面样式同样依赖 `themes.json` 可访问（或显式的根表面样式配置）。
+
+### 外壳留白控制
+
+<a id="shell-gutter-control"></a>
+
+启用了 `'auto'` 模式的外壳（例如默认状态的 `jaml.application` 或 `layout.gutter('auto')`）会在贴边（flush）与留白（guttered）布局之间切换：未设置覆盖项时跟随当前主题的 `shellGutter` 默认值，设置后则遵循已保存的用户偏好（`jam-shell-gutter`）。
+
+| API                         | 签名与行为                                                                                                                            |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `jam.shellGutter`           | 读取返回当前生效的 `boolean`；赋值接受 `'auto' \| boolean`（`ShellGutterMode`）并持久化该偏好。                                       |
+| `jam.setShellGutter(value)` | 持久化 `'auto'` 或布尔覆盖值（`null`、`undefined` 或任何非布尔值都会归一化为 `'auto'`），同步 `body[jam-theme-gutter]` 并通知监听方。 |
+| `jam.unsetShellGutter()`    | 将保存的偏好重置为 `'auto'`，恢复跟随当前主题的 `shellGutter` 默认值。                                                                |
+| `jam.getShellGutter()`      | 返回当前在 `document.body` 上生效的布尔留白状态。                                                                                     |
+| `jam.syncShellGutter(el?)`  | 根据已保存偏好与当前主题重新计算并同步 `el`（默认 `document.body`）上的 `jam-theme-gutter` 属性，并返回生效的布尔值。                 |
+
+```javascript
+// Follow the active theme's shellGutter default
+jam.unsetShellGutter();
+
+// Override globally to guttered or flush
+jam.shellGutter = true;
+jam.setShellGutter(false);
+
+// Read the effective boolean active on document.body
+const isGuttered = jam.getShellGutter();
+```
+
+容器级 `'auto'`/`'on'`/`'off'` 覆盖请参阅[可切换的外壳留白布局](JAML/component.zh.md#switchable-shell-gutter-layout)，主题样式配方请参阅[可切换的贴边与留白外壳](Theme/stylesheets.zh.md#switchable-flush-and-guttered-shells)。
 
 ### 独立环境的 i18n 与主题资源托管
 

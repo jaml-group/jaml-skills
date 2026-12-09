@@ -41,18 +41,20 @@ Elements carry a default role when the author sets none:
 
 ## Shared State Hooks
 
-| Hook                                 | Meaning                                                      |
-| ------------------------------------ | ------------------------------------------------------------ |
-| `[disabled]`                         | Disabled element; the framework already fades it             |
-| `[readonly]`                         | Read-only input                                              |
-| `[type='…']`                         | Element subtype when it differs from the element type        |
-| `[state='…']`                        | Element-specific state value                                 |
-| `.jam-checked`, `.jam-indeterminate` | Checked and mixed selection on buttons, switches and options |
-| `.jam-active`                        | Pressed button, also set from the keyboard                   |
-| `.jam-hover`                         | Hover state set by the runtime, alongside `:hover`           |
-| `.jam-required`                      | Required input                                               |
-| `.jam-with-icon`, `.jam-icon-only`   | Icon presence                                                |
-| `:focus-visible`                     | Keyboard focus on buttons and ordinary input agents          |
+| Hook                                   | Meaning                                                                                                                         |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `[disabled]`                           | Disabled element; the framework already fades it                                                                                |
+| `[readonly]`                           | Read-only input                                                                                                                 |
+| `[type='…']`                           | Element subtype when it differs from the element type                                                                           |
+| `[state='…']`                          | Element-specific state value                                                                                                    |
+| `.jam-checked`, `.jam-indeterminate`   | Checked and mixed selection on buttons, switches and options                                                                    |
+| `.jam-active`                          | Pressed button, also set from the keyboard                                                                                      |
+| `.jam-hover`                           | Hover state set by the runtime, alongside `:hover`                                                                              |
+| `.jam-required`                        | Required input                                                                                                                  |
+| `.jam-with-icon`, `.jam-icon-only`     | Icon presence                                                                                                                   |
+| `:focus-visible`                       | Keyboard focus on buttons and ordinary input agents                                                                             |
+| `[jam-gutter='auto' \| 'on' \| 'off']` | Per-shell gutter mode on `.jam-layout-application` or `.jam-layout-shell` (`auto` follows the active theme and user preference) |
+| `body[jam-theme-gutter]`               | Document-level effective shell gutter state synced from the saved preference and active theme's `shellGutter` default           |
 
 Elements also inherit `--jam-cap-opacity`, `--jam-value-opacity`, `--jam-icon-font-size` and `--jam-icon-text-shadow` (the `icon.textShadow` token) from their host, which tune caption, value and icon presentation without reaching into slots.
 
@@ -62,17 +64,18 @@ Elements also inherit `--jam-cap-opacity`, `--jam-value-opacity`, `--jam-icon-fo
 
 `jaml.application`, `jaml.page` and `jaml.sidebar` build their regions from [shell roles](./stylize.md#app-structure). A theme reaches them through these selectors:
 
-| Region                       | Selectors                                                                                                      |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Application canvas           | `.jam-app-style`                                                                                               |
-| App header                   | `.jam-app-style > .jam-header-style`, and `.jam-app-style > .jam-frame-style > .jam-header-style` with a frame |
-| Shell grouping and work area | `.jam-frame-style`, `.jam-main-style`, `.jam-footer-style`                                                     |
-| Sidebar                      | `.jam-sidebar-style`; `[jam-variant]` selects its alternate palette                                            |
-| Sidebar header and footer    | `.jam-sidebar-style > .jam-header-style`, `> .jam-footer-style`, and the same inside `> .jam-section-style`    |
-| Titles                       | `.jam-title-style`, for example `.jam-sidebar-style > .jam-header-style > .jam-title-style`                    |
-| Navigation                   | `.jam-nav-style > .jam-button-style`; the current destination carries `.jam-checked`                           |
-| Compact rail                 | `.jam-layout-sidebar-rail`, with its buttons as direct children                                                |
-| Account or footer item       | `.jam-sidebar-style .jam-footer-style > .jam-item-style`                                                       |
+| Region                       | Selectors                                                                                                                                       |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Application canvas           | `.jam-app-style`                                                                                                                                |
+| App header                   | `.jam-app-style > .jam-header-style`, and `.jam-app-style > .jam-frame-style > .jam-header-style` with a frame                                  |
+| Shell grouping and work area | `.jam-frame-style`, `.jam-main-style` (add `[jam-variant='surface']` via `stylize: 'main-surface'` for a carded main pane), `.jam-footer-style` |
+| Standalone split shell       | `.jam-layout-shell` (added by `layout.gutter`; pairs with `[jam-gutter]`)                                                                       |
+| Sidebar                      | `.jam-sidebar-style`; `[jam-variant]` selects its alternate palette                                                                             |
+| Sidebar header and footer    | `.jam-sidebar-style > .jam-header-style`, `> .jam-footer-style`, and the same inside `> .jam-section-style`                                     |
+| Titles                       | `.jam-title-style`, for example `.jam-sidebar-style > .jam-header-style > .jam-title-style`                                                     |
+| Navigation                   | `.jam-nav-style > .jam-button-style`; the current destination carries `.jam-checked`                                                            |
+| Compact rail                 | `.jam-layout-sidebar-rail`, with its buttons as direct children                                                                                 |
+| Account or footer item       | `.jam-sidebar-style .jam-footer-style > .jam-item-style`                                                                                        |
 
 A title bar on a captioned surface (a `jam-card`, or a `jam-wrapper` with `cap`, whether used as a tile, panel or modal) is its header: `::part(labelslot)` paints the bar, for example `.jam-modal-style::part(labelslot)`, and `> [slot='cap']` styles its text. Header gloss belongs on these region selectors as a `background-image` over a `background-color` token.
 

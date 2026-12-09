@@ -286,7 +286,7 @@ The swatch's `colorSet` supplies default chart series colors. The [chart element
 
 A theme is reasonably complete when it has intentional coverage for these areas:
 
--   app shell: `app`, `header`, `footer`, `sidebar`, `nav`, `main`
+-   app shell: `app`, `header`, `footer`, `sidebar`, `nav`, `main` (plus `shellGutter`, `cmpt.shell.{gutter, radius}`, and scoped [flush & guttered shell recipes](./stylesheets.md#switchable-flush-and-guttered-shells) with no unscoped outer shell margins)
 -   surfaces: `panel`, `popup`, `modal`, `tile`, `card`
 -   content composition: `section`, `group`, `list`, `item`; `item` also identifies coordinate-owned peer children under a map or calendar
 -   commands and forms: `toolbar`, `form`, `field`, `actions`
@@ -310,6 +310,7 @@ A theme is reasonably complete when it has intentional coverage for these areas:
 
 ## Verify native recipes
 
+-   **Shell layout modes.** Switch the theme live between **Flush** and **Guttered** in the Theme Panel (and `Auto` to confirm `shellGutter`). Verify outer perimeter, header↔main, sidebar↔main, and tile↔tile seams, fold-handle alignment (open and folded), overlay sidebar/inspector alignment, nested shells (no double outer padding), and `main-surface` card framing in both light and dark modes.
 -   **Tables.** The application's [`variant: 'standard'` choice](../JAM-UI/table.md#theme-style-variant) delegates presentation and recipe behaviors to the theme. When replacing `table-standard`, include each treatment the theme should supply. Choose the header surface, [row-number style](../Styles/table-style.md#entry-table-showrownum), and [gridline neck](../Styles/table-style.md#entry-table-gridline) together. With `neck: 'none'`, the header frame drops its bottom border and the body starts with a row-width rule. Inspect that join alongside any header-cell underline. Check row-number ink, sort marks, and keyboard focus in light and dark.
 -   **Maps.** Inspect [the standard map recipe](#standard-map-recipe) with its actual region fills in light and dark mode. Check region names on the lightest and darkest fills, and inspect coordinate items and any extra geo layer in the same view. Verify theme replacement through the picker's **Apply theme** reload. Direct `jam.setTheme()` on a mounted map can retain a prior foreground palette.
 -   **Trees.** Expand a parent and a child branch in the preview. Check that each guide aligns with its parent disclosure and the captions indent by level. If the theme sets table cell padding, check the [tree padding constraint](./tokens.md#tree-cell-padding).
@@ -342,4 +343,5 @@ A theme is reasonably complete when it has intentional coverage for these areas:
 -   Is this recipe path design-time metadata rather than runtime CSS?
 -   Does this recipe path declare traits only as `-[trait]` on a node?
 -   Does this recipe path end with a real camelCase CSS property or an approved Figma-split composite part?
+-   Does the theme declare `shellGutter` and `cmpt.shell.{gutter, radius}` and keep all shell borders/shadows inside the [flush & guttered shell selectors](./stylesheets.md#switchable-flush-and-guttered-shells) without unscoped outer margins?
 -   Does the theme still look acceptable when an element has no custom `stylize` and only its element type?

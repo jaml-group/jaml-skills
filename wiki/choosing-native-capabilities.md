@@ -72,20 +72,21 @@ Drawer serves one host-relative retained panel and selects docked/overlay modes,
 
 ## Container layout and child placement
 
-| Decision                                             | Inspect these styles                |
-| ---------------------------------------------------- | ----------------------------------- |
-| Content-led page or bounded application shell        | `layout.page`, `layout.application` |
-| Responsive cards, metrics, bento panels or form rows | `layout.autoalign`                  |
-| Explicit rows and columns                            | `layout.grid`                       |
-| Repeated tracks driven by count or sizing            | `layout.autogrid`                   |
-| Row/column flow and alignment                        | `layout.flex`                       |
-| Starting grid lines and spans for a child            | `layout.gridpos`, `layout.gridsize` |
-| Existing button-group overflow fallback              | `layout.navigator`                  |
-| Local clipping/scroll policy                         | `layout.overflow`                   |
+| Decision                                                    | Inspect these styles                |
+| ----------------------------------------------------------- | ----------------------------------- |
+| Content-led page or bounded application shell               | `layout.page`, `layout.application` |
+| Switchable flush/guttered split shell (outside application) | `layout.gutter`                     |
+| Responsive cards, metrics, bento panels or form rows        | `layout.autoalign`                  |
+| Explicit rows and columns                                   | `layout.grid`                       |
+| Repeated tracks driven by count or sizing                   | `layout.autogrid`                   |
+| Row/column flow and alignment                               | `layout.flex`                       |
+| Starting grid lines and spans for a child                   | `layout.gridpos`, `layout.gridsize` |
+| Existing button-group overflow fallback                     | `layout.navigator`                  |
+| Local clipping/scroll policy                                | `layout.overflow`                   |
 
 Read [layout contracts and examples](Styles/common/layout.md) before combining these layers. Put container geometry on the container and grid placement on its children. Prefer `layout.autoalign` for responsive metric, card, bento or form rows so children wrap by their natural width and stretch cleanly across each row. Use `layout.autogrid` for size-driven CSS grid tracks: pass `minWidth` (with `repeat:auto-fit` when fewer items should stretch across the row) for flexible `minmax()` tracks, because `width` locks fixed-width columns that do not grow to `1fr` and a numeric `repeat` fixes the column count. For explicit placement, pair a grid parent with gridpos/gridsize children.
 
-Keep the shell's regions and scroll ownership with its [layout-owned roles](Theme/stylize.md#layout-owned-stylize-profiles). The navigator helper requires an existing button group and owns overflow; `buttongroup.tilted` is an appearance style. If the verified owners do not meet the required interaction, retain the gap and choose an appropriate [extension](JAML/component.md).
+Keep the shell's regions and scroll ownership with its [layout-owned roles](Theme/stylize.md#layout-owned-stylize-profiles). `jaml.application` already owns switchable flush/guttered shell framing via its `gutter` option (`'auto'` by default; `true` or `false` to lock); reach for standalone `layout.gutter` (`'on'` by default, or `'auto'` / `'off'`) when a flex or grid split container outside `jaml.application` should share the same theme-responsive shell spacing, and use `stylize: 'main-surface'` on an unframed `main` pane when it should render as a bordered card rather than a transparent wrapper around nested tiles (see [switchable shell gutter layout](JAML/component.md#switchable-shell-gutter-layout) and [switchable flush and guttered shells](Theme/stylesheets.md#switchable-flush-and-guttered-shells)). The navigator helper requires an existing button group and owns overflow; `buttongroup.tilted` is an appearance style. If the verified owners do not meet the required interaction, retain the gap and choose an appropriate [extension](JAML/component.md).
 
 For whole-row table highlighting from a cell value, use the table’s `descStyles` plus a class on `rowHolder`, initialized by `ontdbuild` and updated by the cell’s `onvaluechange`. Read [the recipe and hook limits](JAM-UI/table.md#whole-row-styling-from-a-cell-value): equal-value assignments do not provide a generic row-state event, and editable cells need an explicit writeback owner.
 

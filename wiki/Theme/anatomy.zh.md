@@ -47,18 +47,20 @@
 
 <a id="shared-state-hooks"></a>
 
-| 钩子                                 | 含义                                     |
-| ------------------------------------ | ---------------------------------------- |
-| `[disabled]`                         | 禁用状态的元素；框架已自动降低其不透明度 |
-| `[readonly]`                         | 只读输入框                               |
-| `[type='…']`                         | 与元素类型不同的元素子类型               |
-| `[state='…']`                        | 元素特定的状态值                         |
-| `.jam-checked`、`.jam-indeterminate` | 按钮、开关与选项上的选中及半选状态       |
-| `.jam-active`                        | 按下状态的按钮，键盘触发时也会设置       |
-| `.jam-hover`                         | 运行时设置的悬停状态，与 `:hover` 并存   |
-| `.jam-required`                      | 必填输入框                               |
-| `.jam-with-icon`、`.jam-icon-only`   | 图标存在状态                             |
-| `:focus-visible`                     | 按钮与常规输入框 `agent` 的键盘焦点      |
+| 钩子                                   | 含义                                                                                                 |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `[disabled]`                           | 禁用状态的元素；框架已自动降低其不透明度                                                             |
+| `[readonly]`                           | 只读输入框                                                                                           |
+| `[type='…']`                           | 与元素类型不同的元素子类型                                                                           |
+| `[state='…']`                          | 元素特定的状态值                                                                                     |
+| `.jam-checked`、`.jam-indeterminate`   | 按钮、开关与选项上的选中及半选状态                                                                   |
+| `.jam-active`                          | 按下状态的按钮，键盘触发时也会设置                                                                   |
+| `.jam-hover`                           | 运行时设置的悬停状态，与 `:hover` 并存                                                               |
+| `.jam-required`                        | 必填输入框                                                                                           |
+| `.jam-with-icon`、`.jam-icon-only`     | 图标存在状态                                                                                         |
+| `:focus-visible`                       | 按钮与常规输入框 `agent` 的键盘焦点                                                                  |
+| `[jam-gutter='auto' \| 'on' \| 'off']` | `.jam-layout-application` 或 `.jam-layout-shell` 上的单外壳留白模式（`auto` 跟随当前主题与用户偏好） |
+| `body[jam-theme-gutter]`               | 文档级生效的外壳留白状态，由已保存偏好与当前主题的 `shellGutter` 默认值同步                          |
 
 元素还会从宿主继承 `--jam-cap-opacity`、`--jam-value-opacity`、`--jam-icon-font-size` 以及 `--jam-icon-text-shadow`（即 `icon.textShadow` 令牌），无需深入插槽即可调整标题、数值和图标的表现。
 
@@ -72,17 +74,18 @@
 
 `jaml.application`、`jaml.page` 与 `jaml.sidebar` 基于[外壳角色](./stylize.zh.md#app-structure)构建各个区域。主题通过以下选择器触达它们：
 
-| 区域             | 选择器                                                                                                    |
-| ---------------- | --------------------------------------------------------------------------------------------------------- |
-| 应用画布         | `.jam-app-style`                                                                                          |
-| 应用顶栏         | `.jam-app-style > .jam-header-style`；带外框时为 `.jam-app-style > .jam-frame-style > .jam-header-style`  |
-| 外壳分组与工作区 | `.jam-frame-style`、`.jam-main-style`、`.jam-footer-style`                                                |
-| 侧边栏           | `.jam-sidebar-style`；`[jam-variant]` 用于选择其替代配色                                                  |
-| 侧边栏顶栏与页脚 | `.jam-sidebar-style > .jam-header-style`、`> .jam-footer-style`，以及 `> .jam-section-style` 内的同类结构 |
-| 标题             | `.jam-title-style`，例如 `.jam-sidebar-style > .jam-header-style > .jam-title-style`                      |
-| 导航             | `.jam-nav-style > .jam-button-style`；当前目标项带有 `.jam-checked`                                       |
-| 紧凑导航轨       | `.jam-layout-sidebar-rail`，其按钮作为直接子项                                                            |
-| 账号或页脚项     | `.jam-sidebar-style .jam-footer-style > .jam-item-style`                                                  |
+| 区域             | 选择器                                                                                                                                       |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| 应用画布         | `.jam-app-style`                                                                                                                             |
+| 应用顶栏         | `.jam-app-style > .jam-header-style`；带外框时为 `.jam-app-style > .jam-frame-style > .jam-header-style`                                     |
+| 外壳分组与工作区 | `.jam-frame-style`、`.jam-main-style`（使用 `stylize: 'main-surface'` 时附带 `[jam-variant='surface']` 呈现卡片化主区）、`.jam-footer-style` |
+| 独立分栏外壳     | `.jam-layout-shell`（由 `layout.gutter` 添加，配合 `[jam-gutter]` 使用）                                                                     |
+| 侧边栏           | `.jam-sidebar-style`；`[jam-variant]` 用于选择其替代配色                                                                                     |
+| 侧边栏顶栏与页脚 | `.jam-sidebar-style > .jam-header-style`、`> .jam-footer-style`，以及 `> .jam-section-style` 内的同类结构                                    |
+| 标题             | `.jam-title-style`，例如 `.jam-sidebar-style > .jam-header-style > .jam-title-style`                                                         |
+| 导航             | `.jam-nav-style > .jam-button-style`；当前目标项带有 `.jam-checked`                                                                          |
+| 紧凑导航轨       | `.jam-layout-sidebar-rail`，其按钮作为直接子项                                                                                               |
+| 账号或页脚项     | `.jam-sidebar-style .jam-footer-style > .jam-item-style`                                                                                     |
 
 带标题表面（`jam-card`，或带 `cap` 的 `jam-wrapper`，无论用作瓷贴、面板还是模态框）上的标题栏即其头部：`::part(labelslot)` 用于绘制标题栏背景，例如 `.jam-modal-style::part(labelslot)`，而 `> [slot='cap']` 用于设置标题文本样式。头部光泽效果应作为 `background-image` 叠加在这些区域选择器的 `background-color` 令牌之上。
 
