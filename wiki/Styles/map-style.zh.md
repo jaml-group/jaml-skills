@@ -4,19 +4,23 @@
 
 [English](map-style.md)
 
-`Styles.map.*` -- ECharts geo/map element extending chart.
+`Styles.map.*` -- 继承自图表元素的 ECharts 地理/地图元素。
 
 ---
 
-## Element styling
+## 元素样式
 
-### Automatic base behavior
+<a id="element-styling"></a>
 
-The element installs its internal base style automatically. Use public styles for appearance; no `_basic` entry is needed in authored JAML.
+### 自动基础行为
 
-Waits for chart readiness and calls ECharts `resize()`. On an actual resize event, it redraws when `redrawOnResize` is true or the map has a fixed image fill. Otherwise it reapplies map offsets and repositions all child elements. Applied automatically on element creation. No args.
+<a id="automatic-base-behavior"></a>
 
-Integration example: first configure a host-supplied map loader and matching GeoJSON, as described in [map prerequisites](../JAM-UI/map.md#host-prerequisites). Supply any referenced image assets as well.
+该元素会自动安装其内部基础样式。调整外观请使用公开样式，无需在编写的 JAML 中声明 `_basic` 条目。
+
+等待图表就绪并调用 ECharts 的 `resize()`。当发生实际尺寸变化事件时，若 `redrawOnResize` 为 `true` 或地图使用了固定图像填充，则会重新绘制；否则重新应用地图偏移并重新定位所有子元素。创建元素时自动应用。无参数。
+
+集成示例：请先按[地图前置条件](../JAM-UI/map.zh.md#host-prerequisites)配置由宿主提供的地图加载器及对应的 GeoJSON，并同时提供所有被引用的图像资源。
 
 ```javascript
 export default [

@@ -4,13 +4,15 @@
 
 [English](clazz.md)
 
-`Styles.clazz` — raw CSS class helper.
+`Styles.clazz` — 原生 CSS 类辅助工具。
 
-For semantic trait classes such as `is.major`, `with.accent`, and element-scoped `no(...)`, see [common.trait](./trait.md).
+如需 `is.major`、`with.accent` 以及限定于元素的 `no(...)` 等语义特征类，请参阅 [common.trait](./trait.zh.md)。
 
 ---
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `clazz`
 
@@ -36,9 +38,9 @@ For semantic trait classes such as `is.major`, `with.accent`, and element-scoped
 | `descStyles` | `dictionary` | 后代样式 |
 | `revertKey` | `string` | 回退键 |
 
-Adds arbitrary CSS classes to the element. Accepts one or more class names.
+向元素添加任意 CSS 类，支持传入一个或多个类名。
 
-Descendant styles are registered as a global rule for the class.
+后代样式将作为该类的全局规则进行注册。
 
 ```javascript jaml-playground
 export default [

@@ -4,11 +4,13 @@
 
 [English](group.md)
 
-`Styles.group.*` — content presentation and layout presets.
+`Styles.group.*` — 内容呈现与布局预设。
 
 ---
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `group.bento`
 
@@ -28,17 +30,17 @@ borderRadius 参数目前不会改变原生便当布局的圆角；请保留主�
 
 | 参数 | 类型 | 契约 |
 | --- | --- | --- |
-| `padding` | `numberOrString` | 内边距<br>Unit: `rem` |
+| `padding` | `numberOrString` | 内边距<br>单位: `rem` |
 | `borderStyle` | `string` | 边框样式<br>选项: `solid`, `dashed`, `dotted` |
 | `borderColor` | `string` | 边框颜色 |
-| `borderRadius` | `numberOrString` | 边框圆角<br>Unit: `rem` |
+| `borderRadius` | `numberOrString` | 边框圆角<br>单位: `rem` |
 | `backgroundColor` | `string` | 背景颜色 |
 | `backgroundImage` | `string` | 背景图片 |
 | `boxShadow` | `string` | 阴影 |
 
-Bento-grid layout. Adds `.jam-bento-group` and styles its children from the active theme's `bento` component tokens. Explicit args override those values for one group.
+Bento 网格布局。添加 `.jam-bento-group`，并依据当前活动主题的 `bento` 组件令牌为子项设置样式。显式传入的参数仅覆盖当前分组的对应值。
 
-The `borderRadius` option currently does not change native bento corner rounding; retain the theme default.
+`borderRadius` 选项目前不会改变原生 bento 的圆角；请保留主题默认值。
 
 ```javascript jaml-playground
 export default [
@@ -70,22 +72,22 @@ export default [
 
 | 参数 | 类型 | 契约 |
 | --- | --- | --- |
-| `padding` | `numberOrString` | 内边距<br>Unit: `rem` |
-| `width` | `numberOrString` | 宽度<br>Unit: `px` |
+| `padding` | `numberOrString` | 内边距<br>单位: `rem` |
+| `width` | `numberOrString` | 宽度<br>单位: `px` |
 | `style` | `string` | 样式<br>选项: `solid`, `dashed`, `dotted` |
 | `rowStyle` | `string` | 行样式<br>选项: `solid`, `dashed`, `dotted` |
-| `rowWidth` | `numberOrString` | 行分隔线宽度<br>Unit: `px` |
-| `colWidth` | `numberOrString` | 列<br>Unit: `px` |
+| `rowWidth` | `numberOrString` | 行分隔线宽度<br>单位: `px` |
+| `colWidth` | `numberOrString` | 列<br>单位: `px` |
 | `colStyle` | `string` | 列样式<br>选项: `solid`, `dashed`, `dotted` |
 | `color` | `string` | 颜色 |
-| `radius` | `numberOrString` | 圆角<br>Unit: `rem` |
+| `radius` | `numberOrString` | 圆角<br>单位: `rem` |
 | `backgroundColor` | `string` | 背景颜色 |
-| `outerWidth` | `numberOrString` | 外框<br>Unit: `px` |
+| `outerWidth` | `numberOrString` | 外框<br>单位: `px` |
 | `outerColor` | `string` | 外框颜色 |
-| `outerRadius` | `numberOrString` | 外框圆角<br>Unit: `rem` |
+| `outerRadius` | `numberOrString` | 外框圆角<br>单位: `rem` |
 | `outerStyle` | `string` | 外框样式<br>选项: `solid`, `dashed`, `dotted` |
 
-Grid line separators between children. Adds `.jam-gridline-group` and recalculates child positions on resize. Explicit args override the active theme's `gridline` component tokens for one group.
+子项之间的网格分隔线。添加 `.jam-gridline-group`，并在尺寸变化时重新计算子项位置。显式传入的参数仅覆盖当前分组所用的活动主题 `gridline` 组件令牌。
 
 ```javascript jaml-playground
 export default [
@@ -125,14 +127,14 @@ export default [
 
 | 参数 | 类型 | 契约 |
 | --- | --- | --- |
-| `padding` | `numberOrString` | 内边距<br>Unit: `rem` |
-| `borderRadius` | `numberOrString` | 边框圆角<br>Unit: `rem` |
+| `padding` | `numberOrString` | 内边距<br>单位: `rem` |
+| `borderRadius` | `numberOrString` | 边框圆角<br>单位: `rem` |
 | `odd` | `string` | 奇数 |
 | `even` | `string` | 偶数 |
 
-Alternating odd/even child styling. Adds `.jam-stripy-group` and recalculates odd/even positions on resize. Explicit args override the active theme's `stripy` component tokens for one group.
+奇偶交替的子项样式。添加 `.jam-stripy-group`，并在尺寸变化时重新计算奇偶位置。显式传入的参数仅覆盖当前分组所用的活动主题 `stripy` 组件令牌。
 
-The native recipe starts with zero gap, but the value is not forced with `!important`, so a caller-applied gap can override it.
+原生样式预设初始采用零间距，但未使用 `!important` 强制固定，因此调用方设置的间距可以覆盖该值。
 
 ```javascript jaml-playground
 export default [
@@ -167,14 +169,14 @@ export default [
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
-| `padding` | `numberOrString` | 未提供 | 内边距<br>Unit: `rem` |
+| `padding` | `numberOrString` | 未提供 | 内边距<br>单位: `rem` |
 | `direction` | `string` | `horizontal` | 方向<br>支持简写<br>选项: `horizontal`, `vertical`, `both` |
 | `length` | `numberOrString` | 未提供 | 大小 |
 | `width` | `numberOrString` | 未提供 | 宽度 |
 | `color` | `string` | 未提供 | 颜色 |
 | `opacity` | `number` | 未提供 | 透明度 |
 
-Inserts visible divider elements between existing children and keeps them synchronized as children are added or removed. Adds `.jam-divider-group`. Explicit visual args override the active theme's `divider` component tokens for one group.
+在现有子项之间插入可见的分隔线元素，并在子项增删时保持同步。添加 `.jam-divider-group`。显式传入的视觉参数仅覆盖当前分组所用的活动主题 `divider` 组件令牌。
 
 ```javascript jaml-playground
 export default [
@@ -189,28 +191,34 @@ export default [
 ];
 ```
 
-`group.divider` replaces both the removed `group.divided` name and the removed `flex.seperator` variant.
+`group.divider` 同时替代了已移除的 `group.divided` 名称与已移除的 `flex.seperator` 变体。
 
-## Built-in tile profiles
+## 内置 tile 配置
 
-Jam-UI attaches group styles to two numbered tile/list profiles. Set the tile's native `variant` param to `1` for striping or `2` for dividers. Themes may replace either exact selector with another group style; see [Theme Stylesheets](../Theme/stylesheets.md#variant-selectors).
+<a id="built-in-tile-profiles"></a>
 
-## Migration from `Styles.stylize`
+Jam-UI 将分组样式绑定到两个编号的 tile/list 配置上。将 tile 的原生 `variant` 参数设为 `1` 可启用奇偶交替，设为 `2` 可启用分隔线。主题可将这两个精确选择器替换为其他分组样式；请参阅[主题样式表](../Theme/stylesheets.zh.md#variant-selectors)。
 
-`Styles.stylize.*` remains as a deprecated compatibility namespace. New code should use these mappings:
+## 从 `Styles.stylize` 迁移
 
-| Deprecated           | Replacement      |
+<a id="migration-from-stylesstylize"></a>
+
+`Styles.stylize.*` 仍作为已弃用的兼容命名空间保留。新代码应使用以下映射：
+
+| 已弃用               | 替代项           |
 | -------------------- | ---------------- |
 | `stylize.bento`      | `group.bento`    |
 | `stylize.gridline`   | `group.gridline` |
 | `stylize.oddeven`    | `group.stripy`   |
 | `stylize.minimalism` | `group.divider`  |
 
-Markdown and JSON are no longer style plugins. Their renderers set the runtime profiles `stylize: 'markdown'` and `stylize: 'json'`; see [Theme Stylize](../Theme/stylize.md#renderer-profiles).
+Markdown 与 JSON 不再作为样式插件提供。其渲染器会设置运行时配置 `stylize: 'markdown'` 与 `stylize: 'json'`；请参阅[主题 Stylize](../Theme/stylize.zh.md#renderer-profiles)。
 
 ---
 
-## Usage
+## 用法
+
+<a id="usage"></a>
 
 ```javascript jaml-playground
 export default {

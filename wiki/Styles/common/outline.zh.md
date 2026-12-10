@@ -4,11 +4,13 @@
 
 [English](outline.md)
 
-`Styles.outline.*` — outline sub-properties.
+`Styles.outline.*` — 轮廓线子属性。
 
 ---
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `outline`
 
@@ -34,9 +36,9 @@
 | `offset` | `string` | 轮廓偏移<br>`{"cssKey":"outlineOffset"}` |
 | `outline` | `string` | 轮廓<br>支持简写 |
 
-Applies outline width, style, color, and offset to an element.
+为元素应用轮廓线宽度、样式、颜色及偏移量。
 
-The outline shorthand overrides its individual fields.
+`outline` 简写会覆盖其各个独立字段。
 
 ```javascript jaml-playground
 export default [

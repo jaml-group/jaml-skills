@@ -4,126 +4,136 @@
 
 [English](canvas.md)
 
-`Styles.layer.canvas.*` — canvas-based particle and visual effects.
+`Styles.layer.canvas.*` — 基于 Canvas 的粒子与视觉特效。
 
-All three particle variants rebuild when client dimensions or device pixel ratio changes. Resize notifications with unchanged geometry preserve the current animation. Dark-mode, global accent-color and element-color changes force a rebuild. Rebuilds are debounced by 100 ms.
+所有三种粒子变体在客户端尺寸或设备像素比变化时都会重建；几何尺寸未变的尺寸变化通知则会保留当前动画。深色模式、全局强调色以及元素颜色变更时会强制重建。重建操作带有 100 ms 防抖。
 
 ---
 
-## Particle shapes reference
+## 粒子形状参考
 
-The `shape` option accepts any key from the table below, a custom function, an HTML string, or the special value `'random'`.
+<a id="particle-shapes-reference"></a>
 
-| Shape       | Description                                                                           |
-| ----------- | ------------------------------------------------------------------------------------- |
-| `circle`    | Solid circle                                                                          |
-| `square`    | Solid square                                                                          |
-| `triangle`  | 3-sided polygon                                                                       |
-| `rhombus`   | 4-sided polygon                                                                       |
-| `hexagon`   | 6-sided polygon                                                                       |
-| `star`      | 6-pointed star                                                                        |
-| `pentagram` | 5-pointed star                                                                        |
-| `tetragram` | 4-pointed star                                                                        |
-| `diamond`   | 2-pointed diamond (via drawStar with 2 spikes)                                        |
-| `heart`     | Heart shape, `factor` controls depth                                                  |
-| `snowflake` | 6-branch snowflake (stroked, not filled)                                              |
-| `spindle`   | Spindle/teardrop shape                                                                |
-| `sprinkle`  | Rounded rectangle (confetti sprinkle)                                                 |
-| `raindrop`  | Raindrop/teardrop                                                                     |
-| `bubble`    | Radial gradient bubble, `factor` controls center alpha, `blur` controls edge softness |
-| `spade`     | Spade playing-card symbol                                                             |
-| `club`      | Club playing-card symbol                                                              |
-| `clover`    | 3-leaf clover                                                                         |
-| `flower`    | Multi-petal flower, `factor` controls petal count (4-16)                              |
-| `butterfly` | Butterfly with two wings, `factor` controls wing spread (0-1)                         |
-| `fish`      | Fish shape with tail and eye                                                          |
-| `footprint` | Animal footprint pad with 4 toes                                                      |
-| `random`    | Picks a random shape (excludes `square`) each time                                    |
+`shape` 选项接受下表中的任意键名、自定义函数、HTML 字符串，或特殊值 `'random'`。
 
-**Custom function shapes** — pass a function with the signature:
+| 形状        | 说明                                                          |
+| ----------- | ------------------------------------------------------------- |
+| `circle`    | 实心圆                                                        |
+| `square`    | 实心正方形                                                    |
+| `triangle`  | 三边形                                                        |
+| `rhombus`   | 四边形（菱形）                                                |
+| `hexagon`   | 六边形                                                        |
+| `star`      | 六角星                                                        |
+| `pentagram` | 五角星                                                        |
+| `tetragram` | 四角星                                                        |
+| `diamond`   | 两角菱星（通过 `drawStar` 绘制双尖角）                        |
+| `heart`     | 心形，`factor` 控制凹陷深度                                   |
+| `snowflake` | 六瓣雪花（仅描边，不填充）                                    |
+| `spindle`   | 纺锤 / 水滴形                                                 |
+| `sprinkle`  | 圆角矩形（彩屑糖针）                                          |
+| `raindrop`  | 雨滴 / 泪滴形                                                 |
+| `bubble`    | 径向渐变气泡，`factor` 控制中心透明度，`blur` 控制边缘柔和度  |
+| `spade`     | 扑克牌黑桃符号                                                |
+| `club`      | 扑克牌梅花符号                                                |
+| `clover`    | 三叶草                                                        |
+| `flower`    | 多瓣花朵，`factor` 控制花瓣数量（4-16）                       |
+| `butterfly` | 双翅蝴蝶，`factor` 控制翅膀张开程度（0-1）                    |
+| `fish`      | 带鱼尾与鱼眼的鱼形                                            |
+| `footprint` | 带四个脚趾的动物爪印                                          |
+| `random`    | 每次随机挑选一种形状（不包含 `square`）                       |
+
+**自定义函数形状** — 传入如下签名的函数：
 
 ```
 function(ctx: CanvasRenderingContext2D, size: number, color: chroma.Color, factor: number) => void
 ```
 
-The function draws centered at `(0, 0)`. It may optionally return a post-processing function that runs after `ctx.save()`/`restore()`.
+该函数以 `(0, 0)` 为中心绘制图形，并可选择返回一个在 `ctx.save()` / `restore()` 之后执行的后处理函数。
 
-**HTML string shapes** — pass an HTML string (e.g. `'<svg>...</svg>'` or `'<img src=...>'`). The element is rendered to a cached canvas and drawn as an image.
+**HTML 字符串形状** — 传入 HTML 字符串（例如 `'<svg>...</svg>'` 或 `'<img src=...>'`）。元素会被渲染到缓存 Canvas 中，再以图像形式绘制。
 
 ---
 
-## onTick callback API
+## onTick 回调 API
 
-When `onTick` is provided, the canvas runs an animation loop and calls the callback every frame with cursor interaction data.
+<a id="ontick-callback-api"></a>
+
+提供 `onTick` 时，Canvas 会启动动画循环，并在每一帧连同指针交互数据一并调用该回调。
 
 ```
 onTick(particle, progress, iterator, cursor, particles)
 ```
 
-| Param       | Type     | Description                                                                                        |
-| ----------- | -------- | -------------------------------------------------------------------------------------------------- |
-| `particle`  | `object` | The particle object. Mutable properties can be changed each frame to animate the particle.         |
-| `progress`  | `number` | Animation progress for this particle, 0-1 (eased by `animaEasing` and `animaDirection`).           |
-| `iterator`  | `number` | Current iteration count for this particle's animation (increments each time the duration elapses). |
-| `cursor`    | `object` | Cursor/pointer data relative to the element (see below).                                           |
-| `particles` | `array`  | All particle objects in the scene.                                                                 |
+| 参数        | 类型     | 说明                                                                           |
+| ----------- | -------- | ------------------------------------------------------------------------------ |
+| `particle`  | `object` | 粒子对象。可逐帧修改其可变属性以驱动粒子动画。                                 |
+| `progress`  | `number` | 当前粒子的动画进度，范围 0-1（已按 `animaEasing` 与 `animaDirection` 缓动处理）。 |
+| `iterator`  | `number` | 当前粒子的动画迭代次数（每经过一个周期递增一次）。                             |
+| `cursor`    | `object` | 相对于元素的光标 / 指针数据（见下文）。                                        |
+| `particles` | `array`  | 场景中的全部粒子对象。                                                         |
 
-**`this` context** — the callback is called with `this` set to the element the particles are rendered on. Use `this.clientWidth`, `this.clientHeight`, etc.
+**`this` 上下文** — 回调调用时的 `this` 绑定为渲染粒子的元素，可直接访问 `this.clientWidth`、`this.clientHeight` 等属性。
 
-### Particle object (`particle`)
+### 粒子对象（`particle`）
 
-Mutable properties (assign new values each frame to animate):
+<a id="particle-object-particle"></a>
 
-| Property   | Type               | Description                                                                                                                    |
-| ---------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| `x`        | `number`           | X position (px)                                                                                                                |
-| `y`        | `number`           | Y position (px)                                                                                                                |
-| `vx`       | `number`           | Not part of the built-in type, but can be added dynamically for velocity-based animation                                       |
-| `vy`       | `number`           | Not part of the built-in type, but can be added dynamically for velocity-based animation                                       |
-| `opacity`  | `number`           | Opacity multiplier (0-1, composited with `alpha`)                                                                              |
-| `size`     | `number`           | Particle size (px)                                                                                                             |
-| `rotation` | `number`           | Rotation (degrees)                                                                                                             |
-| `scaleX`   | `number`           | Horizontal scale factor                                                                                                        |
-| `scaleY`   | `number`           | Vertical scale factor                                                                                                          |
-| `factor`   | `number`           | Shape-specific factor (petal count, wing spread, heart depth, etc.)                                                            |
-| `index`    | `number`           | Particle index (0-based)                                                                                                       |
-| `initial`  | `object`           | **Read-only.** Snapshot of the initial values (`x`, `y`, `size`, `rotation`, `scaleX`, `scaleY`, `opacity`, `factor`, `blur`). |
-| `color`    | `chroma.Color`     | The particle color                                                                                                             |
-| `alpha`    | `number`           | Base alpha (composited with `opacity`)                                                                                         |
-| `blur`     | `number`           | Blur radius (px)                                                                                                               |
-| `originX`  | `number \| string` | Transform origin X (px or `'50%'`)                                                                                             |
-| `originY`  | `number \| string` | Transform origin Y (px or `'50%'`)                                                                                             |
+可变属性（每帧赋新值即可驱动动画）：
 
-### Cursor data (`cursor`)
+| 属性       | 类型               | 说明                                                                                                     |
+| ---------- | ------------------ | -------------------------------------------------------------------------------------------------------- |
+| `x`        | `number`           | X 坐标（px）                                                                                             |
+| `y`        | `number`           | Y 坐标（px）                                                                                             |
+| `vx`       | `number`           | 不属于内置类型，但可动态附加以实现基于速度的动画                                                         |
+| `vy`       | `number`           | 不属于内置类型，但可动态附加以实现基于速度的动画                                                         |
+| `opacity`  | `number`           | 不透明度乘数（0-1，与 `alpha` 复合生效）                                                                 |
+| `size`     | `number`           | 粒子尺寸（px）                                                                                           |
+| `rotation` | `number`           | 旋转角度（度）                                                                                           |
+| `scaleX`   | `number`           | 水平缩放比例                                                                                             |
+| `scaleY`   | `number`           | 垂直缩放比例                                                                                             |
+| `factor`   | `number`           | 形状专属因子（花瓣数量、翅膀张开度、心形凹陷深度等）                                                     |
+| `index`    | `number`           | 粒子索引（从 0 开始）                                                                                    |
+| `initial`  | `object`           | **只读。**初始值快照（`x`、`y`、`size`、`rotation`、`scaleX`、`scaleY`、`opacity`、`factor`、`blur`）。 |
+| `color`    | `chroma.Color`     | 粒子颜色                                                                                                 |
+| `alpha`    | `number`           | 基础透明度（与 `opacity` 复合生效）                                                                      |
+| `blur`     | `number`           | 模糊半径（px）                                                                                           |
+| `originX`  | `number \| string` | 变换原点 X（px 或 `'50%'`）                                                                              |
+| `originY`  | `number \| string` | 变换原点 Y（px 或 `'50%'`）                                                                              |
 
-Computed each frame from `jam.cursorPos` relative to the element's bounding rect:
+### 光标数据（`cursor`）
 
-| Property | Type     | Description                                                                |
-| -------- | -------- | -------------------------------------------------------------------------- |
-| `x`      | `number` | Cursor X relative to element (px from left edge)                           |
-| `y`      | `number` | Cursor Y relative to element (px from top edge)                            |
-| `dist`   | `number` | Distance from cursor to this particle (px)                                 |
-| `deg`    | `number` | Angle from this particle toward the cursor (degrees, 0 = right, 90 = down) |
+<a id="cursor-data-cursor"></a>
 
-Cursor interaction is **always** computed when `onTick` is provided — no separate flag is needed.
+每帧根据 `jam.cursorPos` 相对于元素边界矩形的位置计算得出：
 
-### Per-property easing with `jam.easeProgress`
+| 属性   | 类型     | 说明                                                |
+| ------ | -------- | --------------------------------------------------- |
+| `x`    | `number` | 光标相对于元素的 X 坐标（距左边缘的 px 值）         |
+| `y`    | `number` | 光标相对于元素的 Y 坐标（距上边缘的 px 值）         |
+| `dist` | `number` | 光标到当前粒子的距离（px）                          |
+| `deg`  | `number` | 从当前粒子指向光标的角度（度，0 = 向右，90 = 向下） |
 
-The `progress` passed to `onTick` is already transformed by `animaEasing` and `animaDirection`. Calling `jam.easeProgress` on it applies a second transformation. For independent per-property curves, set `animaEasing: 'linear'` and `animaDirection: 'normal'` on the particle style, then apply each desired curve inside `onTick`:
+只要提供了 `onTick`，就会**始终**计算光标交互数据，无需额外开启开关。
+
+### 使用 `jam.easeProgress` 为各属性独立缓动
+
+<a id="per-property-easing-with-jameaseprogress"></a>
+
+传入 `onTick` 的 `progress` 已经过 `animaEasing` 与 `animaDirection` 变换；在其上调用 `jam.easeProgress` 会施加第二次变换。若要为不同属性应用独立曲线，请在粒子样式上将 `animaEasing` 设为 `'linear'`、`animaDirection` 设为 `'normal'`，再于 `onTick` 内部按需调用各自的缓动曲线：
 
 ```
 jam.easeProgress(progress, iterator, easing, direction?, scale?)
 ```
 
-| Param       | Type     | Description                                                                                                                                                 |
-| ----------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `progress`  | `number` | The eased progress value from `onTick` (0–1)                                                                                                                |
-| `iterator`  | `number` | The iteration count from `onTick`                                                                                                                           |
-| `easing`    | `string` | Easing name: `'linear'`, `'sineInOut'`, `'overshoot'`, `'bouncing'`, `'crisp'`, `'boing'`, `'easeOut'`, etc. (full list in [animation.md](../animation.md)) |
-| `direction` | `string` | Playback direction: `'normal'`, `'reverse'`, `'alternate'`, `'alternate-reverse'`. Default: `'normal'`                                                      |
-| `scale`     | `number` | Scale factor for the total progress range. Default: `1`                                                                                                     |
+| 参数        | 类型     | 说明                                                                                                                                      |
+| ----------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `progress`  | `number` | 来自 `onTick` 的缓动进度值（0–1）                                                                                                         |
+| `iterator`  | `number` | 来自 `onTick` 的迭代次数                                                                                                                  |
+| `easing`    | `string` | 缓动名称：`'linear'`、`'sineInOut'`、`'overshoot'`、`'bouncing'`、`'crisp'`、`'boing'`、`'easeOut'` 等（完整列表见 [animation.zh.md](../animation.zh.md)） |
+| `direction` | `string` | 播放方向：`'normal'`、`'reverse'`、`'alternate'`、`'alternate-reverse'`。默认值：`'normal'`                                               |
+| `scale`     | `number` | 总进度范围的缩放系数。默认值：`1`                                                                                                         |
 
-This unlocks independent animation of position, opacity, rotation, and scale — each with its own feel:
+这样可以分别为位置、不透明度、旋转和缩放赋予各自独立的动态质感：
 
 ```javascript
 onTick(particle, progress, iterator, cursor) {
@@ -141,7 +151,9 @@ onTick(particle, progress, iterator, cursor) {
 
 ---
 
-## Interactive example: custom shapes + cursor following
+## 交互示例：自定义形状 + 光标跟随
+
+<a id="interactive-example-custom-shapes--cursor-following"></a>
 
 ```javascript jaml-playground
 export default jaml.wrapper({
@@ -219,7 +231,9 @@ export default jaml.wrapper({
 
 ---
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `canvas.particles`
 
@@ -275,9 +289,9 @@ export default jaml.wrapper({
 | `frameRate` | `number` | 未提供 | 帧率<br>选项: `30`, `60`, `120`, `240` |
 | `onTick` | `function` | 未提供 | 动画帧回调 |
 
-Configurable particle system. Renders particles with customizable shapes, colors, sizes, and animation on a canvas layer.
+可配置的粒子系统。在 Canvas 图层上渲染可自定义形状、颜色、尺寸与动画的粒子。
 
-See the shapes table and `onTick` callback contract above for particle composition.
+粒子的组合用法请参阅上方的形状参考表与 `onTick` 回调契约。
 
 ```javascript jaml-playground
 export default [
@@ -348,7 +362,7 @@ export default [
 | `frameRate` | `number` | 未提供 | 帧率<br>选项: `30`, `60`, `120`, `240` |
 | `onTick` | `function` | 未提供 | 动画帧回调 |
 
-Gradient particle preset. Large, overlapping, blurred particles creating a gradient-like effect.
+渐变粒子预设。通过大型、重叠且带模糊效果的粒子营造类似渐变的视觉效果。
 
 ```javascript jaml-playground
 export default [
@@ -414,7 +428,7 @@ export default [
 | `frameRate` | `number` | 未提供 | 帧率<br>选项: `30`, `60`, `120`, `240` |
 | `onTick` | `function` | 未提供 | 动画帧回调 |
 
-Sprinkle/confetti particle preset. Small sprinkle-shaped particles in a fill distribution.
+彩屑粒子预设。以填充分布排列小型彩屑状粒子。
 
 ```javascript jaml-playground
 export default [
@@ -433,9 +447,11 @@ export default [
 
 ---
 
-## `layer.scroller.*` particle variant defaults
+## `layer.scroller.*` 粒子变体默认值
 
-The scroller layer exposes particle variants with the following defaults (in addition to all `canvas.particles` options):
+<a id="layerscroller-particle-variant-defaults"></a>
+
+滚动图层除包含全部 `canvas.particles` 选项外，还以以下默认值提供粒子变体：
 
 ### `scroller.particles`
 
@@ -497,7 +513,7 @@ scroll 默认为 false。此样式用循环动画覆盖每个子节点的动画�
 | `frameRate` | `number` | 未提供 | 帧率<br>选项: `30`, `60`, `120`, `240` |
 | `onTick` | `function` | 未提供 | 动画帧回调 |
 
-Inherits all `canvas.particles` args plus scroller args:
+继承全部 `canvas.particles` 参数以及滚动图层参数：
 
 ### `scroller.bubbles`
 
@@ -560,23 +576,29 @@ scroll 默认为 false。此样式用循环动画覆盖每个子节点的动画�
 | `frameRate` | `number` | 未提供 | 帧率<br>选项: `30`, `60`, `120`, `240` |
 | `onTick` | `function` | 未提供 | 动画帧回调 |
 
-Bubble particle preset with upward drift:
+带向上漂浮效果的气泡粒子预设：
 
-The `bubble` shape uses `factor` as `centerAlpha` — the alpha of the bright center spot in its radial gradient — and `blur` as the edge feather radius.
+`bubble` 形状将 `factor` 用作 `centerAlpha`（径向渐变中明亮中心点的透明度），并将 `blur` 用作边缘羽化半径。
 
-### `scroller.stripy` and `scroller.grid`
+### `scroller.stripy` 与 `scroller.grid`
 
-These variants use background-based rendering rather than particles, but share the same scroller arguments (`direction`, `scroll`, `duration`, `easing`, `fromStart`).
+<a id="scrollerstripy-and-scrollergrid"></a>
+
+这两个变体采用基于背景的渲染方式而非粒子渲染，但共享同一套滚动图层参数（`direction`、`scroll`、`duration`、`easing`、`fromStart`）。
 
 ---
 
-## Particle shape showcase
+## 粒子形状展示
 
-The `onTick` callback + custom shapes unlock rich visual effects. These examples are trimmed from real community demos.
+<a id="particle-shape-showcase"></a>
 
-### Fish school (shape: `'fish'`)
+`onTick` 回调与自定义形状相结合可实现丰富的视觉效果。以下示例节选自真实的社区演示。
 
-Uses `onTick` to create a 3D swimming illusion — fish flip direction at stroke ends via `scaleX`, wiggle subtly, and swim along their rotation angle:
+### 鱼群（shape: `'fish'`）
+
+<a id="fish-school-shape-fish"></a>
+
+利用 `onTick` 营造 3D 游动错觉——鱼群在行程末端通过 `scaleX` 翻转朝向、轻微摆动，并沿着自身旋转角度游动：
 
 ```javascript jaml-playground
 export default jaml.wrapper({
@@ -609,9 +631,11 @@ export default jaml.wrapper({
 });
 ```
 
-### Floating flowers (shape: `'flower'`)
+### 飘浮花朵（shape: `'flower'`）
 
-Flowers bloom with overshoot easing while alternating particles rotate in opposite directions. This example changes shape and rotation; it does not move particles in response to the cursor:
+<a id="floating-flowers-shape-flower"></a>
+
+花朵以过冲缓动绽放，同时相邻粒子沿相反方向旋转。本示例仅改变形状与旋转，不会随光标移动粒子：
 
 ```javascript jaml-playground
 export default jaml.wrapper({
@@ -636,9 +660,11 @@ export default jaml.wrapper({
 });
 ```
 
-### Kanji horror (shape: a Chinese character)
+### 惊悚汉字（shape：汉字字符）
 
-Shows that `shape` can be any string — it renders as text via Canvas `fillText()`. Uses `fontFamily` for calligraphy fonts, `blurRange` for ghostly blur, `canvas: true` for interaction:
+<a id="kanji-horror-shape-a-chinese-character"></a>
+
+演示 `shape` 可以是任意字符串——它会通过 Canvas 的 `fillText()` 渲染为文本。使用 `fontFamily` 指定书法字体、`blurRange` 营造幽影模糊、`canvas: true` 启用交互：
 
 ```javascript jaml-playground
 export default jaml.wrapper({

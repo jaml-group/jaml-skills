@@ -4,11 +4,13 @@
 
 [English](margin.md)
 
-`Styles.margin.*` -- margin sub-properties.
+`Styles.margin.*` — 外边距子属性。
 
 ---
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `margin`
 
@@ -34,9 +36,9 @@
 | `bottom` | `string` | 下外边距<br>`{"cssKey":"marginBottom"}` |
 | `left` | `string` | 左外边距<br>`{"cssKey":"marginLeft"}` |
 
-Sets margin spacing on individual sides of an element.
+设置元素各边的外边距。
 
-The margin shorthand overrides individual side values.
+`margin` 简写会覆盖各单边设置。
 
 ```javascript jaml-playground
 export default [
@@ -48,9 +50,11 @@ export default [
 ];
 ```
 
-### Token scale presets
+### 令牌刻度预设
 
-`margin.xxs`, `margin.xs`, `margin.s`, `margin.m`, `margin.l`, `margin.xl`, and `margin.xxl` set all sides from the matching `--jam-space-*` token.
+<a id="token-scale-presets"></a>
+
+`margin.xxs`、`margin.xs`、`margin.s`、`margin.m`、`margin.l`、`margin.xl` 与 `margin.xxl` 使用对应的 `--jam-space-*` 令牌同时设置四边外边距。
 
 ```javascript jaml-playground
 export default [
@@ -78,7 +82,7 @@ export default [
 | --- | --- | --- |
 | `value` | `string` | 上外边距 |
 
-Sets only the top margin.
+仅设置上外边距。
 
 ### `right`
 
@@ -96,7 +100,7 @@ Sets only the top margin.
 | --- | --- | --- |
 | `value` | `string` | 右外边距 |
 
-Sets only the right margin.
+仅设置右外边距。
 
 ### `bottom`
 
@@ -114,7 +118,7 @@ Sets only the right margin.
 | --- | --- | --- |
 | `value` | `string` | 下外边距 |
 
-Sets only the bottom margin.
+仅设置下外边距。
 
 ### `left`
 
@@ -132,7 +136,7 @@ Sets only the bottom margin.
 | --- | --- | --- |
 | `value` | `string` | 左外边距 |
 
-Sets only the left margin.
+仅设置左外边距。
 
 
 

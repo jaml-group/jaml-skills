@@ -4,11 +4,13 @@
 
 [English](filter.md)
 
-`Styles.filter.*` — CSS filter property.
+`Styles.filter.*` — CSS 滤镜属性。
 
 ---
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `filter`
 
@@ -31,7 +33,7 @@
 | `filter` | `string` | 滤镜<br>支持简写<br>`{"cssKey":"filter"}` |
 | `backdrop` | `string` | 背景滤镜<br>支持简写<br>`{"cssKey":"backdropFilter"}` |
 
-Applies CSS filter and backdrop-filter effects. Accepts raw CSS filter function strings.
+应用 CSS filter 和 backdrop-filter 效果。接受原生 CSS 滤镜函数字符串。
 
 ```javascript jaml-playground
 export default [

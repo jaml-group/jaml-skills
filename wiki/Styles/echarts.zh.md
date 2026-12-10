@@ -1,4 +1,4 @@
-# ECharts styles
+# ECharts 样式
 
 <!-- Generated from native authoring; do not edit. -->
 
@@ -18,23 +18,27 @@ ECharts 基础样式
 
 在元素上设置图表类型和数据，然后组合图表、坐标轴、图例和提示框样式。
 
-`Styles.echarts.*` — chart and component styles for ECharts integration. Chart styles are applied via the `styles` array like any other JAML style. For deep customization, use `eopts` and `efuncs` to pass raw ECharts option objects.
+`Styles.echarts.*` —— 用于集成 ECharts 的图表与组件样式。图表样式与其他 JAML 样式一样，通过 `styles` 数组应用。如需深度定制，可使用 `eopts` 和 `efuncs` 传入原始 ECharts 选项对象。
 
 ---
 
-## Architecture
+## 架构
 
-Styles are layered: **builders** (arg factories) → **comboBuilders** (composed options) → **components** (grid, axis, tooltip, etc.) → **charts** (bar, line, pie, radar, map). Users primarily interact with the chart and component layers. Builders and comboBuilders are internal.
+<a id="architecture"></a>
+
+样式采用分层设计：**builders**（参数工厂） → **comboBuilders**（组合选项） → **components**（网格、坐标轴、提示框等组件） → **charts**（柱状图、折线图、饼图、雷达图、地图）。用户主要使用图表层和组件层；builders 与 comboBuilders 为内部层。
 
 ---
 
-## Raw ECharts options
+## 原始 ECharts 选项
+
+<a id="raw-echarts-options"></a>
 
 ### `eopts(option)`
 
-Pass non-series ECharts option objects (tooltip, grid, axes, legend, etc.). Merged into the chart's option before `setOption()`. For series-level config, use `eseries()` with named keys.
+用于传入非系列级别的 ECharts 选项对象（提示框、网格、坐标轴、图例等），会在调用 `setOption()` 之前合并到图表选项中。系列级别配置请使用带具名键的 `eseries()`。
 
-`eopts()` normally wraps an ordinary ECharts dictionary in `{ option: dictionary }`. Top-level `option`, `data`, and `dataZoom` are treated as Jam-UI chart-config keys and skip that automatic wrapper. When `dataZoom` is combined with axes, grid, tooltip, ARIA, or other ECharts fields, wrap the complete payload explicitly:
+`eopts()` 通常会将普通的 ECharts 字典自动包装为 `{ option: dictionary }`。顶层的 `option`、`data` 和 `dataZoom` 会被视为 Jam-UI 图表配置键，从而跳过这层自动包装。将 `dataZoom` 与坐标轴、网格、提示框、ARIA 或其他 ECharts 字段组合使用时，请显式包装完整的配置载荷：
 
 ```javascript
 Styles.eopts({
@@ -67,19 +71,19 @@ export default {
 };
 ```
 
-In string format:
+字符串写法：
 
 ```json
 "eopts({tooltip:{trigger:'axis'},grid:{top:'10%'}})"
 ```
 
-> **Complete option migration:** For users new to JAML with an existing ECharts option object, use the `option` param on the chart element instead. It accepts the full ECharts option and handles the `option`/`series` split, data clearing, and redraw automatically. See [chart.md](../JAM-UI/chart.md#complete-echarts-option-migration-from-raw-echarts). Using `eopts` for a complete option is not recommended — you must set `data: []` manually or the chart won't redraw.
+> **完整选项迁移：** 如果你刚接触 JAML 且已有现成的 ECharts 选项对象，建议改用图表元素上的 `option` 参数。它接收完整的 ECharts 选项，并自动处理 `option`/`series` 拆分、数据清理与重绘。参见 [chart.zh.md](../JAM-UI/chart.zh.md#complete-echarts-option-migration-from-raw-echarts)。不建议使用 `eopts` 传入完整选项——否则你必须手动设置 `data: []`，图表才会重绘。
 
 ### `efuncs(fn)`
 
-Run a function right before `setOption()`. Receives `(el: CashewChart, args: PluginArgs)`. Use to programmatically modify the ECharts option object.
+在调用 `setOption()` 之前运行一个回调函数，接收参数 `(el: CashewChart, args: PluginArgs)`，用于以编程方式修改 ECharts 选项对象。
 
-Use a normal function when the callback needs the `EChartsFunctionPlugin` instance as `this`; an arrow function keeps its lexical `this`. The plugin installs one stable bound wrapper in the chart function list and reuses it when applied again. On unplug, that wrapper and any config-merge copies tagged to the same plugin are removed from `chart.config.functions`.
+当回调需要将 `EChartsFunctionPlugin` 实例作为 `this` 时，请使用普通函数；箭头函数会保留其词法作用域中的 `this`。该插件会在图表函数列表中安装一个稳定的绑定包装函数，并在再次应用时复用它。卸载时，该包装函数以及标记为同一插件的所有配置合并副本都会从 `chart.config.functions` 中移除。
 
 ```javascript
 Styles.efuncs((chart, args) => {
@@ -91,22 +95,24 @@ Styles.efuncs((chart, args) => {
 
 ### `eseries(option)`
 
-Passes a Jam-UI chart configuration dictionary with an empty `option` member. Use `Styles.eseries({ series: { smooth: true } })` for shared series settings, or `Styles.eseries({ Revenue: { smooth: true } })` for a named series. It does not wrap arbitrary options in a one-element series array.
+传入一个带有空 `option` 成员的 Jam-UI 图表配置字典。共享系列配置请使用 `Styles.eseries({ series: { smooth: true } })`，针对具名系列则使用 `Styles.eseries({ Revenue: { smooth: true } })`。它不会将任意选项自动包装为单元素系列数组。
 
-### Deferred chart shorthands
+### 延迟解析的图表简写
 
-Chart options retain theme-token wrappers until the final option is built for `setOption()`. The following shorthands work recursively in raw ECharts options and in every compatible chart style:
+<a id="deferred-chart-shorthands"></a>
 
-| Shorthand    | Accepted value                                                          | Native ECharts result                                                         | Notes                                                                             |
-| ------------ | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `shadow`     | `{color, blur, offsetX, offsetY}`, theme shadow token, or `'none'`      | `shadowColor`, `shadowBlur`, `shadowOffsetX`, `shadowOffsetY`                 | Explicit native fields override a normal shorthand; `'none'` is an absolute reset |
-| `textShadow` | `{color, blur, offsetX, offsetY}`, theme text-shadow token, or `'none'` | `textShadowColor`, `textShadowBlur`, `textShadowOffsetX`, `textShadowOffsetY` | Arbitrary CSS shadow strings are not parsed                                       |
-| `border`     | `'none'` only                                                           | Transparent border with zero width                                            | Border dictionaries and border tokens are not supported                           |
-| `textBorder` | `'none'` only                                                           | Transparent text border with zero width                                       | Border dictionaries and border tokens are not supported                           |
+图表选项会保留主题令牌包装器，直到为 `setOption()` 构建最终选项时才解析。以下简写可在原始 ECharts 选项及所有兼容的图表样式中递归生效：
 
-Raw native boolean `shadow` values are preserved for ECharts-GL light options.
+| 简写 | 接受的值 | 原生 ECharts 结果 | 说明 |
+| --- | --- | --- | --- |
+| `shadow` | `{color, blur, offsetX, offsetY}`、主题阴影令牌或 `'none'` | `shadowColor`、`shadowBlur`、`shadowOffsetX`、`shadowOffsetY` | 显式原生字段会覆盖普通简写；`'none'` 为彻底重置 |
+| `textShadow` | `{color, blur, offsetX, offsetY}`、主题文字阴影令牌或 `'none'` | `textShadowColor`、`textShadowBlur`、`textShadowOffsetX`、`textShadowOffsetY` | 不解析任意 CSS 阴影字符串 |
+| `border` | 仅限 `'none'` | 零宽度的透明边框 | 不支持边框字典和边框令牌 |
+| `textBorder` | 仅限 `'none'` | 零宽度的透明文字边框 | 不支持边框字典和边框令牌 |
 
-Nested style builders accept the corresponding scalar shorthand while preserving their separated arguments:
+ECharts-GL 光照选项中的原生布尔值 `shadow` 会被原样保留。
+
+嵌套样式构建器在保留拆分参数的同时，也支持对应的标量简写：
 
 ```javascript
 Styles.echarts.bar.itemStyle.shadow(Tokens.shadow.m)
@@ -117,7 +123,9 @@ Styles.echarts.bar.itemStyle.border([4, 4, 0, 0]) // Existing border-radius shor
 
 ---
 
-## Cross-chart styles
+## 跨图表通用样式
+
+<a id="cross-chart-styles"></a>
 
 ### `echarts.labelOnColor`
 
@@ -133,9 +141,9 @@ echarts图形上的文本颜色
 
 可能生成 series.data。树遍历遇到合并后标签不适用的节点时停止。非逐项路径缺少系列标签时，默认显示标签的图表类型可能访问未经防护的 position；不要声称能普遍保证自动标签处理安全。
 
-Sets automatic contrast colors for visible labels rendered inside colored chart shapes. Explicit label colors are preserved. For data-colored series, the style follows each item's resolved color and recurses through hierarchical `children` data.
+为绘制在彩色图表图形内部的可见标签自动设置对比色，同时保留显式指定的标签颜色。对于按数据项着色的系列，该样式会跟随每一项解析后的颜色，并递归处理层级式的 `children` 数据。
 
-This treatment applies to supported inside-label positions and chart types.
+此处理适用于受支持的内部标签位置与图表类型。
 
 ### `echarts.coordSysLayer`
 
@@ -177,9 +185,9 @@ setOption 前会等待异步图表函数；配置变化时，函数本身不会�
 | `tuner` | `functionOrString` | 未提供 | 颜色调整器 |
 | `delay` | `number` | `50` | 延迟 |
 
-Copies the current series into a silent, label-free presentation layer behind the original chart. Cartesian charts receive a cloned grid and hidden axes; all-pie charts receive cloned series with shifted centers. Offsets are measured in pixels.
+将当前系列复制到原图表后方一个静默、无标签的展示图层中。直角坐标系图表会生成克隆网格和隐藏坐标轴；纯饼图则会生成中心点偏移的克隆系列。偏移量以像素为单位。
 
-Individual shadow fields override the corresponding fields of the shared shadow value. The tuner accepts the standard color-set tuner forms.
+单独指定的阴影字段会覆盖共享阴影值中的对应字段。调谐器支持标准的色板调谐器写法。
 
 ```javascript jaml-playground
 export default {
@@ -195,7 +203,9 @@ export default {
 
 ---
 
-## Chart styles
+## 图表样式
+
+<a id="chart-styles"></a>
 
 ### `echarts.bar`
 
@@ -227,22 +237,22 @@ export default {
 | `stackStrategy` | `string` | 堆叠策略 |
 | `categoryGap` | `numberOrString` | 类目间柱形距离（barCategoryGap）<br>`{"optKey":"barCategoryGap"}` |
 
-Bar chart. Args: `minHeight`, `width`, `minWidth`, `maxWidth`, `minAngle`, `gap`, `colorBy`, `showBackground`, `stack`, `stackStrategy`, `categoryGap`.
+柱状图。参数：`minHeight`、`width`、`minWidth`、`maxWidth`、`minAngle`、`gap`、`colorBy`、`showBackground`、`stack`、`stackStrategy`、`categoryGap`。
 
-**Variants:**
+**变体：**
 
--   **`bar.benchmark`** — one-liner horizontal benchmark preset: flips axes, hides axis lines, ticks, gridlines and x-labels, shows every y-axis category label (`interval: 0`), widens category spacing (`categoryGap: '50%'`), reserves right label space (`labelSpace: '3.5rem'`) and optionally tints the top 1–3 bars metallic gold/silver/bronze (`highlightTop`, shorthand).
--   **`bar.flipXY`** — swaps the existing Cartesian or polar axis type/data pairing and moves bar labels inside. A default category-x/value-y chart becomes horizontal; the inverse pairing becomes vertical. No args.
--   **`bar.gradientBg`** — gradient fill per bar series. No args.
--   **`bar.votageLevelColor`** — color a single-series bar chart by resolving each category label through the Jam color registry. Args: `gradient` (default `false`) fades each resolved color toward transparency. The current API spelling is `votageLevelColor`.
--   **`bar.tz`** — legacy composite bar preset. Its `barWidth`, `barGap`, and `barMinHeight` names do not match the base bar argument keys in this baseline. Set `width`, `gap`, and `minHeight` on `echarts.bar` separately. Prefer explicit bar, border, split-line, legend and grid styles when these settings must be predictable.
--   **`bar.floatingBar`** — floating bar with mark points. Args: `show`, `size`, `offset`, `iconColor`, `labelColor`.
--   **`bar.maxHighlight`** (legacy alias: `bar.maxHightLight`) — highlight max value per series, dim others. Args: `opacity` (default 0.2 for dimmed).
--   **`bar.singleSwitchStyle`** — toggle-style single bar. Args: `color`, `width`, `radius`, `bgColor`.
--   **`bar.stackBar`** — stacked bar with interval spacers. Args: `interval`, `radius`.
--   **`bar.itemStyle`** — item color, opacity, border, shadow.
--   **`bar.label`** — label config with distance, offset, position.
--   **`bar.hover`** — emphasis state with label and itemStyle sub-styles.
+-   **`bar.benchmark`** —— 单行横向基准对比预设：翻转坐标轴，隐藏轴线、刻度、网格线和 X 轴标签，完整显示每个 Y 轴类目标签（`interval: 0`），加宽类目间距（`categoryGap: '50%'`），预留右侧标签空间（`labelSpace: '3.5rem'`），并可选为排名前 1–3 的柱条着上金属金/银/铜色调（`highlightTop`，简写参数）。
+-   **`bar.flipXY`** —— 交换现有直角坐标系或极坐标系的轴类型/数据配对，并将柱状图标签移至柱内。默认的类目 X 轴/数值 Y 轴图表会变为横向，反之则变为纵向。无参数。
+-   **`bar.gradientBg`** —— 为每个柱状图系列应用渐变填充。无参数。
+-   **`bar.votageLevelColor`** —— 通过 Jam 颜色注册表解析每个类目标签，为单系列柱状图着色。参数：`gradient`（默认 `false`）使每个解析出的颜色向透明渐变。当前 API 拼写为 `votageLevelColor`。
+-   **`bar.tz`** —— 历史遗留的组合柱状图预设。其 `barWidth`、`barGap` 和 `barMinHeight` 参数名与当前基线中基础柱状图的参数键不匹配；请改为在 `echarts.bar` 上单独设置 `width`、`gap` 和 `minHeight`。需要行为可预测时，优先显式组合柱状图、边框、分割线、图例和网格样式。
+-   **`bar.floatingBar`** —— 带标点的悬浮柱状图。参数：`show`、`size`、`offset`、`iconColor`、`labelColor`。
+-   **`bar.maxHighlight`**（旧别名：`bar.maxHightLight`） —— 高亮每个系列的最大值并弱化其余项。参数：`opacity`（弱化项默认为 0.2）。
+-   **`bar.singleSwitchStyle`** —— 开关风格的单柱条样式。参数：`color`、`width`、`radius`、`bgColor`。
+-   **`bar.stackBar`** —— 带间隔缝隙的堆叠柱状图。参数：`interval`、`radius`。
+-   **`bar.itemStyle`** —— 图形项的颜色、不透明度、边框与阴影。
+-   **`bar.label`** —— 标签配置，支持间距、偏移和位置。
+-   **`bar.hover`** —— 高亮（emphasis）状态，含 `label` 和 `itemStyle` 子样式。
 
 ```javascript jaml-playground
 export default [
@@ -295,23 +305,23 @@ export default [
 | `stackStrategy` | `string` | 堆叠策略 |
 | `silent` | `boolean` | 是否不响应鼠标事件 |
 
-Line chart. Args: `step`, `smooth`, `sampling`, `selectMode`, `stack`, `stackStrategy`, `silent`.
+折线图。参数：`step`、`smooth`、`sampling`、`selectMode`、`stack`、`stackStrategy`、`silent`。
 
-**Variants:**
+**变体：**
 
--   **`line.jagged`** — disable smooth (sharp angles). No args.
--   **`line.gradientBg`** — gradient area fill. No args.
--   **`line.symbol`** — symbol config. Args: `symbol`, `show`, `size`, `offset`, `rotate`.
--   **`line.lineStyle`** — line style. Args: `width`, `type` (solid/dashed/dotted), `dashOffset`, `color`, `opacity`, `shadow`.
--   **`line.areaStyle`** — area fill under the line. Args: `color`, `opacity`, `shadow`, `orient`.
--   **`line.markLine`** — mark lines (average, min, max, custom). Args: `precision`, `data`, `silent`, `symbol`, `size`. Sub-styles: `label`, `lineStyle`, `hover`, `animation`, `avg`, `x`, `y`.
--   **`line.markPoint`** — mark points. Args: `data`, `silent`, `symbol`, `size`. Sub-styles: `label`, `itemStyle`, `hover`, `animation`, `min`, `max`.
--   **`line.animation`** — animation config. Args: `animation`, `delay`, `duration`, `easing`.
--   **`line.parts`** — Y-axis region partitioning. Args: `part` (number of regions, default 5).
--   **`line.avgAMax`** — adds average markLine and max markPoint. Args: `size`.
--   **`line.bigSymbol`** — large symbols for sparse data. Args: `symbol`, `size`, `show`. Its declared `smooth` argument is not forwarded; set `smooth` on `echarts.line` separately.
--   **`line.endDot`** — glowing terminal scatter dot on the latest point of each line series (used by `usage: 'sparkline'` / `usage: 'backdropChart'` KPI cards or standalone trend charts). Args: `size` (shorthand, default `7`), `glow` (default `12`), `ripple` (default `false`).
--   **`line.itemStyle`**, **`line.label`**, **`line.hover`** — standard styling sub-variants.
+-   **`line.jagged`** —— 关闭平滑曲线（呈现尖角折线）。无参数。
+-   **`line.gradientBg`** —— 渐变面积填充。无参数。
+-   **`line.symbol`** —— 拐点标记配置。参数：`symbol`、`show`、`size`、`offset`、`rotate`。
+-   **`line.lineStyle`** —— 线条样式。参数：`width`、`type`（实线/虚线/点线）、`dashOffset`、`color`、`opacity`、`shadow`。
+-   **`line.areaStyle`** —— 折线下方区域填充。参数：`color`、`opacity`、`shadow`、`orient`。
+-   **`line.markLine`** —— 标线（平均值、最小值、最大值、自定义）。参数：`precision`、`data`、`silent`、`symbol`、`size`。子样式：`label`、`lineStyle`、`hover`、`animation`、`avg`、`x`、`y`。
+-   **`line.markPoint`** —— 标点。参数：`data`、`silent`、`symbol`、`size`。子样式：`label`、`itemStyle`、`hover`、`animation`、`min`、`max`。
+-   **`line.animation`** —— 动画配置。参数：`animation`、`delay`、`duration`、`easing`。
+-   **`line.parts`** —— Y 轴区域分段。参数：`part`（分段数，默认 5）。
+-   **`line.avgAMax`** —— 添加均值标线和最大值标点。参数：`size`。
+-   **`line.bigSymbol`** —— 适用于稀疏数据的大尺寸拐点标记。参数：`symbol`、`size`、`show`。其声明的 `smooth` 参数不会被转发，请在 `echarts.line` 上单独设置 `smooth`。
+-   **`line.endDot`** —— 在每条折线系列的最新数据点上绘制发光末端散点（用于 `usage: 'sparkline'` / `usage: 'backdropChart'` KPI 卡片或独立趋势图）。参数：`size`（简写，默认 `7`）、`glow`（默认 `12`）、`ripple`（默认 `false`）。
+-   **`line.itemStyle`**、**`line.label`**、**`line.hover`** —— 标准样式子变体。
 
 ```javascript jaml-playground
 export default [
@@ -378,18 +388,18 @@ export default [
 | `right` | `numberOrString` | 右边距 |
 | `bottom` | `numberOrString` | 下边距 |
 
-Pie chart. Args: `selectOffset`, `clockwise`, `startAngle`, `endAngle`, `minAngle`, `padAngle`, `roseType`, `width`, `height`, `center`, `radius`, `persentPrecision`.
+饼图。参数：`selectOffset`、`clockwise`、`startAngle`、`endAngle`、`minAngle`、`padAngle`、`roseType`、`width`、`height`、`center`、`radius`、`persentPrecision`。
 
-**Variants:**
+**变体：**
 
--   **`pie.roseType`** — rose/nightingale chart. Args: `type` (`'radius'` / `'area'`).
--   **`pie.ring`** — donut/ring chart. No args.
--   **`pie.shadow`** — shadow on slices. Args: `shadow` (theme token or `'none'`), `offsetX`, `offsetY`, `blur`, `color`. Uses the large theme shadow when called without arguments.
--   **`pie.position`** — radius and center positioning. Args: `innerR`, `outerR`, `cX`, `cY`.
--   **`pie.tz`** — styled ring with center label. Args: `radius`, `center`, `padAngle`.
--   **`pie.doubleCircle`** — double-ring chart with segment coloring. Args: `top`.
--   **`pie.electronicScale`** — electronic scale/gauge using pie+polar. Args: `iconSize`, `pointerSize`.
--   **`pie.itemStyle`**, **`pie.label`**, **`pie.hover`** — standard styling sub-variants.
+-   **`pie.roseType`** —— 南丁格尔玫瑰图。参数：`type`（`'radius'` / `'area'`）。
+-   **`pie.ring`** —— 环形图。无参数。
+-   **`pie.shadow`** —— 扇区阴影。参数：`shadow`（主题令牌或 `'none'`）、`offsetX`、`offsetY`、`blur`、`color`。不传参时使用大号主题阴影。
+-   **`pie.position`** —— 半径与圆心定位。参数：`innerR`、`outerR`、`cX`、`cY`。
+-   **`pie.tz`** —— 带中心标签的环形图预设。参数：`radius`、`center`、`padAngle`。
+-   **`pie.doubleCircle`** —— 分段着色的双环图。参数：`top`。
+-   **`pie.electronicScale`** —— 基于饼图与极坐标系实现的电子刻度仪表盘。参数：`iconSize`、`pointerSize`。
+-   **`pie.itemStyle`**、**`pie.label`**、**`pie.hover`** —— 标准样式子变体。
 
 ```javascript jaml-playground
 export default [
@@ -429,7 +439,7 @@ export default [
 
 绘制时替换 radar.indicator 和每个 series.data。不需要此转换而仅配置原始坐标时，使用 echarts.Radar。
 
-Radar chart. The basic style transforms indicator/series data and defaults to a circular radar. With `echarts.legend`, an unpositioned horizontal legend defaults to the top; no positioning plugin or Cartesian grid is required. When center/radius are also unset, the radar fits below the measured legend and axis names. Explicit legend top/bottom and radar geometry remain under your control. Hidden/vertical legends, radar arrays and responsive ECharts `media` layouts are excluded from this default layout. The native radar refits to available canvas width and height after resize, including legend wrapping, without changing the JAM element size or requiring `redrawOnResize: true`. Explicitly sized or multi-radar layouts remain caller-owned; labels or legends larger than the canvas still need an author layout decision. Use `eopts` for customization.
+雷达图。基础样式会转换指示器与系列数据，并默认采用圆形雷达图。配合 `echarts.legend` 使用时，未指定位置的水平图例默认置于顶部，无需额外的定位插件或直角坐标系网格。若同时未设置 `center`/`radius`，雷达图会自动适配在测量后的图例和轴名称下方。显式指定的图例 `top`/`bottom` 及雷达几何参数仍由调用方完全控制。隐藏图例、垂直图例、多雷达数组以及响应式 ECharts `media` 布局不参与此默认布局。尺寸变化后，原生雷达图会根据可用画布宽高重新适配（包括图例换行），且不改变 JAM 元素尺寸，也无需设置 `redrawOnResize: true`。显式指定尺寸的布局或多雷达布局仍归调用方管理；若标签或图例本身超出画布大小，仍需作者手动决策布局。更多定制请使用 `eopts`。
 
 ```javascript jaml-playground
 export default [
@@ -490,13 +500,13 @@ export default [
 | `label` | `dictionary` | 内置前景地名。`color` 可设为主题颜色令牌或 CSS 颜色，`textShadow` 可设为文字阴影令牌、阴影对象或 `none`。 |
 | `hover` | `dictionary` | 高亮效果 |
 
-Use this style for the existing foreground regions and their built-in names. In a theme, put it on the map itself under `map-standard` → `&`. See [standard role recipes](../Theme/authoring.md#standard-role-recipes) for the complete recipe shape and the separate selectors for overlaid JAML items.
+用于配置现有前景区域及其内置名称。在主题中，应将其放置在 `map-standard` → `&` 下的地图元素本身。完整的配方结构及叠加 JAML 项的独立选择器请参见[标准角色配方](../Theme/authoring.zh.md#standard-role-recipes)。
 
-The built-in foreground name style starts with white ink in light mode and near-white ink in dark mode, independent of the region fill. Set `label.color` alongside the fill palette and tuner. Foreground names are drawn for the highlighted regions on map levels that show the native name series. Either `showLabel: false` or `label.show: false` hides those names.
+内置前景名称样式在浅色模式下默认使用纯白字色，在深色模式下使用近白字色，与区域填充色相互独立。请配合填充调色板与调谐器一并设置 `label.color`。前景名称会在显示原生名称系列的地图层级上为高亮区域绘制；设置 `showLabel: false` 或 `label.show: false` 均可隐藏这些名称。
 
-For both foreground and replicated layers, `border: 'none'` clears the border. Use `borderColor`, `borderWidth` and, as needed, `borderType`, `borderCap`, `borderJoin` or `borderMiterLimit` for a visible outline. Numeric border widths are ECharts pixels. Length strings such as `0.0625rem` are converted for ECharts. The `shadow` and `label.textShadow` shorthands accept a matching theme token, a `{ color, blur, offsetX, offsetY }` object, or `'none'`. Explicit shadow fields override the matching object fields. `'none'` clears all fields of that shadow.
+无论前景图层还是复制图层，`border: 'none'` 都会清除边框。如需可见轮廓，请使用 `borderColor`、`borderWidth`，并按需搭配 `borderType`、`borderCap`、`borderJoin` 或 `borderMiterLimit`。数值型边框宽度采用 ECharts 像素单位；诸如 `0.0625rem` 的长度字符串会自动转换为 ECharts 所需数值。`shadow` 与 `label.textShadow` 简写接受匹配的主题令牌、`{ color, blur, offsetX, offsetY }` 对象或 `'none'`；显式阴影字段会覆盖对象中的对应字段，`'none'` 则清除该阴影的全部字段。
 
-Numeric offsets are ECharts pixels. Positive values move the map right or down, and the geo alignment pipeline keeps the offsets pixel-based through zoom and resize.
+数值型偏移量采用 ECharts 像素单位。正值使地图向右或向下移动，且地理对齐管线会在缩放和尺寸调整期间持续保持像素基准的偏移量。
 
 #### `echarts.map.background`
 
@@ -537,9 +547,9 @@ Numeric offsets are ECharts pixels. Positive values move the map right or down, 
 | `showLabel` | `boolean` | 是否显示标签 |
 | `label` | `dictionary` | 标签 |
 
-Styles the existing background layer with the same offset, palette, shadow, border, and opacity arguments as the foreground map. When omitted, `colors` is a ten-step low-chroma blue-gray ramp and `opacity` is `0.045`.
+使用与前景地图相同的偏移、调色板、阴影、边框和不透明度参数为现有背景图层设置样式。省略时，`colors` 默认为十阶低彩度蓝灰色阶，`opacity` 默认为 `0.045`。
 
-Background labels support the same `show` and `textShadow` forms as foreground labels.
+背景标签支持与前景标签相同的 `show` 和 `textShadow` 写法。
 
 #### `echarts.map.layer`
 
@@ -579,9 +589,9 @@ merge 无法获得几何数据时，不追加图层。图层偏移属于地图�
 | `opacity` | `number` | 透明度 |
 | `tuner` | `functionOrString` | 使用与前景样式相同的命名调整器或回调调整本图层的填充色集。未设置时沿用地图元素的调整器。 |
 
-Adds a silent geographic layer beneath the foreground at draw time. Give it its own region fills, tuner, border, opacity and shadow. Its defaults use the map color set and element tuner. A foreground style’s `colors` and `tuner` apply to that foreground.
+在绘制时于前景图层下方添加一个静默地理图层，可为其单独配置区域填充、调谐器、边框、不透明度和阴影。其默认值取自地图色板和元素调谐器；前景样式的 `colors` 和 `tuner` 仅作用于前景图层。
 
-Use `merge: true` for one silhouette of the highlighted regions, or omit it to draw the regions individually. Merged geometry is cached per source map and sorted region set. Use the [foreground map style](#entry-echarts-map) for built-in name ink and visibility.
+设置 `merge: true` 可将高亮区域合并为单一轮廓，省略则逐一绘制各区域。合并后的几何图形会按源地图与排序后的区域集合进行缓存。内置名称字色与可见性请通过[前景地图样式](#entry-echarts-map)配置。
 
 #### `echarts.map.layer.image`
 
@@ -628,13 +638,13 @@ draw 函数等待图像加载后再添加图层；已加载的画布按来源缓
 | `zlevel` | `number` | `1` | zlevel |
 | `useZoom` | `boolean` | 未提供 | 是否使用缩放 |
 
-Creates a raster-image geo layer. The image is loaded asynchronously, cached by source across map instances, and decoded into a canvas pattern before the current draw continues. SVG sources are rejected; use PNG, JPEG, WebP, or another browser-decodable raster format.
+创建一个栅格图像地理图层。图像会异步加载、按来源在地图实例间缓存，并在继续当前绘制前解码为 Canvas 图案。不支持 SVG 来源；请使用 PNG、JPEG、WebP 或其他浏览器可解码的栅格格式。
 
-Image offsets are fractions of map height, not pixels. Individual shadow fields override the corresponding shared shadow fields.
+图像偏移量以地图高度的比例（而非像素）计量。单独指定的阴影字段会覆盖共享阴影中的对应字段。
 
-With `useZoom: true`, the image is initially normalized so its height matches the chart, then `scaleX` and `scaleY` are applied; the layer retains the configured map zoom and bounds. With `useZoom: false`, the pattern starts at its intrinsic canvas size, the layer zoom is fixed at `1`, and its bounding coordinates are scaled to the focused map frame. This makes the default mode suitable for repeating textures. Image layers keep their relative center and zoom synchronized with the other map geos during roam. A zoom-coupled image layer is rebuilt on chart resize so its chart-relative pattern stays aligned.
+当 `useZoom: true` 时，图像会先按图表高度进行归一化，再应用 `scaleX` 和 `scaleY`，图层保留已配置的地图缩放比例与边界。当 `useZoom: false` 时，图案从其固有画布尺寸起步，图层缩放固定为 `1`，其边界坐标会缩放至当前聚焦的地图视野范围，因此默认模式适合平铺重复纹理。漫游（roam）期间，图像图层会与其他地图 `geo` 保持相对中心点与缩放同步；与缩放耦合的图像图层会在图表尺寸变化时重建，以保持相对于图表的图案对齐。
 
-The shared style schema also exposes `colors` and `tuner`, but the raster pattern supplies its own area color and is not a tunable color palette; leave both unset for image layers.
+共享样式模式虽然也暴露了 `colors` 和 `tuner`，但栅格图案自带区域色彩，并非可调谐的调色板；使用图像图层时请将这两项留空。
 
 #### `echarts.map.layer.imageSet`
 
@@ -656,7 +666,7 @@ The shared style schema also exposes `colors` and `tuner`, but the raster patter
 | --- | --- | --- |
 | `images` | `dictionary` | 区域名到图片图层配置的映射<br>支持简写 |
 
-Selects an image layer from an `images` dictionary keyed by map region. On `regionchange`, it registers an identified draw task for the selected entry; that task awaits the shared source cache and appends the layer during redraw. Each entry uses the same options and defaults as `echarts.map.layer.image`, including independent `offsetX`, `offsetY`, `scaleX`, and `scaleY` values. A region without an entry has no image layer.
+根据地图区域名称从 `images` 字典中选取对应的图像图层。触发 `regionchange` 时，它会为所选条目注册一个具名绘制任务；该任务等待共享源缓存就绪后，在重绘期间追加对应图层。每个条目与 `echarts.map.layer.image` 共享相同的选项与默认值，包括独立的 `offsetX`、`offsetY`、`scaleX` 和 `scaleY`。未配置条目的区域不会生成图像图层。
 
 ```javascript
 Styles.echarts.map.layer.imageSet({
@@ -667,7 +677,7 @@ Styles.echarts.map.layer.imageSet({
 })
 ```
 
-Integration example: first configure a host-supplied map loader and matching GeoJSON, as described in [map prerequisites](../JAM-UI/map.md#host-prerequisites). Supply any referenced image assets as well.
+集成示例：请先按照[地图前置条件](../JAM-UI/map.zh.md#host-prerequisites)配置宿主提供的地图加载器及对应的 GeoJSON，同时备齐引用的图像资源。
 
 ```javascript
 export default {
@@ -734,9 +744,9 @@ export default {
 | `mergeBottom` | `boolean` | 未提供 | 是否合并次立体图层 |
 | `shadowBottom` | `dictionaryOrString` | `{}` | 次立体图层阴影颜色 |
 
-Builds a foreground map plus middle and bottom replicated layers.
+构建前景地图以及中层、底层两个复制图层。
 
-Supplying a middle or bottom color enables merging for that layer unless its merge setting is explicit.
+只要为中层或底层指定了颜色，除非显式设置了该层的合并开关，否则默认启用该层合并。
 
 #### `echarts.map.dense`
 
@@ -756,14 +766,14 @@ Supplying a middle or bottom color enables merging for that layer unless its mer
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
-| `gap` | `numberOrString` | `20` | 判断元素是否密集的间距阈值，带单位<br>Unit: `px` |
+| `gap` | `numberOrString` | `20` | 判断元素是否密集的间距阈值，带单位<br>单位: `px` |
 | `classMap` | `dictionary` | 运行时决定 (object) | 密度范围到类名的映射，如 { "dense-low": [0.1, 0.5], "dense-high": [0.5, 999] } |
 | `asAttr` | `boolean` | `false` | 是否将密度输出为 jam-density 属性 |
 | `asVar` | `boolean` | `false` | 是否将密度输出为 --jam-density CSS 变量 |
 
-Computes density for map children with `jam-coord` after `childreposition`.
+在 `childreposition` 之后，为带有 `jam-coord` 属性的地图子元素计算密度。
 
-Integration example: first configure a host-supplied map loader and matching GeoJSON, as described in [map prerequisites](../JAM-UI/map.md#host-prerequisites). Supply any referenced image assets as well.
+集成示例：请先按照[地图前置条件](../JAM-UI/map.zh.md#host-prerequisites)配置宿主提供的地图加载器及对应的 GeoJSON，同时备齐引用的图像资源。
 
 ```javascript
 export default {
@@ -807,9 +817,11 @@ export default {
 
 ---
 
-## Component styles
+## 组件样式
 
-Components are used inside chart styles to configure sub-elements. Reference them when using `eopts` for fine-grained control.
+<a id="component-styles"></a>
+
+组件样式用于图表样式内部以配置子元素；使用 `eopts` 进行精细控制时也可作为参考。
 
 ### `echarts.grid`
 
@@ -843,13 +855,13 @@ Components are used inside chart styles to configure sub-elements. Reference the
 | `legendInset` | `number` | 运行时决定 (number) | 未定位图例移至顶部时的间距。数值使用 ECharts 几何单位（像素）；默认等于 0.5rem。 |
 | `legendGap` | `number` | 运行时决定 (number) | 图例与绘图区的间距。数值使用 ECharts 几何单位（像素）；默认等于 0.5rem。 |
 
-Automatic defaults follow **coordinate systems**, not just chart types. Any series with `coordinateSystem: 'cartesian2d'` qualifies. When omitted, line, bar, scatter, effectScatter, candlestick, boxplot, heatmap, pictorialBar and custom series default to Cartesian. Explicit polar, calendar, geo or none overrides do not qualify. A mixed chart receives defaults if at least one series qualifies; pure radar, pie and geographic maps do not. Automatic grid does not create axes; supply any axes not already provided by the selected chart style, along with their data.
+自动默认值依据**坐标系**而非单纯的图表类型生效。凡是 `coordinateSystem: 'cartesian2d'` 的系列均符合条件。未显式指定时，折线图（line）、柱状图（bar）、散点图（scatter）、涟漪散点图（effectScatter）、K线图（candlestick）、盒须图（boxplot）、热力图（heatmap）、象形柱图（pictorialBar）与自定义（custom）系列默认采用直角坐标系；显式覆盖为极坐标（polar）、日历（calendar）、地理（geo）或无坐标系（none）的系列则不符合条件。混合图表只要至少有一个系列符合条件就会应用默认网格；纯雷达图、饼图和地理地图不会应用。自动网格不会创建坐标轴，请自行提供所选图表样式未内置的坐标轴及其数据。
 
-Selection uses completed options, including `efuncs` transformations. Authored grid fields override defaults. Replacing the data can remove or restore automatic defaults without changing configured options.
+判定基于完整选项（包含 `efuncs` 的修改）。作者显式编写的网格字段会覆盖默认值。替换数据时，无需修改已配置的选项即可移除或恢复自动默认值。
 
-For the first legend when it is visible and horizontal, automatic layout reserves its offset, measured height and gap on the matching grid side. When neither top nor bottom is specified, it moves the legend to the top, centering it only if left/right are also unset. Explicit top/bottom is retained. Space grows only as needed from the authored margin; later redraws can shrink it or remove it when the legend is hidden.
+对于首个可见的水平图例，自动布局会在对应的网格一侧预留其偏移量、测量高度与间距。当 `top` 和 `bottom` 均未指定时，图例会被移至顶部，且仅在 `left`/`right` 同样未设置时水平居中；显式指定的 `top`/`bottom` 会被保留。预留空间仅在作者设定的边距不足时按需扩大，后续重绘时若空间需求减小或图例隐藏，则会相应收缩或撤除。
 
-Use these style fragments inside a chart's `styles` array:
+在图表的 `styles` 数组中使用以下样式片段：
 
 ```javascript
 // Explicit bottom legend; reserve the required bottom margin.
@@ -863,18 +875,18 @@ Use these style fragments inside a chart's `styles` array:
 'echarts.grid(autoLegend:false;top:3rem;bottom:3rem)'
 ```
 
-`relocateDefault:false` disables only default relocation; spacing still applies. Without an explicit edge it reserves bottom space; specify top or bottom explicitly for predictable positioning across ECharts versions. Numeric `legendInset` and `legendGap` are ECharts geometry values; the defaults each correspond to `0.5rem`. Prefer the defaults unless custom spacing is needed.
+`relocateDefault:false` 仅禁用默认移位，间距预留仍然生效。若未指定具体边缘，系统会预留底部空间；为保证跨 ECharts 版本的定位可预测性，请显式指定 `top` 或 `bottom`。数值型的 `legendInset` 和 `legendGap` 为 ECharts 几何数值，默认值各自对应 `0.5rem`。除非需要定制间距，否则建议直接使用默认值。
 
-For a radar or other non-Cartesian chart, position the legend directly without adding grid styles:
+对于雷达图或其他非直角坐标系图表，请直接定位图例，不要添加网格样式：
 
 ```javascript
 'echarts.legend',
 'echarts.legend.position(top:0.5rem;left:center)'
 ```
 
-Limits: only the first legend and first grid participate in automatic spacing. Vertical legends are ignored. Reserve axis-title space separately; `containLabel` does not solve every title/legend collision. A plain resize does not recompute automatic spacing: set the chart's `redrawOnResize: true` when needed. Multiple grids/legends and custom overlapping layouts require explicit layout and, where appropriate, `autoLegend:false`. Explicit style policy can be removed to restore inherited automatic behavior.
+限制说明：仅第一个图例和第一个网格参与自动间距计算；垂直图例会被忽略。坐标轴标题空间需单独预留，`containLabel` 无法解决所有轴标题与图例的重叠冲突。普通的尺寸变化不会重新计算自动间距，如有需要请为图表设置 `redrawOnResize: true`。多网格/多图例或自定义重叠布局需要显式布局，并在适当时设置 `autoLegend:false`。移除显式样式策略即可恢复继承的自动行为。
 
-Sub-styles: `border`, `shadow`, `showBorder`.
+子样式：`border`、`shadow`、`showBorder`。
 
 ### `echarts.title`
 
@@ -910,7 +922,7 @@ Sub-styles: `border`, `shadow`, `showBorder`.
 | `right` | `numberOrString` | 未提供 | 右边距 |
 | `bottom` | `numberOrString` | 未提供 | 下边距 |
 
-Chart title. Args: `text`, `link`, `target`, `subtext`, `padding`, `backgroundColor`, `show`, `left`, `top`, `right`, `bottom`. Sub-styles: `border`, `shadow`, `textStyle`, `subtextStyle`, `hide`, `center`, `position`, `titleFont`, `subtitleFont`.
+图表标题。参数：`text`、`link`、`target`、`subtext`、`padding`、`backgroundColor`、`show`、`left`、`top`、`right`、`bottom`。子样式：`border`、`shadow`、`textStyle`、`subtextStyle`、`hide`、`center`、`position`、`titleFont`、`subtitleFont`。
 
 ### `echarts.axis`
 
@@ -930,15 +942,15 @@ Chart title. Args: `text`, `link`, `target`, `subtext`, `padding`, `backgroundCo
 | --- | --- | --- | --- |
 | `xType` | `string` | `category` | X 轴类型 |
 
-Cartesian axis configuration. Access as `axis.x` or `axis.y`. For polar axes, use explicit `Styles.eopts({ option: { radiusAxis: { type: 'value' }, angleAxis: { type: 'category' } } })`. The legacy `axis.radiusAxis` and `axis.angleAxis` helpers do not implement the following full builder contract in this baseline.
+直角坐标系坐标轴配置，通过 `axis.x` 或 `axis.y` 访问。极坐标系坐标轴请显式使用 `Styles.eopts({ option: { radiusAxis: { type: 'value' }, angleAxis: { type: 'category' } } })`；当前基线中，历史遗留的 `axis.radiusAxis` 和 `axis.angleAxis` 辅助项并未实现以下完整构建器契约。
 
-Cartesian args: `type`, `name`, `nameLocation`, `nameGap`, `nameRotate`, `offset`, `inverse`, `min`, `max`, `scale`, `splitNumber`, `minInterval`, `maxInterval`, `interval`, `logBase`, `startValue`, `triggerEvent`, `boundaryGap`, `show`, `position`, `silent`.
+直角坐标轴参数：`type`、`name`、`nameLocation`、`nameGap`、`nameRotate`、`offset`、`inverse`、`min`、`max`、`scale`、`splitNumber`、`minInterval`、`maxInterval`、`interval`、`logBase`、`startValue`、`triggerEvent`、`boundaryGap`、`show`、`position`、`silent`。
 
-**Variants:** `axis.hide`, `axis.flipXY`, `axis.hideLine`, `axis.hideLabel`, `axis.hideTick`, `axis.hideSplitLine`, `axis.stripy.horizontal`, `axis.stripy.vertial`, `axis.polar`, `axis.shortenValueLabel`, `axis.rotateAxisLabel`, `axis.xAxisType`, `axis.yAxisType`, `axis.angleAxis`, `axis.radiusAxis`, `axis.xLabelFont`, `axis.yLabelFont`, `axis.yAxisName`, `axis.showYSplit`.
+**变体：** `axis.hide`、`axis.flipXY`、`axis.hideLine`、`axis.hideLabel`、`axis.hideTick`、`axis.hideSplitLine`、`axis.stripy.horizontal`、`axis.stripy.vertial`、`axis.polar`、`axis.shortenValueLabel`、`axis.rotateAxisLabel`、`axis.xAxisType`、`axis.yAxisType`、`axis.angleAxis`、`axis.radiusAxis`、`axis.xLabelFont`、`axis.yLabelFont`、`axis.yAxisName`、`axis.showYSplit`。
 
-`axis.stripy.horizontal` accepts `tickcolor` to set the horizontal stripe axis-tick color; when omitted, it leaves the normal chart-theme tick color in control. `axis.stripy.vertial` has no arguments.
+`axis.stripy.horizontal` 支持 `tickcolor` 参数以设置水平条纹轴的刻度颜色；省略时由常规图表主题控制刻度颜色。`axis.stripy.vertial` 无参数。
 
-`axis.y` defaults to a value axis positioned on the left.
+`axis.y` 默认为位于左侧的数值轴。
 
 ### `echarts.tooltip`
 
@@ -972,7 +984,7 @@ Cartesian args: `type`, `name`, `nameLocation`, `nameGap`, `nameRotate`, `offset
 | `padding` | `array` | 未提供 | 内边距 |
 | `show` | `boolean` | 未提供 | 显示 |
 
-Tooltip config. Args: `trigger` (item/axis/none), `showContent`, `triggerOn`, `showDelay`, `hideDelay`, `enterable`, `confine`, `formatter`, `position`, `backgroundColor`, `padding`, `show`. Sub-styles: `border`, `shadow`, `textStyle`, `pointer`, `hide`, `itemTrigger`, `tooltipFont`, `restricted`.
+提示框配置。参数：`trigger`（`item`/`axis`/`none`）、`showContent`、`triggerOn`、`showDelay`、`hideDelay`、`enterable`、`confine`、`formatter`、`position`、`backgroundColor`、`padding`、`show`。子样式：`border`、`shadow`、`textStyle`、`pointer`、`hide`、`itemTrigger`、`tooltipFont`、`restricted`。
 
 ### `echarts.legend`
 
@@ -1012,7 +1024,7 @@ Tooltip config. Args: `trigger` (item/axis/none), `showContent`, `triggerOn`, `s
 | `right` | `numberOrString` | 未提供 | 右边距 |
 | `bottom` | `numberOrString` | 未提供 | 下边距 |
 
-Legend config. Args: `type`, `height`, `width`, `orient`, `align`, `itemGap`, `itemWidth`, `itemHeight`, `selectedMode`, `inactiveColor`, `icon`, `data`, `show`, `padding`, `backgroundColor`, `formatter`, `left`, `top`, `right`, `bottom`. Sub-styles: `border`, `shadow`, `itemStyle`, `lineStyle`, `textStyle`, `hide`, `orient`, `position`, `legendFont`.
+图例配置。参数：`type`、`height`、`width`、`orient`、`align`、`itemGap`、`itemWidth`、`itemHeight`、`selectedMode`、`inactiveColor`、`icon`、`data`、`show`、`padding`、`backgroundColor`、`formatter`、`left`、`top`、`right`、`bottom`。子样式：`border`、`shadow`、`itemStyle`、`lineStyle`、`textStyle`、`hide`、`orient`、`position`、`legendFont`。
 
 ### `echarts.label`
 
@@ -1043,7 +1055,7 @@ echarts.label 写入顶层 label 选项；calendar 日/月/年标签和 geo 标�
 | `formatter` | `functionOrString` | 未提供 | 格式化器 |
 | `opacity` | `number` | 未提供 | 透明度 |
 
-Label config. Args: `align`, `verticalAlign`, `rotate`, `width`, `height`, `rich`, `lineHeight`, `backgroundColor`, `show`, `padding`, `formatter`, `opacity`. Sub-style: `hide`.
+标签配置。参数：`align`、`verticalAlign`、`rotate`、`width`、`height`、`rich`、`lineHeight`、`backgroundColor`、`show`、`padding`、`formatter`、`opacity`。子样式：`hide`。
 
 ### `echarts.visualMap`
 
@@ -1088,7 +1100,7 @@ outRange 和 hoverlink 按原名称直接传递，不会转换为 ECharts 的 ou
 | `right` | `numberOrString` | 未提供 | 右边距 |
 | `bottom` | `numberOrString` | 未提供 | 下边距 |
 
-Visual map (color gradient legend).
+视觉映射组件（颜色渐变图例）。
 
 ### `echarts.geo`
 
@@ -1126,7 +1138,7 @@ Visual map (color gradient legend).
 | `bottom` | `numberOrString` | 未提供 | 下边距 |
 | `silent` | `boolean` | 未提供 | 是否不响应鼠标事件 |
 
-Geographic coordinate system. Args: `map`, `roam`, `center`, `aspectScale`, `zoom`, `silent`, `show`, `left`, `top`, `right`, `bottom`. Sub-styles: `label`, `itemStyle`, `hover`.
+地理坐标系。参数：`map`、`roam`、`center`、`aspectScale`、`zoom`、`silent`、`show`、`left`、`top`、`right`、`bottom`。子样式：`label`、`itemStyle`、`hover`。
 
 ### `echarts.calendar`
 
@@ -1157,32 +1169,38 @@ Geographic coordinate system. Args: `map`, `roam`, `center`, `aspectScale`, `zoo
 | `bottom` | `numberOrString` | 下边距 |
 | `silent` | `boolean` | 是否不响应鼠标事件 |
 
-Calendar coordinate system. Args: `width`, `height`, `range`, `cellSize`, `orient`, `left`, `top`, `right`, `bottom`, `silent`. Sub-styles: `splitLine`, `itemStyle`, `dayLabel`, `monthLabel`, `yearLabel`.
+日历坐标系。参数：`width`、`height`、`range`、`cellSize`、`orient`、`left`、`top`、`right`、`bottom`、`silent`。子样式：`splitLine`、`itemStyle`、`dayLabel`、`monthLabel`、`yearLabel`。
 
-### Raw ECharts `dataZoom`
+### 原始 ECharts `dataZoom`
 
-`echarts.dataZoom` is not exported in this compatibility baseline. Use `Styles.eopts({ option: { dataZoom: [...] } })`; top-level Jam-UI chart config `dataZoom` is not projected into the final ECharts option.
+<a id="raw-echarts-datazoom"></a>
 
----
-
-## Utility styles
-
--   [`echarts.shadow.item`](#entry-echarts-shadow-item) sets the native single shadow. [`echarts.shadow.layered`](#entry-echarts-shadow-layered) paints a layered box-shadow recipe around bars, pies, and named custom paths.
--   [`echarts.border.custom`](#entry-echarts-border-custom) supplies outline defaults for named shapes in a custom series.
--   **`echarts.animation`** — shared series animation type, easing and index-based delay. Args: `delay`, `type`, `easing`. Sub-style: `animation.scale`.
+当前兼容基线未导出 `echarts.dataZoom`。请使用 `Styles.eopts({ option: { dataZoom: [...] } })`；顶层 Jam-UI 图表配置中的 `dataZoom` 不会映射到最终的 ECharts 选项中。
 
 ---
 
-## Themes
+## 实用样式
 
-Each chart initializes with an adaptive ECharts appearance theme built for that chart element. It takes the series palette from the active JAML color set and resolves `sys` tokens for shared typography, titles, axes and axis pointers, grids, line and radar drawing, candlesticks, graph styling, calendar marks, toolbox icons, legends, tooltips, timelines, and mark-point labels. Theme-authored `Tokens.chart` values are cooked against the element and deep-merged over that base.
+<a id="utility-styles"></a>
 
-Treat this layer as an appearance baseline. Data, visibility, layout, interaction, and chart behavior remain owned by the chart's explicit styles and ECharts options.
+-   [`echarts.shadow.item`](#entry-echarts-shadow-item) 设置原生单层阴影；[`echarts.shadow.layered`](#entry-echarts-shadow-layered) 在柱条、饼图扇区及具名自定义路径周围绘制多层盒阴影配方。
+-   [`echarts.border.custom`](#entry-echarts-border-custom) 为自定义系列中的具名图形提供默认轮廓。
+-   **`echarts.animation`** —— 共享的系列动画类型、缓动函数及基于索引的延迟。参数：`delay`、`type`、`easing`。子样式：`animation.scale`。
 
-Both mode styles restore the remaining style owner or prior local/current inherited context when removed. They preserve distinguishable external mode and inline `color-scheme` changes, including priority. Same-value external writes are indistinguishable. Their cleanup preserves the shared document luminance sheet; it does not completely isolate every luminance context.
+---
 
--   **`theme.light`** — force light mode on the chart element.
--   **`theme.dark`** — force dark mode on the chart element.
+## 主题
+
+<a id="themes"></a>
+
+每个图表在初始化时都会为该图表元素构建一套自适应的 ECharts 外观主题。它从当前激活的 JAML 色板中获取系列调色板，并解析 `sys` 令牌以统一排版、标题、坐标轴与坐标轴指示器、网格、折线与雷达图绘制、K线图、关系图样式、日历标记、工具箱图标、图例、提示框、时间轴及标点标签的外观。主题中编写的 `Tokens.chart` 值会针对该元素解析，并深度合并覆盖到上述基础主题之上。
+
+请将此层视为外观基线；数据、可见性、布局、交互以及图表行为仍归图表显式应用的样式与 ECharts 选项所有。
+
+移除任一明暗模式样式时，都会恢复其余样式所有者或先前的局部/当前继承上下文。两者会保留可区分的外部模式与内联 `color-scheme` 变更（包括优先级），但与当前值相同的外部写入无法区分。清理过程会保留共享的文档亮度样式表，而不会完全隔离每一个亮度上下文。
+
+-   **`theme.light`** —— 强制图表元素使用浅色模式。
+-   **`theme.dark`** —— 强制图表元素使用深色模式。
 
 ```javascript jaml-playground
 export default [
@@ -1200,7 +1218,9 @@ export default [
 
 ---
 
-## Usage pattern
+## 使用模式
+
+<a id="usage-pattern"></a>
 
 ```javascript jaml-playground
 export default {
@@ -1231,13 +1251,17 @@ export default {
 
 ---
 
-## Real-world patterns
+## 实战模式
 
-This section documents patterns extracted from real usage in demo files and internal chart presets. Each example shows the JavaScript function-call form (`Styles.echarts.*`) alongside the equivalent JAML string form.
+<a id="real-world-patterns"></a>
 
-### Axis label alignment
+本节整理了提取自示例文件与内部图表预设的常见用法。每个示例均同时给出 JavaScript 函数调用写法（`Styles.echarts.*`）及其等价的 JAML 字符串写法。
 
-Align X-axis category labels:
+### 坐标轴标签对齐
+
+<a id="axis-label-alignment"></a>
+
+对齐 X 轴类目标签：
 
 ```javascript
 Styles.echarts.axis.x.label({ align: 'center' })
@@ -1247,11 +1271,13 @@ Styles.echarts.axis.x.label({ align: 'center' })
 "echarts.axis.x.label(align:center)"
 ```
 
-Maps to `xAxis.axisLabel.align = 'center'`.
+对应 `xAxis.axisLabel.align = 'center'`。
 
-### Hide axis ticks
+### 隐藏坐标轴刻度
 
-Hide ticks on the X-axis (keeps axis line and labels visible):
+<a id="hide-axis-ticks"></a>
+
+隐藏 X 轴刻度（保持轴线和刻度标签可见）：
 
 ```javascript
 Styles.echarts.axis.x.tick({ show: false })
@@ -1261,11 +1287,13 @@ Styles.echarts.axis.x.tick({ show: false })
 "echarts.axis.x.tick(show:false)"
 ```
 
-Maps to `xAxis.axisTick.show = false`. Also available as the component variant `axis.hideTick`.
+对应 `xAxis.axisTick.show = false`，也可使用组件变体 `axis.hideTick`。
 
-### Axis line styling
+### 坐标轴轴线样式
 
-Style the X-axis line color:
+<a id="axis-line-styling"></a>
+
+设置 X 轴轴线颜色：
 
 ```javascript
 Styles.echarts.axis.x.line.lineStyle({ color: '#ccc' })
@@ -1275,13 +1303,15 @@ Styles.echarts.axis.x.line.lineStyle({ color: '#ccc' })
 "echarts.axis.x.line.lineStyle(color:#ccc)"
 ```
 
-The `lineStyle` sub-style is available on both `axis.x.line` and `axis.y.line`. Supports all line style args: `width`, `type` (solid/dashed/dotted), `color`, `opacity`, `dashOffset`, `cap`, `join`, `miterLimit`.
+`lineStyle` 子样式在 `axis.x.line` 和 `axis.y.line` 上均可用，支持所有线条样式参数：`width`、`type`（实线/虚线/点线）、`color`、`opacity`、`dashOffset`、`cap`、`join`、`miterLimit`。
 
-Maps to `xAxis.axisLine.lineStyle.color = '#ccc'`.
+对应 `xAxis.axisLine.lineStyle.color = '#ccc'`。
 
-### Dashed split lines
+### 虚线分割线
 
-Use dashed horizontal grid lines on the Y-axis (used internally by `bar.tz`):
+<a id="dashed-split-lines"></a>
+
+在 Y 轴上使用虚线水平网格线（`bar.tz` 内部采用此样式）：
 
 ```javascript
 Styles.echarts.axis.y.splitLine.lineStyle({ type: 'dashed' })
@@ -1291,11 +1321,13 @@ Styles.echarts.axis.y.splitLine.lineStyle({ type: 'dashed' })
 "echarts.axis.y.splitLine.lineStyle(type:dashed)"
 ```
 
-Maps to `yAxis.splitLine.lineStyle.type = 'dashed'`. Available on both axis x and y.
+对应 `yAxis.splitLine.lineStyle.type = 'dashed'`，在 X 轴和 Y 轴上均可用。
 
-### Named axis with location
+### 带定位的坐标轴名称
 
-Set an axis name and position it at the end:
+<a id="named-axis-with-location"></a>
+
+设置坐标轴名称并将其置于末端：
 
 ```javascript
 Styles.echarts.axis.y({ name: 'MW', nameLocation: 'end' })
@@ -1305,9 +1337,9 @@ Styles.echarts.axis.y({ name: 'MW', nameLocation: 'end' })
 "echarts.axis.y(name:MW;nameLocation:end)"
 ```
 
-Maps to `yAxis.name = 'MW'` and `yAxis.nameLocation = 'end'`. Both `name` and `nameLocation` are args on the base axis style.
+对应 `yAxis.name = 'MW'` 和 `yAxis.nameLocation = 'end'`。`name` 与 `nameLocation` 均为基础坐标轴样式的参数。
 
-Axis names sit outside the plot area and the default grid margins can clip them. Whenever an axis has a `name`, reserve enough space on the corresponding `top`, `right`, `bottom`, or `left` side with `echarts.grid`; the required side depends on the axis position and `nameLocation`. With the default `containLabel:true`, tick labels are accounted for but axis titles are not. Centered names may also need a suitable `nameGap` to separate them from tick labels. Tune margins for the actual title, font and chart size; fixed example margins are not a universal fit.
+坐标轴名称位于绘图区外部，默认的网格边距可能会将其裁切。只要坐标轴设置了 `name`，就应通过 `echarts.grid` 在对应的 `top`、`right`、`bottom` 或 `left` 侧预留足够空间；具体需要预留哪一侧取决于坐标轴位置与 `nameLocation`。默认的 `containLabel:true` 会计入刻度标签，但不会计入坐标轴名称；居中放置的名称可能还需要合适的 `nameGap` 与刻度标签拉开间距。请结合实际标题长度、字号与图表尺寸调整边距，示例中的固定数值并不适用于所有场景。
 
 ```javascript
 Styles.echarts.grid({ top: '12%', left: '12%', right: '6%', bottom: '10%', containLabel: true })
@@ -1327,9 +1359,11 @@ Styles.eopts({
 ]
 ```
 
-### Axis name styling
+### 坐标轴名称样式
 
-Style the axis name text with alignment and padding:
+<a id="axis-name-styling"></a>
+
+为坐标轴名称文本设置对齐方式与内边距：
 
 ```javascript
 Styles.echarts.axis.y.nameStyle({
@@ -1342,13 +1376,15 @@ Styles.echarts.axis.y.nameStyle({
 "echarts.axis.y.nameStyle(align:right;padding:[0,8,0,0])"
 ```
 
-Available on both `axis.x.nameStyle` and `axis.y.nameStyle`. The `nameStyle` sub-style supports `align`, `verticalAlign`, `width`, `height`, `lineHeight`, `padding`, `backgroundColor`, `opacity`, plus `border`, `shadow`, and `textStyle` sub-sub-styles.
+在 `axis.x.nameStyle` 和 `axis.y.nameStyle` 上均可用。`nameStyle` 子样式支持 `align`、`verticalAlign`、`width`、`height`、`lineHeight`、`padding`、`backgroundColor`、`opacity`，以及 `border`、`shadow` 和 `textStyle` 下级子样式。
 
-Maps to `yAxis.nameTextStyle.align = 'right'` and `yAxis.nameTextStyle.padding = [0, 8, 0, 0]`.
+对应 `yAxis.nameTextStyle.align = 'right'` 和 `yAxis.nameTextStyle.padding = [0, 8, 0, 0]`。
 
-### Legend positioning
+### 图例定位
 
-Position the legend using shorthand offset args:
+<a id="legend-positioning"></a>
+
+使用简写偏移参数定位图例：
 
 ```javascript
 Styles.echarts.legend.position({ right: '5%', top: '15%' })
@@ -1358,11 +1394,13 @@ Styles.echarts.legend.position({ right: '5%', top: '15%' })
 "echarts.legend.position(right:5%;top:15%)"
 ```
 
-The `legend.position` sub-style accepts `top`, `left`, `bottom`, `right`, and `padding`.
+`legend.position` 子样式支持 `top`、`left`、`bottom`、`right` 和 `padding`。
 
-### Per-side bar border radius
+### 柱条四角独立圆角
 
-Apply individual corner radii to bars. The `border` sub-style on `bar.itemStyle` accepts a shorthand array mapped to `borderRadius`:
+<a id="per-side-bar-border-radius"></a>
+
+为柱条的四个角分别设置圆角半径。`bar.itemStyle` 下的 `border` 子样式接受一个映射到 `borderRadius` 的简写数组：
 
 ```javascript
 Styles.echarts.bar.itemStyle.border([4, 4, 4, 4])
@@ -1373,11 +1411,13 @@ Styles.echarts.bar.itemStyle.border([4, 4, 4, 4])
 "echarts.bar.itemStyle.border(radius:[4,4,4,4])"
 ```
 
-Maps to `series.itemStyle.borderRadius = [4, 4, 4, 4]`. Also available on `pie.itemStyle.border`.
+对应 `series.itemStyle.borderRadius = [4, 4, 4, 4]`，同样适用于 `pie.itemStyle.border`。
 
-### Pie with array radius (ring)
+### 使用数组半径绘制环形图
 
-Pass a two-element array to `radius` to create a ring/donut chart directly without the `pie.ring` variant:
+<a id="pie-with-array-radius-ring"></a>
+
+直接向 `radius` 传入包含两个元素的数组即可绘制环形图，无需使用 `pie.ring` 变体：
 
 ```javascript
 Styles.echarts.pie({ radius: ['40%', '75%'] })
@@ -1387,11 +1427,13 @@ Styles.echarts.pie({ radius: ['40%', '75%'] })
 "echarts.pie(radius:['40%','75%'])"
 ```
 
-Maps to `series.radius = ['40%', '75%']`. The string path form supports the same args as the JS form: `radius`, `center`, `startAngle`, `endAngle`, `roseType`, `padAngle`, etc.
+对应 `series.radius = ['40%', '75%']`。字符串路径写法支持与 JS 写法相同的参数：`radius`、`center`、`startAngle`、`endAngle`、`roseType`、`padAngle` 等。
 
-### Grid with positional args
+### 使用位置参数配置网格
 
-The `grid` component accepts its top-level margin args positionally (left, top, right, bottom, containLabel):
+<a id="grid-with-positional-args"></a>
+
+`grid` 组件支持按位置顺序传入顶层边距参数（`left`、`top`、`right`、`bottom`、`containLabel`）：
 
 ```javascript
 Styles.echarts.grid(2, 2, 2, 2, false)
@@ -1402,7 +1444,7 @@ Styles.echarts.grid(2, 2, 2, 2, false)
 "echarts.grid(left:2;top:2;right:2;bottom:2;containLabel:false)"
 ```
 
-Named-arg equivalent:
+等价的具名参数写法：
 
 ```javascript
 Styles.echarts.grid({
@@ -1414,25 +1456,31 @@ Styles.echarts.grid({
 })
 ```
 
-### Line chart function-call form
+### 折线图的函数调用写法
 
-The basic `echarts.line` style supports function-call arguments. While the string-path form `echarts.line(smooth:true)` is common, the JavaScript function-call form gives you type checking and IDE autocompletion:
+<a id="line-chart-function-call-form"></a>
+
+基础的 `echarts.line` 样式支持函数调用传参。虽然字符串路径写法 `echarts.line(smooth:true)` 很常见，但 JavaScript 函数调用写法能提供类型检查和 IDE 自动补全：
 
 ```javascript
 Styles.echarts.line({ smooth: false })
 ```
 
-This is equivalent to the string path:
+等价的字符串路径写法：
 
 ```json
 "echarts.line(smooth:false)"
 ```
 
-Since the base `line` style defaults `smooth: true`, calling with `smooth: false` produces a jagged line (same effect as `line.jagged`). All `lineArgs` are supported: `step`, `smooth`, `sampling`, `selectMode`, `stack`, `stackStrategy`, `silent`.
+由于基础 `line` 样式默认 `smooth: true`，传入 `smooth: false` 会绘制尖角折线（与 `line.jagged` 效果相同）。支持所有 `lineArgs`：`step`、`smooth`、`sampling`、`selectMode`、`stack`、`stackStrategy`、`silent`。
 
-### Composite examples
+### 组合示例
 
-#### Bar chart with axis name, styled split lines, and legend position
+<a id="composite-examples"></a>
+
+#### 带轴名称、样式化分割线与图例定位的柱状图
+
+<a id="bar-chart-with-axis-name-styled-split-lines-and-legend-position"></a>
 
 ```javascript
 Styles.echarts.bar,
@@ -1443,7 +1491,7 @@ Styles.echarts.axis.y.splitLine.lineStyle({ type: 'dashed' }),
 Styles.echarts.legend.position({ right: '5%' })
 ```
 
-In JAML string form:
+JAML 字符串写法：
 
 ```json
 [
@@ -1456,7 +1504,9 @@ In JAML string form:
 ]
 ```
 
-#### Line chart with grid and hidden ticks
+#### 带网格与隐藏刻度的折线图
+
+<a id="line-chart-with-grid-and-hidden-ticks"></a>
 
 ```javascript
 Styles.echarts.line({ smooth: false }),
@@ -1465,16 +1515,20 @@ Styles.echarts.axis.x.tick({ show: false }),
 Styles.echarts.axis.x.line.lineStyle({ color: '#eee' })
 ```
 
-#### Pie ring with per-item border radius
+#### 带独立项圆角的环形图
+
+<a id="pie-ring-with-per-item-border-radius"></a>
 
 ```javascript
 Styles.echarts.pie({ radius: ['40%', '75%'] }),
 Styles.echarts.pie.itemStyle.border([4, 4, 4, 4])
 ```
 
-#### Line chart with full axis styling
+#### 带完整坐标轴样式的折线图
 
-Style configuration for a line chart with named Y-axis, dashed split lines, centered X labels, hidden X ticks, and positioned legend:
+<a id="line-chart-with-full-axis-styling"></a>
+
+配置带具名 Y 轴、虚线分割线、居中 X 轴标签、隐藏 X 轴刻度及定位图例的折线图样式：
 
 ```javascript
 Styles.echarts.line({ smooth: false }),
@@ -1488,7 +1542,7 @@ Styles.echarts.axis.x.line.lineStyle({ color: 'hsl(0,0%,50%)' }),
 Styles.echarts.legend.position({ right: '5%' })
 ```
 
-In JAML string form:
+JAML 字符串写法：
 
 ```json
 [

@@ -4,17 +4,21 @@
 
 [English](table-style.md)
 
-`Styles.table.*` -- data table elements with rows, columns, sorting, scrolling, and interaction features.
+`Styles.table.*` — 支持行、列、排序、滚动及交互功能的数据表格元素。
 
 ---
 
-## Element styling
+## 元素样式
 
-### Automatic base behavior
+<a id="element-styling"></a>
 
-The element installs its internal base style automatically. Use public styles for appearance; no `_basic` entry is needed in authored JAML.
+### 自动基础行为
 
-Auto-recalculates the table layout (column widths, row sizes) when the container is resized. Applied automatically.
+<a id="automatic-base-behavior"></a>
+
+该元素会自动安装内部基础样式。请使用公开样式定制外观，在编写 JAML 时无需添加 `_basic` 项。
+
+当容器尺寸变化时自动重新计算表格布局（列宽、行尺寸），默认自动启用。
 
 ```javascript jaml-playground
 export default [
@@ -42,7 +46,7 @@ export default [
 
 这是尺寸设置，不是固定高度虚拟化；需要虚拟化时选择 fixedrowheight 或 fixednodeheight。
 
-Stretches table rows to fill the available container height, distributing empty space evenly.
+拉伸表格行以填满可用容器高度，将剩余空间均匀分配到各行。
 
 ```javascript jaml-playground
 export default [
@@ -74,7 +78,7 @@ export default [
 | `odd` | `string` | 奇数行背景 |
 | `even` | `string` | 偶数行背景 |
 
-Applies zebra-stripe alternating background colors to rows for improved readability.
+为行应用斑马纹交替背景色，提升可读性。
 
 ```javascript jaml-playground
 export default [
@@ -106,15 +110,15 @@ export default [
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
-| `rowWidth` | `numberOrString` | 未提供 | 行分隔线宽度<br>Unit: `px` |
-| `colWidth` | `numberOrString` | 未提供 | 列<br>Unit: `px` |
+| `rowWidth` | `numberOrString` | 未提供 | 行分隔线宽度<br>单位: `px` |
+| `colWidth` | `numberOrString` | 未提供 | 列<br>单位: `px` |
 | `color` | `string` | 未提供 | 颜色 |
-| `outlineWidth` | `numberOrString` | 未提供 | 外框<br>Unit: `px` |
+| `outlineWidth` | `numberOrString` | 未提供 | 外框<br>单位: `px` |
 | `outlineColor` | `string` | 未提供 | 外框颜色 |
 | `neck` | `string` | `small` | 连接颈部<br>选项: `auto`, `small`, `none` |
 | `ankle` | `string` | 未提供 | tbody 与 tfoot 接合处的圆角。省略时沿用 neck。<br>选项: `auto`, `small`, `none` |
 
-Adds grid lines between rows and/or columns.
+在行和/或列之间添加网格线。
 
 ```javascript jaml-playground
 export default [
@@ -145,10 +149,10 @@ export default [
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
-| `margin` | `numberOrString` | `var(--jam-space-xs)` | 外边距<br>Unit: `rem` |
-| `borderRaidus` | `numberOrString` | `var(--jam-border-radius-s)` | 圆角<br>Unit: `rem` |
+| `margin` | `numberOrString` | `var(--jam-space-xs)` | 外边距<br>单位: `rem` |
+| `borderRaidus` | `numberOrString` | `var(--jam-border-radius-s)` | 圆角<br>单位: `rem` |
 
-Separates table cells into rounded bento-style blocks.
+将表格单元格分隔为带圆角的便当盒（bento）风格区块。
 
 ```javascript jaml-playground
 export default [
@@ -175,7 +179,7 @@ export default [
 
 移除可见标题时，确保列的含义仍可被无障碍访问。
 
-Renders the table without a visible header row. Header cells are hidden while data remains intact.
+渲染不带可见表头行的表格。表头单元格被隐藏，但数据保持完整。
 
 ```javascript jaml-playground
 export default [
@@ -209,7 +213,7 @@ export default [
 | `freezeLeft` | `number` | 冻结左列 |
 | `freezeRight` | `number` | 冻结右列 |
 
-Enables horizontal scrolling for wide tables with support for frozen (locked) columns on either side.
+为宽表格启用水平滚动，支持在左右任意一侧冻结（锁定）列。
 
 ```javascript jaml-playground
 export default [
@@ -243,20 +247,20 @@ export default [
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
 | `scrollTarget` | `string` | 未提供 | 滚动目标 |
-| `height` | `numberOrString` | `2.5` | 行高<br>Unit: `rem`<br>支持简写 |
+| `height` | `numberOrString` | `2.5` | 行高<br>单位: `rem`<br>支持简写 |
 | `throttle` | `number` | 未提供 | 节流 |
 | `padding` | `number` | 未提供 | 额外渲染行数 |
 | `getChildrenByRow` | `function` | 未提供 | 获取子元素 |
 | `getRowNum` | `function` | 未提供 | 获取行数 |
 | `animation` | `booleanOrString` | `fade-in-` | 动画 |
 | `easing` | `string` | `ease` | 缓动<br>选项: `linear`, `ease`, `easeIn`, `easeOut`, `easeInOut`, `boing`, `urging`, `bouncing`, `decelerate`, `accelerate`, `smooth`, `sine`, `sineIn`, `sineOut`, `sineInOut`, `crisp`, `overshoot`, `runup`, `quartOut`, `velvet`, `gear`, `plateau` |
-| `duration` | `number` | `400` | 动画时长<br>Unit: `ms` |
+| `duration` | `number` | `400` | 动画时长<br>单位: `ms` |
 | `tileduration` | `number` | `0` | 砖块式动画时长 |
 | `tilerandom` | `boolean` | `false` | 砖块随机排列 |
 | `defaultDirection` | `string` | `up` | 默认方向<br>选项: `up`, `down`, `right`, `left` |
 | `freezeTop` | `number` | `0` | 滚动时保持挂载并固定显示的首部数据行数 |
 
-Enables virtual scrolling for large datasets by fixing row heights to a specific value. Supports animated entry effects.
+通过将行高固定为指定值，为大数据集启用虚拟滚动，并支持入场动画效果。
 
 ```javascript jaml-playground
 export default [
@@ -304,7 +308,7 @@ export default [
 | `easing` | `string` | 未提供 | 动画缓动 |
 | `duration` | `number` | 未提供 | 动画时长 |
 
-Highlights the hovered row, column, or cell with a locator outline.
+使用定位器轮廓线高亮悬停的行、列或单元格。
 
 ```javascript jaml-playground
 export default [
@@ -342,7 +346,7 @@ export default [
 | `overlay` | `boolean` | `true` | 覆盖 |
 | `column` | `boolean` | `false` | 列也高亮 |
 
-Applies a highlight background color to the hovered row and optionally to the hovered column.
+为悬停行应用高亮背景色，并可选择同时高亮悬停列。
 
 ```javascript jaml-playground
 export default [
@@ -373,10 +377,10 @@ export default [
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
-| `padding` | `numberOrString` | 未提供 | 左边距<br>Unit: `em` |
+| `padding` | `numberOrString` | 未提供 | 左边距<br>单位: `em` |
 | `style` | `string` | `pill` | 样式<br>选项: `pill` — 药丸, `plain` — 朴素, `stroke` — 描边 |
 
-Displays automatic row numbers in a dedicated column before the data columns.
+在数据列之前添加专用列，自动显示行号。
 
 ```javascript jaml-playground
 export default [
@@ -407,10 +411,10 @@ export default [
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
-| `height` | `numberOrString` | `0.1` | 高度<br>Unit: `rem` |
+| `height` | `numberOrString` | `0.1` | 高度<br>单位: `rem` |
 | `color` | `string` | 未提供 | 颜色 |
 
-Shows a progress bar at the top of the table body that tracks vertical scroll position.
+在表格主体顶部显示追踪垂直滚动位置的进度条。
 
 ```javascript jaml-playground
 export default [
@@ -437,7 +441,7 @@ export default [
 
 不要将其作为可用的分页或状态功能。请根据表格分页状态显式组合页信息。
 
-Reserved no-op in this version: it has no plugins and produces no page information. Compose status from the table's actual pagination state. Do not choose this marker as a working pagination feature.
+当前版本中的保留空操作（no-op）：不包含任何插件，也不产生分页信息。请基于表格实际的分页状态自行组合状态展示，切勿将该标记当作可用的分页功能使用。
 
 ### `table.markdown`
 
@@ -451,7 +455,7 @@ Markdown
 
 这不会将任意 Markdown 解析为表格数据；请提供常规的原生表格模型。
 
-Applies markdown-friendly styling to the table, adapting header and cell appearance for markdown-rendered content.
+为表格应用适配 Markdown 风格的样式，调整表头和单元格外观以契合 Markdown 渲染内容。
 
 ```javascript jaml-playground
 export default [
@@ -485,16 +489,16 @@ export default [
 | `color` | `string` | 颜色 |
 | `image` | `string` | 背景图片 |
 
-Customizes table header background color or image. Sub-variants provide preset header tinting.
+自定义表头背景颜色或背景图片，子变体提供预设的表头着色方案。
 
-The header treatment also computes readable text and hover/active colors.
+该表头样式还会自动计算清晰可读的文字颜色以及悬停/激活状态颜色。
 
-Sub-variants:
+子变体：
 
--   **`table.thead.hide`** — hides the table header
--   **`table.thead.tint`** — tinted header preset
--   **`table.thead.accent`** — accent-colored header preset
--   **`table.thead.elevated`** — elevated header preset
+-   **`table.thead.hide`** — 隐藏表头
+-   **`table.thead.tint`** — 着色表头预设
+-   **`table.thead.accent`** — 强调色表头预设
+-   **`table.thead.elevated`** — 抬升层级表头预设
 
 ```javascript jaml-playground
 export default [
@@ -527,7 +531,7 @@ export default [
 | --- | --- | --- | --- |
 | `matcher` | `string` | `(占比\|百分比\|%)` | 匹配器 |
 
-Automatically converts cells containing percentage-like text into progress bar indicators.
+自动将包含百分比样式文本的单元格转换为进度条指示器。
 
 ```javascript jaml-playground
 export default [
@@ -542,7 +546,7 @@ export default [
 ];
 ```
 
-Row details share grid lines, stripe backgrounds, and bento borders with data rows. Fixed-row-height tables render the full visible body while a detail panel is expanded so its height can remain natural. See [row details](../JAM-UI/table.md#row-details-and-nested-rows).
+行详情与数据行共享网格线、斑马纹背景以及便当盒（bento）边框。当详情面板展开时，固定行高表格会渲染完整的可见主体，以便详情面板保持自然高度。详见[行详情](../JAM-UI/table.zh.md#row-details-and-nested-rows)。
 
 ## `table.grid`
 

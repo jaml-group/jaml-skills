@@ -10,11 +10,13 @@
 
 这些装饰图层的忙碌状态、进度、播报和控件可用性由应用管理。每个旋转图层通过行内样式将 `--jam-spinner-animation` 设为其 CSS 旋转动画简写。若要在 `prefers-reduced-motion: reduce` 下停止旋转，请在局部样式表中为生成的图层设置 `--jam-spinner-animation: none !important`。使用旋转样式的 `class` 参数定位该图层。粒子和变体中的可选动画仍可能独立运行。
 
-`Styles.layer.spinner.*` provides decorative activity layers. Read [activity versus progress](../../choosing-native-capabilities.md#decorative-activity-and-actual-progress) before using them as loading UI; the entries below describe each variant’s activation and sizing requirements.
+`Styles.layer.spinner.*` 提供装饰性的活动状态图层。在将其用作加载界面之前，请先阅读[装饰性活动状态与实际进度](../../choosing-native-capabilities.zh.md#decorative-activity-and-actual-progress)；以下条目说明各变体的激活方式与尺寸要求。
 
 ---
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `spinner.background`
 
@@ -51,9 +53,9 @@
 | `class` | `string` | 未提供 | 类 |
 | `content` | `any` | 未提供 | 内容 |
 
-Rotating background layer. Spins a ring around the element.
+旋转背景图层，围绕元素旋转一个圆环。
 
-Choose either `mid` or the separate inner/outer positioning controls.
+请在 `mid` 与独立的内/外定位控制之间二选一。
 
 ```javascript jaml-playground
 export default [
@@ -109,7 +111,7 @@ export default [
 | `class` | `string` | 未提供 | 类 |
 | `content` | `any` | 未提供 | 内容 |
 
-Segmented fret/guitar-fret spinner with individually colored segments.
+分段品丝（fret）旋转加载器，每一段均可单独着色。
 
 ```javascript jaml-playground
 export default [
@@ -148,7 +150,7 @@ export default [
 | `tailColor` | `string` | `hsla(var(--jam-ac-h), var(--jam-ac-s), var(--jam-ac-l), 0.5)` | 尾色 |
 | `headColor` | `string` | `hsla(var(--jam-ac-h), calc(var(--jam-ac-s) * 1.5), calc(var(--jam-lumi-o-base) + var(--jam-lumi-o-dev) * 15), 0.85)` | 头色 |
 | `cometBackground` | `string` | 未提供 | 背景<br>可以是颜色或者图片/渐变,一旦设置,头尾颜色就失效了 |
-| `cometBlur` | `number` | `0` | 模糊<br>Unit: `px` |
+| `cometBlur` | `number` | `0` | 模糊<br>单位: `px` |
 | `cometFrom` | `number` | `0` | 起始<br>单位是deg |
 | `roundHead` | `boolean` | `true` | 圆头 |
 | `roundTail` | `boolean` | `false` | 圆尾 |
@@ -168,9 +170,9 @@ export default [
 | `class` | `string` | 未提供 | 类 |
 | `content` | `any` | 未提供 | 内容 |
 
-Comet-tail spinner with a glowing head and fading tail.
+彗尾旋转加载器，具备发光头部与渐隐尾迹。
 
-A comet background overrides the head/tail colors when supplied.
+传入彗星背景时会覆盖头部与尾部的颜色设置。
 
 ```javascript jaml-playground
 export default [
@@ -209,7 +211,7 @@ export default [
 | `orbitColor` | `string` | `hsla(var(--jam-ac-h), var(--jam-ac-s), var(--jam-ac-l), 0.33)` | 颜色 |
 | `orbitFrom` | `number` | `0` | 起始<br>单位是deg |
 | `sphereCount` | `number` | `3` | 球数 |
-| `sphereRadius` | `numberOrString` | `0.75` | 球半径<br>Unit: `rem` |
+| `sphereRadius` | `numberOrString` | `0.75` | 球半径<br>单位: `rem` |
 | `sphereBackground` | `string` | `hsla(var(--jam-ac-h), var(--jam-ac-s), var(--jam-ac-l), 0.5)` | 球背景 |
 | `sphereColor` | `string` | `hsl(var(--jam-ac-h), var(--jam-ac-s), var(--jam-ac-l))` | 球颜色 |
 | `outer` | `number` | 未提供 | 外边缘<br>外侧的边,单位是%,与中边参数互斥,若和内边同时设定则不需要指定宽度 |
@@ -227,7 +229,7 @@ export default [
 | `class` | `string` | 未提供 | 类 |
 | `content` | `any` | 未提供 | 内容 |
 
-Orbital spinner with spheres orbiting on a circular track.
+轨道旋转加载器，多个球体沿圆形轨道环绕旋转。
 
 ```javascript jaml-playground
 export default [
@@ -272,7 +274,7 @@ export default [
 | `objectFrom` | `number` | `0` | 起始<br>单位是deg |
 | `objectDelay` | `number` | `200` | 延时<br>每个物体动画的延迟,会乘以顺序 |
 | `text` | `string` | 未提供 | 文本 |
-| `objectSize` | `numberOrString` | 未提供 | 大小<br>Unit: `rem` |
+| `objectSize` | `numberOrString` | 未提供 | 大小<br>单位: `rem` |
 | `fontStyle` | `string` | `font-size:1.6rem` | 字体样式 |
 | `colorMap` | `array` | 未提供 | 颜色范围 |
 | `colorMode` | `string` | `lch` | 模式<br>选项: `rgb`, `lch`, `hsl`, `lab`, `lrgb` |
@@ -291,9 +293,9 @@ export default [
 | `class` | `string` | 未提供 | 类 |
 | `content` | `any` | 未提供 | 内容 |
 
-Object/text carousel spinner. Spins text characters, HTML, or JAML objects around a ring.
+对象/文本环形轮转加载器，将文本字符、HTML 或 JAML 对象沿圆环旋转。
 
-Text content takes precedence over `objectHTML` and `objectJAML`.
+文本内容优先级高于 `objectHTML` 和 `objectJAML`。
 
 ```javascript jaml-playground
 export default [
@@ -368,7 +370,7 @@ export default [
 | `frameRate` | `number` | 未提供 | 帧率<br>选项: `30`, `60`, `120`, `240` |
 | `onTick` | `function` | 未提供 | 动画帧回调 |
 
-Particle system spinner. Renders configurable particles in a circular layout.
+粒子系统旋转加载器，以圆形布局渲染可配置的粒子。
 
 ```javascript jaml-playground
 export default [
@@ -387,9 +389,11 @@ export default [
 
 ---
 
-## Interactive spinner with reactive controls
+## 带响应式控件的交互式旋转加载器
 
-Orbit spinner controlled by live input bindings — count, speed, colors, and animation toggle:
+<a id="interactive-spinner-with-reactive-controls"></a>
+
+通过实时输入绑定控制轨道旋转加载器的数量、速度、颜色及动画开关：
 
 ```javascript jaml-playground
 export default jaml.container(

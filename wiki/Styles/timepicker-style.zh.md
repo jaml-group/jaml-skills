@@ -4,9 +4,9 @@
 
 [English](timepicker-style.md)
 
-`Styles.timepicker.*` -- time input/selector elements.
+`Styles.timepicker.*` — 时间输入 / 选择器元素。
 
-No extended style variants. Uses shared element styling.
+无扩展样式变体，使用共享元素样式。
 
 ```javascript jaml-playground
 export default [

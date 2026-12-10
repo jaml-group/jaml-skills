@@ -1,25 +1,29 @@
-# card style variants
+# card 样式变体
 
 <!-- Generated from native authoring; do not edit. -->
 
 [English](card-style.md)
 
-**Element:** `jam-card` · **Type:** `container`
+**元素：** `jam-card` · **类型：** `container`
 
 ---
 
-## Slots
+## 插槽
 
-| Slot         | Type    | Description                            |
+<a id="slots"></a>
+
+| 插槽         | 类型    | 说明                                   |
 | ------------ | ------- | -------------------------------------- |
-| `icon`       | slotted | Icon content                           |
-| `cap`        | slotted | Title label text                       |
-| `label` slot | slot    | The `<slot name="label">` element      |
-| `body` slot  | slot    | The `<slot class="body">` default slot |
+| `icon`       | slotted | 图标内容                               |
+| `cap`        | slotted | 标题标签文本                           |
+| `label` 插槽 | slot    | `<slot name="label">` 元素             |
+| `body` 插槽  | slot    | `<slot class="body">` 默认插槽         |
 
 ---
 
-## Style variants
+## 样式变体
+
+<a id="style-variants"></a>
 
 ### `card.floating`
 
@@ -52,7 +56,7 @@
 | `maxHeight` | `string` | 未提供 | 最大高度<br>`{"cssKey":"maxHeight"}` |
 | `size` | `string` | 未提供 | 尺寸<br>支持简写 |
 
-Floating card — movable, resizable, closable, zoomable, click-to-front panel. The card can be dragged by its label slot, resized from any edge, closed via the close button, and brought to front on click.
+浮动卡片——可移动、可调整大小、可关闭、可缩放，且支持点击置顶的面板。可通过其 `label` 插槽拖动，从任意边缘调整大小，通过关闭按钮关闭，并在点击时置顶。
 
 ```javascript jaml-playground
 export default [
@@ -106,7 +110,7 @@ export default [
 | `size` | `string` | 未提供 | 尺寸<br>支持简写 |
 | `prevent` | `enum` | `close` | 阻止操作<br>选项: `close`, `click` |
 
-Managed modal card — movable, resizable, closable, zoomable, and inserted at the front of its parent's modal stack. It accepts the same `top`, `left`, `bias`, and size arguments as `card.floating`. Only the frontmost managed modal has enabled extra controls; trying a disabled control shakes the current front modal.
+受管模态卡片——可移动、可调整大小、可关闭、可缩放，并插入父级模态栈的最前方。接受与 `card.floating` 相同的 `top`、`left`、`bias` 及尺寸参数。仅最前方的受管模态卡片启用额外控件；操作已禁用的控件会使当前最前方的模态卡片产生抖动提示。
 
 ```javascript jaml-playground
 export default {
@@ -119,7 +123,9 @@ export default {
 
 ---
 
-## Usage
+## 用法
+
+<a id="usage"></a>
 
 ```javascript jaml-playground
 export default {

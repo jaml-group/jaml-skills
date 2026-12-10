@@ -14,9 +14,9 @@
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
-| `duration` | `numberOrString` | `200` | 持续时间<br>Unit: `ms` |
+| `duration` | `numberOrString` | `200` | 持续时间<br>单位: `ms` |
 | `easing` | `string` | `ease-in-out` | 缓动<br>选项: `linear`, `ease`, `easeIn`, `easeOut`, `easeInOut`, `boing`, `urging`, `bouncing`, `decelerate`, `accelerate`, `smooth`, `sine`, `sineIn`, `sineOut`, `sineInOut`, `crisp`, `overshoot`, `runup`, `quartOut`, `velvet`, `gear`, `plateau` |
-| `delay` | `numberOrString` | `0` | 延迟<br>Unit: `ms` |
+| `delay` | `numberOrString` | `0` | 延迟<br>单位: `ms` |
 | `fill` | `string` | `backwards` | 填充模式<br>选项: `backwards`, `forwards`, `both`, `none` |
 | `origin` | `string` | 未提供 | 原点 |
 | `triggerSelector` | `string` | 未提供 | 触发选择器 |
@@ -62,7 +62,7 @@ Styles.animation.entry.frombottom({ delay: 'random(0, 400)' });
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
 | `duration` | `number` | `200` | 持续时间 |
-| `delay` | `numberOrString` | `0` | 延迟<br>Unit: `ms` |
+| `delay` | `numberOrString` | `0` | 延迟<br>单位: `ms` |
 | `easing` | `string` | `ease-in-out` | 缓动<br>选项: `linear`, `ease`, `easeIn`, `easeOut`, `easeInOut`, `boing`, `urging`, `bouncing`, `decelerate`, `accelerate`, `smooth`, `sine`, `sineIn`, `sineOut`, `sineInOut`, `crisp`, `overshoot`, `runup`, `quartOut`, `velvet`, `gear`, `plateau` |
 | `fill` | `string` | `backwards` | 填充模式<br>选项: `backwards`, `forwards`, `both`, `none` |
 | `composite` | `string` | `accumulate` | 合成方式<br>选项: `accumulate`, `replace`, `add` |
@@ -275,8 +275,8 @@ export default {
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
-| `duration` | `numberOrString` | `seq(50,400)` | 持续时间<br>Unit: `ms` |
-| `delay` | `numberOrString` | `random(0,400)` | 延迟<br>Unit: `ms` |
+| `duration` | `numberOrString` | `seq(50,400)` | 持续时间<br>单位: `ms` |
+| `delay` | `numberOrString` | `random(0,400)` | 延迟<br>单位: `ms` |
 | `origin` | `string` | `parent` | 原点 |
 | `beforeApply` | `function` | 运行时决定 (function) | 应用前回调<br>接收 (el, args)。替换回调也会替换预设的缩放和原点准备逻辑。 |
 
@@ -346,7 +346,7 @@ export default {
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
 | `beforeApply` | `function` | 运行时决定 (function) | 应用前回调<br>接收 (el, args)。替换回调也会替换预设的缩放和原点准备逻辑。 |
-| `distance` | `number` | `5` | 距离<br>Unit: `rem` |
+| `distance` | `number` | `5` | 距离<br>单位: `rem` |
 | `scale` | `number` | `1` | 缩放 |
 
 #### `animation.entry.fromright`
@@ -366,7 +366,7 @@ export default {
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
 | `beforeApply` | `function` | 运行时决定 (function) | 应用前回调<br>接收 (el, args)。替换回调也会替换预设的缩放和原点准备逻辑。 |
-| `distance` | `number` | `5` | 距离<br>Unit: `rem` |
+| `distance` | `number` | `5` | 距离<br>单位: `rem` |
 | `scale` | `number` | `1` | 缩放 |
 
 #### `animation.entry.fromtop`
@@ -386,7 +386,7 @@ export default {
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
 | `beforeApply` | `function` | 运行时决定 (function) | 应用前回调<br>接收 (el, args)。替换回调也会替换预设的缩放和原点准备逻辑。 |
-| `distance` | `number` | `5` | 距离<br>Unit: `rem` |
+| `distance` | `number` | `5` | 距离<br>单位: `rem` |
 | `scale` | `number` | `1` | 缩放 |
 
 #### `animation.entry.frombottom`
@@ -406,7 +406,7 @@ export default {
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
 | `beforeApply` | `function` | 运行时决定 (function) | 应用前回调<br>接收 (el, args)。替换回调也会替换预设的缩放和原点准备逻辑。 |
-| `distance` | `number` | `5` | 距离<br>Unit: `rem` |
+| `distance` | `number` | `5` | 距离<br>单位: `rem` |
 | `scale` | `number` | `1` | 缩放 |
 
 ```javascript jaml-playground
@@ -446,7 +446,7 @@ export default {
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
-| `perspective` | `number` | `100` | 透视<br>Unit: `px` |
+| `perspective` | `number` | `100` | 透视<br>单位: `px` |
 
 #### `animation.entry.flipdownfront`
 
@@ -464,7 +464,7 @@ export default {
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
-| `perspective` | `number` | `100` | 透视<br>Unit: `px` |
+| `perspective` | `number` | `100` | 透视<br>单位: `px` |
 
 #### `animation.entry.flipleftfront`
 
@@ -482,7 +482,7 @@ export default {
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
-| `perspective` | `number` | `100` | 透视<br>Unit: `px` |
+| `perspective` | `number` | `100` | 透视<br>单位: `px` |
 
 #### `animation.entry.fliprightfront`
 
@@ -500,7 +500,7 @@ export default {
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
-| `perspective` | `number` | `100` | 透视<br>Unit: `px` |
+| `perspective` | `number` | `100` | 透视<br>单位: `px` |
 
 ```javascript jaml-playground
 export default {
@@ -627,7 +627,7 @@ export default {
 | --- | --- | --- | --- |
 | `beforeApply` | `function` | 运行时决定 (function) | 应用前回调<br>接收 (el, args)。替换回调也会替换预设的缩放和原点准备逻辑。 |
 | `scale` | `number` | `1.2` | 缩放 |
-| `blur` | `number` | `5` | 模糊<br>Unit: `px` |
+| `blur` | `number` | `5` | 模糊<br>单位: `px` |
 
 ```javascript jaml-playground
 export default {
@@ -713,7 +713,7 @@ export default {
 | --- | --- | --- | --- |
 | `beforeApply` | `function` | 运行时决定 (function) | 应用前回调<br>接收 (el, args)。替换回调也会替换预设的缩放和原点准备逻辑。 |
 | `direction` | `string` | `reverse` | 方向 |
-| `distance` | `number` | `5` | 距离<br>Unit: `rem` |
+| `distance` | `number` | `5` | 距离<br>单位: `rem` |
 | `scale` | `number` | `1` | 缩放 |
 
 #### `animation.exit.toright`
@@ -734,7 +734,7 @@ export default {
 | --- | --- | --- | --- |
 | `beforeApply` | `function` | 运行时决定 (function) | 应用前回调<br>接收 (el, args)。替换回调也会替换预设的缩放和原点准备逻辑。 |
 | `direction` | `string` | `reverse` | 方向 |
-| `distance` | `number` | `5` | 距离<br>Unit: `rem` |
+| `distance` | `number` | `5` | 距离<br>单位: `rem` |
 | `scale` | `number` | `1` | 缩放 |
 
 #### `animation.exit.totop`
@@ -755,7 +755,7 @@ export default {
 | --- | --- | --- | --- |
 | `beforeApply` | `function` | 运行时决定 (function) | 应用前回调<br>接收 (el, args)。替换回调也会替换预设的缩放和原点准备逻辑。 |
 | `direction` | `string` | `reverse` | 方向 |
-| `distance` | `number` | `5` | 距离<br>Unit: `rem` |
+| `distance` | `number` | `5` | 距离<br>单位: `rem` |
 | `scale` | `number` | `1` | 缩放 |
 
 #### `animation.exit.tobottom`
@@ -776,7 +776,7 @@ export default {
 | --- | --- | --- | --- |
 | `beforeApply` | `function` | 运行时决定 (function) | 应用前回调<br>接收 (el, args)。替换回调也会替换预设的缩放和原点准备逻辑。 |
 | `direction` | `string` | `reverse` | 方向 |
-| `distance` | `number` | `5` | 距离<br>Unit: `rem` |
+| `distance` | `number` | `5` | 距离<br>单位: `rem` |
 | `scale` | `number` | `1` | 缩放 |
 
 ```javascript jaml-playground
@@ -811,7 +811,7 @@ export default {
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
 | `direction` | `string` | `reverse` | 方向 |
-| `perspective` | `number` | `100` | 透视<br>Unit: `px` |
+| `perspective` | `number` | `100` | 透视<br>单位: `px` |
 
 #### `animation.exit.flipdownback`
 
@@ -830,7 +830,7 @@ export default {
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
 | `direction` | `string` | `reverse` | 方向 |
-| `perspective` | `number` | `100` | 透视<br>Unit: `px` |
+| `perspective` | `number` | `100` | 透视<br>单位: `px` |
 
 #### `animation.exit.flipleftback`
 
@@ -849,7 +849,7 @@ export default {
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
 | `direction` | `string` | `reverse` | 方向 |
-| `perspective` | `number` | `100` | 透视<br>Unit: `px` |
+| `perspective` | `number` | `100` | 透视<br>单位: `px` |
 
 #### `animation.exit.fliprightback`
 
@@ -868,7 +868,7 @@ export default {
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
 | `direction` | `string` | `reverse` | 方向 |
-| `perspective` | `number` | `100` | 透视<br>Unit: `px` |
+| `perspective` | `number` | `100` | 透视<br>单位: `px` |
 
 ```javascript jaml-playground
 export default {

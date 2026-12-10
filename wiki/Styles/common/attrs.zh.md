@@ -4,11 +4,13 @@
 
 [English](attrs.md)
 
-`Styles.attrs` — set arbitrary HTML attributes on the element.
+`Styles.attrs` — 在元素上设置任意 HTML 属性。
 
 ---
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `attrs`
 
@@ -32,9 +34,9 @@
 | --- | --- | --- |
 | `attrs` | `any` | 属性 |
 
-Accepts any number of HTML attribute name-value pairs to set on the element.
+接受任意数量的 HTML 属性名值对，并将其设置到元素上。
 
-Each key names the attribute to apply.
+每个键即对应要应用的属性名。
 
 ```javascript jaml-playground
 export default [

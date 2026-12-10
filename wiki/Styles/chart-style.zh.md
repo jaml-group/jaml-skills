@@ -1,22 +1,26 @@
-# chart style variants
+# chart 样式变体
 
 <!-- Generated from native authoring; do not edit. -->
 
 [English](chart-style.md)
 
-**Element:** `jam-chart` · **Type:** `element`
+**元素：** `jam-chart` · **类型：** `element`
 
-The chart is an ECharts-based element.
+图表元素基于 ECharts 实现。
 
 ---
 
-## Element styling
+## 元素样式
 
-### Automatic base behavior
+<a id="element-styling"></a>
 
-The element installs its internal base style automatically. Use public styles for appearance; no `_basic` entry is needed in authored JAML.
+### 自动基础行为
 
-Waits for chart readiness and calls ECharts `resize()`. On an actual resize event, it also calls `redraw()` when the element's `redrawOnResize` property is true; the initial stable callback has no event and only resizes the chart. No args.
+<a id="automatic-base-behavior"></a>
+
+该元素会自动安装内部基础样式。调整外观请使用公开样式，无需在编写 JAML 时手动声明 `_basic` 条目。
+
+样式会等待图表就绪并调用 ECharts 的 `resize()`。当实际发生尺寸变化事件且元素的 `redrawOnResize` 属性为 true 时，还会额外调用 `redraw()`；初始稳定回调没有事件对象，仅调整图表尺寸。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -36,7 +40,9 @@ export default [
 
 ---
 
-## Usage
+## 用法
+
+<a id="usage"></a>
 
 ```javascript jaml-playground
 export default {

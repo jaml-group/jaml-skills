@@ -79,7 +79,7 @@
 | --- | --- | --- | --- |
 | `position` | `string` | `right` | 位置<br>选项: `left`, `right`, `inline` |
 | `reverse` | `boolean` | `false` | 反向 |
-| `duration` | `number` | `120` | Unit: `ms` |
+| `duration` | `number` | `120` | 单位: `ms` |
 
 ## `extraslot.text.mono`
 

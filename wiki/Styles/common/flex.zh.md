@@ -4,11 +4,13 @@
 
 [English](flex.md)
 
-`Styles.flex.*` — flexbox container properties.
+`Styles.flex.*` — 弹性布局（flexbox）容器属性。
 
 ---
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `flex`
 
@@ -33,7 +35,7 @@ Flex
 | `direction` | `string` | 方向<br>flex-direction 属性决定主轴方向，也就是项目的排列方向。<br>选项: `row` — 水平, `row-reverse` — 水平反转, `column` — 垂直, `column-reverse` — 垂直反转<br>`{"cssKey":"flexDirection"}` |
 | `gap` | `string` | 间距<br>gap 属性设置弹性布局项目之间的间距。<br>`{"cssKey":"gap"}` |
 
-Sets flexbox layout properties on a container element.
+在容器元素上设置弹性布局属性。
 
 ```javascript jaml-playground
 export default [
@@ -48,4 +50,4 @@ export default [
 ];
 ```
 
-For managed divider elements between flex children, combine `flex(...)` with [`group.divider`](../group.md#groupdivider). The former `flex.seperator` variant has been removed.
+若需在弹性子元素之间添加受管理的分隔线元素，请将 `flex(...)` 与 [`group.divider`](../group.zh.md#groupdivider) 组合使用。原有的 `flex.seperator` 变体已被移除。

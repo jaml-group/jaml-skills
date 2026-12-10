@@ -4,11 +4,13 @@
 
 [English](router-plugins.md)
 
-Full client-side SPA routing for top-level and nested route outlets. `Plugins.router` installs a root router on an element. `Plugins.subRouter` installs a passive child router under the nearest `.jam-router-installed` ancestor or the global `rambutan`.
+面向顶层与嵌套路由出口的完整客户端 SPA 路由能力。`Plugins.router` 在元素上安装根路由器；`Plugins.subRouter` 在最近的 `.jam-router-installed` 祖先或全局 `rambutan` 下安装被动子路由器。
 
 ---
 
-## Router args
+## 路由器参数
+
+<a id="router-args"></a>
 
 <a id="entry-router"></a>
 
@@ -30,48 +32,54 @@ Full client-side SPA routing for top-level and nested route outlets. `Plugins.ro
 
 参数转发至 `jam.AbstractRouter`；未声明字段的类型、默认值和补全尚不可用。空参数表不表示拒绝参数。
 
-hosts: `HTMLElement`.
+宿主: `HTMLElement`.
 
-states: `plug`, `unplug`.
+状态: `plug`, `unplug`.
 
 开发示例需在提供对应场景的匹配版本 Playground 中打开：
 
 - `#/testground?jaml=intent-router`
 
-Arguments are forwarded to `jam.AbstractRouter` through an open contract. Field-level completion and inferred types/defaults are not yet available; the empty runtime profile does not reject forwarded options.
+参数通过开放契约转发给 `jam.AbstractRouter`。目前尚不支持字段级补全以及推断类型/默认值；空的运行时配置不会拒绝所转发的选项。
 
-See the [routing guide](./router.md) for route definitions and navigation behavior.
+路由定义与导航行为请参阅[路由指南](./router.zh.md)。
 
-## `Plugins.subRouter` args
+## `Plugins.subRouter` 参数
 
-Arguments are forwarded to `jam.AbstractRouter` through an open contract. Field-level completion and inferred types/defaults are not yet available; the empty runtime profile does not reject forwarded options.
+<a id="pluginssubrouter-args"></a>
 
-See the [routing guide](./router.md) for route definitions and navigation behavior.
+参数通过开放契约转发给 `jam.AbstractRouter`。目前尚不支持字段级补全以及推断类型/默认值；空的运行时配置不会拒绝所转发的选项。
 
-## Route options
+路由定义与导航行为请参阅[路由指南](./router.zh.md)。
 
-| Field            | Type                | Description                                                      | Notes                                                   |
-| ---------------- | ------------------- | ---------------------------------------------------------------- | ------------------------------------------------------- |
-| `path`           | `string`            | URL path, supports `:param` segments and `:param(.*)` catch-alls | Must start with `/`; `''` is allowed for an index route |
-| `name`           | `string`            | Display name                                                     | —                                                       |
-| `title`          | `string`            | Browser tab title                                                | Used when `syncTitle` is enabled                        |
-| `icon`           | `string`            | Route icon                                                       | —                                                       |
-| `render`         | `Function`          | Called when route activates; `this.container` is the outlet      | Must be idempotent                                      |
-| `resources`      | `string[]`          | JS/CSS files to lazy-load for this route                         | Loaded on enter, unloaded on leave                      |
-| `broker`         | `string`            | Named broker for route-scoped messaging                          | Default: derived from path                              |
-| `params`         | `Dictionary`        | Default parameters for the route                                 | —                                                       |
-| `preserveParams` | `boolean \| number` | Persist render params across navigations                         | Number = TTL in ms, boolean = 7 days                    |
-| `syncParams`     | `string[]`          | Parameter keys to sync via messenger                             | —                                                       |
-| `group`          | `string`            | Route group for organization                                     | —                                                       |
-| `onEnter`        | `Function`          | Called when entering the route                                   | —                                                       |
-| `onLeave`        | `Function`          | Called when leaving the route                                    | —                                                       |
-| `subRouter`      | `AbstractRouter`    | Runtime child router for this route                              | Set by `Plugins.subRouter`                              |
-| `hide`           | `boolean`           | Hide from navigation UI                                          | —                                                       |
-| `styles`         | `StyleOption[]`     | Styles applied during this route                                 | —                                                       |
+## 路由选项
 
-## Navigation
+<a id="route-options"></a>
 
-Navigate the router that owns the outlet. `Plugins.router` exposes its instance as `element.jamrouter`; the application-level `rambutan` singleton is a separate owner:
+| 字段             | 类型                | 说明                                                   | 备注                                       |
+| ---------------- | ------------------- | ------------------------------------------------------ | ------------------------------------------ |
+| `path`           | `string`            | URL 路径，支持 `:param` 参数段与 `:param(.*)` 通配段   | 必须以 `/` 开头；索引路由允许使用 `''`     |
+| `name`           | `string`            | 显示名称                                               | —                                          |
+| `title`          | `string`            | 浏览器标签页标题                                       | 启用 `syncTitle` 时生效                    |
+| `icon`           | `string`            | 路由图标                                               | —                                          |
+| `render`         | `Function`          | 路由激活时调用；`this.container` 为出口容器            | 必须保持幂等                               |
+| `resources`      | `string[]`          | 该路由需懒加载的 JS/CSS 文件                           | 进入时加载，离开时卸载                     |
+| `broker`         | `string`            | 路由作用域消息通信的命名代理                           | 默认：根据路径推导                         |
+| `params`         | `Dictionary`        | 路由的默认参数                                         | —                                          |
+| `preserveParams` | `boolean \| number` | 跨导航持久化渲染参数                                   | 数值为 TTL（毫秒），布尔值表示 7 天        |
+| `syncParams`     | `string[]`          | 通过 messenger 同步的参数键名                          | —                                          |
+| `group`          | `string`            | 用于组织管理的路由分组                                 | —                                          |
+| `onEnter`        | `Function`          | 进入路由时调用                                         | —                                          |
+| `onLeave`        | `Function`          | 离开路由时调用                                         | —                                          |
+| `subRouter`      | `AbstractRouter`    | 该路由的运行时子路由器                                 | 由 `Plugins.subRouter` 设置                |
+| `hide`           | `boolean`           | 在导航界面中隐藏                                       | —                                          |
+| `styles`         | `StyleOption[]`     | 在该路由期间应用的样式                                 | —                                          |
+
+## 导航
+
+<a id="navigation"></a>
+
+在持有该出口的路由器上执行导航。`Plugins.router` 通过 `element.jamrouter` 暴露实例；应用级单例 `rambutan` 是独立的路由器所有者：
 
 ```javascript
 const outlet = document.getElementById('route-outlet');
@@ -79,9 +87,11 @@ outlet.jamrouter.switchTo('/users/42');
 // Use rambutan.switchTo(...) for routes registered on the global router.
 ```
 
-## Example
+## 示例
 
-These are application integration examples. Mount them in an app that gives this router ownership of the URL and provides its initial route; do not install another root router inside a documentation playground that already owns routing.
+<a id="example"></a>
+
+以下为应用集成示例。请将它们挂载到由该路由器掌控 URL 并提供初始路由的应用中；切勿在已自行管理路由的文档 Playground 内再安装额外的根路由器。
 
 ```javascript
 export default {
@@ -125,7 +135,9 @@ export default {
 }
 ```
 
-### Nested route outlet
+### 嵌套路由出口
+
+<a id="nested-route-outlet"></a>
 
 ```javascript
 export default {

@@ -1,16 +1,16 @@
 {
   "formatVersion": 1,
   "frameworkVersion": "2.0.0-beta.1",
-  "catalogDigest": "aa1527eda843d44148a9a8afdd4cb4ee758fd037522e3825303c386fdadaf737",
+  "catalogDigest": "ae7b55480b6f2872cf6b2092dbc4ba813a2733f33830ccecbfeb7470c71c8c18",
   "schemaDigest": "06680a0d0b0bd385413cfdb12785ae1035635108582383d45ab2fc26afb81c44",
   "status": "provisional",
   "files": {
-    "catalog.json": "a852657c2579a205a8d96c1566b622c02a59c95013a712fd690d9d9f00e92cd1",
+    "catalog.json": "5154ed8fbfabf527e496cb383ed11520c947ce05d06c2071fdd00f9edc187331",
     "authoringView.mjs": "9e99229c951c231c8a7bd42e32389389aaf6a6a70fb6d4b737d5fed9491e099b",
     "authoringCatalog.mjs": "5ddd7b6a721df3449e5acfc594910e348e881df125e4e2b8eac355d4984587d4",
     "catalogSchema.mjs": "a8d6a614a07aed0000f318bcb1c791d403b41968d4ffae1fafe78b8d3d8ac4c9",
     "generated/sharedI18n.mjs": "def528bb882e4a0bae82917a247015bbd07d2b25312d830c5d48744ee4a17adf",
     "LICENSE": "e25e7835e4e3cfe1f8ecdfe7da1c7156970af3bf9234ac8ec2e9a42ee8f0f92f",
-    "artifact.json": "11adf4d52d32a17bdb2adcf2bb1ef0790d6b2a0fe33fa16c0c40fd68ea1e9188"
+    "artifact.json": "687a0cb134695c7913c0145c8aae0bbe885119a5061072cd8142af1631ffcb71"
   }
 }

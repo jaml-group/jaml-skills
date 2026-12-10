@@ -4,9 +4,9 @@
 
 [English](select-style.md)
 
-`Styles.select.*` -- native-like select/dropdown elements.
+`Styles.select.*` -- 类原生选择/下拉框元素。
 
-No extended style variants. Uses shared element styling.
+无扩展样式变体，使用通用元素样式。
 
 ```javascript jaml-playground
 export default [

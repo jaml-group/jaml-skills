@@ -1,4 +1,4 @@
-# css / state-prefixed CSS
+# css / 状态前缀 CSS
 
 <!-- Generated from native authoring; do not edit. -->
 
@@ -58,28 +58,32 @@ vars 写入由路径派生的自定义属性，需要对应的使用方。规则
 | `direct` | `boolean` | 仅作用于直接孩子<br>子元素选择器默认匹配直接子元素；有效 direct 值为 false 时，匹配所有后代元素。 |
 | `cssText` | `functionOrString` | CSS 内容<br>可以是字符串，也可以是返回字典或字符串的函数。<br>支持简写 |
 
-Inline CSS styles with pseudo-class/state scoped variants. Each is a standalone function — they are **not** nested under `css`.
+内联 CSS 样式及其伪类/状态作用域变体。每个变体都是独立函数——它们**并不**嵌套在 `css` 下。
 
-## Variants
+## 变体
 
--   **`css(key:val;...)`** — always applied to the element
--   **`hover(key:val;...)`** — applied on `:hover`
--   **`visited(key:val;...)`** — declared compatibility helper without a `:visited` mapping in this baseline; use an explicit selector
--   **`active(key:val;...)`** — applied on `:active`
--   **`focus(key:val;...)`** — applied on `:focus`
--   **`disabled(key:val;...)`** — scoped to `:disabled`
--   **`checked(key:val;...)`** — scoped to the framework `.jam-checked` class
--   **`indeterminate(key:val;...)`** — scoped to the framework `.jam-indeterminate` class
--   **`before(key:val;...)`** — applied to `::before` pseudo-element
--   **`after(key:val;...)`** — applied to `::after` pseudo-element
+<a id="variants"></a>
 
-Each accepts arbitrary CSS key-value pairs in semicolon format. Raw CSS values and explicit `var(...)` references remain valid.
+-   **`css(key:val;...)`** — 始终应用于元素
+-   **`hover(key:val;...)`** — 在 `:hover` 状态下应用
+-   **`visited(key:val;...)`** — 已声明的兼容辅助函数，在当前基线中不含 `:visited` 映射；请使用显式选择器
+-   **`active(key:val;...)`** — 在 `:active` 状态下应用
+-   **`focus(key:val;...)`** — 在 `:focus` 状态下应用
+-   **`disabled(key:val;...)`** — 作用域限定于 `:disabled`
+-   **`checked(key:val;...)`** — 作用域限定于框架的 `.jam-checked` 类
+-   **`indeterminate(key:val;...)`** — 作用域限定于框架的 `.jam-indeterminate` 类
+-   **`before(key:val;...)`** — 应用于 `::before` 伪元素
+-   **`after(key:val;...)`** — 应用于 `::after` 伪元素
 
-## State overrides and `method:rule`
+每个变体都接受分号分隔格式的任意 CSS 键值对。原始 CSS 值与显式 `var(...)` 引用同样有效。
 
-Plain `css(...)` applies declarations as inline styles. State-prefixed variants such as `hover(...)`, `active(...)`, and `focus(...)` use scoped stylesheet rules. If both set the same CSS property, the inline declaration wins and the state value will not appear.
+## 状态覆盖与 `method:rule`
 
-Set `method:rule` on the base `css(...)` style when a state needs to override the same property. This routes the base declaration through a scoped rule as well, allowing the state selector to win normally. `method` is routing metadata and is not emitted as a CSS property.
+<a id="state-overrides-and-methodrule"></a>
+
+普通 `css(...)` 会将声明作为内联样式应用，而 `hover(...)`、`active(...)`、`focus(...)` 等带状态前缀的变体则使用作用域样式表规则。如果两者设置了同一个 CSS 属性，内联声明的优先级更高，导致状态值无法生效。
+
+当状态需要覆盖同一属性时，请在基础 `css(...)` 样式中设置 `method:rule`。这会让基础声明也通过作用域规则输出，从而使状态选择器得以正常胜出。`method` 仅作路由元数据使用，不会作为 CSS 属性输出。
 
 ```javascript jaml-playground
 export default {
@@ -89,38 +93,42 @@ export default {
 };
 ```
 
-## Property-aware token values
+## 属性感知的令牌值
 
-For supported properties, a bare top-level value can name a design-system token. Resolution depends on the CSS property, so the same word can have the correct meaning in each declaration. For example, `xs` is spacing in `padding` and border width in `border`, while `primary` is a default fill in `background`, a foreground in `color`, and a subtle edge color in `border`.
+<a id="property-aware-token-values"></a>
 
-| CSS context                                                                                          | Accepted values                                                                                             | Resolution                                                                |
-| ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `padding*`, `margin*`, `gap`, `row-gap`, `column-gap`, `grid-gap`, `grid-row-gap`, `grid-column-gap` | `xxs`, `xs`, `s`, `m`, `l`, `xl`, `xxl`                                                                     | `--jam-space-*`                                                           |
-| `border-radius` and corner radius properties                                                         | `xxs`, `xs`, `s`, `m`, `l`, `xl`, `xxl`                                                                     | `--jam-border-radius-*`                                                   |
-| Border side shorthands and widths, `outline`, `column-rule`                                          | `xxs`, `xs`, `s`, `m`, `l`, `xl`, `xxl`                                                                     | `--jam-border-width-*`                                                    |
-| `font-size`                                                                                          | `xxs`, `xs`, `s`, `m`, `l`, `xl`, `xxl`, `3xl`, `4xl`                                                       | `--jam-typography-font-size-*`                                            |
-| `background`, `background-color`                                                                     | `primary`, `secondary`, `tertiary`, `quaternary`, `neutral`, `tint`, `elevated`                             | Matching `--jam-color-*-default`                                          |
-| `background`, `background-color`                                                                     | `lowest`, `lower`, `default`, `higher`, `highest`                                                           | Matching `--jam-color-surface-*`                                          |
-| `color`                                                                                              | `default`, `strong`, `subtle`, `muted`, `faint`, `accent`, `primary`, `secondary`, `tertiary`, `quaternary` | Matching `--jam-color-fg-*`; `accent` aliases `primary`                   |
-| `color`                                                                                              | `onprimary`, `onsecondary`, `ontertiary`, `onquaternary`                                                    | Matching `--jam-color-on-*`                                               |
-| Border side shorthands and edge-color properties                                                     | `primary`, `secondary`, `tertiary`, `quaternary`                                                            | Matching `--jam-color-*-subtle`                                           |
-| Border side shorthands and edge-color properties                                                     | `subtle`, `muted`, `faint`                                                                                  | Matching `--jam-color-outline-*`                                          |
-| Border side shorthands and edge-color properties                                                     | `lowest`, `lower`, `default`, `higher`, `highest`                                                           | Matching `--jam-color-surface-*`                                          |
-| Token segments in `box-shadow`                                                                       | `xxs`, `xs`, `s`, `m`, `l`, `xl`, `xxl`; `primary.xs` / `primary-xs` through `primary.xl` / `primary-xl`    | Matching `--jam-shadow-*`, including compound comma-separated values      |
-| Token segments in `text-shadow`                                                                      | `xs`, `s`, `m`; `primary.xs` / `primary-xs` through `primary.m` / `primary-m`                               | Matching `--jam-text-shadow-*`, including compound comma-separated values |
-| Single token argument in `filter: drop-shadow(...)`                                                  | A token that resolves to one outer shadow with no spread length                                                                                     | Matching `--jam-shadow-*`                                                 |
+在支持的属性中，裸写的顶层值可以直接指定设计系统令牌。解析结果取决于所属的 CSS 属性，因此同一个词在不同声明中能呈现对应的正确含义。例如，`xs` 在 `padding` 中表示间距，在 `border` 中表示边框宽度；`primary` 在 `background` 中表示默认填充色，在 `color` 中表示前景色，在 `border` 中则表示柔和的描边色。
 
-The compact on-color values intentionally omit the dot. Use `onprimary` inside `css(color:...)`; `color.on.primary` is the separate native style path.
+| CSS 上下文 | 可接受的值 | 解析结果 |
+| --- | --- | --- |
+| `padding*`、`margin*`、`gap`、`row-gap`、`column-gap`、`grid-gap`、`grid-row-gap`、`grid-column-gap` | `xxs`、`xs`、`s`、`m`、`l`、`xl`、`xxl` | `--jam-space-*` |
+| `border-radius` 及各圆角属性 | `xxs`、`xs`、`s`、`m`、`l`、`xl`、`xxl` | `--jam-border-radius-*` |
+| 边框各边简写与宽度、`outline`、`column-rule` | `xxs`、`xs`、`s`、`m`、`l`、`xl`、`xxl` | `--jam-border-width-*` |
+| `font-size` | `xxs`、`xs`、`s`、`m`、`l`、`xl`、`xxl`、`3xl`、`4xl` | `--jam-typography-font-size-*` |
+| `background`、`background-color` | `primary`、`secondary`、`tertiary`、`quaternary`、`neutral`、`tint`、`elevated` | 对应的 `--jam-color-*-default` |
+| `background`、`background-color` | `lowest`、`lower`、`default`、`higher`、`highest` | 对应的 `--jam-color-surface-*` |
+| `color` | `default`、`strong`、`subtle`、`muted`、`faint`、`accent`、`primary`、`secondary`、`tertiary`、`quaternary` | 对应的 `--jam-color-fg-*`；`accent` 为 `primary` 的别名 |
+| `color` | `onprimary`、`onsecondary`、`ontertiary`、`onquaternary` | 对应的 `--jam-color-on-*` |
+| 边框各边简写及描边色属性 | `primary`、`secondary`、`tertiary`、`quaternary` | 对应的 `--jam-color-*-subtle` |
+| 边框各边简写及描边色属性 | `subtle`、`muted`、`faint` | 对应的 `--jam-color-outline-*` |
+| 边框各边简写及描边色属性 | `lowest`、`lower`、`default`、`higher`、`highest` | 对应的 `--jam-color-surface-*` |
+| `box-shadow` 中的令牌段 | `xxs`、`xs`、`s`、`m`、`l`、`xl`、`xxl`；`primary.xs` / `primary-xs` 至 `primary.xl` / `primary-xl` | 对应的 `--jam-shadow-*`，支持逗号分隔的复合值 |
+| `text-shadow` 中的令牌段 | `xs`、`s`、`m`；`primary.xs` / `primary-xs` 至 `primary.m` / `primary-m` | 对应的 `--jam-text-shadow-*`，支持逗号分隔的复合值 |
+| `filter: drop-shadow(...)` 中的单个令牌参数 | 解析为单层且无扩展半径（spread）的外部阴影令牌 | 对应的 `--jam-shadow-*` |
 
-Resolution occurs before the existing color shorthands, so property semantics win: `border:solid xs primary` uses `--jam-color-primary-subtle`, not a calculated accent color. Lowercase `ac`, `onac`, `lumitext(N)`, and `colortext`/`colortext[n]`, CSS named colors, semantic color-set names, and registered custom colors continue to work in color-capable declarations.
+紧凑形式的 on-color 值刻意省略了点号：在 `css(color:...)` 内请使用 `onprimary`；`color.on.primary` 是独立的原生样式路径。
 
-Replacement applies to the native singular `style` param (string or dictionary), `css(...)`, every state-prefixed CSS style, `Styles.props(...)`, scoped rule dictionaries, and dictionary-form `Styles.stylesheet({...})`. Dictionary replacement is recursive, so token values inside nested selector declarations in `Styles.stylesheet({...})` are resolved too. Bare values inside `calc(...)`, gradients, `var(...)`, URLs, and quoted content are left unchanged. The one function exception is `filter: drop-shadow(token)`, where a recognized single shadow token is resolved. Use an explicit `var(--jam-...)` reference for other values inside functions.
+该解析发生在既有颜色简写之前，因此属性语义优先：`border:solid xs primary` 会使用 `--jam-color-primary-subtle`，而不是计算得到的强调色。小写的 `ac`、`onac`、`lumitext(N)` 和 `colortext`/`colortext[n]`、CSS 命名颜色、语义色组名以及已注册的自定义颜色在支持颜色的声明中仍可正常使用。
 
-For example, `box-shadow: xs inset, primary-xl` preserves both shadow layers, and `filter: blur(0.125rem) drop-shadow(primary.xl)` preserves the surrounding filter. Use a drop-shadow token whose value consists of offsets, optional blur, and color. A compound, inset, or spread-bearing box shadow needs an explicit drop-shadow recipe.
+替换机制适用于原生单数 `style` 参数（字符串或字典）、`css(...)`、所有带状态前缀的 CSS 样式、`Styles.props(...)`、作用域规则字典以及字典形式的 `Styles.stylesheet({...})`。字典替换是递归进行的，因此 `Styles.stylesheet({...})` 内嵌套选择器声明中的令牌值同样会被解析。`calc(...)`、渐变、`var(...)`、URL 以及引号内容内部的裸值保持不变。唯一的函数例外是 `filter: drop-shadow(token)`，其中可识别的单个阴影令牌会被解析；其他函数内部的值请显式使用 `var(--jam-...)` 引用。
 
-A stylesheet string is already compiled CSS and is not parsed for these shorthands. In particular, theme SCSS imported as `Styles.stylesheet(indexStyle)` must use explicit `var(--jam-...)` references. Use the dictionary form only when runtime property-aware replacement is intended.
+例如，`box-shadow: xs inset, primary-xl` 会保留两层阴影，`filter: blur(0.125rem) drop-shadow(primary.xl)` 会保留外围滤镜。用于 `drop-shadow` 的令牌值必须仅包含偏移、可选模糊与颜色；复合阴影、内阴影或含扩展半径的盒阴影需编写显式的 `drop-shadow` 配方。
 
-## Usage
+字符串形式的样式表已是编译后的 CSS，不会再解析这些简写。特别是以 `Styles.stylesheet(indexStyle)` 方式导入的主题 SCSS，必须显式使用 `var(--jam-...)` 引用。仅在需要运行时属性感知替换时才使用字典形式。
+
+## 用法
+
+<a id="usage"></a>
 
 ```javascript jaml-playground
 export default {
@@ -130,4 +138,4 @@ export default {
 };
 ```
 
-The first declaration resolves `padding` to `--jam-space-xs` and `--jam-space-s`, the border width to `--jam-border-width-xs`, the border color to `--jam-color-primary-subtle`, and the background to `--jam-color-tint-default`. For a strongly colored fill, pair contexts explicitly: `css(background:primary;color:onprimary)`.
+第一条声明将 `padding` 解析为 `--jam-space-xs` 与 `--jam-space-s`，将边框宽度解析为 `--jam-border-width-xs`，将边框颜色解析为 `--jam-color-primary-subtle`，并将背景解析为 `--jam-color-tint-default`。若需强对比的彩色填充，请显式配对上下文：`css(background:primary;color:onprimary)`。

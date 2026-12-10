@@ -4,13 +4,15 @@
 
 [English](border.md)
 
-`Styles.layer.border` — border layer with common border options.
+`Styles.layer.border` — 支持常用边框选项的边框图层。
 
-Wraps `common/border` options in a layer context. Supports per-side width, style, color, border-radius per corner, and border-image properties.
+将 `common/border` 选项封装到图层上下文中。支持各边宽度、样式、颜色、各角圆角（`border-radius`）以及 `border-image` 属性。
 
 ---
 
-## Args
+## 参数
+
+<a id="args"></a>
 
 <a id="entry-layer-border"></a>
 

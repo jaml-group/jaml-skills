@@ -1,10 +1,10 @@
-# tree styles
+# tree 样式
 
 <!-- Generated from native authoring; do not edit. -->
 
 [English](tree-style.md)
 
-`Styles.tree.*` styles the [tree element](../JAM-UI/tree.md). Trees use the table theme tokens and hide the table header by default.
+`Styles.tree.*` 用于设置[树元素](../JAM-UI/tree.zh.md)的样式。树元素使用表格主题令牌，并默认隐藏表头。
 
 ## `tree.lines(show = true)`
 
@@ -24,22 +24,24 @@
 | --- | --- | --- | --- |
 | `show` | `boolean` | `true` | 是否显示缩进引导线，默认为 true。 |
 
-Toggle vertical indentation guides with `styles: ["tree.lines(false)"]`. The default is `true`; removal restores the previous guide width. This is independent of `tree.gridline`, disclosure controls and keyboard navigation.
+使用 `styles: ["tree.lines(false)"]` 切换纵向缩进引导线。默认值为 `true`；移除该样式会恢复先前的引导线宽度。此项独立于 `tree.gridline`、展开/折叠控件及键盘导航。
 
-## Variants
+## 变体
 
-| Style | Description |
+<a id="variants"></a>
+
+| 样式 | 说明 |
 |---|---|
-| `tree.stretchrow` | Stretch node rows |
-| `tree.stripy` | Alternating node backgrounds |
-| `tree.gridline` | Grid lines and outline |
-| `tree.bento` | Spaced rounded rows |
-| `tree.fixednodeheight` | Fixed-height node rows with virtual scrolling |
-| `tree.hovermarker` | Hover outline |
-| `tree.hoverhighlight` | Hover background |
-| `tree.td.*` / `tree.tdslot.*` | Node-cell and body-slot styles |
+| `tree.stretchrow` | 拉伸节点行 |
+| `tree.stripy` | 节点行奇偶交替背景 |
+| `tree.gridline` | 网格线与轮廓线 |
+| `tree.bento` | 带间距的圆角行 |
+| `tree.fixednodeheight` | 固定行高节点行与虚拟滚动 |
+| `tree.hovermarker` | 悬停轮廓线 |
+| `tree.hoverhighlight` | 悬停背景高亮 |
+| `tree.td.*` / `tree.tdslot.*` | 节点单元格与主体插槽样式 |
 
-These variants share arguments with their [table equivalents](./table-style.md); `fixednodeheight` corresponds to `table.fixedrowheight`.
+这些变体与其[表格对应样式](./table-style.zh.md)共享参数；`fixednodeheight` 对应 `table.fixedrowheight`。
 
 ```javascript jaml-playground
 export default {
@@ -117,8 +119,8 @@ export default {
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
-| `margin` | `numberOrString` | `var(--jam-space-xs)` | 外边距<br>Unit: `rem` |
-| `borderRaidus` | `numberOrString` | `var(--jam-border-radius-s)` | 圆角<br>Unit: `rem` |
+| `margin` | `numberOrString` | `var(--jam-space-xs)` | 外边距<br>单位: `rem` |
+| `borderRaidus` | `numberOrString` | `var(--jam-border-radius-s)` | 圆角<br>单位: `rem` |
 
 ## `tree.color`
 
@@ -183,10 +185,10 @@ export default {
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
-| `rowWidth` | `numberOrString` | 未提供 | 行分隔线宽度<br>Unit: `px` |
-| `colWidth` | `numberOrString` | 未提供 | 列<br>Unit: `px` |
+| `rowWidth` | `numberOrString` | 未提供 | 行分隔线宽度<br>单位: `px` |
+| `colWidth` | `numberOrString` | 未提供 | 列<br>单位: `px` |
 | `color` | `string` | 未提供 | 颜色 |
-| `outlineWidth` | `numberOrString` | 未提供 | 外框<br>Unit: `px` |
+| `outlineWidth` | `numberOrString` | 未提供 | 外框<br>单位: `px` |
 | `outlineColor` | `string` | 未提供 | 外框颜色 |
 | `neck` | `string` | `small` | 连接颈部<br>选项: `auto`, `small`, `none` |
 | `ankle` | `string` | 未提供 | tbody 与 tfoot 接合处的圆角。省略时沿用 neck。<br>选项: `auto`, `small`, `none` |
@@ -278,14 +280,14 @@ export default {
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
 | `scrollTarget` | `string` | 未提供 | 滚动目标 |
-| `height` | `numberOrString` | `2.5` | 行高<br>Unit: `rem`<br>支持简写 |
+| `height` | `numberOrString` | `2.5` | 行高<br>单位: `rem`<br>支持简写 |
 | `throttle` | `number` | 未提供 | 节流 |
 | `padding` | `number` | 未提供 | 额外渲染行数 |
 | `getChildrenByRow` | `function` | 未提供 | 获取子元素 |
 | `getRowNum` | `function` | 未提供 | 获取行数 |
 | `animation` | `booleanOrString` | `fade-in-` | 动画 |
 | `easing` | `string` | `ease` | 缓动<br>选项: `linear`, `ease`, `easeIn`, `easeOut`, `easeInOut`, `boing`, `urging`, `bouncing`, `decelerate`, `accelerate`, `smooth`, `sine`, `sineIn`, `sineOut`, `sineInOut`, `crisp`, `overshoot`, `runup`, `quartOut`, `velvet`, `gear`, `plateau` |
-| `duration` | `number` | `400` | 动画时长<br>Unit: `ms` |
+| `duration` | `number` | `400` | 动画时长<br>单位: `ms` |
 | `tileduration` | `number` | `0` | 砖块式动画时长 |
 | `tilerandom` | `boolean` | `false` | 砖块随机排列 |
 | `defaultDirection` | `string` | `up` | 默认方向<br>选项: `up`, `down`, `right`, `left` |

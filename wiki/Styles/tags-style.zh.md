@@ -4,11 +4,13 @@
 
 [English](tags-style.md)
 
-`Styles.tags.*` -- tag/chip elements for labels, badges, and keyword indicators.
+`Styles.tags.*` — 用于标签、徽标与关键词标识的标签 / 筹码元素。
 
 ---
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `tags.wrapped`
 
@@ -20,7 +22,7 @@
 
 添加 wrapped；原生 tags 模板启用其换行布局。
 
-Wraps tags to multiple lines when they exceed the container width, instead of overflowing or scrolling horizontally.
+当标签总宽度超出容器宽度时自动折行显示，而非溢出或横向滚动。
 
 ```javascript jaml-playground
 export default [

@@ -4,13 +4,15 @@
 
 [English](ribbon.md)
 
-`Styles.layer.ribbon.*` — corner ribbon decorations, status ornaments, and tooltip triggers.
+`Styles.layer.ribbon.*` — 边角缎带装饰、状态徽饰与提示框触发器。
 
-All `layer.ribbon.*` variants are non-interactive (`pointer-events: none`) by default so host clicks pass through. Pass an optional `onclick(e, ribbonEl)` callback (with `this` bound to the host element) to opt in to click handling: the framework enables pointer events (sash-only on `layer.ribbon.corner`), adds `role="button"` and `tabindex="0"`, supports `Enter`/`Space` keyboard activation, stops propagation to the host, and cleans up on unplug.
+所有 `layer.ribbon.*` 变体默认不可交互（`pointer-events: none`），以便点击穿透至宿主。传入可选的 `onclick(e, ribbonEl)` 回调（其中 `this` 绑定至宿主元素）即可启用点击处理：框架会开启指针事件（在 `layer.ribbon.corner` 上仅限缎带区域），添加 `role="button"` 与 `tabindex="0"`，支持 `Enter`/`Space` 键盘激活，阻止事件冒泡至宿主，并在卸载时自动清理。
 
 ---
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `ribbon`
 
@@ -45,7 +47,7 @@ All `layer.ribbon.*` variants are non-interactive (`pointer-events: none`) by de
 | `radius` | `numberOrString` | 未提供 | 圆角 |
 | `onclick` | `function` | 未提供 | 点击回调（传入后自动启用指针事件、button 语义与 Enter/Space 键盘触发，并阻止事件冒泡到宿主） |
 
-Corner ribbon element. Displays a ribbon with content in the corner of an element.
+边角缎带元素。在元素边角显示带有内容的缎带 / 角标。
 
 ```javascript jaml-playground
 export default [
@@ -88,7 +90,7 @@ jam-tip插件使用的触发器
 | `content` | `functionOrAny` | `<div class="jam-layer-tiptrigger-i">i</div>` | 内容 |
 | `tip` | `string` | `` | 提示信息 |
 
-Ribbon used as a tooltip trigger (used by the `jam-tip` plugin). Same args as `ribbon` plus a `tip` property.
+用作提示框触发器的角标（供 `jam-tip` 插件使用）。参数与 `ribbon` 相同，并额外接受 `tip` 属性。
 
 ```javascript jaml-playground
 export default [
@@ -137,10 +139,10 @@ export default [
 | `entryAnimation` | `string` | `jam-from-top 250ms 400ms cubic-bezier(0.5,0.5,0.55,1.68) both` | 入场动画 |
 | `exitAnimation` | `string` | `jam-from-top 200ms ease-in reverse both` | 出场动画 |
 | `style` | `string` | `fishtail` | 位置<br>支持简写<br>选项: `fishtail`, `pendant`, `flat`, `slanted` |
-| `indent` | `numberOrString` | 未提供 | 切口深度<br>Unit: `rem` |
+| `indent` | `numberOrString` | 未提供 | 切口深度<br>单位: `rem` |
 | `background` | `string` | `var(--jam-ac-color) linear-gradient(to bottom, hsla(0,0%,100%,0.15), hsla(0,0%,0%,0.2))` | 背景 |
 
-Bookmark-shaped ribbon with configurable style. Supports fishtail, pendant, flat, and slanted shapes.
+可配置样式的书签形缎带。支持燕尾（fishtail）、吊牌（pendant）、平口（flat）与斜切（slanted）形状。
 
 ```javascript jaml-playground
 export default [
@@ -194,12 +196,12 @@ export default [
 | `top` | `numberOrString` | `-0.375rem` | 顶部偏移 |
 | `right` | `numberOrString` | `0.625rem` | 右侧偏移 |
 | `tier` | `string` | `gold` | 奖牌金属等级<br>支持简写<br>选项: `gold`, `silver`, `bronze`, `accent` |
-| `size` | `numberOrString` | `2.125rem` | 奖牌直径<br>Unit: `rem` |
-| `tilt` | `numberOrString` | `12deg` | 静息倾斜角度<br>Unit: `deg` |
+| `size` | `numberOrString` | `2.125rem` | 奖牌直径<br>单位: `rem` |
+| `tilt` | `numberOrString` | `12deg` | 静息倾斜角度<br>单位: `deg` |
 | `ribbonColor` | `string` | 未提供 | 自定义双燕尾丝带颜色 |
 | `left` | `numberOrString` | 未提供 | 左侧偏移（设置后改为左上定位） |
 
-Metallic rank medal with twin swallowtail ribbons that straightens and pops gently when hovering the host. Supports `gold`, `silver`, `bronze`, and theme-derived `accent` tiers with configurable `size`, `tilt`, `ribbonColor`, and corner offsets.
+带双燕尾缎带的金属等级勋章，悬停宿主时会轻微扶正并弹出。支持 `gold`、`silver`、`bronze` 以及基于主题派生的 `accent` 等级，并可配置 `size`、`tilt`、`ribbonColor` 与边角偏移。
 
 ```javascript jaml-playground
 export default [
@@ -257,12 +259,12 @@ export default [
 | `exitAnimation` | `string` | `fade-out 180ms ease-in both` | 出场动画 |
 | `top` | `numberOrString` | `0.625rem` | 顶部偏移 |
 | `right` | `numberOrString` | `1rem` | 右侧偏移 |
-| `size` | `numberOrString` | `5.5rem` | 印章直径<br>Unit: `rem` |
-| `tilt` | `numberOrString` | `14deg` | 倾斜角度<br>Unit: `deg` |
+| `size` | `numberOrString` | `5.5rem` | 印章直径<br>单位: `rem` |
+| `tilt` | `numberOrString` | `14deg` | 倾斜角度<br>单位: `deg` |
 | `color` | `string` | 未提供 | 印泥颜色覆盖（默认跟随宿主语义前景色） |
 | `left` | `numberOrString` | 未提供 | 左侧偏移（设置后改为左上定位） |
 
-Tilted triple-ring ink stamp with a transparent banner interior for approval, QA, draft, or status cards. Inherits the host semantic color (`color: "success"`, `"error"`, `"warn"`) or accepts an explicit `color` override.
+倾斜的三环印章，内部为透明横幅区域，适用于审批、质检、草稿或状态卡片。默认继承宿主语义色（`color: "success"`、`"error"`、`"warn"`），也可传入显式 `color` 覆盖。
 
 ```javascript jaml-playground
 export default [
@@ -314,12 +316,12 @@ export default [
 | `right` | `numberOrString` | 未提供 | 右侧偏移 |
 | `onclick` | `function` | 未提供 | 斜角飘带点击回调（仅对飘带启用指针事件、button 语义与 Enter/Space 键盘触发，并阻止事件冒泡到宿主） |
 | `position` | `string` | `top-right` | 角落位置（top-right 或 top-left）<br>选项: `top-right`, `top-left` |
-| `size` | `numberOrString` | `6rem` | 斜角区域尺寸<br>Unit: `rem` |
-| `fold` | `numberOrString` | `0.25rem` | 背面折耳厚度<br>Unit: `rem` |
+| `size` | `numberOrString` | `6rem` | 斜角区域尺寸<br>单位: `rem` |
+| `fold` | `numberOrString` | `0.25rem` | 背面折耳厚度<br>单位: `rem` |
 | `background` | `string` | 未提供 | 丝带背景色覆盖 |
 | `color` | `string` | 未提供 | 丝带文字颜色覆盖 |
 
-Classic 45-degree diagonal corner sash with 3D folded back-ear shadows wrapping behind the host corner. Supports `top-right` and `top-left` placement.
+经典 45 度对角斜挂缎带，带包裹在宿主边角后方的 3D 折耳阴影。支持 `top-right` 与 `top-left` 两种位置。
 
 ```javascript jaml-playground
 export default [
@@ -368,13 +370,13 @@ export default [
 | `top` | `numberOrString` | 未提供 | 顶部偏移 |
 | `right` | `numberOrString` | 未提供 | 右侧偏移 |
 | `onclick` | `function` | 未提供 | 折角点击回调（传入后自动启用指针事件、button 语义与 Enter/Space 键盘触发，并阻止事件冒泡到宿主） |
-| `size` | `numberOrString` | `1.5rem` | 静息折角尺寸<br>Unit: `rem` |
-| `hoverSize` | `numberOrString` | `2.625rem` | 悬停宿主时展开的折角尺寸<br>Unit: `rem` |
-| `glyphSize` | `numberOrString` | `1rem` | 藏在折角内标记的固定字号（折角翻开时保持原尺寸以实现揭开露出效果）<br>Unit: `rem` |
+| `size` | `numberOrString` | `1.5rem` | 静息折角尺寸<br>单位: `rem` |
+| `hoverSize` | `numberOrString` | `2.625rem` | 悬停宿主时展开的折角尺寸<br>单位: `rem` |
+| `glyphSize` | `numberOrString` | `1rem` | 藏在折角内标记的固定字号（折角翻开时保持原尺寸以实现揭开露出效果）<br>单位: `rem` |
 | `color` | `string` | 未提供 | 底层三角填充色覆盖 |
 | `surface` | `string` | 未提供 | 折页表面色覆盖 |
 
-Folded paper dog-ear corner that half-covers a fixed-size glyph at rest and peels back on host hover to reveal it. Pass `onclick` to turn the folded corner into a keyboard-accessible action trigger.
+折页纸角效果：静止时半遮住固定尺寸的字形，悬停宿主时向后掀开以完整展示。传入 `onclick` 可将该折角变为支持键盘操作的交互触发器。
 
 ```javascript jaml-playground
 export default [

@@ -1,24 +1,28 @@
-# input style variants
+# input 样式变体
 
 <!-- Generated from native authoring; do not edit. -->
 
 [English](input-style.md)
 
-**Element:** `jam-input` · **Type:** `element`
+**元素：** `jam-input` · **类型：** `element`
 
 ---
 
-## Slots
+## 插槽
 
-| Slot    | Type    | Description                                 |
-| ------- | ------- | ------------------------------------------- |
-| `icon`  | slotted | Icon content                                |
-| `cap`   | slotted | Label text                                  |
-| `agent` | agent   | The native `<input>` / `<textarea>` element |
+<a id="slots"></a>
+
+| 插槽    | 类型    | 说明                                   |
+| ------- | ------- | -------------------------------------- |
+| `icon`  | slotted | 图标内容                               |
+| `cap`   | slotted | 标签文本                               |
+| `agent` | agent   | 原生 `<input>` / `<textarea>` 元素     |
 
 ---
 
-## Style variants
+## 样式变体
+
+<a id="style-variants"></a>
 
 ### `input.ghost`
 
@@ -59,7 +63,7 @@ export default {
 
 这是颜色标签，不是调色板注册表或语义颜色映射。
 
-Shows a color name overlay on color picker inputs — displays the human-readable color name above the input value. No args.
+在取色器输入框上显示颜色名称覆盖层 — 在输入值上方展示可读的颜色名称。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -83,7 +87,7 @@ export default [
 
 使用原生颜色输入框。
 
-Chocolate-style input — a distinct visual theme for input fields. No args.
+巧克力风格输入框 — 为输入字段提供独特的视觉样式。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -119,7 +123,7 @@ export default [
 | `trailingComma` | `string` | `none` | 尾随逗号 |
 | `printWidth` | `number` | `999` | 打印宽度 |
 
-Use `type: 'input-code'` for an editable code value; `input.code(...)` configures its editor. Load the `jam-input-code.js` bundle through the host resource setup. Choose `lang` and set `autoFormat: true` to format value updates; formatting defaults to off. The native code input and explicit formatting style share one editor.
+可编辑代码值请使用 `type: 'input-code'`；`input.code(...)` 用于配置其编辑器。需通过宿主资源配置加载 `jam-input-code.js` 资源包。指定 `lang` 并设置 `autoFormat: true` 可在值更新时自动格式化；格式化默认关闭。原生代码输入框与显式格式化样式共享同一个编辑器。
 
 ```javascript jaml-playground
 export default [
@@ -158,7 +162,7 @@ export default [
 | --- | --- | --- | --- |
 | `padding` | `string` | `0.25rem` | 内边距 |
 
-Code editor with inner padding — adds padding inside the code editor area.
+带内边距的代码编辑器 — 在代码编辑区域内部添加内边距。
 
 ```javascript jaml-playground
 export default [
@@ -194,7 +198,7 @@ export default [
 | `minRows` | `number` | `1` | 最小行数 |
 | `maxRows` | `number` | `10` | 最大行数 |
 
-Auto-resize textarea rows — dynamically adjusts the number of rows to fit the content.
+文本域行数自适应 — 根据内容动态调整文本框行数。
 
 ```javascript jaml-playground
 export default [
@@ -213,7 +217,9 @@ export default [
 
 ---
 
-## Usage
+## 用法
+
+<a id="usage"></a>
 
 ```javascript jaml-playground
 export default {

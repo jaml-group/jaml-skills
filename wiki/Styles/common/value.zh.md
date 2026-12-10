@@ -4,11 +4,13 @@
 
 [English](value.md)
 
-`Styles.value.*` — value-slot roles and value-related behavior for input elements.
+`Styles.value.*` — 输入元素的值插槽角色及与值相关的行为。
 
 ---
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `value.asAttr`
 
@@ -22,7 +24,7 @@
 
 这是由事件驱动的属性反映，不是双向绑定，也不保证初始同步。
 
-Syncs the element's value to its `value` HTML attribute on every `valuechange` event via `setAttribute('value', ...)`.
+每次触发 `valuechange` 事件时，通过 `setAttribute('value', ...)` 将元素的值同步至其 `value` HTML 属性。
 
 ```javascript jaml-playground
 export default [
@@ -34,20 +36,22 @@ export default [
 ];
 ```
 
-### Value role presets
+### 值角色预设
 
-These paths add a semantic class to the host. Native and theme styles consume the class as a complete optical recipe for the value and its unit, so the exact size, weight, line height, opacity, and color context can vary by theme.
+<a id="value-role-presets"></a>
 
-| Path          | Class             | Role                          |
-| ------------- | ----------------- | ----------------------------- |
-| `value.major` | `jam-value-major` | Largest, most prominent value |
-| `value.main`  | `jam-value-main`  | Primary value                 |
-| `value.sub`   | `jam-value-sub`   | Supporting value              |
-| `value.minor` | `jam-value-minor` | Least prominent value         |
+这些路径会向宿主添加语义类。原生与主题样式会将该类作为数值及其单位的完整视觉配方来消费，因此具体的字号、字重、行高、不透明度和色彩语境可能随主题而异。
 
-All four paths accept the same optional argument:
+| 路径          | 类名              | 角色               |
+| ------------- | ----------------- | ------------------ |
+| `value.major` | `jam-value-major` | 最大、最突出的数值 |
+| `value.main`  | `jam-value-main`  | 主要数值           |
+| `value.sub`   | `jam-value-sub`   | 辅助数值           |
+| `value.minor` | `jam-value-minor` | 最次要的数值       |
 
-The argument writes `--jam-value-major-opacity`, `--jam-value-main-opacity`, `--jam-value-sub-opacity`, or `--jam-value-minor-opacity` for the selected path.
+这四个路径均接受同一个可选参数：
+
+该参数会按所选路径写入 `--jam-value-major-opacity`、`--jam-value-main-opacity`、`--jam-value-sub-opacity` 或 `--jam-value-minor-opacity`。
 
 ```javascript jaml-playground
 export default [

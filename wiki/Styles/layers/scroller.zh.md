@@ -4,11 +4,13 @@
 
 [English](scroller.md)
 
-`Styles.layer.scroller.*` — auto-scrolling background layer effects.
+`Styles.layer.scroller.*` — 自动滚动的背景图层效果。
 
 ---
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `scroller`
 
@@ -52,7 +54,7 @@ scroll 默认为 false。此样式用循环动画覆盖每个子节点的动画�
 | `color` | `string` | 未提供 | 背景色<br>`{"cssKey":"backgroundColor"}` |
 | `background` | `arrayOrString` | 未提供 | 背景色<br>支持简写<br>`{"cssKey":"background"}` |
 
-Auto-scrolling background. Two background copies (primary and secondary) cycle to create a seamless scroll effect.
+自动滚动背景。两份背景副本（主副本与次副本）循环衔接，实现无缝滚动效果。
 
 ```javascript jaml-playground
 export default [
@@ -104,7 +106,7 @@ scroll 默认为 false。此样式用循环动画覆盖每个子节点的动画�
 | `duration` | `numberOrString` | `auto` | 滚动时间 |
 | `easing` | `string` | `linear` | 缓动 |
 
-Scrolling text content. Splits text characters and scrolls them across the background.
+滚动文本内容。将文本字符拆分并在背景上滚动显示。
 
 ```javascript jaml-playground
 export default [
@@ -176,7 +178,7 @@ scroll 默认为 false。此样式用循环动画覆盖每个子节点的动画�
 | `frameRate` | `number` | 未提供 | 帧率<br>选项: `30`, `60`, `120`, `240` |
 | `onTick` | `function` | 未提供 | 动画帧回调 |
 
-Scrolling particle system. Configurable particles that animate across the background.
+滚动粒子系统。可配置的粒子在背景中持续运动。
 
 ```javascript jaml-playground
 export default [
@@ -249,7 +251,7 @@ scroll 默认为 false。此样式用循环动画覆盖每个子节点的动画�
 | `frameRate` | `number` | 未提供 | 帧率<br>选项: `30`, `60`, `120`, `240` |
 | `onTick` | `function` | 未提供 | 动画帧回调 |
 
-Scrolling bubble particles. A preset particle system with bubble-shaped particles drifting upward.
+滚动气泡粒子。预设的气泡形态粒子系统，气泡向上漂浮。
 
 ```javascript jaml-playground
 export default [
@@ -297,14 +299,14 @@ scroll 默认为 false。此样式用循环动画覆盖每个子节点的动画�
 | `scroll` | `boolean` | `false` | 滚动 |
 | `duration` | `numberOrString` | `10000` | 滚动时间 |
 | `easing` | `string` | `linear` | 缓动 |
-| `deg` | `number` | `135` | 角度<br>Unit: `deg` |
+| `deg` | `number` | `135` | 角度<br>单位: `deg` |
 | `color` | `string` | `var(--jam-ac-color)` | 颜色 |
 | `width` | `string` | `5%` | 宽度 |
 | `gap` | `string` | 未提供 | 间距 |
 | `stops` | `array` | `["transparent","0.15rem","hsla(var(--jam-ac-h), var(--jam-ac-s), calc(var(--jam-lumi-o-base) + var(--jam-lumi-o-dev) * 40), 0.25)","0.15rem"]` | 颜色和宽度 |
 | `fixed` | `boolean` | `false` | 固定 |
 
-Scrolling stripy (striped) background. Alternating colored stripes that scroll seamlessly.
+滚动条纹背景。交替着色的条纹无缝循环滚动。
 
 ```javascript jaml-playground
 export default [
@@ -350,7 +352,7 @@ scroll 默认为 false。此样式用循环动画覆盖每个子节点的动画�
 | `scroll` | `boolean` | `false` | 滚动 |
 | `duration` | `numberOrString` | `10000` | 滚动时间 |
 | `easing` | `string` | `linear` | 缓动 |
-| `deg` | `numberOrString` | `90` | 角度<br>Unit: `deg` |
+| `deg` | `numberOrString` | `90` | 角度<br>单位: `deg` |
 | `color` | `string` | `var(--jam-ac-color)` | 颜色 |
 | `width` | `string` | `0.0625rem` | 宽度 |
 | `gap` | `string` | `3.125rem` | 间距 |
@@ -358,7 +360,7 @@ scroll 默认为 false。此样式用循环动画覆盖每个子节点的动画�
 | `gapY` | `string` | 未提供 | Y轴间距 |
 | `size` | `string` | 未提供 | 宽度 |
 
-Scrolling grid background. A repeating grid pattern that scrolls.
+滚动网格背景。重复的网格图案持续滚动。
 
 ```javascript jaml-playground
 export default [

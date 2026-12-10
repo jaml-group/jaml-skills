@@ -10,11 +10,13 @@
 
 移动由文档鼠标事件驱动，不依赖选择状态，也不提供完整的触摸或键盘交互。边界限制、裁剪和堆叠会影响可见效果。
 
-`Styles.layer.follower.*` provides decorative layers with optional pointer following. Enable `follow: true` for pointer tracking; read the entry below for behavior and limitations. Compare [selection, hover and host decoration](../../choosing-native-capabilities.md#selection-and-hover) before choosing this family.
+`Styles.layer.follower.*` 提供可选支持指针跟随的装饰图层。启用 `follow: true` 可开启指针跟踪；具体行为与限制请阅读下文条目。选择该样式族之前，请先对比[选择、悬停与宿主装饰](../../choosing-native-capabilities.zh.md#selection-and-hover)。
 
 ---
 
-## Common args
+## 公共参数
+
+<a id="common-args"></a>
 
 <a id="common-args-layer-follower-spotlight"></a>
 
@@ -46,19 +48,21 @@
 | `entryAnimation` | `string` | `fade-in 200ms ease-in-out both` | 入场动画 |
 | `exitAnimation` | `string` | `fade-out 200ms ease-in-out both` | 出场动画 |
 | `contain` | `boolean` | `false` | 限制在容器内 |
-| `offset` | `numberOrString` | `0` | 偏移<br>Unit: `rem` |
-| `size` | `numberOrString` | `20` | 大小<br>Unit: `rem` |
-| `duration` | `numberOrString` | `0` | 动画时长<br>Unit: `ms` |
+| `offset` | `numberOrString` | `0` | 偏移<br>单位: `rem` |
+| `size` | `numberOrString` | `20` | 大小<br>单位: `rem` |
+| `duration` | `numberOrString` | `0` | 动画时长<br>单位: `ms` |
 | `reverse` | `boolean` | `false` | 反向 |
 | `speed` | `number` | `1` | 速度倍数 |
 | `follow` | `boolean` | `false` | 跟随 |
 | `position` | `string` | `top-left` | 位置 |
 
-All follower variants share these base args:
+所有 follower 变体共享以下基础参数：
 
 ---
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `follower.spotlight`
 
@@ -74,7 +78,7 @@ All follower variants share these base args:
 
 公共参数: [layer.follower.spotlight](#common-args-layer-follower-spotlight).
 
-A spotlight/glow effect that follows the cursor inside the host.
+在宿主内部跟随光标移动的聚光/光晕效果。
 
 ```javascript jaml-playground
 export default [
@@ -105,11 +109,11 @@ export default [
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
 | `opacity` | `number` | 未提供 | 透明度<br>编辑提示（非运行时限制）: `{"step":0.1}` |
-| `size` | `numberOrString` | `50%` | 大小<br>Unit: `rem` |
-| `width` | `numberOrString` | `0.25` | 宽度<br>Unit: `rem` |
-| `radius` | `numberOrString` | `0.25` | 圆角<br>Unit: `rem` |
+| `size` | `numberOrString` | `50%` | 大小<br>单位: `rem` |
+| `width` | `numberOrString` | `0.25` | 宽度<br>单位: `rem` |
+| `radius` | `numberOrString` | `0.25` | 圆角<br>单位: `rem` |
 
-A glowing edge/rim effect that follows the cursor. The inner element fills a percentage of the host.
+跟随光标移动的发光边缘效果。内部元素按百分比填充宿主。
 
 ```javascript jaml-playground
 export default [
@@ -144,11 +148,11 @@ export default [
 | `reverse` | `boolean` | `true` | 反向 |
 | `speed` | `number` | `0.05` | 速度倍数 |
 | `color` | `string` | `hsla(0, 0%, 0%, 0.2)` | 颜色 |
-| `offsetX` | `numberOrString` | `0` | X 偏移<br>Unit: `rem` |
-| `offsetY` | `numberOrString` | `0.5` | Y 偏移<br>Unit: `rem` |
-| `blur` | `numberOrString` | `2` | 模糊<br>Unit: `px` |
+| `offsetX` | `numberOrString` | `0` | X 偏移<br>单位: `rem` |
+| `offsetY` | `numberOrString` | `0.5` | Y 偏移<br>单位: `rem` |
+| `blur` | `numberOrString` | `2` | 模糊<br>单位: `px` |
 
-A cursor-reactive shadow that shifts opposite to the cursor direction.
+随光标反向偏移的响应光标阴影。
 
 ```javascript jaml-playground
 export default [

@@ -34,6 +34,6 @@ subscribe 接收 refresh 和 detach 回调并返回清理函数。detach 释放�
 | `nextLabel` | `string` | 未提供 | 下一项按钮的纯文本无障碍标签；省略时使用本地化默认值。 |
 | `onstate` | `function` | 未提供 | 可选的同步状态观察回调，包含初始构造及禁用、解绑状态。消费者可用 item 选择预览内容，用预加载候选安排后台工作。首次回调执行时，不要假定外部控制器变量已完成赋值。 |
 
-hosts: `HTMLElement`.
+宿主: `HTMLElement`.
 
-states: `plug`, `unplug`.
+状态: `plug`, `unplug`.

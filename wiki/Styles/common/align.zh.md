@@ -4,11 +4,13 @@
 
 [English](align.md)
 
-`Styles.align.*` — flexbox alignment for individual children.
+`Styles.align.*` — 单个子元素的弹性盒（flexbox）对齐方式。
 
 ---
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `align`
 
@@ -36,7 +38,7 @@ align 简写将水平和垂直方向的词展开为 justify 和 align 属性；�
 | `justifyContent` | `string` | 主轴内容空间分配<br>justify-content 沿 Flex 容器的主轴或 Grid 容器的行轴，分配元素之间及周围的空间。<br>选项: `flex-start` — 起始, `center` — 居中, `flex-end` — 结束, `space-between` — 两端间隔, `space-around` — 环绕间隔, `space-evenly` — 均匀间隔<br>`{"cssKey":"justifyContent"}` |
 | `align` | `string` | 对齐<br>align 是同时设置 align-items 和 align-content 的简写。<br>支持简写<br>选项: `left-top` — 左上, `center-top` — 中上, `right-top` — 右上, `left-middle` — 左中, `center-middle` — 居中, `right-middle` — 右中, `left-bottom` — 左下, `center-bottom` — 中下, `right-bottom` — 右下, `around-top` — 环绕间隔，上对齐, `around-middle` — 环绕间隔，中对齐, `around-bottom` — 环绕间隔，下对齐, `evenly-top` — 均匀间隔，上对齐, `evenly-middle` — 均匀间隔，中对齐, `evenly-bottom` — 均匀间隔，下对齐, `between-top` — 两端间隔，上对齐, `between-middle` — 两端间隔，中对齐, `between-bottom` — 两端间隔，下对齐 |
 
-Sets alignment properties for flex/grid children.
+设置弹性盒（flex）或网格（grid）子元素的对齐属性。
 
 ```javascript jaml-playground
 export default [

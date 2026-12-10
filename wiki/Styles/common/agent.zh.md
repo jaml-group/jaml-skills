@@ -4,11 +4,13 @@
 
 [English](agent.md)
 
-`Styles.agent.*` — styles targeting the element's internal agent (the native HTML element backing a custom input).
+`Styles.agent.*` — 作用于元素内部代理节点（自定义输入控件底层对应的原生 HTML 元素）的样式。
 
 ---
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `agent.background`
 
@@ -33,7 +35,7 @@
 | `image` | `arrayOrString` | 图片<br>`{"cssKey":"backgroundImage"}` |
 | `color` | `string` | 背景色<br>`{"cssKey":"backgroundColor"}` |
 
-Sets the background of the internal agent element.
+设置内部代理元素的背景。
 
 ```javascript jaml-playground
 export default [
@@ -70,7 +72,7 @@ export default [
 | `style` | `string` | 边框样式<br>选项: `none` — 无, `solid` — 实线, `dashed` — 虚线, `dotted` — 点线, `double` — 双线, `groove` — 3D 凹槽, `ridge` — 3D 凸脊, `inset` — 3D 内嵌, `outset` — 3D 外凸<br>`{"cssKey":"borderStyle"}` |
 | `width` | `string` | 边框宽度<br>`{"cssKey":"borderWidth"}` |
 
-Sets the border of the internal agent element.
+设置内部代理元素的边框。
 
 ```javascript jaml-playground
 export default [
@@ -107,7 +109,7 @@ export default [
 | `width` | `string` | 宽度<br>`{"cssKey":"width"}` |
 | `minWidth` | `string` | 最小宽度<br>`{"cssKey":"minWidth"}` |
 
-Sets the size of the internal agent element.
+设置内部代理元素的尺寸。
 
 ```javascript jaml-playground
 export default [
@@ -141,7 +143,7 @@ export default [
 | --- | --- | --- |
 | `padding` | `string` | 内边距<br>支持简写<br>`{"cssKey":"padding"}` |
 
-Sets the padding of the internal agent element.
+设置内部代理元素的内边距。
 
 ```javascript jaml-playground
 export default [
@@ -175,7 +177,7 @@ export default [
 | --- | --- | --- |
 | `margin` | `string` | 外边距<br>支持简写<br>`{"cssKey":"margin"}` |
 
-Sets the margin of the internal agent element.
+设置内部代理元素的外边距。
 
 ```javascript jaml-playground
 export default [
@@ -213,7 +215,7 @@ export default [
 | `color` | `string` | 文本颜色<br>`{"cssKey":"color"}` |
 | `lineheight` | `string` | 行高<br>选项: `normal` — 正常, `1` — 紧凑, `1.5` — 松散<br>`{"cssKey":"lineHeight"}` |
 
-Sets the text styling of the internal agent element.
+设置内部代理元素的文本样式。
 
 ```javascript jaml-playground
 export default [
@@ -249,7 +251,7 @@ export default [
 | `style` | `string` | 轮廓样式<br>选项: `none` — 无, `solid` — 实线, `dashed` — 虚线, `dotted` — 点线, `double` — 双线, `groove` — 3D 凹槽, `ridge` — 3D 凸脊, `inset` — 3D 内嵌, `outset` — 3D 外凸<br>`{"cssKey":"outlineStyle"}` |
 | `color` | `string` | 轮廓颜色<br>`{"cssKey":"outlineColor"}` |
 
-Sets the outline of the internal agent element.
+设置内部代理元素的轮廓线。
 
 ```javascript jaml-playground
 export default [
@@ -309,7 +311,7 @@ export default [
 | `direct` | `boolean` | 仅作用于直接孩子<br>子元素选择器默认匹配直接子元素；有效 direct 值为 false 时，匹配所有后代元素。 |
 | `cssText` | `functionOrString` | CSS 内容<br>可以是字符串，也可以是返回字典或字符串的函数。<br>支持简写 |
 
-Applies arbitrary CSS to the internal agent element. Accepts any CSS key-value pairs.
+对内部代理元素应用任意 CSS，接受任意 CSS 键值对。
 
 ```javascript jaml-playground
 export default [

@@ -38,7 +38,7 @@ export function argumentTable(args, locale) {
     const _labels = labels[locale];
     const _entries = Object.entries(args);
     const _rows = _entries.map(([name, arg]) => {
-        const _details = [arg.desc, arg.comment, arg.unit ? `Unit: ${code(arg.unit)}` : '', arg.shorthand ? (locale === 'zh' ? '支持简写' : 'Shorthand') : ''];
+        const _details = [arg.desc, arg.comment, arg.unit ? `${locale === 'zh' ? '单位' : 'Unit'}: ${code(arg.unit)}` : '', arg.shorthand ? (locale === 'zh' ? '支持简写' : 'Shorthand') : ''];
         if (arg.options?.length) {
             _details.push(
                 `${_labels.options}: ${arg.options

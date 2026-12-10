@@ -4,11 +4,13 @@
 
 [English](auto.md)
 
-`Styles.auto.*` — automatic behaviors triggered on mount or data change.
+`Styles.auto.*` — 在挂载或数据变化时触发的自动行为。
 
 ---
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `auto.badge`
 
@@ -31,7 +33,7 @@
 | `sep` | `string` | `:` | 分隔符 |
 | `dir` | `string` | `horizontal` | 方向 |
 
-Auto-replaces `[cap:value]` text patterns in the element's text content with inline `<jam-badge>` elements. The text before `sep` becomes the `cap` slot and the text after it becomes the `value` slot. Walks the DOM tree and replaces matching text nodes.
+自动将元素文本内容中的 `[cap:value]` 文本模式替换为行内 `<jam-badge>` 元素。`sep` 之前的文本作为 `cap` 插槽，之后的文本作为 `value` 插槽。会遍历 DOM 树并替换匹配的文本节点。
 
 ```javascript jaml-playground
 export default [
@@ -75,9 +77,9 @@ export default [
 | `bias` | `dictionary` | 未提供 | 偏移 |
 | `heightAdjust` | `number` | 未提供 | 高度调整<br>以字号的比例表示。文本垂直底部对齐时，行高和字体设计可能造成底部溢出；此参数用于补偿。 |
 
-Auto-scales font size so text fits within the container without overflow. Listens to resize events (and custom triggers) and adjusts incrementally.
+自动缩放字号，使文本适配容器而不发生溢出。监听尺寸变化事件（及自定义触发器）并逐步微调。
 
-Height adjustment compensates for line-height and font vertical alignment.
+高度调整会对行高和字体垂直对齐进行补偿。
 
 ```javascript jaml-playground
 export default [
@@ -111,7 +113,7 @@ export default [
 | --- | --- | --- |
 | `selection` | `regexp` | 选择<br>使用正则表达式。 |
 
-Auto-focuses the element on mount. Manages a focus stack — when this element unmounts, focus returns to the previous element in the stack. If `selection` is provided, selects the matching portion of the value.
+在元素挂载时自动聚焦。内部维护一个焦点栈——当该元素卸载时，焦点会返回栈中的上一个元素。若提供了 `selection`，则会选中值中对应的匹配部分。
 
 ```javascript jaml-playground
 export default [
@@ -157,9 +159,9 @@ export default [
 | `frontZIndex` | `numberOrString` | `1000` | 前置 z-index |
 | `backZIndex` | `numberOrString` | `auto` | 后置 z-index |
 
-`auto.moveAlong` and `auto.scrollAlong` clean their active setup on unmount, style teardown or host destruction and can set up again on remount. Delayed setup ignores obsolete applications. Movement also guards pending move completions; scroll synchronization cancels its owned frame and timeout and removes only its own temporary marker. These guards do not cancel arbitrary promises.
+`auto.moveAlong` 和 `auto.scrollAlong` 会在元素卸载、样式清理或宿主销毁时清理其活动状态，并可在重新挂载时再次初始化。延迟初始化会忽略过期的应用实例。移动逻辑还会保护待完成的移动回调；滚动同步会取消自身持有的动画帧与定时器，并仅移除自身添加的临时标记。这些保护机制不会取消任意外部 Promise。
 
-Makes the element follow another element's screen position. Uses `MelonMove` for smooth animation. Toggles `jam-at-front` class when passing certain angles for z-index management.
+使元素跟随另一元素的屏幕位置。使用 `MelonMove` 实现平滑动画，并在经过特定角度时切换 `jam-at-front` 类以管理 z-index 层级。
 
 ```javascript jaml-playground
 export default [
@@ -202,7 +204,7 @@ export default [
 | `scrollTarget` | `string` | 未提供 | 滚动目标选择器 |
 | `delay` | `number` | `100` | 延迟 |
 
-Synchronizes the scroll position of two elements. When the target scrolls, the scroll target mirrors its scroll percentage.
+同步两个元素的滚动位置。当目标滚动时，滚动目标会按相同滚动百分比同步镜像。
 
 ```javascript jaml-playground
 export default [
@@ -240,7 +242,7 @@ export default [
 
 此样式检查数据是否为空，不检查渲染的子元素数量。移除事件监听器不会恢复先前的隐藏类。
 
-Auto-hides the element when its `data` is empty or null. Listens to `optionchange` events. For option-based elements (`AbstractOptionElement`). No args.
+当元素的 `data` 为空或为 null 时自动隐藏。监听 `optionchange` 事件。适用于选项类元素（`AbstractOptionElement`）。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -267,7 +269,7 @@ export default [
 
 字符串 "0" 不匹配数字零。移除事件监听器不会恢复先前的隐藏类。
 
-Auto-hides the element when its `value` is `0` or `null`. Listens to `valuechange` events. For input elements (`AbstractInputElement`). No args.
+当元素的 `value` 为 `0` 或 `null` 时自动隐藏。监听 `valuechange` 事件。适用于输入类元素（`AbstractInputElement`）。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -303,9 +305,9 @@ export default [
 | `delay` | `function` | 延迟 |
 | `bookmark` | `dictionary` | 可选委托模式：{ connect(store, element), capture(element) }。store 提供 read、save 和 prepare；应用解释书签并写入准备好的滚动位置。 |
 
-Pixel mode persists and restores offsets using session storage. Optional `bookmark` mode delegates semantic identity and scrolling to the application; see [targeted lazy preparation](../utils.md#targeted-lazy-scroll-preparation).
+像素模式通过会话存储（session storage）持久化并恢复滚动偏移量。可选的 `bookmark` 模式将语义标识与滚动控制委托给应用层，详见[定向惰性准备](../utils.zh.md#targeted-lazy-scroll-preparation)。
 
-> **Note:** The element must have an `id` attribute for the storage key.
+> **注意：** 元素必须具有 `id` 属性，才能用作存储键。
 
 ```javascript jaml-playground
 export default [
@@ -332,9 +334,9 @@ export default [
 
 此样式不选择颜色配置，也不为每个后代重新着色。
 
-Auto-applies accent color tint to the element. **Requires a `color` param** on the element — without it, nothing visible happens.
+自动为元素应用强调色着色。**要求元素上提供 `color` 参数**——若未提供，则不会产生可见效果。
 
-The element's `color` parameter supplies the tint source.
+元素的 `color` 参数即着色来源。
 
 ```javascript jaml-playground
 export default [
@@ -354,7 +356,9 @@ export default [
 
 ---
 
-## Usage
+## 用法
+
+<a id="usage"></a>
 
 ```javascript jaml-playground
 export default {

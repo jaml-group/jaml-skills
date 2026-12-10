@@ -288,3 +288,41 @@ test('published check, hover, icon and follower metadata declares and projects s
         }
     }
 });
+
+test('localized guides preserve English heading anchors and localize host/state/index labels', () => {
+    const _catalog = fixture(
+        manifest(
+            {
+                'demo.item': { desc: tr('item'), hosts: ['HTMLElement'], states: ['active'], args: { delay: { type: 'number', unit: 'ms', desc: tr('delay') } } }
+            },
+            {
+                demo: {
+                    group: true,
+                    guide: {
+                        file: 'Styles/demo.md',
+                        title: tr('demoTitle'),
+                        sections: [{ title: tr('heading'), include: 'demo.item' }]
+                    }
+                }
+            }
+        ),
+        { item: true, delay: true, demoTitle: true, heading: true }
+    );
+    const _en = projectGuides(_catalog, 'en');
+    const _zh = projectGuides(_catalog, 'zh');
+    const _enPage = _en.files.get('Styles/demo.md');
+    const _zhPage = _zh.files.get('Styles/demo.zh.md');
+    assert.doesNotMatch(_enPage, /<a id="en-heading"><\/a>/);
+    assert.ok(_zhPage.includes('## 中文 heading\n\n<a id="en-heading"></a>'));
+    assert.ok(_zhPage.includes('宿主: `HTMLElement`.'));
+    assert.ok(_zhPage.includes('状态: `active`.'));
+    assert.ok(_zhPage.includes('单位: `ms`'));
+    assert.ok(_enPage.includes('hosts: `HTMLElement`.'));
+    assert.ok(_enPage.includes('Unit: `ms`'));
+    const _zhIndex = _zh.files.get('Styles/index.zh.md');
+    assert.ok(_zhIndex.includes('../JAM-UI/JAM-UI.zh.md'));
+    assert.ok(_zhIndex.includes('../choosing-native-capabilities.zh.md'));
+    assert.ok(_zhIndex.includes('[样式组合](styles.zh.md#style-ownership-and-composition)'));
+    const _zhPluginsIndex = _zh.files.get('Plugins/index.zh.md');
+    assert.ok(_zhPluginsIndex.includes('plugins.zh.md#individual-plugins'));
+});

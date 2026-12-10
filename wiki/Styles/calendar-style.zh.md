@@ -1,26 +1,30 @@
-# calendar style variants
+# calendar 样式变体
 
 <!-- Generated from native authoring; do not edit. -->
 
 [English](calendar-style.md)
 
-**Element:** `jam-calendar` · **Type:** `element`
+**元素：** `jam-calendar` · **类型：** `element`
 
 ---
 
-## Slots
+## 插槽
 
-| Slot | Type | Description |
+<a id="slots"></a>
+
+| 插槽 | 类型 | 说明 |
 |---|---|---|
-| `ctitle` | slotted | Calendar title/header |
-| `weekday` | slotted | Weekday labels |
-| `date` | slotted | Date cells |
+| `ctitle` | slotted | 日历标题/头部 |
+| `weekday` | slotted | 星期标签 |
+| `date` | slotted | 日期单元格 |
 
 ---
 
-## Style variants
+## 样式变体
 
-Calendar has no element-specific style variants. In 1.5.2, the former `calendar.weekendLine` variant was removed; weekend cells now receive the built-in elevated background, while the current date is marked automatically.
+<a id="style-variants"></a>
+
+日历没有元素专属的样式变体。在 1.5.2 中，原有的 `calendar.weekendLine` 变体已被移除；周末单元格现由内置的抬升背景样式呈现，当天日期会自动标记。
 
 ```javascript jaml-playground
 export default [
@@ -32,7 +36,9 @@ export default [
 
 ---
 
-## Usage
+## 用法
+
+<a id="usage"></a>
 
 ```javascript jaml-playground
 export default {

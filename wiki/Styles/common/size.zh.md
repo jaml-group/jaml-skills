@@ -4,11 +4,13 @@
 
 [English](size.md)
 
-`Styles.size.*` -- element sizing.
+`Styles.size.*` — 元素尺寸控制。
 
 ---
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `size`
 
@@ -36,9 +38,9 @@ size 简写只有一个值时同时提供宽度和高度；两个值时依次提
 | `maxHeight` | `string` | 最大高度<br>`{"cssKey":"maxHeight"}` |
 | `size` | `string` | 尺寸<br>支持简写 |
 
-Sets element width, height, and related dimension properties.
+设置元素的宽度、高度及相关尺寸属性。
 
-The size shorthand overrides individual width and height values.
+尺寸简写会覆盖单独设置的宽度与高度值。
 
 ```javascript jaml-playground
 export default [
@@ -59,7 +61,7 @@ export default [
 
 视口尺寸不会添加固定定位，也不会移除周围布局间距。
 
-Sets the element to 100vw &times; 100vh (full viewport).
+将元素设为 100vw &times; 100vh（占满整个视口）。
 
 ### `fullsize`
 
@@ -71,7 +73,7 @@ Sets the element to 100vw &times; 100vh (full viewport).
 
 两个百分比尺寸均依赖包含布局。
 
-Sets the element to 100% width &times; 100% height of its parent.
+将元素设为父级宽度的 100% &times; 父级高度的 100%。
 
 ### `fullheight`
 
@@ -83,7 +85,7 @@ Sets the element to 100% width &times; 100% height of its parent.
 
 需要能够解析百分比高度的包含布局。
 
-Sets the element height to 100% of its parent.
+将元素高度设为父级的 100%。
 
 ### `fullwidth`
 
@@ -95,7 +97,7 @@ Sets the element height to 100% of its parent.
 
 百分比宽度遵循包含布局；它不建立高度。
 
-Sets the element width to 100% of its parent.
+将元素宽度设为父级的 100%。
 
 ### `square`
 
@@ -107,4 +109,4 @@ Sets the element width to 100% of its parent.
 
 提供可用尺寸或布局约束；显式宽高可以覆盖首选比例。
 
-Sets aspect ratio to 1:1.
+将宽高比设为 1:1。

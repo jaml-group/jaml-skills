@@ -4,11 +4,13 @@
 
 [English](watermark.md)
 
-`Styles.layer.watermark.*` — watermark and icon overlay layer effects.
+`Styles.layer.watermark.*` — 水印与图标覆盖层图层效果。
 
 ---
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `watermark`
 
@@ -48,9 +50,9 @@
 | `color` | `string` | `hsl(var(--jam-ac-h), calc(var(--jam-ac-s) * 0.15), calc(var(--jam-lumi-o-base) + var(--jam-lumi-o-dev) * 5))` | 文本颜色<br>`{"cssKey":"color"}` |
 | `text` | `functionOrString` | `watermark` | 文本<br>支持简写 |
 
-Text watermark overlay. Renders translucent text over the element.
+文字水印覆盖层，在元素上方渲染半透明文字。
 
-Use the `style` dictionary for CSS on the watermark text span, for example `{ opacity: 0.2 }` in JavaScript.
+可通过 `style` 字典为水印文字 span 设置 CSS，例如在 JavaScript 中传入 `{ opacity: 0.2 }`。
 
 ```javascript jaml-playground
 export default [
@@ -96,7 +98,7 @@ export default [
 | `gradient` | `booleanOrString` | 未提供 | 渐变 |
 | `size` | `string` | `6em` | 尺寸 |
 
-Icon/emoji watermark with gradient and inversion options. Copies the host element's `icon` slot into a decorative layer; set the host `icon` param to an icon name or emoji.
+带渐变与反色选项的图标/表情水印。该样式会将宿主元素的 `icon` 插槽复制到装饰图层中；请将宿主的 `icon` 参数设为图标名称或表情符号。
 
 ```javascript jaml-playground
 export default [

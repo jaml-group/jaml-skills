@@ -4,11 +4,13 @@
 
 [English](mask.md)
 
-`Styles.mask.*` -- CSS mask-image properties.
+`Styles.mask.*` -- CSS `mask-image` 属性。
 
 ---
 
-## Scroll edge fades
+## 滚动边缘渐隐
+
+<a id="scroll-edge-fades"></a>
 
 <a id="entry-mask-overflow"></a>
 
@@ -26,11 +28,11 @@
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
-| `size` | `numberOrString` | `1.5` | 渐隐长度；数值使用 rem<br>Unit: `rem`<br>支持简写 |
+| `size` | `numberOrString` | `1.5` | 渐隐长度；数值使用 rem<br>单位: `rem`<br>支持简写 |
 | `listenScroll` | `boolean` | `true` | 监听原生滚动事件 |
 | `dynamic` | `boolean` | `false` | 随边缘距离或进度调整渐隐长度，默认 false |
 | `threshold` | `number` | `0.1` | 渐隐达到 size 所需的滚动比例，默认 0.1 |
-| `distance` | `numberOrString` | 未提供 | 可选固定渐变距离，如 3rem 或 48px；数值使用 rem；dynamic:true 时优先于 threshold<br>Unit: `rem` |
+| `distance` | `numberOrString` | 未提供 | 可选固定渐变距离，如 3rem 或 48px；数值使用 rem；dynamic:true 时优先于 threshold<br>单位: `rem` |
 | `target` | `string` | 未提供 | 要遮罩的滚动容器选择器，替代元素自身，如用 ':host slot[name="tag"]' 指定影子根中的部分 |
 
 ```javascript jaml-playground
@@ -47,19 +49,21 @@ export default {
 };
 ```
 
-Use `mask.overflow(size:1.5rem)` on a scrolling viewport, or `mask.overflow(size:1.5rem;listenScroll:false)` on bounded clipped text. The shorthand measures its own target, replaces ellipsis with clipping, resets all four edge variables, and owns a shared watcher subscription. It preserves authored overflow, wrapping and dimensions. Scroll listening defaults to true; disabling it retains initial and layout/content updates. Do not also add a watcher unless another consumer requires it.
+在滚动视口上使用 `mask.overflow(size:1.5rem)`，或在受限裁剪文本上使用 `mask.overflow(size:1.5rem;listenScroll:false)`。该简写会自行测量目标、用裁剪替代省略号、重置全部四个边缘变量，并持有共享的监听订阅。它会保留已声明的溢出、换行与尺寸设置。滚动监听默认开启；关闭后仍会保留初始化以及布局/内容变更时的更新。除非其他消费者需要，否则不要额外重复添加观察器。
 
-Use `mask.overflow(size:1.5rem;dynamic:true;distance:3rem)` for a fade that reaches full length after fixed travel, even in very long content. Explicit pixels are supported too: `distance:48px`; bare numbers use rem. Each physical edge uses `size × min(1, edgeDistance / distance)`. Distance overrides threshold when supplied; zero or negative distance means immediate full fade on overflowing edges, and a nonfinite conversion falls back to threshold.
+如需在固定滚动距离后即达到完整渐隐长度（即使内容很长），请使用 `mask.overflow(size:1.5rem;dynamic:true;distance:3rem)`。同样支持显式像素值：`distance:48px`；纯数字单位为 `rem`。各物理边缘的渐隐宽度按 `size × min(1, edgeDistance / distance)` 计算。提供 `distance` 时将覆盖 `threshold`；距离为零或负数表示溢出边缘立即呈现完整渐隐，非有限数值转换则会回退到 `threshold`。
 
-Without distance, `mask.overflow(size:1.5rem;dynamic:true;threshold:0.1)` preserves percentage-based adaptive fades. The fade grows from zero to the maximum `size` over the first 10% of physical scroll progress; the opposite fade shrinks over the last 10%. At 5% progress the start fade is half-size; through the middle both overflowing edges use full size. Each axis is independent, including RTL/reversed origins. The existing progress callback API retains its raw values. This recipe uses normalized state internally.
+不指定 `distance` 时，`mask.overflow(size:1.5rem;dynamic:true;threshold:0.1)` 保留基于百分比的自适应渐隐。渐隐长度在物理滚动进度的前 10% 内从零增长至最大 `size`，对侧渐隐则在最后 10% 内收缩至零。在 5% 进度时起始端渐隐为半长；在中间段两个溢出边缘均使用完整长度。双轴相互独立，且兼容 RTL/反向起始方向。现有进度回调 API 仍保留原始值，该方案仅在内部使用归一化状态。
 
-For a custom mask recipe, apply the mask to the actual scrolling viewport and publish its own state with `interact.scrollWatcher`, or `event.scrollProgress({ updateAttr: true })` when progress events are needed. Use [overflow direction styles](./overflow.md) to set each edge fade width only while content remains beyond that edge. No extra scroll handler or JavaScript mask-position synchronization is needed.
+如需自定义遮罩方案，请将遮罩应用于实际滚动视口，并通过 `interact.scrollWatcher` 发布其自身状态，或在需要进度事件时使用 `event.scrollProgress({ updateAttr: true })`。配合[溢出方向样式](./overflow.zh.md)，仅在某边缘之外仍有内容时设置该边缘的渐隐宽度。无需额外的滚动处理函数或 JavaScript 遮罩位置同步。
 
-For four directions, combine horizontal and vertical gradients with `mask-composite: intersect`. Explicitly reset all four custom edge widths to zero on each scroller so nested scrollers cannot inherit an outer fade; fallback values alone do not stop inheritance. Keep default edge widths at zero and set only the matching direction to a small `rem` length. At the beginning only the far edge fades; in the middle both ends fade; at the end the reached edge becomes clear.
+若需四向渐隐，请用 `mask-composite: intersect` 组合水平与垂直渐变。请在每个滚动层上显式将全部四个自定义边缘宽度重置为零，避免嵌套滚动层继承外层渐隐；仅靠回退值无法阻止继承。默认边缘宽度保持为零，仅在匹配方向上设为较小的 `rem` 长度。位于起点时仅远端渐隐，位于中间时两端同时渐隐，到达终点时已触达的边缘恢复清晰。
 
-A mask affects the entire painted scroller, including its background and potentially its native scrollbar. This simple composition accepts that tradeoff; overlay scrollbar behavior varies by browser and platform. A mask on the moving content would move with it. Avoid extra viewport layers merely to preserve scrollbar appearance. Keep borders and stationary controls on an existing unmasked parent when needed. Do not change measured geometry in response to overflow state.
+遮罩会影响整个绘制出的滚动层，包括其背景，并可能波及原生滚动条。这种简洁组合接受该权衡；覆盖式滚动条的表现因浏览器与平台而异。将遮罩放在随滚动移动的内容上会导致遮罩随内容一起移动。请避免仅为保留滚动条外观而引入额外的视口层级。必要时可将边框与静止控件保留在现有的未遮罩父元素上。切勿在响应溢出状态时改变被测量的几何尺寸。
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `mask`
 
@@ -81,7 +85,7 @@ A mask affects the entire painted scroller, including its background and potenti
 | --- | --- | --- |
 | `mask` | `string` | 遮罩<br>支持简写<br>`{"cssKey":"maskImage"}` |
 
-Applies a CSS mask image to an element.
+为元素应用 CSS 遮罩图像。
 
 ```javascript jaml-playground
 export default [
@@ -111,12 +115,12 @@ background.gradient 写入 background-image；mask.gradient 写入 mask-image。
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
-| `deg` | `numberOrString` | `calc(var(--jam-background-deg var(--jam-mask-deg, 180deg)) - 90deg)` | 角度<br>Unit: `deg` |
+| `deg` | `numberOrString` | `calc(var(--jam-background-deg var(--jam-mask-deg, 180deg)) - 90deg)` | 角度<br>单位: `deg` |
 | `arg` | `string` | 未提供 | 位置参数 |
 | `stops` | `array` | `["black","transparent 60%"]` | 渐变色标 |
 | `type` | `string` | `linear` | 样式<br>选项: `linear` — 线性, `radial` — 径向, `conic` — 锥形, `repeatingLinear` — 重复线性, `repeatingRadial` — 重复径向, `repeatingConic` — 重复锥形 |
 
-Applies a gradient mask to the element.
+为元素应用渐变遮罩。
 
 
 
@@ -136,5 +140,5 @@ Applies a gradient mask to the element.
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
-| `size` | `numberOrString` | `1.5` | 各边的渐隐长度。可传入以 rem 为单位的数值、CSS 长度或百分比。<br>Unit: `rem`<br>支持简写 |
+| `size` | `numberOrString` | `1.5` | 各边的渐隐长度。可传入以 rem 为单位的数值、CSS 长度或百分比。<br>单位: `rem`<br>支持简写 |
 | `selector` | `string` | 未提供 | 可选的遮罩目标选择器，默认作用于样式所在元素。可用 &::part(viewport) 等公开部件为内部视口添加渐隐。 |

@@ -4,11 +4,13 @@
 
 [English](layout.md)
 
-`Styles.layout.*` — CSS layout properties and layout helpers.
+`Styles.layout.*` — CSS 布局属性与布局辅助工具。
 
 ---
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `layout.accordion`
 
@@ -118,7 +120,7 @@ export default {
 | `transform` | `string` | 变换<br>`{"cssKey":"transform"}` |
 | `transition` | `string` | 过渡<br>`{"cssKey":"transition"}` |
 
-Base layout properties.
+基础布局属性。
 
 ```javascript jaml-playground
 export default [
@@ -141,7 +143,7 @@ export default [
 
 此入口不实现测量或布局逻辑。未发现使用此标记的专用原生处理；请选择显式布局或尺寸样式，或使用 label.atTop 放置标签，而不是依赖名称。
 
-Adds `jam-layout` CSS class for basic layout styling. No args.
+添加 `jam-layout` CSS 类以启用基础布局样式。无参数。
 
 ### `layout.grid`
 
@@ -165,12 +167,12 @@ Adds `jam-layout` CSS class for basic layout styling. No args.
 | --- | --- | --- | --- |
 | `rows` | `numberOrString` | 未提供 | 行数 |
 | `cols` | `numberOrString` | 未提供 | 列数 |
-| `gap` | `numberOrString` | 未提供 | 行列间距：接受 CSS 长度或间距令牌；数值以 rem 为单位。两个值分别设置行、列间距。省略时保留已有间距。<br>Unit: `rem` |
-| `padding` | `numberOrString` | 未提供 | 内边距：接受 CSS 长度或间距令牌；数值以 rem 为单位。支持一至四个方向值。省略时保留已有内边距。<br>Unit: `rem` |
+| `gap` | `numberOrString` | 未提供 | 行列间距：接受 CSS 长度或间距令牌；数值以 rem 为单位。两个值分别设置行、列间距。省略时保留已有间距。<br>单位: `rem` |
+| `padding` | `numberOrString` | 未提供 | 内边距：接受 CSS 长度或间距令牌；数值以 rem 为单位。支持一至四个方向值。省略时保留已有内边距。<br>单位: `rem` |
 | `size` | `array` | 未提供 | 行/列数<br>行/列数<br>支持简写 |
 | `withHeader` | `boolean` | `false` | 是否有头部 |
 
-CSS grid with explicit row/column counts.
+显式指定行数和列数的 CSS 网格布局。
 
 ```javascript jaml-playground
 export default [
@@ -220,7 +222,7 @@ export default [
 | `maxHeight` | `string` | 未提供 | 最大高度<br>`{"cssKey":"maxHeight"}` |
 | `size` | `string` | 未提供 | 尺寸<br>支持简写 |
 
-Size-driven CSS grid repetition. With `repeat:auto-fill` (default) or `repeat:auto-fit` and no `width`, tracks use `minmax(minWidth, maxWidth)` (defaulting to `10rem` and `1fr`); `auto-fill` preserves empty tracks while `auto-fit` collapses them so fewer items stretch across the row. Passing `width` locks every column to that exact width instead of growing to `1fr`. A numeric `repeat` without `width` uses `1fr` per column and ignores `minWidth`/`maxWidth`. With numeric `repeat` and no resolved `height`, implicit rows use `1fr`; supplied `height`, `minHeight` and `maxHeight` still apply to direct children. Prefer `layout.autoalign` for content-sized card, metric or bento rows.
+尺寸驱动的 CSS 网格重复布局。使用 `repeat:auto-fill`（默认）或 `repeat:auto-fit` 且未指定 `width` 时，轨道采用 `minmax(minWidth, maxWidth)`（默认分别为 `10rem` 和 `1fr`）；`auto-fill` 会保留空轨道，而 `auto-fit` 会折叠空轨道，使较少的元素能横向拉伸铺满整行。传入 `width` 会将每列锁定为该精确宽度，而不再扩展至 `1fr`。当 `repeat` 为数值且未提供 `width` 时，每列使用 `1fr` 并忽略 `minWidth`/`maxWidth`。当 `repeat` 为数值且未解析出 `height` 时，隐式行使用 `1fr`；传入的 `height`、`minHeight` 和 `maxHeight` 仍应用于直接子元素。对于按内容定尺寸的卡片行、指标行或便当盒（bento）行，优先使用 `layout.autoalign`。
 
 ```javascript jaml-playground
 export default [
@@ -256,7 +258,7 @@ export default [
 | `width` | `numberOrString` | 列跨度 |
 | `height` | `numberOrString` | 行跨度 |
 
-Position a child within a parent grid.
+在父级网格中定位子元素。
 
 ### `layout.gridsize`
 
@@ -281,7 +283,7 @@ Position a child within a parent grid.
 | `width` | `numberOrString` | `1` | 列跨度 |
 | `height` | `numberOrString` | `1` | 行跨度 |
 
-Set grid child size via row/column span.
+通过跨行/跨列数设置网格子元素的尺寸。
 
 ### `layout.flex`
 
@@ -315,9 +317,9 @@ Set grid child size via row/column span.
 | `justifyContent` | `string` | 主轴内容空间分配<br>justify-content 沿 Flex 容器的主轴或 Grid 容器的行轴，分配元素之间及周围的空间。<br>选项: `flex-start` — 起始, `center` — 居中, `flex-end` — 结束, `space-between` — 两端间隔, `space-around` — 环绕间隔, `space-evenly` — 均匀间隔<br>`{"cssKey":"justifyContent"}` |
 | `align` | `string` | 对齐<br>align 是同时设置 align-items 和 align-content 的简写。<br>支持简写<br>选项: `left-top` — 左上, `center-top` — 中上, `right-top` — 右上, `left-middle` — 左中, `center-middle` — 居中, `right-middle` — 右中, `left-bottom` — 左下, `center-bottom` — 中下, `right-bottom` — 右下, `around-top` — 环绕间隔，上对齐, `around-middle` — 环绕间隔，中对齐, `around-bottom` — 环绕间隔，下对齐, `evenly-top` — 均匀间隔，上对齐, `evenly-middle` — 均匀间隔，中对齐, `evenly-bottom` — 均匀间隔，下对齐, `between-top` — 两端间隔，上对齐, `between-middle` — 两端间隔，中对齐, `between-bottom` — 两端间隔，下对齐 |
 
-Flexbox container. Combines flex and align args.
+弹性盒（flexbox）容器，合并了 flex 与 align 的参数。
 
-Accepts all args from [flex](./flex.md) and [align](./align.md).
+接受来自 [flex](./flex.zh.md) 和 [align](./align.zh.md) 的全部参数。
 
 ```javascript jaml-playground
 export default [
@@ -348,9 +350,9 @@ export default [
 | `scaledRows` | `boolean` | `true` | 缩放行 |
 | `incremental` | `boolean` | `false` | 让新项目独立于对齐过程播放入场动画。 |
 
-Measures natural wrapped rows and assigns shared equal-width grid tracks—prefer this for responsive metric rows, bento cards and forms. Compose `layout.alignlabel` explicitly when field labels should align; use `layout.flex(direction:column)` for vertical stacking.
+测量自然换行后的各行并分配共享的等宽网格轨道——推荐用于响应式指标行、便当盒（bento）卡片与表单。当字段标签需要对齐时，请显式组合 `layout.alignlabel`；纵向堆叠请使用 `layout.flex(direction:column)`。
 
-Use `afterAlign` for work that depends on completed alignment. Incremental mode calls it before the updated layout paints. The default mode calls it after repaint. For children that arrive in separate updates, use `layout.autoalign(incremental:true)` to let the incoming child run its entry independently of alignment. Live JAMLL handles sibling FLIP when the grid changes. Reduced motion still aligns the grid.
+需要在对齐完成后执行操作时，请使用 `afterAlign`。增量模式会在更新后的布局绘制前调用它；默认模式会在重绘后调用它。对于分批到达的子元素，请使用 `layout.autoalign(incremental:true)`，使新进入的子元素能独立于对齐过程执行入场动画。实时 JAMLL 会在网格变化时自动处理同级元素的 FLIP 过渡。在减弱动态效果（reduced motion）下网格仍会正常对齐。
 
 ```javascript jaml-playground
 export default [
@@ -378,11 +380,11 @@ export default [
 
 使用提供标签插槽的原生子元素；测量需要已渲染的布局。
 
-Aligns labels with form inputs for consistent left edges. Listens to `resize` events and adjusts label widths.
+将标签与表单输入框对齐以保持左边缘一致。监听 `resize` 事件并动态调整标签宽度。
 
-No args.
+无参数。
 
-> **Form pattern:** For forms, use `layout.autoalign` + `layout.alignlabel` together on the form wrapper. `autoalign` measures wrapped rows and assigns shared grid tracks; `alignlabel` aligns their labels. Choose `layout.flex` with an explicit column direction when vertical stacking is the requirement.
+> **表单模式：** 对于表单，请在表单容器上同时使用 `layout.autoalign` 与 `layout.alignlabel`。`autoalign` 负责测量换行后的行并分配共享网格轨道；`alignlabel` 负责对齐标签。若需要纵向堆叠布局，请选用显式指定列方向的 `layout.flex`。
 
 ### `layout.autoheight`
 
@@ -396,7 +398,7 @@ No args.
 
 这是尺寸调整结束标记；它不会持续测量内容，也不控制标签位置。
 
-Adds `jam-autoheight`. When a resize gesture ends, the native resize helper resets the resized element’s height to `auto` if the element or a descendant has this marker. It does not continuously measure content.
+添加 `jam-autoheight` 标记。当调整尺寸手势结束时，若被调整元素或其后代包含此标记，原生尺寸调整辅助工具会将其高度重置为 `auto`。该样式不会持续测量内容。
 
 ### `layout.takeupspace`
 
@@ -410,7 +412,7 @@ Adds `jam-autoheight`. When a resize gesture ends, the native resize helper rese
 
 此入口不实现测量或布局逻辑。未发现使用此标记的专用原生处理；请选择显式布局或尺寸样式，或使用 label.atTop 放置标签，而不是依赖名称。
 
-Adds the legacy `jam-layout-takeupspace` marker. It does not implement remaining-space sizing in this baseline; use explicit flex/grid sizing.
+添加旧版 `jam-layout-takeupspace` 标记。当前基线中该标记并未实现剩余空间分配逻辑，请改用显式的 flex/grid 尺寸控制。
 
 ### `layout.odd`
 
@@ -424,7 +426,7 @@ Adds the legacy `jam-layout-takeupspace` marker. It does not implement remaining
 
 需要由兼容的布局或分组样式提供渲染位置标记；此样式不会自行计算位置。
 
-Styles descendants whose existing `jam-pos` markers contain `odd`. It does not create those render-position markers.
+为现有 `jam-pos` 标记包含 `odd` 的后代元素应用样式。该样式本身不会创建这些渲染位置标记。
 
 ### `layout.even`
 
@@ -438,7 +440,7 @@ Styles descendants whose existing `jam-pos` markers contain `odd`. It does not c
 
 需要由兼容的布局或分组样式提供渲染位置标记；此样式不会自行计算位置。
 
-Styles descendants whose existing `jam-pos` markers contain `even`. It does not create those render-position markers.
+为现有 `jam-pos` 标记包含 `even` 的后代元素应用样式。该样式本身不会创建这些渲染位置标记。
 
 ### `layout.labelAtTop`
 
@@ -452,7 +454,7 @@ Styles descendants whose existing `jam-pos` markers contain `even`. It does not 
 
 此入口不实现测量或布局逻辑。未发现使用此标记的专用原生处理；请选择显式布局或尺寸样式，或使用 label.atTop 放置标签，而不是依赖名称。
 
-Adds the legacy `jam-child-label-atop` marker without a native positioning consumer in this baseline. Apply `label.atTop` to the actual native field elements.
+添加旧版 `jam-child-label-atop` 标记，但在当前基线中没有原生的定位消费方。请直接将 `label.atTop` 应用于实际的原生字段元素。
 
 ```javascript jaml-playground
 export default [
@@ -484,7 +486,7 @@ export default [
 | --- | --- | --- |
 | `config` | `any` | 组态化配置 |
 
-Configurable card layout via a config object.
+通过配置对象可定制的卡片布局。
 
 ### `layout.overflow`
 
@@ -515,17 +517,17 @@ Configurable card layout via a config object.
 | `y` | `string` | `auto` | 垂直溢出<br>选项: `auto`, `hidden`, `visible`, `scroll`, `clip` |
 | `animaDelay` | `number` | 未提供 | 动画裁剪延迟（毫秒）<br>延迟从 animationend 后开始。拆卸时移除监听器及此次应用添加的裁剪标记，保留原有标记，并使已排队的防抖不会产生作用，但不取消其计时器。 |
 
-hosts: `HTMLElement`.
+宿主: `HTMLElement`.
 
-states: `mount`, `animationend`.
+状态: `mount`, `animationend`.
 
 开发示例需在提供对应场景的匹配版本 Playground 中打开：
 
 - `#/testground?jaml=intent-layout-overflow`
 
-Overflow control with animation-aware delay.
+具备动画感知延迟的溢出控制。
 
-`animaDelay` starts after a bubbling `animationend`, rather than measuring the animation from mount. Mount adds temporary clipping; each end event restarts the delay. Teardown removes its listeners and any clipping marker it introduced, preserves a pre-existing marker, and makes queued debounce work inert. Without an end event clipping can remain while the style is active.
+`animaDelay` 从冒泡的 `animationend` 事件之后开始计时，而非从挂载起测量动画时长。挂载时会添加临时裁剪；每次结束事件都会重新启动延迟计时。清理时会移除其监听器及自身引入的裁剪标记，保留原本已存在的标记，并使已排队的防抖任务失效。若从未触发结束事件，则在该样式激活期间裁剪可能一直保持。
 
 ```javascript jaml-playground
 export default [
@@ -555,12 +557,12 @@ export default [
 | `delay` | `number` | `20` | 延迟 |
 | `awaiter` | `promiseOrString` | 未提供 | 等待者 |
 
-Persists element size across re-renders. Sub-variants:
+在重新渲染期间保持元素尺寸。子变体：
 
--   **`layout.keep.height`** — persist height only
--   **`layout.keep.width`** — persist width only
+-   **`layout.keep.height`** — 仅保持高度
+-   **`layout.keep.width`** — 仅保持宽度
 
-No args.
+无参数。
 
 ### `layout.navigator`
 
@@ -578,9 +580,9 @@ No args.
 
 实现假定按钮组已存在，并会移动该节点。它不提供完整的无障碍标签页约定，也不会从导航外观推断选择模式。
 
-Responsive navigation helper. When a child `jam-buttongroup` overflows vertically, it moves the group into a popup opened by a burger button. When space returns, the group is restored inline.
+响应式导航辅助工具。当子元素 `jam-buttongroup` 发生垂直溢出时，会将其移入由汉堡菜单按钮打开的弹出层中；当空间恢复充足时，再将该按钮组还原至行内显示。
 
-No args.
+无参数。
 
 ```javascript jaml-playground
 export default [
@@ -619,7 +621,7 @@ export default [
 | --- | --- | --- |
 | `cols` | `number` | 列数<br>支持简写 |
 
-Marks a container as a subgrid list and sets the number of subgrid columns.
+将容器标记为子网格列表，并设置子网格的列数。
 
 ```javascript jaml-playground
 export default [
@@ -637,7 +639,9 @@ export default [
 
 ---
 
-## Usage
+## 用法
+
+<a id="usage"></a>
 
 ```javascript jaml-playground
 export default {
@@ -672,7 +676,7 @@ export default {
 
 不会填满视口、搭建应用外壳或指定内部滚动容器；这些由应用决定。
 
-hosts: `HTMLElement`.
+宿主: `HTMLElement`.
 
 开发示例需在提供对应场景的匹配版本 Playground 中打开：
 
@@ -704,7 +708,7 @@ hosts: `HTMLElement`.
 | --- | --- | --- | --- |
 | `mode` | `string` | `on` | 留白呈现模式<br>支持简写<br>选项: `auto` — 跟随当前主题与用户偏好, `on` — 始终留白, `off` — 始终贴边 |
 
-hosts: `HTMLElement`.
+宿主: `HTMLElement`.
 
 ## `layout.lazyload`
 
@@ -758,7 +762,7 @@ viewport 不为 true 时，父级需有受约束的高度；加载框架样式�
 | `frame` | `boolean` | `false` | 使用内容框架 |
 | `gutter` | `string` | `auto` | 外壳留白模式<br>选项: `auto` — 跟随当前主题与用户偏好, `on` — 始终留白, `off` — 始终贴边 |
 
-hosts: `HTMLElement`.
+宿主: `HTMLElement`.
 
 开发示例需在提供对应场景的匹配版本 Playground 中打开：
 

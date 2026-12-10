@@ -4,15 +4,17 @@
 
 [English](crosshair.md)
 
-`Styles.layer.crosshair` — crosshair locator overlay anchored to the host.
+`Styles.layer.crosshair` — 锚定在宿主上的十字准星定位器覆盖层。
 
-Displays a crosshair corner-bracket locator around the host element. Mouse entry and movement trigger its breathing behavior; leaving returns it to a steady state. The locator stays on the host rather than following cursor coordinates. For cursor-following decoration, use a [layer.follower](./follower.md) variant with `follow: true`.
+在宿主元素周围显示十字准星角标定位器。鼠标移入与移动时会触发呼吸效果，移出后恢复静止状态。定位器固定在宿主上，不会跟随光标坐标；如需跟随光标的装饰效果，请使用带 `follow: true` 的 [layer.follower](./follower.zh.md) 变体。
 
-With `prefers-reduced-motion: reduce` the locator stays steady instead of breathing. `corners` limits the brackets to listed corners (`tr bl`), and `ticks: false` removes the centre ticks that appear on wide or tall hosts. The brackets lie on the host border box, so the default `bias: 0` places them over the border; a positive `bias` moves them outward. Brackets keep one length on every host (2rem, shortened only when a host side is under three bracket lengths); `size` sets another length. While breathing, each bracket travels outward by a distance that follows its length; `travel` sets that distance in pixels. Themes color every crosshair through `--jam-locator-color` and `--jam-locator-glow-color`, and set the resting opacity with `--jam-locator-rest-opacity` (0.5 by default); the `color` and `restOpacity` arguments override them for one host.
+当启用 `prefers-reduced-motion: reduce` 时，定位器保持静止而不呼吸。`corners` 可将角标限定在指定的角落（如 `tr bl`），`ticks: false` 可移除在较宽或较高宿主上出现的中心刻度线。角标位于宿主边框盒上，因此默认的 `bias: 0` 会将其置于边框之上，正值 `bias` 则向外偏移。角标在所有宿主上保持统一长度（`2rem`，仅当宿主边长小于三倍角标长度时自动缩短）；可通过 `size` 指定其他长度。呼吸期间，每个角标向外移动的距离与其长度成比例；可通过 `travel` 以像素为单位设置该距离。主题通过 `--jam-locator-color` 和 `--jam-locator-glow-color` 为所有十字准星着色，并通过 `--jam-locator-rest-opacity` 设置静止不透明度（默认 `0.5`）；`color` 与 `restOpacity` 参数可为单个宿主覆盖这些值。
 
 ---
 
-## Args
+## 参数
+
+<a id="args"></a>
 
 <a id="entry-layer-crosshair"></a>
 

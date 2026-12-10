@@ -4,7 +4,7 @@
 
 [English](overflow.md)
 
-`overflow.css(...)` and `overflow.left/right/top/bottom.css(...)` consume the selected target’s own `jam-overflow` attribute. Directions are space-separated physical edges with content remaining beyond them. With no overflow the attribute is absent. These styles install no observer; apply `interact.scrollWatcher` explicitly to publish state, or use `event.scrollProgress({ updateAttr: true })` when progress events are also needed (its default is false). Both consumers share one scroll listener per measured target. The watcher measures its configured target and publishes on its host. Element, slotted and declared grandchild targets support global rules; shadow slot and agent targets are excluded. Prefer presentation that does not change measured geometry, such as shadows or opacity. Use `mask.overflow` for a self-observing fade, including `listenScroll:false` for clipped text. See [edge fades with masks](./mask.md#scroll-edge-fades). For an editor gutter, observe the editor scroller and use handwritten host-state CSS to style the gutter; a child overflow selector does not inherit that host state.
+`overflow.css(...)` 与 `overflow.left/right/top/bottom.css(...)` 消费所选目标自身的 `jam-overflow` 属性。方向值是以空格分隔的物理边缘名称，表示该边缘之外仍有未显示的内容；无溢出时该属性不存在。这些样式不会安装任何观察器，需显式应用 `interact.scrollWatcher` 来发布状态，或在同时需要进度事件时使用 `event.scrollProgress({ updateAttr: true })`（默认值为 `false`）。两者对同一被测目标共享同一个滚动监听器。观察器测量其配置的目标并在其宿主上发布状态。元素、插槽及声明的孙级目标支持全局规则；shadow slot 与 agent 目标除外。建议采用不改变测量几何尺寸的视觉表现，例如阴影或透明度。如需自带观察能力的渐隐效果（包括用于裁剪文本的 `listenScroll:false`），请使用 `mask.overflow`，参见[使用遮罩实现边缘渐隐](./mask.zh.md#scroll-edge-fades)。对于编辑器装订线（gutter），请观察编辑器滚动层并手写宿主状态 CSS 来为装订线设置样式；子元素的溢出选择器不会继承宿主状态。
 
 ## `overflow.css`
 

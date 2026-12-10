@@ -10,11 +10,13 @@
 
 这是一个视觉标记，不会为每个选中项创建标记。它不实现 tabs 键盘导航、ARIA 标签页语义或面板切换。
 
-`Styles.check.*` optionally adds one visual locator for the first checked option reported by an option host. Native radio/button-group selection is already visible without these styles. Use `check.*` only for a different checked-state treatment. The native element owns selection; use an explicit radio/checkbox subtype when needed. On valuechange, the locator follows the first checked item and hides when no item is checked. Read the entry below for timing and selection prerequisites. For owner selection and a single-choice composition, see [Choose native capabilities](../choosing-native-capabilities.md#selection-and-hover).
+`Styles.check.*` 可选地为选项宿主报告的第一个选中项添加一个视觉定位器。原生单选框与按钮组的选中态无需这些样式即可清晰可见；仅在需要不同的选中态表现时才使用 `check.*`。选择状态归原生元素所有，必要时请明确选用单选或复选子类型。触发 `valuechange` 时，定位器会跟随第一个选中项；若无任何选中项则自动隐藏。关于时机与选择前提，请阅读下文条目。关于归属选择与单选组合，请参阅[选择原生能力](../choosing-native-capabilities.zh.md#selection-and-hover)。
 
 ---
 
-## Common arguments
+## 通用参数
+
+<a id="common-arguments"></a>
 
 <a id="common-args-check-frame"></a>
 
@@ -35,7 +37,9 @@
 | `duration` | `number` | `400` | 动画时长 |
 | `css` | `dictionaryOrString` | 未提供 | CSS |
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `check.frame`
 
@@ -51,7 +55,7 @@
 
 公共参数: [check.frame](#common-args-check-frame).
 
-Frame locator around the checked option.
+环绕选中项的边框定位器。
 
 ```javascript jaml-playground
 export default [
@@ -97,7 +101,7 @@ export default [
 | `width` | `numberOrString` | `auto` | 边框宽度 |
 | `bias` | `number` | 运行时决定 (number) | 边框距离 |
 
-Shaded background behind the checked option. Same args as `frame`, with `bias` default `'0.25rem'`.
+位于选中项后方的底色阴影定位器。参数与 `frame` 相同，`bias` 默认为 `'0.25rem'`。
 
 ```javascript jaml-playground
 export default [
@@ -137,7 +141,7 @@ export default [
 | `width` | `numberOrString` | 运行时决定 (number) | 下划线粗细，不是长度。传入以 px 为单位的数字，或 auto（取选中目标的边框宽度，至少 2 px）。默认值为运行时换算为像素的 0.25rem；此参数可省略。 |
 | `glow` | `number` | `false` | 发光模糊半径，单位 px。正数启用，0 关闭；解析后的默认值 false 同样关闭发光，这是运行时默认值，不表示必须传入布尔值。 |
 
-Optional underline below the checked option. Same args as `frame`, with `width` default `'0.25rem'`. This is a visual treatment, not a tab/panel or keyboard contract.
+选中项下方的可选下划线。参数与 `frame` 相同，`width` 默认为 `'0.25rem'`。这仅是视觉表现，并非标签页/面板或键盘交互契约。
 
 ```javascript jaml-playground
 export default [
@@ -174,7 +178,7 @@ export default [
 | --- | --- | --- | --- |
 | `bias` | `number` | 运行时决定 (number) | 边框距离 |
 
-Side pipe indicator on the checked option. Same args as `frame`, with `width` default `'0.25rem'`, `bias` default `'0.25rem'`.
+选中项侧边的竖条指示器。参数与 `frame` 相同，`width` 默认为 `'0.25rem'`，`bias` 默认为 `'0.25rem'`。
 
 ```javascript jaml-playground
 export default [
@@ -192,7 +196,9 @@ export default [
 
 ---
 
-## Usage
+## 用法
+
+<a id="usage"></a>
 
 ```javascript jaml-playground
 export default {
@@ -208,9 +214,11 @@ export default {
 
 ---
 
-## Combos
+## 组合示例
 
-Multiple check styles (shade, underscore, pipe) with icons in a single component tree:
+<a id="combos"></a>
+
+在单个组件树中结合图标使用多种选中样式（shade、underscore、pipe）：
 
 ```javascript jaml-playground
 export default jaml.wrapper({ styles: ['wrapper.vertical', 'group.gridline', 'layout.alignlabel'], optionsStyles: ['options.hidebox'] }, [

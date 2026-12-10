@@ -4,11 +4,13 @@
 
 [English](progress-style.md)
 
-`Styles.progress.*` -- progress bar elements for loading indicators, task completion, and status tracking.
+`Styles.progress.*` -- 用于加载指示、任务完成度与状态追踪的进度条元素。
 
 ---
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `progress.tube`
 
@@ -22,7 +24,7 @@
 
 未在当前原生 progress 样式表中发现专用的 tube 选择器。需要已验证的视觉处理时，使用受支持的原生 progress 类型或 progress.bar。
 
-Displays the progress bar with a tube/track style, where the filled portion sits inside a rounded track container.
+以管状/轨道风格显示进度条，已填充部分位于圆角轨道容器内。
 
 ```javascript jaml-playground
 export default [
@@ -47,7 +49,7 @@ export default [
 
 与原生 progress 元素配合使用；此样式与 icon.bar 无关。
 
-Displays the progress as a flat horizontal bar style without a surrounding track.
+以扁平水平条风格显示进度，无外围轨道。
 
 ```javascript jaml-playground
 export default [

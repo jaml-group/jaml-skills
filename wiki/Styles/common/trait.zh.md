@@ -4,13 +4,15 @@
 
 [English](trait.md)
 
-Element-scoped `*.is.*` plus `Styles.with.*`, `Styles.no(...)`, and `Styles.on.*` — semantic class helpers used by the runtime style and theme systems.
+元素作用域的 `*.is.*`，以及 `Styles.with.*`、`Styles.no(...)` 和 `Styles.on.*` — 供运行时样式与主题系统使用的语义类辅助工具。
 
-Traits are named visual or structural roles. Use them when the class is part of a shared styling vocabulary, not as a one-off selector. For arbitrary class names and custom descendant rules, use [common.clazz](./clazz.md).
+特性（trait）代表具名的视觉或结构角色。当类名属于共享样式词汇表的一部分时使用特性，而不要将其当作一次性选择器。如需任意类名或自定义后代规则，请参阅 [common.clazz](./clazz.zh.md)。
 
 ---
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `is`
 
@@ -32,11 +34,11 @@ Traits are named visual or structural roles. Use them when the class is part of 
 | --- | --- | --- |
 | `type` | `string` | 类型<br>支持简写 |
 
-Adds an identity trait. Use it under an element or slot style namespace. `is(type)` composes the supplied type with the parent style path, e.g. `button.is(action)` adds `jam-action-button`.
+添加身份特性，请在元素或插槽样式命名空间下使用。`is(type)` 会将传入的 `type` 与父级样式路径组合，例如 `button.is(action)` 会添加 `jam-action-button`。
 
-Element-scoped preset path:
+元素作用域预设路径：
 
-| Path               | Class         |
+| 路径               | 类名          |
 | ------------------ | ------------- |
 | `label.is.subgrid` | `jam-subgrid` |
 
@@ -70,9 +72,9 @@ export default [
 | --- | --- | --- |
 | `type` | `string` | 类型<br>支持简写 |
 
-Adds a positive treatment trait. Generic `with(type)` adds `jam-with-{type}`; preset paths use the framework treatment names.
+添加正向视觉处理特性。通用形式 `with(type)` 会添加 `jam-with-{type}`；预设路径则使用框架约定的处理类名。
 
-| Path             | Class             |
+| 路径             | 类名              |
 | ---------------- | ----------------- |
 | `with.accent`    | `jam-bg-accent`   |
 | `with.tint`      | `jam-bg-tint`     |
@@ -109,7 +111,7 @@ export default [
 | --- | --- | --- |
 | `type` | `string` | 类型<br>支持简写 |
 
-Adds a negative trait as `jam-no-{type}`. It is available both as `Styles.no(type)` and through common element and slot style namespaces, for example `button.no(icon)` or `cap.no(wrap)`.
+添加 `jam-no-{type}` 形式的负向特性。既可直接通过 `Styles.no(type)` 调用，也可在通用元素与插槽样式命名空间下调用，例如 `button.no(icon)` 或 `cap.no(wrap)`。
 
 ```javascript jaml-playground
 export default [
@@ -141,9 +143,9 @@ export default [
 | --- | --- | --- |
 | `type` | `string` | 类型<br>支持简写 |
 
-Declares the surface context an element is rendered on. Generic `on(type)` adds `jam-on-{type}`; preset paths configure the framework's foreground color profile for common contexts.
+声明元素所处的表面上下文。通用形式 `on(type)` 会添加 `jam-on-{type}`；预设路径则为常见上下文配置框架的前景色方案。
 
-| Path        | Class           |
+| 路径        | 类名            |
 | ----------- | --------------- |
 | `on.accent` | `jam-on-accent` |
 | `on.light`  | `jam-on-light`  |
@@ -161,9 +163,11 @@ export default [
 
 ---
 
-## Theme recipe traits
+## 主题配方特性
 
-Runtime trait helpers produce `jam-*` classes. Theme recipe traits use the same vocabulary, but recipe paths declare traits on a node with `-[trait]`, such as `button-withacbg.backgroundColor`. See [Theme Recipe](../../Theme/recipe.md#nodes) for the import/export grammar.
+<a id="theme-recipe-traits"></a>
+
+运行时特性辅助工具生成 `jam-*` 类名。主题配方特性沿用同一套词汇，但配方路径在节点上以 `-[trait]` 声明特性，例如 `button-withacbg.backgroundColor`。导入/导出语法请参阅[主题配方](../../Theme/recipe.zh.md#nodes)。
 
 ## `is.subgrid`
 

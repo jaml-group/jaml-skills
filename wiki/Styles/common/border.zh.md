@@ -4,11 +4,13 @@
 
 [English](border.md)
 
-`Styles.border.*` — border styling.
+`Styles.border.*` — 边框样式。
 
 ---
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `border`
 
@@ -56,7 +58,7 @@
 | `imageOutset` | `string` | 图片外延<br>`{"cssKey":"borderImageOutset"}` |
 | `imageRepeat` | `string` | 图片重复<br>`{"cssKey":"borderImageRepeat"}` |
 
-Applies border width, style, color, and border-radius to an element.
+为元素应用边框宽度、样式、颜色与圆角。
 
 ```javascript jaml-playground
 export default [
@@ -67,7 +69,7 @@ export default [
 ];
 ```
 
-The `radius` and `width` arguments accept the semantic scale names. They resolve through `--jam-border-radius-*` and `--jam-border-width-*` respectively.
+`radius` 和 `width` 参数接受语义尺度名称，分别通过 `--jam-border-radius-*` 和 `--jam-border-width-*` 解析。
 
 ```javascript jaml-playground
 export default {
@@ -77,28 +79,32 @@ export default {
 };
 ```
 
-### Semantic border presets
+### 语义边框预设
 
-These no-argument presets apply a solid `--jam-border-width-xs` border whose color follows the active theme.
+<a id="semantic-border-presets"></a>
 
-| Path                | Color token                     | Description                |
-| ------------------- | ------------------------------- | -------------------------- |
-| `border.highest`    | `--jam-color-surface-highest`   | Highest surface border     |
-| `border.higher`     | `--jam-color-surface-higher`    | Higher surface border      |
-| `border.default`    | `--jam-color-surface-default`   | Default surface border     |
-| `border.lower`      | `--jam-color-surface-lower`     | Lower surface border       |
-| `border.lowest`     | `--jam-color-surface-lowest`    | Lowest surface border      |
-| `border.subtle`     | `--jam-color-outline-subtle`    | Subtle outline border      |
-| `border.muted`      | `--jam-color-outline-muted`     | Muted outline border       |
-| `border.faint`      | `--jam-color-outline-faint`     | Faint outline border       |
-| `border.primary`    | `--jam-color-primary-subtle`    | Primary semantic border    |
-| `border.secondary`  | `--jam-color-secondary-subtle`  | Secondary semantic border  |
-| `border.tertiary`   | `--jam-color-tertiary-subtle`   | Tertiary semantic border   |
-| `border.quaternary` | `--jam-color-quaternary-subtle` | Quaternary semantic border |
+这些无参数预设会应用宽度为 `--jam-border-width-xs` 的实线边框，颜色跟随当前激活的主题。
 
-### Border-width presets
+| 路径                | 颜色令牌                        | 说明             |
+| ------------------- | ------------------------------- | ---------------- |
+| `border.highest`    | `--jam-color-surface-highest`   | 最高层级表面边框 |
+| `border.higher`     | `--jam-color-surface-higher`    | 较高层级表面边框 |
+| `border.default`    | `--jam-color-surface-default`   | 默认表面边框     |
+| `border.lower`      | `--jam-color-surface-lower`     | 较低层级表面边框 |
+| `border.lowest`     | `--jam-color-surface-lowest`    | 最低层级表面边框 |
+| `border.subtle`     | `--jam-color-outline-subtle`    | 柔和轮廓线边框   |
+| `border.muted`      | `--jam-color-outline-muted`     | 弱化轮廓线边框   |
+| `border.faint`      | `--jam-color-outline-faint`     | 淡色轮廓线边框   |
+| `border.primary`    | `--jam-color-primary-subtle`    | 主色语义边框     |
+| `border.secondary`  | `--jam-color-secondary-subtle`  | 辅助色语义边框   |
+| `border.tertiary`   | `--jam-color-tertiary-subtle`   | 三级语义边框     |
+| `border.quaternary` | `--jam-color-quaternary-subtle` | 四级语义边框     |
 
-`border.xs`, `border.s`, `border.m`, `border.l`, and `border.xl` set only the border width from the matching `--jam-border-width-*` token. Apply one after a semantic border preset when both color and a wider stroke are needed.
+### 边框宽度预设
+
+<a id="border-width-presets"></a>
+
+`border.xs`、`border.s`、`border.m`、`border.l` 和 `border.xl` 仅根据对应的 `--jam-border-width-*` 令牌设置边框宽度。若同时需要主题颜色与更粗的描边，请在语义边框预设之后再应用宽度预设。
 
 ```javascript jaml-playground
 export default [

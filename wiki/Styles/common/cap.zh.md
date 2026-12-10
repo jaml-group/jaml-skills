@@ -4,15 +4,17 @@
 
 [English](cap.md)
 
-`Styles.cap.*` — caption-slot helpers and semantic caption roles.
+`Styles.cap.*` — 标题插槽辅助样式与语义标题角色。
 
 ---
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `cap.*`
 
-Common styles nested under `cap` target the element's `cap` slot. For example, `cap.color.strong` changes the caption foreground without changing the host element.
+嵌套在 `cap` 下的通用样式作用于元素的 `cap` 插槽。例如，`cap.color.strong` 会修改标题的前景色，而不会影响宿主元素。
 
 ```javascript jaml-playground
 export default [
@@ -36,7 +38,7 @@ export default [
 
 这是由事件驱动的属性反映，不是双向绑定，也不保证初始同步。
 
-Mirrors the current caption to the host's `cap` HTML attribute whenever the `capslotchange` event fires. This uses the general [named-slot lifecycle](../../JAM-UI/JAM-UI.md#named-slot-lifecycle), including its initialization and firing limits; an in-place caption text update may not refresh this attribute.
+每当 `capslotchange` 事件触发时，将当前标题同步到宿主的 `cap` HTML 属性。该行为遵循通用的[具名插槽生命周期](../../JAM-UI/JAM-UI.zh.md#named-slot-lifecycle)，包括其初始化与触发限制；原地修改标题文本可能不会刷新此属性。
 
 ```javascript jaml-playground
 export default [
@@ -48,18 +50,20 @@ export default [
 ];
 ```
 
-### Caption role presets
+### 标题角色预设
 
-These paths add a semantic class to the host. Native and theme styles consume the class as a complete caption recipe, so the exact size, weight, line height, opacity, and color context can vary by theme.
+<a id="caption-role-presets"></a>
 
-| Path       | Class          | Role               |
-| ---------- | -------------- | ------------------ |
-| `cap.main` | `jam-cap-main` | Primary caption    |
-| `cap.sub`  | `jam-cap-sub`  | Supporting caption |
+这些路径会向宿主添加语义类。原生与主题样式将该类作为完整的标题配方使用，因此具体的字号、字重、行高、透明度与颜色上下文可能因主题而异。
 
-Both paths accept the same optional argument:
+| 路径       | 类名           | 角色   |
+| ---------- | -------------- | ------ |
+| `cap.main` | `jam-cap-main` | 主标题 |
+| `cap.sub`  | `jam-cap-sub`  | 副标题 |
 
-The argument writes `--jam-cap-main-opacity` or `--jam-cap-sub-opacity` for the selected path.
+两条路径接受相同的可选参数：
+
+该参数会为所选路径写入 `--jam-cap-main-opacity` 或 `--jam-cap-sub-opacity`。
 
 ```javascript jaml-playground
 export default [

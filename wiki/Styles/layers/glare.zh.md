@@ -4,11 +4,13 @@
 
 [English](glare.md)
 
-`Styles.layer.glare.*` — light glare and reflection layer effects.
+`Styles.layer.glare.*` — 眩光与反光图层效果。
 
 ---
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `glare.spot`
 
@@ -42,7 +44,7 @@
 | `class` | `string` | 未提供 | 类 |
 | `content` | `any` | 未提供 | 内容 |
 
-Spotlight glare decoration positioned at the top or bottom. This style does not install mouse tracking. For pointer following use `layer.follower.spotlight(follow:true)`.
+位于顶部或底部的聚光眩光装饰。该样式不会安装鼠标追踪；如需指针跟随效果，请使用 `layer.follower.spotlight(follow:true)`。
 
 ```javascript jaml-playground
 export default [
@@ -92,7 +94,7 @@ export default [
 | `content` | `any` | 未提供 | 内容 |
 | `type` | `string` | `linear` | type<br>支持简写<br>选项: `linear`, `radial` |
 
-Linear or radial reflection effect.
+线性或径向反光效果。
 
 ```javascript jaml-playground
 export default [
@@ -141,7 +143,7 @@ export default [
 | `class` | `string` | 未提供 | 类 |
 | `content` | `any` | 未提供 | 内容 |
 
-Gloss/sheen effect. Uses a comet spinner internally to create a sweeping gloss highlight.
+光泽/微光效果。内部借助彗星旋转器营造扫过的光泽高光。
 
 ```javascript jaml-playground
 export default [
@@ -186,7 +188,7 @@ count 为零时使用旋转的线性高光，count 为正数时使用重复的�
 | `content` | `any` | 未提供 | 内容 |
 | `count` | `number` | `0` | count<br>支持简写 |
 
-Metallic glare with configurable streak count.
+金属质感眩光，支持配置光束条数。
 
 ```javascript jaml-playground
 export default [
@@ -235,7 +237,7 @@ export default [
 | `class` | `string` | 未提供 | 类 |
 | `content` | `any` | 未提供 | 内容 |
 
-Tube light effect. A bright elongated light glow.
+灯管光晕效果，呈现明亮狭长的发光质感。
 
 ```javascript jaml-playground
 export default [

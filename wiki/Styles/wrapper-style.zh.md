@@ -4,13 +4,15 @@
 
 [English](wrapper-style.md)
 
-`Styles.wrapper.*` -- generic container elements that compose layouts with children.
+`Styles.wrapper.*` — 用于与子元素组合布局的通用容器元素。
 
-Wrapper inherits all container layout/grid basics plus `container.innershadow` and `container.childcount`.
+Wrapper 继承了容器的全部基础布局/网格能力，以及 `container.innershadow` 和 `container.childcount`。
 
 ---
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `wrapper.foldable`
 
@@ -43,7 +45,7 @@ Wrapper inherits all container layout/grid basics plus `container.innershadow` a
 
 需要更详细的放置约束时使用 layout.flex 或网格。
 
-Arranges children in a vertical column layout instead of the default horizontal flow.
+将子元素改为纵向列布局，而非默认的横向流式排列。
 
 ```javascript jaml-playground
 export default [
@@ -71,7 +73,7 @@ export default [
 
 需要具有 group 样式和标题内容的 wrapper。
 
-Wraps children with a label that sits at the top or around the wrapper boundary.
+为子元素包裹一个位于顶部或环绕容器边界的标签。
 
 ```javascript jaml-playground
 export default [
@@ -99,7 +101,7 @@ export default [
 
 需要具有 group 样式和标题内容的 wrapper。
 
-Shows a label with a visual divider line separating it from the content.
+显示标签并用一条视觉分割线将其与内容分隔。
 
 ```javascript jaml-playground
 export default [
@@ -127,7 +129,7 @@ export default [
 
 未发现此标记的专用原生选择器。需要已验证的结果时，使用语义 wrapper 角色和显式分组或布局样式；此标记不创建列表语义或选择行为。
 
-Legacy class marker without a dedicated native layout rule in this baseline. For an action bar, use an `actions` role wrapper and an explicit flex layout; handlers own the commands.
+旧版类标记，在当前基线中没有专属原生布局规则。如需操作栏，请使用 `actions` 角色容器并搭配显式弹性布局；命令逻辑由事件处理函数负责。
 
 ### `wrapper.pill`
 
@@ -141,7 +143,7 @@ Legacy class marker without a dedicated native layout rule in this baseline. For
 
 未发现此标记的专用原生选择器。需要已验证的结果时，使用语义 wrapper 角色和显式分组或布局样式；此标记不创建列表语义或选择行为。
 
-Adds a legacy class and recalculates child render-position markers on resize. It does not implement selection or guarantee a pill appearance. Use a native radio button group for a single-selection segmented control, then choose its presentation.
+添加旧版类名，并在尺寸变化时重新计算子元素的渲染位置标记。它既不实现选择逻辑，也不保证胶囊外观。如需单选分段控件，请使用原生单选按钮组，再按需选择其视觉呈现。
 
 ### `wrapper.list`
 
@@ -155,7 +157,7 @@ Adds a legacy class and recalculates child render-position markers on resize. It
 
 未发现此标记的专用原生选择器。需要已验证的结果时，使用语义 wrapper 角色和显式分组或布局样式；此标记不创建列表语义或选择行为。
 
-Legacy class marker without native wrapper styling. For an application collection, use `stylize: "list"` on its container or wrapper, `stylize: "item"` on each native peer, and an explicit layout. `buildFor` repeats data-driven items. Document bullets belong in Markdown; `element.list` is reserved for its renderer.
+旧版类标记，不含原生容器样式。如需应用内集合，请在容器或包裹元素上使用 `stylize: "list"`，在各同级原生元素上使用 `stylize: "item"`，并配置显式布局。数据驱动的列表项请使用 `buildFor` 重复生成。文档项目符号属于 Markdown；`element.list` 专供其渲染器保留。
 
 ### `wrapper.orderedList`
 
@@ -169,7 +171,7 @@ Legacy class marker without native wrapper styling. For an application collectio
 
 未发现此标记的专用原生选择器。需要已验证的结果时，使用语义 wrapper 角色和显式分组或布局样式；此标记不创建列表语义或选择行为。
 
-Legacy class marker; it does not automatically number children. Use Markdown for a numbered document list. For an application collection, use list/item roles and keep ordering in its data. `element.list` is reserved for the Markdown renderer.
+旧版类标记，不会自动为子元素编号。有序文档列表请使用 Markdown；应用内集合请使用 list/item 角色，并在数据中维护顺序。`element.list` 专供 Markdown 渲染器保留。
 
 ## `wrapper.grid`
 

@@ -4,9 +4,9 @@
 
 [English](popup-style.md)
 
-`Styles.popup.*` -- popup overlay elements for tooltips, context menus, and floating panels.
+`Styles.popup.*` -- 用于提示框、上下文菜单与浮动面板的弹出层覆盖元素。
 
-No extended style variants. Shared layout and positioning styles are used. Popups are typically created imperatively via `papaya.show()` or `element.popup()`.
+无扩展样式变体，直接复用共享布局与定位样式。弹出层通常通过 `papaya.show()` 或 `element.popup()` 以命令式方式创建。
 
 ```javascript jaml-playground
 export default [

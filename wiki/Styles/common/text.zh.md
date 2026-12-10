@@ -4,38 +4,40 @@
 
 [English](text.md)
 
-`Styles.text.*` -- font and text styling.
+`Styles.text.*` — 字体与文本样式。
 
 ---
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `shimmer`
 
 <a id="entry-text-shimmer"></a>
 
-Sweep a soft highlight across existing text.
+在现有文字上扫过柔和的高光流光效果。
 
-A masked highlight passes over a decorative copy of the text. The original text remains visible, selectable and accessible. On a truncated caption the highlight follows the visible ellipsis and keeps clipped characters hidden. Both percentage width and sweep travel use the element box. The band leaves the box before the loop restarts. Reduced motion renders plain text, including live preference changes.
+带遮罩的高光在文字的装饰性副本上掠过，原始文字保持可见、可选中且可无障碍访问。对于截断省略的标题，高光会跟随可见省略号并保持被裁剪字符隐藏。百分比宽度与扫光行程均基于元素盒尺寸；光带完全离开盒区后再开始下一轮循环。开启减少动态效果（包括实时切换系统偏好）时回退为普通文字。
 
-For running activity, use a content-sized text element and let application activity state enable or remove shimmer. Keep meaningful status text and stop the effect when work completes, fails or is cancelled. This decoration does not detect activity or measure progress.
+表示进行中的活动时，请使用按内容自适应尺寸的文本元素，由应用活动状态控制 shimmer 的启用与移除。保留有意义的状态文案，并在任务完成、失败或取消时停止该效果。此装饰样式本身不会检测活动或度量进度。
 
-Apply to a dedicated light-DOM text element or a native slotted caption. Keep interactive content and icons outside the text target. The host retains its own background and animation.
+请应用于专用的 Light DOM 文本元素或原生插槽标题。交互控件与图标应置于文本目标之外；宿主保留自身的背景与动画。
 
 位置参数顺序: `shimmer` → `color` → `highlight` → `width` → `duration` → `delay` → `easing` → `direction`.
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
-| `shimmer` | `boolean` | `false` | Enable the repeating one-way sweep; false leaves plain text. |
-| `color` | `string` | 未提供 | Base text color; omitted preserves the current color. |
-| `highlight` | `string` | 运行时决定 (object) | Highlight color, defaulting to the theme foreground. |
-| `width` | `string` | `30%` | Highlight band width as a CSS length or percentage of the element box, capped at the box width. |
-| `duration` | `number` | `2000` | Milliseconds per sweep. |
-| `delay` | `number` | `0` | Initial delay in milliseconds, not a pause between sweeps. |
-| `easing` | `string` | `linear` | CSS easing or a named framework easing. |
-| `direction` | `string` | `normal` | Normal sweeps left to right; reverse sweeps right to left. Neither alternates.<br>选项: `normal`, `reverse` |
+| `shimmer` | `boolean` | `false` | 是否启用单向循环扫光；为 false 时呈现普通文字。 |
+| `color` | `string` | 未提供 | 基础文字颜色；省略时保留当前颜色。 |
+| `highlight` | `string` | 运行时决定 (object) | 高光颜色，默认使用主题前景色。 |
+| `width` | `string` | `30%` | 高光光带宽度，可为 CSS 长度或元素盒宽度的百分比（上限为盒宽）。 |
+| `duration` | `number` | `2000` | 单次扫光时长（毫秒）。 |
+| `delay` | `number` | `0` | 初始延迟（毫秒），并非每次循环之间的停顿。 |
+| `easing` | `string` | `linear` | CSS 缓动或框架内置命名缓动。 |
+| `direction` | `string` | `normal` | normal 从左向右扫过，reverse 从右向左扫过；均不往返交替。<br>选项: `normal`, `reverse` |
 
-Use `styles: ['text.shimmer(shimmer:true;color:faint;duration:2000)']` on an existing text element. The default is disabled. The highlight sweeps in one direction across the element box. On a full-width row with short text, much of the sweep crosses empty space. Use a content-sized label to sweep across an activity caption.
+在已有文本元素上使用 `styles: ['text.shimmer(shimmer:true;color:faint;duration:2000)']`。默认处于关闭状态。高光会沿元素盒模型单向扫过。在文本较短的整行宽度元素上，大部分扫光都会掠过空白区域；如需在活动标题上扫光，请使用按内容自适应宽度的标签。
 
 ```javascript jaml-playground
 export default {
@@ -89,7 +91,7 @@ export default {
 | `caretColor` | `string` | 光标颜色<br>`{"cssKey":"caretColor"}` |
 | `color` | `string` | 文本颜色<br>`{"cssKey":"color"}` |
 
-Applies font and text CSS properties to an element.
+为元素应用字体与文本相关的 CSS 属性。
 
 ```javascript jaml-playground
 export default [
@@ -115,7 +117,7 @@ digit 需要当前字体支持数字变体；number 要呈现预期字形，需�
 
 这些预设不解析或格式化数值，number 也不是 digit 的别名。
 
-Number-specific font styling (DINPro, bold, 1.025em).
+数字专用字体样式（DINPro、粗体、1.025em）。
 
 ### `time`
 
@@ -129,7 +131,7 @@ Number-specific font styling (DINPro, bold, 1.025em).
 
 这只控制排版；不格式化值，也不更新时钟。
 
-Monospace time display styling (monospace, bold, 1.1em, tighter letter spacing).
+等宽时间显示样式（monospace、粗体、1.1em、更紧凑的字距）。
 
 ### `digit`
 
@@ -145,7 +147,7 @@ digit 需要当前字体支持数字变体；number 要呈现预期字形，需�
 
 这些预设不解析或格式化数值，number 也不是 digit 的别名。
 
-Uses lining, tabular numerals so digits share a stable width. No args.
+启用等高、等宽数字（lining tabular numerals），使数字占据稳定宽度。无参数。
 
 ### `ui`
 
@@ -161,7 +163,7 @@ Uses lining, tabular numerals so digits share a stable width. No args.
 
 这些样式仅作用于局部。可复用的配色和尺寸体系由主题变量管理；应用预设不会重新定义主题。
 
-Uses the active theme's `--jam-typography-font-family-ui` font family. No args.
+使用当前激活主题的 `--jam-typography-font-family-ui` 字体族。无参数。
 
 ### `mono`
 
@@ -175,34 +177,38 @@ Uses the active theme's `--jam-typography-font-family-ui` font family. No args.
 
 嵌套的 text.mono 预设使用主题等宽字体令牌；此根扩展不遵循该令牌。
 
-At the root, `text.mono` sets the CSS generic `monospace` font family.
+在根层级，`text.mono` 设置 CSS 通用等宽字体族 `monospace`。
 
-### Contextual text presets
+### 上下文文本预设
 
-Nested common-text namespaces such as `cap.text` and `value.text` expose token-backed presets. Their `.mono` path uses `--jam-typography-font-family-mono`, and `.size.xxs`, `.size.xs`, `.size.s`, `.size.m`, `.size.l`, `.size.xl`, `.size.xxl`, `.size.3xl`, and `.size.4xl` use the matching `--jam-typography-font-size-*` token.
+<a id="contextual-text-presets"></a>
 
-The root API is intentionally different: `text.size` is the single-value atom, not a preset namespace. Use `text.size(value:xs)` or `text(size:xs)` at the root; `text.size.xs` is only available under a contextual common-text namespace such as `cap.text.size.xs`.
+嵌套的通用文本命名空间（如 `cap.text` 与 `value.text`）提供基于令牌的预设。其 `.mono` 路径使用 `--jam-typography-font-family-mono`，而 `.size.xxs`、`.size.xs`、`.size.s`、`.size.m`、`.size.l`、`.size.xl`、`.size.xxl`、`.size.3xl` 与 `.size.4xl` 使用对应的 `--jam-typography-font-size-*` 令牌。
 
-### Individual property atoms
+根级 API 的设计刻意有所不同：`text.size` 是单值原子样式，而非预设命名空间。在根层级请使用 `text.size(value:xs)` 或 `text(size:xs)`；`text.size.xs` 仅在上下文通用文本命名空间（例如 `cap.text.size.xs`）下可用。
 
-Each `text` arg is also available as a standalone style. For example:
+### 单项属性原子样式
 
--   `text.font(value:monospace)` -- sets font family
--   `text.size(value:1.5rem)` or `text.size(value:xs)` -- sets font size
--   `text.weight(value:bold)` -- sets font weight
--   `text.style(value:italic)` -- sets font style
--   `text.decoration(value:underline)` -- sets text decoration
--   `text.spacing(value:0.1em)` -- sets letter spacing
--   `text.shadow(value:1px 1px 2px black)` -- sets text shadow
--   `text.align(value:center)` -- sets text alignment
--   `text.whitespace(value:nowrap)` -- sets white-space handling
--   `text.lineheight(value:1.5)` -- sets line height
--   `text.userselect(value:none)` -- sets user select
--   `text.indent(value:2em)` -- sets text indent
--   `text.caretColor(value:red)` -- sets caret color
--   `text.color(value:red)` -- sets text color
+<a id="individual-property-atoms"></a>
 
-Each atom variant accepts a single `value` argument.
+`text` 的每个参数也都提供独立的原子样式。例如：
+
+-   `text.font(value:monospace)` — 设置字体族
+-   `text.size(value:1.5rem)` 或 `text.size(value:xs)` — 设置字号
+-   `text.weight(value:bold)` — 设置字重
+-   `text.style(value:italic)` — 设置字体风格
+-   `text.decoration(value:underline)` — 设置文本装饰线
+-   `text.spacing(value:0.1em)` — 设置字间距
+-   `text.shadow(value:1px 1px 2px black)` — 设置文本阴影
+-   `text.align(value:center)` — 设置文本对齐
+-   `text.whitespace(value:nowrap)` — 设置空白符处理方式
+-   `text.lineheight(value:1.5)` — 设置行高
+-   `text.userselect(value:none)` — 设置文本选中行为
+-   `text.indent(value:2em)` — 设置首行缩进
+-   `text.caretColor(value:red)` — 设置光标颜色
+-   `text.color(value:red)` — 设置文本颜色
+
+每个原子变体均接受单个 `value` 参数。
 
 ## `text.font`
 
@@ -418,7 +424,7 @@ Each atom variant accepts a single `value` argument.
 
 空白处理
 
-将 `value` 写入 `white-space`。
+将 `white-space` 写入 `value`。
 
 需要同时配置多个相关属性时，使用更完整的 text 样式。
 

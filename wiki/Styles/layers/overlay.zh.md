@@ -4,13 +4,15 @@
 
 [English](overlay.md)
 
-`Styles.layer.overlay` — semi-transparent overlay layer.
+`Styles.layer.overlay` — 半透明覆盖层图层。
 
-Adds a positioned overlay with optional content on top of the element.
+在元素上方叠加一个已定位的覆盖层，并可附带可选内容。
 
 ---
 
-## Args
+## 参数
+
+<a id="args"></a>
 
 <a id="entry-layer-overlay"></a>
 

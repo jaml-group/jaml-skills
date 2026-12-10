@@ -4,13 +4,15 @@
 
 [English](background.md)
 
-`Styles.layer.background.*` — background layer with common background options.
+`Styles.layer.background.*` — 支持常用背景选项的背景图层。
 
-Wraps `common/background` options in a layer context. Supports all standard background properties plus layer positioning.
+在图层上下文中封装 `common/background` 选项。支持所有标准背景属性以及图层定位能力。
 
 ---
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `background`
 
@@ -46,7 +48,7 @@ Wraps `common/background` options in a layer context. Supports all standard back
 | `color` | `string` | 背景色<br>`{"cssKey":"backgroundColor"}` |
 | `background` | `arrayOrString` | 背景色<br>支持简写<br>`{"cssKey":"background"}` |
 
-Basic background with standard CSS background properties.
+基础背景，支持标准 CSS 背景属性。
 
 ```javascript jaml-playground
 export default [
@@ -91,7 +93,7 @@ export default [
 | `content` | `any` | 未提供 | 内容 |
 | `intense` | `number` | `0.015` | 强度<br>支持简写 |
 
-Subtle color tint overlay.
+柔和的色调覆盖层。
 
 ```javascript jaml-playground
 export default [
@@ -130,7 +132,7 @@ export default [
 | `class` | `string` | 类 |
 | `content` | `any` | 内容 |
 
-Crystal/glass-like background effect. No args.
+水晶 / 玻璃质感背景效果。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -171,7 +173,7 @@ export default [
 | `class` | `string` | 类 |
 | `content` | `any` | 内容 |
 
-Frosted glass effect with blur and gradient.
+带模糊与渐变效果的磨砂玻璃背景。
 
 ```javascript jaml-playground
 export default [
@@ -209,12 +211,12 @@ export default [
 | --- | --- | --- | --- |
 | `class` | `string` | 未提供 | 类 |
 | `content` | `any` | 未提供 | 内容 |
-| `deg` | `numberOrString` | 未提供 | 角度<br>Unit: `deg` |
+| `deg` | `numberOrString` | 未提供 | 角度<br>单位: `deg` |
 | `arg` | `string` | 未提供 | 位置参数 |
 | `stops` | `array` | `["hsla(var(--jam-ac-h), calc(var(--jam-ac-s) * 0.28), calc(var(--jam-lumi-o-base) + var(--jam-lumi-o-dev) * 46), 0.65)","50%","hsla(calc(var(--jam-ac-h) * 1.2), calc(var(--jam-ac-s) * 0.42), calc(var(--jam-lumi-o-base) + var(--jam-lumi-o-dev) * 45), 0.95)","hsla(var(--jam-ac-h), calc(var(--jam-ac-s) * 0.43), calc(var(--jam-lumi-o-base) + var(--jam-lumi-o-dev) * 44), 0.45)"]` | 渐变色标 |
 | `type` | `string` | `linear` | 样式<br>选项: `linear` — 线性, `radial` — 径向, `conic` — 锥形, `repeatingLinear` — 重复线性, `repeatingRadial` — 重复径向, `repeatingConic` — 重复锥形 |
 
-Smooth multi-stop gradient background.
+平滑的多色标渐变背景。
 
 ```javascript jaml-playground
 export default [
@@ -252,9 +254,9 @@ export default [
 | --- | --- | --- | --- |
 | `class` | `string` | 未提供 | 类 |
 | `content` | `any` | 未提供 | 内容 |
-| `deg` | `number` | `166` | 角度<br>Unit: `deg` |
+| `deg` | `number` | `166` | 角度<br>单位: `deg` |
 
-Corner gradient from transparent to accent color.
+从透明过渡至强调色的边角渐变。
 
 ```javascript jaml-playground
 export default [
@@ -292,9 +294,9 @@ export default [
 | --- | --- | --- | --- |
 | `class` | `string` | 未提供 | 类 |
 | `content` | `any` | 未提供 | 内容 |
-| `deg` | `number` | `-15` | 角度<br>Unit: `deg` |
+| `deg` | `number` | `-15` | 角度<br>单位: `deg` |
 
-Aurora-style gradient from transparent to accent.
+从透明过渡至强调色的极光风格渐变。
 
 ```javascript jaml-playground
 export default [
@@ -333,7 +335,7 @@ export default [
 | `class` | `string` | 类 |
 | `content` | `any` | 内容 |
 
-Concave/depressed gradient effect. No args.
+凹陷质感渐变效果。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -373,14 +375,14 @@ export default [
 | --- | --- | --- | --- |
 | `class` | `string` | 未提供 | 类 |
 | `content` | `any` | 未提供 | 内容 |
-| `deg` | `number` | `135` | 角度<br>Unit: `deg` |
+| `deg` | `number` | `135` | 角度<br>单位: `deg` |
 | `color` | `string` | `hsla(var(--jam-ac-h), var(--jam-ac-s), calc(var(--jam-lumi-o-base) + var(--jam-lumi-o-dev) * 40), 0.25)` | 颜色 |
 | `width` | `string` | 未提供 | 宽度 |
 | `gap` | `string` | 未提供 | 间距 |
 | `stops` | `array` | `["transparent","0.15rem","hsla(var(--jam-ac-h), var(--jam-ac-s), calc(var(--jam-lumi-o-base) + var(--jam-lumi-o-dev) * 40), 0.25)","0.15rem"]` | 颜色和宽度 |
 | `fixed` | `boolean` | `false` | 固定 |
 
-Diagonal stripe pattern.
+斜条纹图案。
 
 ```javascript jaml-playground
 export default [
@@ -422,7 +424,7 @@ export default [
 | --- | --- | --- | --- |
 | `class` | `string` | 未提供 | 类 |
 | `content` | `any` | 未提供 | 内容 |
-| `bubbleSize` | `numberOrString` | `1` | 基础尺寸<br>Unit: `rem` |
+| `bubbleSize` | `numberOrString` | `1` | 基础尺寸<br>单位: `rem` |
 | `bubbleCount` | `numberOrString` | 未提供 | 个数 |
 | `countRange` | `array` | 未提供 | 个数 |
 | `sizeRange` | `array` | 未提供 | 尺寸范围 |
@@ -434,7 +436,7 @@ export default [
 | `allowOverflowY` | `boolean` | 未提供 | 允许 Y 轴溢出 |
 | `allowOverflowX` | `boolean` | 未提供 | 允许 X 轴溢出 |
 
-Bubble pattern overlay.
+气泡图案覆盖层。
 
 ```javascript jaml-playground
 export default [
@@ -475,7 +477,7 @@ export default [
 | `class` | `string` | 类 |
 | `content` | `any` | 内容 |
 
-Ribbon-shaped background with clip path. No args.
+带裁剪路径的缎带形状背景。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -513,7 +515,7 @@ export default [
 | --- | --- | --- | --- |
 | `class` | `string` | 未提供 | 类 |
 | `content` | `any` | 未提供 | 内容 |
-| `deg` | `numberOrString` | `90` | 角度<br>Unit: `deg` |
+| `deg` | `numberOrString` | `90` | 角度<br>单位: `deg` |
 | `color` | `string` | `hsla(var(--jam-ac-h), calc(var(--jam-ac-s) * 0.1), calc(var(--jam-lumi-o-base) + var(--jam-lumi-o-dev) * 10), 0.075)` | 颜色 |
 | `width` | `string` | `0.0625rem` | 宽度 |
 | `gap` | `string` | `3.125rem` | 间距 |
@@ -521,7 +523,7 @@ export default [
 | `gapY` | `string` | 未提供 | Y轴间距 |
 | `size` | `string` | 未提供 | 宽度 |
 
-Repeating grid pattern.
+重复网格图案。
 
 ```javascript jaml-playground
 export default [
@@ -565,7 +567,7 @@ export default [
 | `color4` | `string` | 未提供 | 颜色4 |
 | `size` | `string` | `25%` | 宽度 |
 
-Checkerboard/chess pattern.
+棋盘格图案。
 
 ```javascript jaml-playground
 export default [
@@ -742,12 +744,12 @@ export default [
 | `entryAnimation` | `string` | `none` |  |
 | `exitAnimation` | `string` | `none` |  |
 | `edge` | `enum` | `top` | 刻度从此边向内延伸。<br>选项: `top`, `right`, `bottom`, `left` |
-| `gap` | `numberOrString` | `0.5rem` | 相邻两个小刻度起点之间的距离。<br>Unit: `rem` |
-| `width` | `numberOrString` | `0.0625rem` | 刻度沿边缘的粗细，最多占满一个重复单元。<br>Unit: `rem` |
-| `length` | `numberOrString` | `0.25rem` | 小刻度从边缘向内延伸的距离。<br>Unit: `rem` |
+| `gap` | `numberOrString` | `0.5rem` | 相邻两个小刻度起点之间的距离。<br>单位: `rem` |
+| `width` | `numberOrString` | `0.0625rem` | 刻度沿边缘的粗细，最多占满一个重复单元。<br>单位: `rem` |
+| `length` | `numberOrString` | `0.25rem` | 小刻度从边缘向内延伸的距离。<br>单位: `rem` |
 | `color` | `string` | `var(--jam-color-outline-muted)` | 小刻度的颜色。CSS 颜色变量随当前主题变化。 |
 | `majorEvery` | `number` | `4` | 相邻大刻度之间的小刻度间隔数，截断为整数。设为 0 时只绘制一组刻度。 |
-| `majorLength` | `numberOrString` | `0.5rem` | 大刻度从边缘向内延伸的距离。<br>Unit: `rem` |
+| `majorLength` | `numberOrString` | `0.5rem` | 大刻度从边缘向内延伸的距离。<br>单位: `rem` |
 | `majorColor` | `string` | 未提供 | 大刻度的颜色，默认使用 color。 |
 
 ## `layer.background.higher`

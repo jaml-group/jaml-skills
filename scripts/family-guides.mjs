@@ -7,6 +7,19 @@ const entryAnchor = (path) => 'entry-' + path.toLowerCase().replaceAll('.', '-')
 const localFile = (file, locale) => (locale === 'zh' ? file.replace(/\.md$/, '.zh.md') : file);
 const isAnimation = (kind, path) => kind === 'style' && (path === 'animation' || path.startsWith('animation.'));
 const commonAnchor = (path) => 'common-args-' + path.toLowerCase().replaceAll('.', '-');
+const headingSlug = (title, seen) => {
+    let _slug = String(title)
+        .replace(/<[^>]*>/g, '')
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}_\-\s]/gu, '')
+        .replace(/\s/g, '-');
+    const _count = seen.get(_slug) ?? 0;
+    seen.set(_slug, _count + 1);
+    if (_count) {
+        _slug += '-' + _count;
+    }
+    return _slug;
+};
 const nodes = (node) => [node, ...(node?.sections ?? []).flatMap(nodes)];
 const entries = (node) => [...(node?.include ? [node.include] : []), ...(node?.sections ?? []).flatMap(entries)];
 const rank = (a, b) => a.split('.').length - b.split('.').length || a.length - b.length || a.localeCompare(b);
@@ -14,12 +27,13 @@ const rank = (a, b) => a.split('.').length - b.split('.').length || a.length - b
 /** Every discovered path projects to an exact resolved contract, without copying contextual inventories. */
 export function projectGuides(catalog, locale = 'en') {
     const _view = catalog.reader.resolveAuthoringManifests(catalog.metadata, locale);
+    const _enView = locale === 'en' ? _view : catalog.reader.resolveAuthoringManifests(catalog.metadata, 'en');
     const _files = new Map([...renderFamilyGuides(catalog)].filter(([name]) => !name.endsWith('.md') || name.endsWith('.zh.md') === (locale === 'zh')));
     const _targets = new Map();
     const _pages = new Map();
-    for (const [kind, manifest] of [
-        ['style', _view.styles],
-        ['plugin', _view.plugins]
+    for (const [kind, manifest, enManifest] of [
+        ['style', _view.styles, _enView.styles],
+        ['plugin', _view.plugins, _enView.plugins]
     ]) {
         const _directory = kind === 'style' ? 'Styles' : 'Plugins';
         const _owners = Object.entries(manifest.guides ?? {}).filter(([, record]) => record.guide?.file);
@@ -30,10 +44,12 @@ export function projectGuides(catalog, locale = 'en') {
                 throw new Error('Multiple guide owners: ' + _file);
             }
             const _guide = structuredClone(record.guide);
+            const _enGuide = enManifest?.guides?.[owner]?.guide ? structuredClone(enManifest.guides[owner].guide) : undefined;
             _pages.set(_file, {
                 kind,
                 owner,
                 guide: _guide,
+                enGuide: _enGuide,
                 manifest,
                 additions: []
             });
@@ -91,9 +107,16 @@ export function projectGuides(catalog, locale = 'en') {
     }
 
     for (const [file, page] of _pages) {
-        const { kind, owner, guide, manifest } = page;
+        const { kind, owner, guide, enGuide, manifest } = page;
         const _lines = ['# ' + guide.title, '', '<!-- Generated from native authoring; do not edit. -->', '', locale === 'zh' ? `[English](${posix.basename(file).replace('.zh.md', '.md')})` : `[中文](${posix.basename(file).replace('.md', '.zh.md')})`, ''];
         const _seen = new Set();
+        const _seenLocalSlugs = new Map();
+        const _seenEnSlugs = new Map();
+        const _emittedAnchors = new Set();
+        headingSlug(guide.title, _seenLocalSlugs);
+        if (enGuide?.title) {
+            headingSlug(enGuide.title, _seenEnSlugs);
+        }
         const _common = new Map(
             nodes(guide)
                 .filter((node) => node.commonArgs)
@@ -172,16 +195,25 @@ export function projectGuides(catalog, locale = 'en') {
             }
             for (const key of ['hosts', 'states']) {
                 if (_schema[key]?.length) {
-                    _lines.push(`${key}: ${_schema[key].map(code).join(', ')}.`, '');
+                    const _label = locale === 'zh' ? (key === 'hosts' ? '宿主' : '状态') : key;
+                    _lines.push(`${_label}: ${_schema[key].map(code).join(', ')}.`, '');
                 }
             }
             if (_schema.examples?.length) {
                 _lines.push(locale === 'zh' ? '开发示例需在提供对应场景的匹配版本 Playground 中打开：' : 'Developer examples require a matching Playground that serves these fixtures:', '', ..._schema.examples.map((name) => '- ' + code(/^[a-zA-Z0-9_-]+$/.test(name) ? '#/testground?jaml=' + name : name)), '');
             }
         };
-        const _section = (section, level = 2, inherited = {}) => {
+        const _section = (section, level = 2, inherited = {}, enSection = undefined) => {
             if (section.title) {
                 _lines.push('#'.repeat(Math.min(level, 6)) + ' ' + section.title, '');
+                if (locale !== 'en' && enSection?.title) {
+                    const _localSlug = headingSlug(section.title, _seenLocalSlugs);
+                    const _enSlug = headingSlug(enSection.title, _seenEnSlugs);
+                    if (_enSlug && _enSlug !== _localSlug && !_emittedAnchors.has(_enSlug)) {
+                        _emittedAnchors.add(_enSlug);
+                        _lines.push(`<a id="${_enSlug}"></a>`, '');
+                    }
+                }
             }
             const _entry = section.include ? manifest.guides?.[section.include] : undefined;
             let _shared = inherited;
@@ -213,8 +245,8 @@ export function projectGuides(catalog, locale = 'en') {
                 _examples(_entry?.guide?.examples);
             }
             _examples(section.examples);
-            for (const child of section.sections ?? []) {
-                _section(child, section.title ? level + 1 : level, _shared);
+            for (const [index, child] of (section.sections ?? []).entries()) {
+                _section(child, section.title ? level + 1 : level, _shared, enSection?.sections?.[index]);
             }
         };
         const _group = manifest.guides?.[owner];
@@ -222,7 +254,7 @@ export function projectGuides(catalog, locale = 'en') {
             _prose(_group);
         }
         // Root and nested outlines support the same guide fields.
-        _section({ ...guide, title: undefined }, 2, _group?.group ? _group : {});
+        _section({ ...guide, title: undefined }, 2, _group?.group ? _group : {}, enGuide ? { ...enGuide, title: undefined } : undefined);
         for (const path of page.additions.sort(rank)) {
             _lines.push('## ' + code(path), '');
             _contract(path, _group?.group ? _group : {});
@@ -234,9 +266,9 @@ export function projectGuides(catalog, locale = 'en') {
         ['plugin', 'Plugins']
     ]) {
         const _lines = ['# ' + (locale === 'zh' ? (directory === 'Styles' ? '样式参考' : '插件参考') : directory === 'Styles' ? 'Style reference' : 'Plugin reference'), '', locale === 'zh' ? '选择所属主题，再阅读具体条目的参数、前提和清理要求。' : 'Choose the owning topic, then read its entry.', ''];
-        _lines.push(locale === 'zh' ? '这里的说明用于选型，不替代参数契约。控件、输入或指标先选[原生元素](../JAM-UI/JAM-UI.md)；用途不明确时，阅读[选型指南](../choosing-native-capabilities.md)中的相关主题。已确定的能力可直接进入所属参考。' : 'For a control, input or metric, select its [native element](../JAM-UI/JAM-UI.md) first. For an ambiguous purpose, read the relevant [chooser topic](../choosing-native-capabilities.md). A known fitting capability can go directly to its guide.', '');
+        _lines.push(locale === 'zh' ? '这里的说明用于选型，不替代参数契约。控件、输入或指标先选[原生元素](../JAM-UI/JAM-UI.zh.md)；用途不明确时，阅读[选型指南](../choosing-native-capabilities.zh.md)中的相关主题。已确定的能力可直接进入所属参考。' : 'For a control, input or metric, select its [native element](../JAM-UI/JAM-UI.md) first. For an ambiguous purpose, read the relevant [chooser topic](../choosing-native-capabilities.md). A known fitting capability can go directly to its guide.', '');
         if (kind === 'plugin') {
-            _lines.push(locale === 'zh' ? '下列是已注册的插件族。底层行为引擎和全局 API 请参阅[插件概览](plugins.md#individual-plugins)，按其入口类型选择。' : 'The entries below are registered plugin families. For underlying behavior engines and global APIs, use the [supporting API overview](plugins.md#individual-plugins) and its entry-point distinctions.', '');
+            _lines.push(locale === 'zh' ? '下列是已注册的插件族。底层行为引擎和全局 API 请参阅[插件概览](plugins.zh.md#individual-plugins)，按其入口类型选择。' : 'The entries below are registered plugin families. For underlying behavior engines and global APIs, use the [supporting API overview](plugins.md#individual-plugins) and its entry-point distinctions.', '');
         }
         const _links = new Map();
         for (const [key, target] of _targets) {
@@ -249,7 +281,7 @@ export function projectGuides(catalog, locale = 'en') {
             _lines.push(`- [${file.replace(directory + '/', '').replace(/(?:\.zh)?\.md$/, '')}](${link})${_purpose ? ' — ' + _purpose : ''}`);
         }
         if (kind === 'style') {
-            _lines.push('', locale === 'zh' ? '上下文路径在相应元素或插槽内应用共享样式；先阅读元素/插槽的宿主要求，再阅读相应公共样式。根 text.mono 与上下文 cap.text.mono 的行为不同，分别见文本参考。' : 'Contextual paths apply shared styles within an element or slot. Read the host/slot contract before its common-style contract. Root text.mono and contextual cap.text.mono have distinct behavior; see the text guide.', '', '[Style composition](styles.md#style-ownership-and-composition).');
+            _lines.push('', locale === 'zh' ? '上下文路径在相应元素或插槽内应用共享样式；先阅读元素/插槽的宿主要求，再阅读相应公共样式。根 text.mono 与上下文 cap.text.mono 的行为不同，分别见文本参考。' : 'Contextual paths apply shared styles within an element or slot. Read the host/slot contract before its common-style contract. Root text.mono and contextual cap.text.mono have distinct behavior; see the text guide.', '', locale === 'zh' ? '[样式组合](styles.zh.md#style-ownership-and-composition)。' : '[Style composition](styles.md#style-ownership-and-composition).');
         }
         _files.set(localFile(directory + '/index.md', locale), _lines.join('\n') + '\n');
     }

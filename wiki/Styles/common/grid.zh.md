@@ -4,11 +4,13 @@
 
 [English](grid.md)
 
-`Styles.grid.*` — CSS grid container properties.
+`Styles.grid.*` — CSS 网格容器属性。
 
 ---
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `grid`
 
@@ -36,7 +38,7 @@
 | `gap` | `string` | 间隙 |
 | `area` | `string` | 网格区域 |
 
-The base helper maps track and area arguments to CSS grid properties. Set `display:grid` on the container separately; `grid.area` maps row/column placement on its items.
+基础辅助样式会将轨道与区域参数映射为 CSS 网格属性。容器上的 `display:grid` 需单独设置；`grid.area` 用于映射子项的行列放置位置。
 
 ```javascript jaml-playground
 export default [
@@ -77,7 +79,7 @@ export default [
 | `rowSpan` | `number` | 行结束 |
 | `colSpan` | `number` | 列结束 |
 
-Explicit grid placement for an item using row and column start/span.
+通过行和列的起始位置与跨度，显式指定子项在网格中的位置。
 
 ```javascript jaml-playground
 export default [
@@ -109,7 +111,7 @@ export default [
 | --- | --- | --- | --- |
 | `columns` | `boolean` | `true` | 启用列边界调整 |
 | `rows` | `boolean` | `false` | 启用行边界调整 |
-| `minSize` | `numberOrString` | `1rem` | 轨道最小尺寸；数值使用 rem<br>Unit: `rem` |
+| `minSize` | `numberOrString` | `1rem` | 轨道最小尺寸；数值使用 rem<br>单位: `rem` |
 
 ## `grid.virtualScroll`
 
@@ -131,7 +133,7 @@ export default [
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
-| `height` | `numberOrString` | `2.5rem` | 行高<br>Unit: `rem`<br>支持简写 |
-| `gap` | `numberOrString` | 未提供 | 网格间隙<br>Unit: `rem` |
+| `height` | `numberOrString` | `2.5rem` | 行高<br>单位: `rem`<br>支持简写 |
+| `gap` | `numberOrString` | 未提供 | 网格间隙<br>单位: `rem` |
 | `buffer` | `number` | `2` | 视口外保留行数 |
 | `scrollTarget` | `string` | 未提供 | 滚动目标 |

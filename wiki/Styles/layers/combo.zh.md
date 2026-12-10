@@ -4,13 +4,15 @@
 
 [English](combo.md)
 
-`Styles.layer.combo.*` — composite layer effects combining multiple spinners or masked backgrounds.
+`Styles.layer.combo.*` — 组合多个旋转加载器或遮罩背景的复合图层效果。
 
-For `combo.spinner.roulette`, `.radar` and `.reddit`, omitted `spin` keeps the preset motion; `spin:false` stops rotation throughout the composite. This does not stop independent animation effects. Preset directions, geometry and fixed timings remain intentional; compose individual spinners when each layer needs independent control.
+对于 `combo.spinner.roulette`、`.radar` 和 `.reddit`，省略 `spin` 将保留预设运动效果；设置 `spin:false` 则停止整个复合图层中的旋转，但不会停止独立的动画效果。预设的方向、几何形状与固定时序均经过有意设计；若每个图层都需要独立控制，请自行组合单个旋转加载器。
 
 ---
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `combo.spinner.roulette`
 
@@ -62,15 +64,15 @@ For `combo.spinner.roulette`, `.radar` and `.reddit`, omitted `spin` keeps the p
 | `tailColor` | `string` | `hsla(var(--jam-ac-h), var(--jam-ac-s), var(--jam-ac-l), 0.5)` | 尾色 |
 | `headColor` | `string` | `hsla(var(--jam-ac-h), calc(var(--jam-ac-s) * 1.5), calc(var(--jam-lumi-o-base) + var(--jam-lumi-o-dev) * 15), 0.85)` | 头色 |
 | `cometBackground` | `string` | 未提供 | 背景<br>可以是颜色或者图片/渐变,一旦设置,头尾颜色就失效了 |
-| `cometBlur` | `number` | `1px` | 模糊<br>Unit: `px` |
+| `cometBlur` | `number` | `1px` | 模糊<br>单位: `px` |
 | `cometFrom` | `number` | `0` | 起始<br>单位是deg |
 | `roundHead` | `boolean` | `true` | 圆头 |
 | `roundTail` | `boolean` | `false` | 圆尾 |
 | `animateLength` | `booleanOrArray` | `false` | 弧长动画 |
 
-Roulette-style spinner combining frets, comet, and orbit spinners.
+轮盘风格旋转加载器，组合了 frets、comet 和 orbit 旋转加载器。
 
-Combines `spinner.frets` (reversed, mid:80), `spinner.comet` (mid:80, normal direction), and `spinner.orbit` (single sphere, mid:80).
+组合 `spinner.frets`（反向，mid:80）、`spinner.comet`（mid:80，正向）与 `spinner.orbit`（单球体，mid:80）。
 
 ```javascript jaml-playground
 export default [
@@ -112,7 +114,7 @@ export default [
 | `tailColor` | `string` | `hsla(var(--jam-ac-h), var(--jam-ac-s), var(--jam-ac-l), 0.5)` | 尾色 |
 | `headColor` | `string` | `hsla(var(--jam-ac-h), calc(var(--jam-ac-s) * 1.5), calc(var(--jam-lumi-o-base) + var(--jam-lumi-o-dev) * 15), 0.85)` | 头色 |
 | `cometBackground` | `string` | 未提供 | 背景<br>可以是颜色或者图片/渐变,一旦设置,头尾颜色就失效了 |
-| `cometBlur` | `number` | `0` | 模糊<br>Unit: `px` |
+| `cometBlur` | `number` | `0` | 模糊<br>单位: `px` |
 | `cometFrom` | `number` | `0` | 起始<br>单位是deg |
 | `roundHead` | `boolean` | `true` | 圆头 |
 | `roundTail` | `boolean` | `false` | 圆尾 |
@@ -132,9 +134,9 @@ export default [
 | `class` | `string` | 未提供 | 类 |
 | `content` | `any` | 未提供 | 内容 |
 
-Radar-style spinner combining comet and multiple frets layers.
+雷达风格旋转加载器，组合了 comet 与多层 frets 图层。
 
-Creates a radar sweep with concentric rings. Uses `spinner.comet` for the sweep line and multiple `spinner.frets` for concentric circles.
+营造带同心圆环的雷达扫描效果：使用 `spinner.comet` 作为扫描线，多层 `spinner.frets` 作为同心圆环。
 
 ```javascript jaml-playground
 export default [
@@ -176,7 +178,7 @@ Reddit
 | `tailColor` | `string` | `hsla(var(--jam-ac-h), var(--jam-ac-s), var(--jam-ac-l), 0.5)` | 尾色 |
 | `headColor` | `string` | `hsla(var(--jam-ac-h), calc(var(--jam-ac-s) * 1.5), calc(var(--jam-lumi-o-base) + var(--jam-lumi-o-dev) * 15), 0.85)` | 头色 |
 | `cometBackground` | `string` | 未提供 | 背景<br>可以是颜色或者图片/渐变,一旦设置,头尾颜色就失效了 |
-| `cometBlur` | `number` | `0` | 模糊<br>Unit: `px` |
+| `cometBlur` | `number` | `0` | 模糊<br>单位: `px` |
 | `cometFrom` | `number` | `0` | 起始<br>单位是deg |
 | `roundHead` | `boolean` | `true` | 圆头 |
 | `roundTail` | `boolean` | `false` | 圆尾 |
@@ -196,9 +198,9 @@ Reddit
 | `class` | `string` | 未提供 | 类 |
 | `content` | `any` | 未提供 | 内容 |
 
-Multi-layered Reddit-style spinner.
+多层 Reddit 风格旋转加载器。
 
-Combines two pairs of frets + orbit layers at different radii and a central background dot.
+组合两组不同半径的 frets + orbit 图层及一个中心背景圆点。
 
 ```javascript jaml-playground
 export default [
@@ -246,7 +248,7 @@ combo.masked 形式不会为此变体注入遮罩；需要时应显式配置 mas
 | `color` | `string` | 背景色<br>`{"cssKey":"backgroundColor"}` |
 | `background` | `arrayOrString` | 背景色<br>支持简写<br>`{"cssKey":"background"}` |
 
-Background layer with an optional caller-supplied mask. Only `combo.masked.stripy` supplies a fade mask automatically. The base variant keeps combo-layer classes and needs explicit layer geometry; set the host position and the layer’s `css` as below. For a full-size background with native geometry, use `layer.background` with an explicit mask.
+支持可选调用方自定义遮罩的背景图层。仅 `combo.masked.stripy` 会自动提供渐变遮罩。基础变体保留复合图层类，且需要显式指定图层几何尺寸；请按下方示例设置宿主定位和图层的 `css`。若需要具备原生几何尺寸的全尺寸背景，请使用 `layer.background` 并显式传入遮罩。
 
 ```javascript jaml-playground
 export default [
@@ -286,14 +288,14 @@ export default [
 | --- | --- | --- | --- |
 | `class` | `string` | 未提供 | 类 |
 | `content` | `any` | 未提供 | 内容 |
-| `deg` | `number` | `135` | 角度<br>Unit: `deg` |
+| `deg` | `number` | `135` | 角度<br>单位: `deg` |
 | `color` | `string` | `hsla(var(--jam-ac-h), var(--jam-ac-s), calc(var(--jam-lumi-o-base) + var(--jam-lumi-o-dev) * 40), 0.25)` | 颜色 |
 | `width` | `string` | 未提供 | 宽度 |
 | `gap` | `string` | 未提供 | 间距 |
 | `stops` | `array` | `["transparent","0.15rem","hsla(var(--jam-ac-h), var(--jam-ac-s), calc(var(--jam-lumi-o-base) + var(--jam-lumi-o-dev) * 40), 0.25)","0.15rem"]` | 颜色和宽度 |
 | `fixed` | `boolean` | `false` | 固定 |
 
-Stripy background with a gradient mask. The stripes are masked by a linear gradient for a fade effect.
+带渐变遮罩的条纹背景。条纹通过线性渐变遮罩呈现淡出效果。
 
 ```javascript jaml-playground
 export default [
@@ -333,7 +335,7 @@ combo.masked 形式不会为此变体注入遮罩；需要时应显式配置 mas
 | --- | --- | --- | --- |
 | `class` | `string` | 未提供 | 类 |
 | `content` | `any` | 未提供 | 内容 |
-| `deg` | `numberOrString` | `90` | 角度<br>Unit: `deg` |
+| `deg` | `numberOrString` | `90` | 角度<br>单位: `deg` |
 | `color` | `string` | `hsla(var(--jam-ac-h), calc(var(--jam-ac-s) * 0.1), calc(var(--jam-lumi-o-base) + var(--jam-lumi-o-dev) * 10), 0.075)` | 颜色 |
 | `width` | `string` | `0.0625rem` | 宽度 |
 | `gap` | `string` | `3.125rem` | 间距 |
@@ -671,7 +673,7 @@ combo.masked 形式不会为此变体注入遮罩；需要时应显式配置 mas
 | --- | --- | --- | --- |
 | `class` | `string` | 未提供 | 类 |
 | `content` | `any` | 未提供 | 内容 |
-| `bubbleSize` | `numberOrString` | `1` | 基础尺寸<br>Unit: `rem` |
+| `bubbleSize` | `numberOrString` | `1` | 基础尺寸<br>单位: `rem` |
 | `bubbleCount` | `numberOrString` | 未提供 | 个数 |
 | `countRange` | `array` | 未提供 | 个数 |
 | `sizeRange` | `array` | 未提供 | 尺寸范围 |
@@ -914,7 +916,7 @@ combo.masked 形式不会为此变体注入遮罩；需要时应显式配置 mas
 | --- | --- | --- | --- |
 | `class` | `string` | 未提供 | 类 |
 | `content` | `any` | 未提供 | 内容 |
-| `deg` | `numberOrString` | 未提供 | 角度<br>Unit: `deg` |
+| `deg` | `numberOrString` | 未提供 | 角度<br>单位: `deg` |
 | `arg` | `string` | 未提供 | 位置参数 |
 | `stops` | `array` | `["hsla(var(--jam-ac-h), calc(var(--jam-ac-s) * 0.28), calc(var(--jam-lumi-o-base) + var(--jam-lumi-o-dev) * 46), 0.65)","50%","hsla(calc(var(--jam-ac-h) * 1.2), calc(var(--jam-ac-s) * 0.42), calc(var(--jam-lumi-o-base) + var(--jam-lumi-o-dev) * 45), 0.95)","hsla(var(--jam-ac-h), calc(var(--jam-ac-s) * 0.43), calc(var(--jam-lumi-o-base) + var(--jam-lumi-o-dev) * 44), 0.45)"]` | 渐变色标 |
 | `type` | `string` | `linear` | 样式<br>选项: `linear` — 线性, `radial` — 径向, `conic` — 锥形, `repeatingLinear` — 重复线性, `repeatingRadial` — 重复径向, `repeatingConic` — 重复锥形 |
@@ -1094,7 +1096,7 @@ combo.masked 形式不会为此变体注入遮罩；需要时应显式配置 mas
 | --- | --- | --- | --- |
 | `class` | `string` | 未提供 | 类 |
 | `content` | `any` | 未提供 | 内容 |
-| `deg` | `number` | `-15` | 角度<br>Unit: `deg` |
+| `deg` | `number` | `-15` | 角度<br>单位: `deg` |
 
 ## `layer.combo.masked.gradient.corner`
 
@@ -1124,7 +1126,7 @@ combo.masked 形式不会为此变体注入遮罩；需要时应显式配置 mas
 | --- | --- | --- | --- |
 | `class` | `string` | 未提供 | 类 |
 | `content` | `any` | 未提供 | 内容 |
-| `deg` | `number` | `166` | 角度<br>Unit: `deg` |
+| `deg` | `number` | `166` | 角度<br>单位: `deg` |
 
 ## `layer.combo.masked.gradient.concave`
 

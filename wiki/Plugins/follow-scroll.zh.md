@@ -4,7 +4,9 @@
 
 [English](follow-scroll.md)
 
-## Follow scrolling
+## 跟随滚动
+
+<a id="follow-scrolling"></a>
 
 <a id="entry-followscroll"></a>
 
@@ -31,7 +33,7 @@
 | `onChange` | `function` | 未提供 | 接收布尔值和控制器的跟随状态变化回调 |
 | `chain` | `boolean` | `false` | 在顶部向上、底部向下或内容未溢出时，允许纵向滚轮传递给祖先 |
 
-Applications own the distinction between live output and completed history. A newly mounted short or hidden viewport may initially be at the bottom and therefore following. In `connect(controller, element)`, call `controller.pause()` for completed history before publishing the initial state; connect runs before the plugin schedules its first update. Also pause before revealing completed content when an existing controller may still be following from an earlier live phase. Keep explicit Latest actions mapped to `resume()`, and resume live disclosure only according to application policy. Pausing preserves the current position; it does not restore positions clamped by hiding or removing content. No extra scroll writer or per-frame correction is needed.
+应用负责区分实时输出与已完成的历史记录。新挂载的较短视口或隐藏视口在初始状态下可能处于底部，因而会自动进入跟随状态。对于已完成的历史记录，应在 `connect(controller, element)` 中于发布初始状态之前调用 `controller.pause()`；`connect` 会在插件调度首次更新之前执行。当已有控制器可能仍因先前的实时阶段而处于跟随状态时，也应在展示已完成内容前先暂停。请将显式的「最新」操作保持映射到 `resume()`，并仅按应用策略恢复实时展开。暂停仅保留当前位置，不会恢复因隐藏或移除内容而被截断的位置。无需额外的滚动写入器或逐帧校正。
 
 ```javascript jaml-playground
 export default {

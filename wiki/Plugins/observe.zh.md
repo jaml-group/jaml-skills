@@ -35,19 +35,19 @@
 | `childChanged` | `function` | 节点增删集合变化回调 |
 | `filter` | `function` | 观察节点过滤函数 |
 
-hosts: `HTMLElement`.
+宿主: `HTMLElement`.
 
-states: `childList`.
+状态: `childList`.
 
 开发示例需在提供对应场景的匹配版本 Playground 中打开：
 
 - `#/testground?jaml=intent-observe-child`
 
-Observes direct child elements being added or removed using `MutationObserver`. It does not watch nested descendants: `observeChild()` uses `{ childList: true }` without `subtree`. For content whose descendants render asynchronously, use a lifecycle-owned observer with `subtree: true` when the direct-child contract is insufficient; disconnect it when unplugged.
+使用 `MutationObserver` 观察直接子元素的添加与移除。它不会监听嵌套后代节点：`observeChild()` 使用 `{ childList: true }` 且不启用 `subtree`。对于后代异步渲染的内容，若直接子节点契约无法满足需求，请使用由生命周期管理的观察器并启用 `subtree: true`，在卸载时断开连接。
 
-`childAdded(child)` and `childRemoved(child)` receive the changed element. `childChanged(addedNodes, removedNodes)` receives both arrays. The node filter controls which mutations are observed; without a custom filter, only HTML elements are accepted.
+`childAdded(child)` 与 `childRemoved(child)` 接收发生变化的单个元素。`childChanged(addedNodes, removedNodes)` 接收新增与移除两个节点数组。节点过滤器控制哪些变更会被观察；未提供自定义过滤器时，仅接受 HTML 元素。
 
-The child-change callback receives arrays of added and removed nodes.
+子节点变更回调接收新增与移除节点组成的数组。
 
 ```javascript jaml-playground
 export default {
@@ -89,11 +89,11 @@ filter 应用于变更观察，不应用于 root.children 的初始枚举。此�
 | `option` | `dictionary` | IntersectionObserver 选项 |
 | `filter` | `function` | 节点过滤器 |
 
-Observes child elements entering or leaving the viewport using `IntersectionObserver`. Automatically observes new children as they are added via an internal `MutationObserver`.
+使用 `IntersectionObserver` 观察子元素进入或离开视口，并通过内部 `MutationObserver` 自动开始观察新添加的子元素。
 
-`showing(child)` and `hiding(child)` receive the affected element. Custom `adding(child, observer)` and `removing(child, observer)` hooks receive the child and the `IntersectionObserver` and own its registration. The node filter selects observed mutations; without a custom filter, only HTML elements are accepted.
+`showing(child)` 与 `hiding(child)` 接收受影响的元素。自定义 `adding(child, observer)` 与 `removing(child, observer)` 钩子接收该子元素及 `IntersectionObserver` 实例，并由其自行负责观察注册。节点过滤器决定要观察哪些变更；未提供自定义过滤器时，仅接受 HTML 元素。
 
-Without custom adding/removing callbacks, the plugin observes added elements and unobserves removed elements.
+未提供自定义 adding/removing 回调时，插件会自动观察新添加的元素，并取消观察已移除的元素。
 
 ```javascript jaml-playground
 export default {

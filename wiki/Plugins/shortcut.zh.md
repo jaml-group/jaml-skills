@@ -77,7 +77,7 @@ export default {
 | `class` | `string` | 未提供 | 弹出层 CSS 类名。 |
 | `dismissOnAction` | `boolean` | `true` | 点击操作按钮后自动关闭快捷栏。 |
 
-Shows a shared `<jam-shortcuts>` action bar anchored to the visible bounds of a non-collapsed text selection inside a scrollable container. During drag selection, scroll, or layout reflow, the popup repositions in place without replaying its entrance animation.
+在可滚动容器内存在非折叠文本选区时，锚定至选区可见边界显示共享的 `<jam-shortcuts>` 操作栏。在拖拽选区、滚动或布局重排过程中，弹出层会就地重新定位，而不会重播入场动画。
 
 ```javascript jaml-playground
 export default {
@@ -142,9 +142,9 @@ export default {
 | `allowOverflow` | `boolean` | `false` | 允许弹出层溢出。 |
 | `class` | `string` | 未提供 | 弹出层 CSS 类名。 |
 
-Shows a search-engine shortcut popup when hovering over elements matching a selector. By default it provides Baidu, Bing, and Google search buttons that open the selected text in a new tab.
+当指针悬停在匹配选择器的元素上时，显示搜索引擎快捷弹出层。默认提供百度、必应与 Google 搜索按钮，可在新标签页中搜索所选文本。
 
-The shortcut provider contract is `optionsGetter(target) => ElementOption[]`. The current `shortcut.search` preset supplies its own provider, which takes precedence over a caller-provided `optionsGetter`; that option cannot currently replace the preset’s search entries.
+快捷项提供器的契约为 `optionsGetter(target) => ElementOption[]`。当前的 `shortcut.search` 预设自带提供器，且优先级高于调用方传入的 `optionsGetter`；目前无法通过该选项替换预设内置的搜索条目。
 
 ```javascript jaml-playground
 export default {

@@ -4,11 +4,13 @@
 
 [English](padding.md)
 
-`Styles.padding.*` — padding sub-properties.
+`Styles.padding.*` — 内边距子属性。
 
 ---
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `padding`
 
@@ -34,9 +36,9 @@
 | `bottom` | `string` | 下内边距<br>`{"cssKey":"paddingBottom"}` |
 | `left` | `string` | 左内边距<br>`{"cssKey":"paddingLeft"}` |
 
-Sets padding spacing on individual sides of an element.
+设置元素各侧的内边距。
 
-The padding shorthand overrides individual side values.
+内边距简写会覆盖单独设置的各侧数值。
 
 ```javascript jaml-playground
 export default [
@@ -47,9 +49,11 @@ export default [
 ];
 ```
 
-### Token scale presets
+### 令牌尺度预设
 
-`padding.xxs`, `padding.xs`, `padding.s`, `padding.m`, `padding.l`, `padding.xl`, and `padding.xxl` set all sides from the matching `--jam-space-*` token.
+<a id="token-scale-presets"></a>
+
+`padding.xxs`、`padding.xs`、`padding.s`、`padding.m`、`padding.l`、`padding.xl` 和 `padding.xxl` 会使用对应的 `--jam-space-*` 令牌同时设置四侧内边距。
 
 ```javascript jaml-playground
 export default [

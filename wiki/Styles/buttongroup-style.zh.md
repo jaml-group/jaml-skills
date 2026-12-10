@@ -1,22 +1,26 @@
-# buttongroup style variants
+# buttongroup 样式变体
 
 <!-- Generated from native authoring; do not edit. -->
 
 [English](buttongroup-style.md)
 
-**Element:** `jam-buttongroup` · **Type:** `element`
+**元素：** `jam-buttongroup` · **类型：** `element`
 
 ---
 
-## Slots
+## 插槽
 
-| Slot     | Type    | Description                               |
-| -------- | ------- | ----------------------------------------- |
-| `option` | slotted | Individual button options (`.jam-option`) |
+<a id="slots"></a>
+
+| 插槽     | 类型    | 说明                             |
+| -------- | ------- | -------------------------------- |
+| `option` | slotted | 单个按钮选项（`.jam-option`）    |
 
 ---
 
-## Style variants
+## 样式变体
+
+<a id="style-variants"></a>
 
 ### `buttongroup.tilted`
 
@@ -30,7 +34,7 @@
 
 此样式不负责页面路由、选择管理或溢出导航的折叠。满足宿主要求时，可另行使用 layout.navigator。
 
-Tilted / navigation tab style — buttons have angled edges. No args.
+斜切 / 导航标签页样式——按钮边缘呈倾斜角度。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -65,7 +69,7 @@ export default [
 | --- | --- | --- | --- |
 | `width` | `string` | `6.25rem` | 最小宽度 |
 
-Equal-width buttons — each option takes the same amount of space.
+等宽按钮——每个选项占据相同的空间。
 
 ```javascript jaml-playground
 export default [
@@ -96,7 +100,7 @@ export default [
 
 共享类不代表几何形态相同，也不代表通用旋转；进度方向与标题和值的堆叠布局是不同用途。
 
-Vertical layout — stacks buttons top-to-bottom. No args.
+纵向布局——将按钮自上而下堆叠排列。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -122,7 +126,7 @@ export default [
 
 为偶数位置的子按钮及其状态过渡应用抬升背景变量。
 
-Zebra striping — alternating row background colors for readability. No args.
+斑马纹样式——交替显示行背景色以提升可读性。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -141,7 +145,9 @@ export default [
 
 ---
 
-## Usage
+## 用法
+
+<a id="usage"></a>
 
 ```javascript jaml-playground
 export default {

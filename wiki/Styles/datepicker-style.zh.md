@@ -1,24 +1,26 @@
-# datepicker style variants
+# datepicker 样式变体
 
 <!-- Generated from native authoring; do not edit. -->
 
 [English](datepicker-style.md)
 
-**Element:** `jam-datepicker` · **Type:** `element`
+**元素：** `jam-datepicker` · **类型：** `element`
 
 ---
 
-## Slots
+## 插槽
 
-| Slot | Type | Description |
+<a id="slots"></a>
+
+| 插槽 | 类型 | 说明 |
 |---|---|---|
-| `icon` | slotted | Icon content |
-| `cap` | slotted | Label text |
-| `agent` | agent | The native date input |
+| `icon` | slotted | 图标内容 |
+| `cap` | slotted | 标签文本 |
+| `agent` | agent | 原生日期输入框 |
 
-No extended style variants. Uses shared element styling.
+无扩展样式变体，使用共享元素样式。
 
-No examples — datepicker has no element-specific style variants.
+无示例——datepicker 没有元素专属样式变体。
 
 ## `datepicker.grid`
 

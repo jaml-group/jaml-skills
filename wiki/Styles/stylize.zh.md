@@ -22,10 +22,10 @@ borderRadius 参数目前不会改变原生便当布局的圆角；请保留主�
 
 | 参数 | 类型 | 契约 |
 | --- | --- | --- |
-| `padding` | `numberOrString` | 内边距<br>Unit: `rem` |
+| `padding` | `numberOrString` | 内边距<br>单位: `rem` |
 | `borderStyle` | `string` | 边框样式<br>选项: `solid`, `dashed`, `dotted` |
 | `borderColor` | `string` | 边框颜色 |
-| `borderRadius` | `numberOrString` | 边框圆角<br>Unit: `rem` |
+| `borderRadius` | `numberOrString` | 边框圆角<br>单位: `rem` |
 | `backgroundColor` | `string` | 背景颜色 |
 | `backgroundImage` | `string` | 背景图片 |
 | `boxShadow` | `string` | 阴影 |
@@ -46,8 +46,8 @@ borderRadius 参数目前不会改变原生便当布局的圆角；请保留主�
 
 | 参数 | 类型 | 契约 |
 | --- | --- | --- |
-| `padding` | `numberOrString` | 内边距<br>Unit: `rem` |
-| `borderRadius` | `numberOrString` | 边框圆角<br>Unit: `rem` |
+| `padding` | `numberOrString` | 内边距<br>单位: `rem` |
+| `borderRadius` | `numberOrString` | 边框圆角<br>单位: `rem` |
 | `odd` | `string` | 奇数 |
 | `even` | `string` | 偶数 |
 
@@ -67,19 +67,19 @@ borderRadius 参数目前不会改变原生便当布局的圆角；请保留主�
 
 | 参数 | 类型 | 契约 |
 | --- | --- | --- |
-| `padding` | `numberOrString` | 内边距<br>Unit: `rem` |
-| `width` | `numberOrString` | 宽度<br>Unit: `px` |
+| `padding` | `numberOrString` | 内边距<br>单位: `rem` |
+| `width` | `numberOrString` | 宽度<br>单位: `px` |
 | `style` | `string` | 样式<br>选项: `solid`, `dashed`, `dotted` |
 | `rowStyle` | `string` | 行样式<br>选项: `solid`, `dashed`, `dotted` |
-| `rowWidth` | `numberOrString` | 行分隔线宽度<br>Unit: `px` |
-| `colWidth` | `numberOrString` | 列<br>Unit: `px` |
+| `rowWidth` | `numberOrString` | 行分隔线宽度<br>单位: `px` |
+| `colWidth` | `numberOrString` | 列<br>单位: `px` |
 | `colStyle` | `string` | 列样式<br>选项: `solid`, `dashed`, `dotted` |
 | `color` | `string` | 颜色 |
-| `radius` | `numberOrString` | 圆角<br>Unit: `rem` |
+| `radius` | `numberOrString` | 圆角<br>单位: `rem` |
 | `backgroundColor` | `string` | 背景颜色 |
-| `outerWidth` | `numberOrString` | 外框<br>Unit: `px` |
+| `outerWidth` | `numberOrString` | 外框<br>单位: `px` |
 | `outerColor` | `string` | 外框颜色 |
-| `outerRadius` | `numberOrString` | 外框圆角<br>Unit: `rem` |
+| `outerRadius` | `numberOrString` | 外框圆角<br>单位: `rem` |
 | `outerStyle` | `string` | 外框样式<br>选项: `solid`, `dashed`, `dotted` |
 
 ## `stylize.minimalism`
@@ -100,7 +100,7 @@ borderRadius 参数目前不会改变原生便当布局的圆角；请保留主�
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
-| `padding` | `numberOrString` | 未提供 | 内边距<br>Unit: `rem` |
+| `padding` | `numberOrString` | 未提供 | 内边距<br>单位: `rem` |
 | `direction` | `string` | `horizontal` | 方向<br>支持简写<br>选项: `horizontal`, `vertical`, `both` |
 | `length` | `numberOrString` | 未提供 | 大小 |
 | `width` | `numberOrString` | 未提供 | 宽度 |

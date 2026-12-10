@@ -1,16 +1,18 @@
-# container style variants
+# container 样式变体
 
 <!-- Generated from native authoring; do not edit. -->
 
 [English](container-style.md)
 
-**Element:** `jam-container` · **Type:** `container`
+**元素：** `jam-container` · **类型：** `container`
 
-Container inherits layout and grid basics — `display`, `position`, `gap`, `gridTemplateColumns`, `gridTemplateRows`, `gridAutoColumns`, `gridAutoRows`, `gridTemplateAreas`, `gridArea`.
+容器继承基础布局与网格能力——`display`、`position`、`gap`、`gridTemplateColumns`、`gridTemplateRows`、`gridAutoColumns`、`gridAutoRows`、`gridTemplateAreas`、`gridArea`。
 
 ---
 
-## Style variants
+## 样式变体
+
+<a id="style-variants"></a>
 
 ### `container.innershadow`
 
@@ -22,7 +24,7 @@ Container inherits layout and grid basics — `display`, `position`, `gap`, `gri
 
 应用由强调色派生的边框、主题圆角和内阴影。
 
-Inner shadow border effect — adds an inset box-shadow and border to the container. No args.
+内阴影边框效果——为容器添加内嵌阴影（inset box-shadow）与边框。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -46,7 +48,7 @@ export default [
 
 计数包含装饰性子项和插槽子项；不等于应用记录数，也不会由单独的挂载回调初始化。
 
-Tracks child count automatically — sets a `child-count` attribute on the element and adds a `jam-empty` class when there are no children. No args.
+自动追踪子元素数量——在元素上设置 `child-count` 属性，并在没有子元素时添加 `jam-empty` 类。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -68,7 +70,9 @@ export default [
 
 ---
 
-## Usage
+## 用法
+
+<a id="usage"></a>
 
 ```javascript jaml-playground
 export default {

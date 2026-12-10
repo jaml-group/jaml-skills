@@ -4,11 +4,13 @@
 
 [English](notify-style.md)
 
-`Styles.notify.*` -- notification elements for alerts, success messages, and status feedback.
+`Styles.notify.*` — 用于警告、成功消息和状态反馈的通知元素。
 
 ---
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `notify.bigicon`
 
@@ -24,7 +26,7 @@
 
 此样式控制展示；通知投递和关闭仍属于元素或应用行为。
 
-Uses a large icon layout for the notification. The icon occupies more visual space compared to the default compact style.
+为通知启用大图标布局。与默认紧凑样式相比，图标占据更大的视觉空间。
 
 ```javascript jaml-playground
 export default [

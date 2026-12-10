@@ -4,11 +4,13 @@
 
 [English](color.md)
 
-`Styles.color.*` — semantic foreground colors and HSL color adjustments.
+`Styles.color.*` — 语义化前景色与 HSL 色彩调节。
 
 ---
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `color`
 
@@ -34,7 +36,7 @@
 | `a` | `numberOrString` | 透明度 |
 | `color` | `string` | 颜色<br>支持简写<br>`{"cssKey":"color"}` |
 
-Adjusts an element's color via hue shift, saturation, lightness, and alpha multipliers.
+通过色相偏移以及饱和度、亮度和透明度的乘数调节元素颜色。
 
 ```javascript jaml-playground
 export default [
@@ -46,23 +48,25 @@ export default [
 ];
 ```
 
-### Semantic foreground presets
+### 语义化前景色预设
 
-These no-argument paths set `color` from the active theme rather than binding the element to a literal color.
+<a id="semantic-foreground-presets"></a>
 
-| Path               | Color token                 | Description                    |
-| ------------------ | --------------------------- | ------------------------------ |
-| `color.default`    | `--jam-color-fg-default`    | Default foreground             |
-| `color.strong`     | `--jam-color-fg-strong`     | Strong foreground              |
-| `color.subtle`     | `--jam-color-fg-subtle`     | Subtle foreground              |
-| `color.muted`      | `--jam-color-fg-muted`      | Muted foreground               |
-| `color.faint`      | `--jam-color-fg-faint`      | Faint foreground               |
-| `color.primary`    | `--jam-color-fg-primary`    | Primary semantic foreground    |
-| `color.secondary`  | `--jam-color-fg-secondary`  | Secondary semantic foreground  |
-| `color.tertiary`   | `--jam-color-fg-tertiary`   | Tertiary semantic foreground   |
-| `color.quaternary` | `--jam-color-fg-quaternary` | Quaternary semantic foreground |
+这些无参数路径从当前活动主题中设置 `color`，而非将元素绑定到字面颜色值。
 
-`color.primary`, `color.secondary`, `color.tertiary`, and `color.quaternary` also add the `.jam-colored` marker so parent role recipes do not overwrite the explicit semantic foreground.
+| 路径               | 颜色令牌                    | 说明                 |
+| ------------------ | --------------------------- | -------------------- |
+| `color.default`    | `--jam-color-fg-default`    | 默认前景色           |
+| `color.strong`     | `--jam-color-fg-strong`     | 强前景色             |
+| `color.subtle`     | `--jam-color-fg-subtle`     | 次要前景色           |
+| `color.muted`      | `--jam-color-fg-muted`      | 弱化前景色           |
+| `color.faint`      | `--jam-color-fg-faint`      | 极弱化前景色         |
+| `color.primary`    | `--jam-color-fg-primary`    | 主色语义前景色       |
+| `color.secondary`  | `--jam-color-fg-secondary`  | 次色语义前景色       |
+| `color.tertiary`   | `--jam-color-fg-tertiary`   | 第三色语义前景色     |
+| `color.quaternary` | `--jam-color-fg-quaternary` | 第四色语义前景色     |
+
+`color.primary`、`color.secondary`、`color.tertiary` 与 `color.quaternary` 还会附加 `.jam-colored` 标记，以防父级角色样式覆盖显式设置的语义前景色。
 
 ```javascript jaml-playground
 export default [
@@ -74,18 +78,20 @@ export default [
 ];
 ```
 
-### Contrast foreground presets
+### 对比度前景色预设
 
-The `color.on.*` namespace supplies foregrounds designed for the matching colored background. These are distinct from `color.primary|secondary|tertiary|quaternary`, which use the `fg.*` family on ordinary surfaces. `color.on` itself is a namespace and is not callable.
+<a id="contrast-foreground-presets"></a>
 
-| Path                  | Color token                 | Intended background     |
+`color.on.*` 命名空间提供专用于对应彩色背景的前景色，不同于在普通表面上使用 `fg.*` 系列的 `color.primary|secondary|tertiary|quaternary`。`color.on` 本身仅作为命名空间，不可直接调用。
+
+| 路径                  | 颜色令牌                    | 对应背景                |
 | --------------------- | --------------------------- | ----------------------- |
 | `color.on.primary`    | `--jam-color-on-primary`    | `background.primary`    |
 | `color.on.secondary`  | `--jam-color-on-secondary`  | `background.secondary`  |
 | `color.on.tertiary`   | `--jam-color-on-tertiary`   | `background.tertiary`   |
 | `color.on.quaternary` | `--jam-color-on-quaternary` | `background.quaternary` |
 
-These dotted names are native style paths. Inside compact CSS, use the corresponding undotted values: `css(color:onprimary)`, `css(color:onsecondary)`, `css(color:ontertiary)`, and `css(color:onquaternary)`.
+上述带点名称均为原生样式路径。在紧凑 CSS 中，请使用对应的无点值：`css(color:onprimary)`、`css(color:onsecondary)`、`css(color:ontertiary)` 与 `css(color:onquaternary)`。
 
 ```javascript jaml-playground
 export default [
@@ -121,7 +127,7 @@ export default [
 | `bias` | `number` | 未提供 | 偏移 |
 | `seq` | `boolean` | `false` | 序列 |
 
-Sets the accent color on an element (supports AbstractElement color system).
+为元素设置强调色（支持 AbstractElement 颜色系统）。
 
 ```javascript jaml-playground
 export default [
@@ -169,7 +175,7 @@ export default [
 | `colorRange` | `array` | `["red","green"]` | 颜色范围 |
 | `mode` | `string` | `lch` | 模式<br>选项: `rgb`, `lch`, `hsl`, `lab`, `lrgb` |
 
-Maps input values to colors on a scale.
+将输入值映射到色阶上的颜色。
 
 ```javascript jaml-playground
 export default [
@@ -201,7 +207,7 @@ export default [
 | `colors` | `dictionary` | 未提供 | 颜色映射<br>支持简写 |
 | `harmony` | `boolean` | `true` | 颜色和谐 |
 
-Maps element state to accent colors.
+将元素状态映射到强调色。
 
 ```javascript jaml-playground
 export default {
@@ -216,7 +222,7 @@ export default {
 };
 ```
 
-`valueStates` derives `pass` or `failed`; `color.stateMap` listens for that state and applies the corresponding accent color. Define every reachable state in the color map so an unmapped state does not retain the previous accent.
+`valueStates` 推导出 `pass` 或 `failed`；`color.stateMap` 监听该状态并应用对应的强调色。请在颜色映射中定义所有可达状态，以免未映射状态保留先前的强调色。
 
 ## `color.faint`
 

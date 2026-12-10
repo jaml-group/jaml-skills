@@ -4,11 +4,13 @@
 
 [English](shadow.md)
 
-`Styles.shadow.*` -- box shadow styling.
+`Styles.shadow.*` -- 盒阴影样式。
 
 ---
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `shadow`
 
@@ -30,7 +32,7 @@
 | --- | --- | --- |
 | `shadow` | `string` | 阴影<br>支持简写<br>`{"cssKey":"boxShadow"}` |
 
-Applies a box-shadow to an element.
+为元素应用 `box-shadow`。
 
 ```javascript jaml-playground
 export default [
@@ -41,16 +43,18 @@ export default [
 ];
 ```
 
-### Token shadow presets
+### 令牌阴影预设
 
-The preset paths resolve through the active theme's shadow tokens.
+<a id="token-shadow-presets"></a>
 
-| Paths                                                                                                | CSS property  | Scale                             |
-| ---------------------------------------------------------------------------------------------------- | ------------- | --------------------------------- |
-| `shadow.xs`, `shadow.s`, `shadow.m`, `shadow.l`, `shadow.xl`                                         | `box-shadow`  | Neutral `xs` through `xl`         |
-| `shadow.primary.xs`, `shadow.primary.s`, `shadow.primary.m`, `shadow.primary.l`, `shadow.primary.xl` | `box-shadow`  | Primary-colored `xs` through `xl` |
-| `shadow.text.xs`, `shadow.text.s`, `shadow.text.m`                                                   | `text-shadow` | Neutral `xs` through `m`          |
-| `shadow.text.primary.xs`, `shadow.text.primary.s`, `shadow.text.primary.m`                           | `text-shadow` | Primary-colored `xs` through `m`  |
+这些预设路径通过当前激活主题的阴影令牌进行解析。
+
+| 路径                                                                                                 | CSS 属性      | 档位               |
+| ---------------------------------------------------------------------------------------------------- | ------------- | ------------------ |
+| `shadow.xs`, `shadow.s`, `shadow.m`, `shadow.l`, `shadow.xl`                                         | `box-shadow`  | 中性 `xs` 至 `xl`  |
+| `shadow.primary.xs`, `shadow.primary.s`, `shadow.primary.m`, `shadow.primary.l`, `shadow.primary.xl` | `box-shadow`  | 主色 `xs` 至 `xl`  |
+| `shadow.text.xs`, `shadow.text.s`, `shadow.text.m`                                                   | `text-shadow` | 中性 `xs` 至 `m`   |
+| `shadow.text.primary.xs`, `shadow.text.primary.s`, `shadow.text.primary.m`                           | `text-shadow` | 主色 `xs` 至 `m`   |
 
 ```javascript jaml-playground
 export default [
@@ -74,7 +78,7 @@ export default [
 
 此预设不将目标变为圆形，也不设置尺寸；请另行协调形状。
 
-Applies a 3D sphere shadow preset.
+应用 3D 球体阴影预设。
 
 ```javascript jaml-playground
 export default [

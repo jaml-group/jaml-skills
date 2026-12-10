@@ -4,11 +4,13 @@
 
 [English](hide.md)
 
-`Styles.hide` and `Styles.show` — visibility toggling.
+`Styles.hide` 与 `Styles.show` — 可见性切换。
 
 ---
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `hide`
 
@@ -24,7 +26,7 @@
 
 此样式仅隐藏显示，不会销毁组件或移除数据。
 
-Hides an element using CSS visibility or display. No args.
+使用 CSS 的 visibility 或 display 隐藏元素。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -48,7 +50,7 @@ export default [
 
 其他样式表、属性、祖先或图表选项仍隐藏内容时，此样式不强制其可见。
 
-Reverses a hide style to make the element visible again. No args.
+撤消隐藏样式，使元素重新可见。无参数。
 
 ```javascript jaml-playground
 export default [

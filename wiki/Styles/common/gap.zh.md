@@ -4,11 +4,13 @@
 
 [English](gap.md)
 
-`Styles.gap.*` — row and column gap spacing.
+`Styles.gap.*` — 行与列的间距。
 
 ---
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `gap`
 
@@ -32,7 +34,7 @@
 | `row` | `string` | 行间距<br>`{"cssKey":"rowGap"}` |
 | `col` | `string` | 列间距<br>`{"cssKey":"columnGap"}` |
 
-Sets the CSS gap between rows and columns.
+设置行与列之间的 CSS `gap`。
 
 ```javascript jaml-playground
 export default [
@@ -47,9 +49,11 @@ export default [
 ];
 ```
 
-### Token scale presets
+### 令牌档位预设
 
-`gap.xxs`, `gap.xs`, `gap.s`, `gap.m`, `gap.l`, `gap.xl`, and `gap.xxl` set both axes from the matching `--jam-space-*` token.
+<a id="token-scale-presets"></a>
+
+`gap.xxs`、`gap.xs`、`gap.s`、`gap.m`、`gap.l`、`gap.xl` 与 `gap.xxl` 使用对应的 `--jam-space-*` 令牌同时设置双轴间距。
 
 ```javascript jaml-playground
 export default [
@@ -64,9 +68,11 @@ export default [
 ];
 ```
 
-### `row` and `col`
+### `row` 与 `col`
 
-The atomic paths `gap.row(value)` and `gap.col(value)` set one axis only.
+<a id="row-and-col"></a>
+
+原子路径 `gap.row(value)` 与 `gap.col(value)` 仅设置单轴间距。
 
 
 

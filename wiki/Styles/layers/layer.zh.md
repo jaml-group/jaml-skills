@@ -1,37 +1,43 @@
-# Layer styles
+# 图层样式
 
 <!-- Generated from native authoring; do not edit. -->
 
 [English](layer.md)
 
-Layer styles append children to the host element, usually with `slot="layer"`, and project them through its shadow layer slot. Geometry and stacking depend on the variant and `zIndex`; the slot alone does not place every layer behind foreground content.
+图层样式会向宿主元素追加子节点（通常带有 `slot="layer"`），并通过其阴影 DOM（shadow）图层插槽进行投影。几何尺寸和堆叠顺序取决于具体变体与 `zIndex`；仅靠插槽本身并不会将每个图层都置于前景内容之后。
 
 ---
 
-## How layers work
+## 图层工作原理
 
-Layer nodes belong to the host's light DOM; the shadow slot controls where they are projected. Choose a background, overlay, border or other layer according to the effect and its stacking contract.
+<a id="how-layers-work"></a>
 
-Background-layer example:
+图层节点属于宿主的轻 DOM（light DOM），阴影插槽控制它们的投影位置。请根据视觉效果及其堆叠约定选择背景层、覆盖层、边框层或其他图层。
+
+背景图层示例：
 
 ```
-┌─────────────────────────────┐
-│  <slot name="layer">         │  ← layer DOM nodes render here
+┌──────────────────────────────┐
+│  <slot name="layer">         │  ← 图层 DOM 节点渲染在此处
 │    [spinner / canvas / ...]  │
 │  </slot>                     │
 │                              │
-│  main content                │  ← cap, icon, value, children
-│  (renders on top)            │
-└─────────────────────────────┘
+│  主内容                      │  ← cap、icon、value、子元素
+│  （渲染在上方）              │
+└──────────────────────────────┘
 ```
 
 ---
 
-## Rules
+## 规则
 
-### 1. Host needs non-static positioning
+<a id="rules"></a>
 
-Most layer elements are **absolute-positioned**. The host element must have a positioned context — `position: relative` (recommended) or `position: absolute`. Without it, the layer collapses to `0×0` or positions against an unintended ancestor.
+### 1. 宿主需要非静态定位
+
+<a id="1-host-needs-non-static-positioning"></a>
+
+大多数图层元素都是**绝对定位**的。宿主元素必须具备定位上下文——推荐使用 `position: relative`，或使用 `position: absolute`。否则，图层会塌缩为 `0×0`，或者错误地相对于非预期的祖先元素定位。
 
 ```json
 {
@@ -43,28 +49,34 @@ Most layer elements are **absolute-positioned**. The host element must have a po
 }
 ```
 
-### 2. Order: size first, layer last
+### 2. 顺序：先尺寸，后图层
 
-For layers that measure the host when applied, establish sizing and spacing first. This is useful composition order, not a universal ordering requirement:
+<a id="2-order-size-first-layer-last"></a>
+
+对于在应用时需要测量宿主尺寸的图层，请先确定尺寸和间距。这是一种推荐的组合顺序，并非强制的通用要求：
 
 ```
 ['css(width:20rem;height:20rem)', 'layer.spinner.wave']
 ```
 
-Set the intended host dimensions explicitly when the effect needs a stable drawing area.
+当效果需要稳定的绘制区域时，请显式设置预期的宿主尺寸。
 
-### 3. Keep structural and decorative intent clear
+### 3. 保持结构与装饰意图清晰
 
-A readable composition can group structural styles before decorative layers and interaction styles. This ordering does not determine paint order; the layer variant and its stacking properties do:
+<a id="3-keep-structural-and-decorative-intent-clear"></a>
+
+为了提升可读性，可将结构样式排在装饰性图层和交互样式之前。这种书写顺序并不会决定绘制顺序，绘制顺序由图层变体及其堆叠属性决定：
 
 ```
-recommended order:
+推荐顺序：
   size / padding / margin  →  layout  →  colors / backgrounds  →  layer  →  interact
 ```
 
-### 4. Square target for circular effects
+### 4. 圆形效果使用正方形目标
 
-Use equal `width` and `height` for circular spinner effects when a round result is intended. Scroller patterns can use rectangular hosts:
+<a id="4-square-target-for-circular-effects"></a>
+
+当需要呈现圆形旋转加载器效果时，请设置相等的 `width` 和 `height`。滚动层图案则可使用矩形宿主：
 
 ```json
 { "styles": ["css(width:10rem;height:10rem)", "layer.spinner.wave"] }
@@ -72,27 +84,29 @@ Use equal `width` and `height` for circular spinner effects when a round result 
 
 ---
 
-## Layer reference
+## 图层参考
 
-Layer styles and loading guidance:
+<a id="layer-reference"></a>
 
-| Group               | Doc                           | Description                                                   |
-| ------------------- | ----------------------------- | ------------------------------------------------------------- |
-| `layer.spinner.*`   | [spinner](./spinner.md)       | Animated spinner/loader effects                               |
-| `layer.scroller.*`  | [scroller](./scroller.md)     | Auto-scrolling background patterns                            |
-| `layer.canvas.*`    | [canvas](./canvas.md)         | Canvas particle system                                        |
-| `layer.follower.*`  | [follower](./follower.md)     | Cursor-following decorative effects (spotlight, glow, shadow) |
-| Loading indicators  | [loader](./loader.md)         | Use public spinner layers; the application owns loading state |
-| `layer.glare.*`     | [glare](./glare.md)           | Light glare and reflections                                   |
-| `layer.watermark.*` | [watermark](./watermark.md)   | Watermark and icon overlays                                   |
-| `layer.ribbon.*`    | [ribbon](./ribbon.md)         | Corner ribbon decorations                                     |
-| `layer.combo.*`     | [combo](./combo.md)           | Composite spinner/masked combos                               |
-| `layer.chart`       | [chart](./chart.md)           | ECharts integration layer                                     |
-| `layer.background`  | [background](./background.md) | Background layer                                              |
-| `layer.border`      | [border](./border.md)         | Border layer                                                  |
-| `layer.css`         | [css](./css.md)               | Arbitrary CSS layer                                           |
-| `layer.crosshair`   | [crosshair](./crosshair.md)   | Crosshair locator anchored to the host                        |
-| `layer.overlay`     | [overlay](./overlay.md)       | Content overlay layer                                         |
+图层样式与加载指引：
+
+| 分组                | 文档                              | 说明                                       |
+| ------------------- | --------------------------------- | ------------------------------------------ |
+| `layer.spinner.*`   | [spinner](./spinner.zh.md)        | 动画旋转/加载器效果                        |
+| `layer.scroller.*`  | [scroller](./scroller.zh.md)      | 自动滚动的背景图案                         |
+| `layer.canvas.*`    | [canvas](./canvas.zh.md)          | Canvas 粒子系统                            |
+| `layer.follower.*`  | [follower](./follower.zh.md)      | 跟随光标的装饰效果（聚光、光晕、阴影）     |
+| 加载指示器          | [loader](./loader.zh.md)          | 使用公开的旋转图层；加载状态由应用自行管理 |
+| `layer.glare.*`     | [glare](./glare.zh.md)            | 光泽与反光效果                             |
+| `layer.watermark.*` | [watermark](./watermark.zh.md)    | 水印与图标覆盖层                           |
+| `layer.ribbon.*`    | [ribbon](./ribbon.zh.md)          | 角落缎带/角标装饰                          |
+| `layer.combo.*`     | [combo](./combo.zh.md)            | 复合旋转加载器/遮罩组合                    |
+| `layer.chart`       | [chart](./chart.zh.md)            | ECharts 集成图层                           |
+| `layer.background`  | [background](./background.zh.md)  | 背景图层                                   |
+| `layer.border`      | [border](./border.zh.md)          | 边框图层                                   |
+| `layer.css`         | [css](./css.zh.md)                | 任意自定义 CSS 图层                        |
+| `layer.crosshair`   | [crosshair](./crosshair.zh.md)    | 锚定至宿主的十字准星定位器                 |
+| `layer.overlay`     | [overlay](./overlay.zh.md)        | 内容覆盖层                                 |
 
 ## `layer.glow`
 

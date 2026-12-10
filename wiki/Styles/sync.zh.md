@@ -4,9 +4,11 @@
 
 [English](sync.md)
 
-`Styles.sync` listens to framework `resize` events on its host and calls a callback with resolved target and source elements. Use it when one element needs to copy a computed dimension from another; prefer normal flex/grid layout when that already expresses the relationship.
+`Styles.sync` 监听宿主上的框架 `resize` 事件，并使用解析后的目标元素与源元素调用回调。适用于某个元素需要复制另一个元素计算尺寸的场景；若常规 flex/grid 布局已能表达这种关系，请优先使用布局。
 
-## Arguments
+## 参数
+
+<a id="arguments"></a>
 
 <a id="entry-sync"></a>
 
@@ -31,11 +33,11 @@
 | `parent` | `string` | `self` | 父选择器<br>选项: `self`, `parent`, `root` |
 | `callback` | `functionOrString` | 未提供 | 回调 |
 
-The callback receives `(target, source)`, with the styled host as `this`.
+回调接收 `(target, source)` 参数，其 `this` 指向应用样式的宿主。
 
-JavaScript is clearest for a custom copying callback.
+自定义复制回调使用 JavaScript 编写最为清晰。
 
-Both source and target must resolve. The callback runs before the next repaint after the host's resize notification; this is not an independent observer of every possible source mutation.
+源元素与目标元素必须均能解析。回调会在宿主收到尺寸变化通知后的下一次重绘前执行；它并不是针对源元素一切可能变更的独立观察器。
 
 ```javascript jaml-playground
 export default {
@@ -60,9 +62,11 @@ export default {
 };
 ```
 
-To mirror height, copy `getComputedStyle(source).height` into `target.style.height` in the same callback.
+如需同步高度，可在同一回调中将 `getComputedStyle(source).height` 复制到 `target.style.height`。
 
-## Convenience variants
+## 便捷变体
+
+<a id="convenience-variants"></a>
 
 <a id="entry-sync-size"></a>
 
@@ -87,7 +91,7 @@ source 和 target 都必须成功解析。宿主尺寸变化事件触发复制�
 | `width` | `boolean` | `true` | 同步宽度 |
 | `height` | `boolean` | `true` | 同步高度 |
 
-`sync.size` resolves configured selectors and copies computed width and/or height on the host’s resize trigger. It owns the copied inline sizing and restores its contribution on removal; queued updates from the removed application no longer run. Its built-in size callback replaces the `callback` argument. Use `sync` for custom synchronization; writes made by that callback remain caller-owned.
+`sync.size` 解析配置的选择器，并在宿主触发尺寸变化时复制计算宽度和/或高度。它持有这些复制来的内联尺寸，并在移除时恢复其写入的改动；来自已移除应用实例的排队更新将不再执行。其内置的尺寸回调会替代 `callback` 参数。如需自定义同步逻辑，请使用 `sync`；该回调所做的写入由调用方自行负责。
 
 ```javascript jaml-playground
 export default {
@@ -103,7 +107,7 @@ export default {
 };
 ```
 
-`sync.width` and `sync.height` remain prebuilt style instances with captured values and unset source/target selectors. Use `sync.size` to select elements; do not call these presets as parameterized factories.
+`sync.width` 与 `sync.height` 仍为捕获了数值且未设置源/目标选择器的预构建样式实例。如需选择元素，请使用 `sync.size`；请勿将这些预设当作参数化工厂函数调用。
 
 ## `sync.width`
 

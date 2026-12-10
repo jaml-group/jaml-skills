@@ -12,11 +12,13 @@
 
 在 icon 插槽添加装饰性原生形状图标，由 CSS 使用 currentColor 绘制。不依赖 Font Awesome 或外部字体；外层控件负责可访问名称。
 
-`Styles.icon.*` -- icon customization using Font Awesome, emoji, or other icon sets.
+`Styles.icon.*` — 使用 Font Awesome、Emoji 或其他图标集自定义图标。
 
 ---
 
-## Common arguments
+## 通用参数
+
+<a id="common-arguments"></a>
 
 <a id="common-args-icon-solid"></a>
 
@@ -29,7 +31,9 @@
 | `strokeColor` | `string` | `hsl(0, 0%, calc(var(--jam-lumi-o-base) + var(--jam-lumi-o-dev) * 14))` | 描边颜色 |
 | `size` | `string` | 未提供 | 图标字号：CSS 长度（如 1.25rem）或字体大小令牌（xxs、xs、s、m、l、xl、xxl、3xl、4xl）。 |
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `icon.solid`
 
@@ -49,9 +53,9 @@
 
 公共参数: [icon.solid](#common-args-icon-solid).
 
-Customizes the icon appearance on an element with an icon slot.
+自定义带有图标插槽的元素上的图标外观。
 
-`icon` is a style namespace; select a rendering style such as `icon.solid` or `icon.emoji`.
+`icon` 是一个样式命名空间；请选择具体的渲染样式，例如 `icon.solid` 或 `icon.emoji`。
 
 ```javascript jaml-playground
 export default [
@@ -82,7 +86,7 @@ export default [
 
 公共参数: [icon.solid](#common-args-icon-solid).
 
-Renders the icon as an emoji character. Same args as `icon.solid`.
+将图标渲染为 Emoji 字符。参数与 `icon.solid` 相同。
 
 ### `light`
 
@@ -108,7 +112,7 @@ Renders the icon as an emoji character. Same args as `icon.solid`.
 | --- | --- | --- | --- |
 | `strokeWidth` | `string` | `0px` | 描边 |
 
-Thin icon style using Font Awesome Light (fal). Same args as `icon.solid` but `strokeWidth` defaults to `0px`.
+使用 Font Awesome Light（fal）的细线图标样式。参数与 `icon.solid` 相同，但 `strokeWidth` 默认值为 `0px`。
 
 ### `regular`
 
@@ -134,7 +138,7 @@ Thin icon style using Font Awesome Light (fal). Same args as `icon.solid` but `s
 | --- | --- | --- | --- |
 | `strokeWidth` | `string` | `0px` | 描边 |
 
-Regular icon style using Font Awesome Regular (far). Same args as `icon.solid` but `strokeWidth` defaults to `0px`.
+使用 Font Awesome Regular（far）的常规图标样式。参数与 `icon.solid` 相同，但 `strokeWidth` 默认值为 `0px`。
 
 ### `duotone`
 
@@ -160,11 +164,11 @@ Regular icon style using Font Awesome Regular (far). Same args as `icon.solid` b
 | --- | --- | --- | --- |
 | `color2` | `string` | `hsl(0, 0%, calc(var(--jam-lumi-o-base) + var(--jam-lumi-o-dev) * 44))` | 辅色 |
 
-Dual-tone icon style using Font Awesome Duotone (fad). Same args as `icon.solid`, plus:
+使用 Font Awesome Duotone（fad）的双色图标样式。参数与 `icon.solid` 相同，并额外支持：
 
 ### `solid`
 
-Solid icon style using Font Awesome Solid (fas). Same args as `icon.solid`.
+使用 Font Awesome Solid（fas）的实心图标样式。参数与 `icon.solid` 相同。
 
 ### `brand`
 
@@ -184,7 +188,7 @@ Solid icon style using Font Awesome Solid (fas). Same args as `icon.solid`.
 
 公共参数: [icon.solid](#common-args-icon-solid).
 
-Brand icon style using Font Awesome Brand (fab). Same args as `icon.solid`.
+使用 Font Awesome Brand（fab）的品牌图标样式。参数与 `icon.solid` 相同。
 
 ### `chars`
 
@@ -204,7 +208,7 @@ Brand icon style using Font Awesome Brand (fab). Same args as `icon.solid`.
 
 公共参数: [icon.solid](#common-args-icon-solid).
 
-Renders icon text as plain characters instead of converting it to a Font Awesome class. Same args as `icon.solid`.
+将图标文本直接渲染为普通字符，而不转换为 Font Awesome 类名。参数与 `icon.solid` 相同。
 
 ### `withbg`
 
@@ -225,7 +229,7 @@ Renders icon text as plain characters instead of converting it to a Font Awesome
 | `radius` | `string` | `0.55em` | 圆角 |
 | `bg` | `string` | `radial-gradient(hsla(0,0%,100%,0.33), hsla(0,0%,0%,0.15)) 50% 100% / 300% 200% hsl(var(--jam-ac-h), var(--jam-ac-s), calc(var(--jam-lumi-o-base) + var(--jam-lumi-o-dev) * 38))` | 背景颜色 |
 
-Icon with a background behind it.
+为图标添加背景。
 
 ### `withborder`
 
@@ -247,7 +251,7 @@ Icon with a background behind it.
 | `borderWidth` | `string` | `0.125rem` | 边框宽度 |
 | `borderColor` | `string` | `currentColor` | 边框颜色 |
 
-Icon with a border around it.
+为图标添加边框。
 
 ### `bar`
 
@@ -261,7 +265,7 @@ Icon with a border around it.
 
 适用于几何标记已足够的场景；语义文本需通过宿主标题或无障碍标签提供。
 
-Creates a shaped icon bar by inserting a `span.jam-icon-bar` into the icon slot.
+向图标插槽插入 `span.jam-icon-bar`，创建条形几何图标。
 
 ### `dot`
 
@@ -275,7 +279,7 @@ Creates a shaped icon bar by inserting a `span.jam-icon-bar` into the icon slot.
 
 适用于几何标记已足够的场景；语义文本需通过宿主标题或无障碍标签提供。
 
-Creates a shaped icon dot by inserting a `span.jam-icon-dot` into the icon slot.
+向图标插槽插入 `span.jam-icon-dot`，创建圆点几何图标。
 
 ### `square`
 
@@ -289,7 +293,7 @@ Creates a shaped icon dot by inserting a `span.jam-icon-dot` into the icon slot.
 
 适用于几何标记已足够的场景；语义文本需通过宿主标题或无障碍标签提供。
 
-Creates a shaped square icon by inserting a `span.jam-icon-square` into the icon slot. The square is `0.875em` on each side and uses the theme's extra-small border radius. No args.
+向图标插槽插入 `span.jam-icon-square`，创建方形几何图标。正方形边长为 `0.875em`，圆角采用主题的超小圆角令牌。无参数。
 
 ### `arrow`
 
@@ -311,7 +315,7 @@ autoDirection 虽已声明，但不决定所走分支，分支由宿主类型决
 | `autoDirection` | `string` | `value` | 自动方向<br>选项: `value`, `state` |
 | `stateDirections` | `dictionary` | `{"expanded":"down","default":"right"}` | 按状态指定方向 |
 
-Creates a shaped arrow icon. Numeric input value changes point it down for negative values and up otherwise. Other elements use their `state` to choose a direction.
+创建箭头几何图标。数值输入变更时，负值指向下方，其余情况指向上方；其他元素则依据自身的 `state` 决定方向。
 
 
 

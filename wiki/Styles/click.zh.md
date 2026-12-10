@@ -4,11 +4,13 @@
 
 [English](click.md)
 
-`Styles.click.*` — click-triggered behaviors.
+`Styles.click.*` — 点击触发的行为。
 
 ---
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `click.toFront`
 
@@ -30,15 +32,15 @@
 
 这不是全局置顶或焦点锁定的模态管理器。已置顶节点会提前返回；任意更换父级的情况不会自动协调。
 
-hosts: `HTMLElement`.
+宿主: `HTMLElement`.
 
-states: `mousedown`.
+状态: `mousedown`.
 
 开发示例需在提供对应场景的匹配版本 Playground 中打开：
 
 - `#/testground?jaml=intent-click-toFront`
 
-Raises the host immediately and on `mousedown` within its parent stacking context. Removing the style detaches its listener and prevents pending connection readiness from reinstalling it; prior inline z-index values are not restored. No args.
+立即及在 `mousedown` 时于父级堆叠上下文中提升宿主层级。移除该样式会解绑其监听器，并防止待执行的连接就绪回调重新安装该监听器；不会恢复先前的内联 z-index 值。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -75,15 +77,15 @@ export default [
 
 样式不会添加键盘激活、tabIndex、无障碍角色、禁用行为或点击回调。
 
-hosts: `HTMLElement`.
+宿主: `HTMLElement`.
 
-states: `hover`, `active`.
+状态: `hover`, `active`.
 
 开发示例需在提供对应场景的匹配版本 Playground 中打开：
 
 - `#/testground?jaml=intent-click-able`
 
-Makes the element appear clickable — adds `cursor: pointer` via `.jam-clickable` class and applies button stylize via the `stylize` attribute. No args.
+使元素呈现可点击外观——通过 `.jam-clickable` 类添加 `cursor: pointer`，并通过 `stylize` 属性应用按钮风格化处理。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -112,7 +114,7 @@ export default [
 
 视觉反馈不会安装点击操作。
 
-Adds a bounce animation on click. Adds both `.jam-hover-bouncing` and `.jam-active-bouncing` classes. No args.
+为点击添加弹跳动画。同时添加 `.jam-hover-bouncing` 和 `.jam-active-bouncing` 类。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -131,7 +133,9 @@ export default [
 
 ---
 
-## Usage
+## 用法
+
+<a id="usage"></a>
 
 ```javascript jaml-playground
 export default {

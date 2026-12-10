@@ -57,7 +57,7 @@
 | `cssText` | `functionOrString` | CSS 内容<br>可以是字符串，也可以是返回字典或字符串的函数。<br>支持简写 |
 | `state` | `string` | 状态<br>选项: `hover` — 悬停, `active` — 激活, `focus` — 聚焦, `disabled` — 禁用, `visited` — 已访问, `checked` — 选中, `indeterminate` — 不确定状态, `before` — before 伪元素, `after` — after 伪元素 |
 
-`Styles.hover.*` — hover-triggered visual effects applied to any element.
+`Styles.hover.*` — 适用于任意元素的悬停视觉效果。
 
 ---
 
@@ -81,11 +81,11 @@
 | --- | --- | --- | --- |
 | `speed` | `number` | `48` | 恒定速度，单位 像素/秒 |
 | `hold` | `number` | `1000` | 末尾停留时间，单位毫秒 |
-| `size` | `numberOrString` | `1.5` | 遮罩渐隐长度；数值使用 rem<br>Unit: `rem` |
+| `size` | `numberOrString` | `1.5` | 遮罩渐隐长度；数值使用 rem<br>单位: `rem` |
 | `delay` | `number` | `500` | 首次滚动延迟，单位毫秒；默认 500，零表示立即开始 |
 | `selector` | `string` | 未提供 | 选择要滚动的第一个轻 DOM 后代；省略时滚动悬停宿主 |
 
-For sidebar conversation names, use `Styles.hover.marquee({ selector: ":scope > [slot=cap]", speed: 48, hold: 5000 })` on the owning native label or button. Hovering the owner scrolls only its direct caption. Omit selector when the owner itself is the clipping box. This moves at 48 pixels per second, holds the complete ending for five seconds, then restarts while hovered. The five-second hold is an explicit recipe choice; the plugin default remains 1000 ms. Keep icons, action buttons and the row itself outside the moving title box. The style already includes an overflow-aware mask without a scroll listener; do not add a second mask or animation handler.
+对于侧边栏会话名称，可在所属的原生标签或按钮上使用 `Styles.hover.marquee({ selector: ":scope > [slot=cap]", speed: 48, hold: 5000 })`。悬停在所属元素上时，仅滚动其直接子级标题。当所属元素本身就是裁剪容器时可省略 `selector`。该配置以每秒 48 像素的速度滚动，完整展示末尾后停留 5 秒，随后在保持悬停时重新开始。5 秒停留是该方案的显式选择，插件默认值仍为 1000 毫秒。请将图标、操作按钮及行容器本身保持在移动的标题框之外。该样式已内置支持溢出感知的遮罩（无需滚动监听器），请勿额外叠加第二个遮罩或动画处理函数。
 
 ```javascript jaml-playground
 export default {
@@ -96,7 +96,9 @@ export default {
 };
 ```
 
-## Common arguments
+## 通用参数
+
+<a id="common-arguments"></a>
 
 <a id="common-args-hover-frame"></a>
 
@@ -116,7 +118,9 @@ export default {
 | `easing` | `string` | 未提供 | 动画缓动 |
 | `duration` | `number` | 未提供 | 动画时长 |
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `hover.frame`
 
@@ -138,7 +142,7 @@ export default {
 
 公共参数: [hover.frame](#common-args-hover-frame).
 
-Shows a frame locator around the element on mouseenter. The locator matches the target's border-radius and can glow, breathe, or animate with custom easing.
+在 `mouseenter` 时于元素周围显示线框定位器。定位器会自动匹配目标的圆角（`border-radius`），支持发光、呼吸效果或自定义缓动动画。
 
 ```javascript jaml-playground
 export default [
@@ -175,7 +179,7 @@ export default [
 
 公共参数: [hover.frame](#common-args-hover-frame).
 
-Shows a shaded locator behind the element on mouseenter. Same args as `frame`.
+在 `mouseenter` 时于元素背后显示阴影底衬定位器。参数与 `frame` 相同。
 
 ```javascript jaml-playground
 export default [
@@ -220,7 +224,7 @@ export default [
 | `restOpacity` | `number` | 未提供 | 静止时的不透明度 |
 | `travel` | `number` | 未提供 | 呼吸时的外移距离；默认跟随角标长度 |
 
-Shows a crosshair corner-bracket locator on mouseenter. Same args as `frame` with `breathe` default `true`, `easing` default `'ease-in-out'`.
+在 `mouseenter` 时显示十字准星角标定位器。参数与 `frame` 相同，其中 `breathe` 默认为 `true`，`easing` 默认为 `'ease-in-out'`。
 
 ```javascript jaml-playground
 export default [
@@ -254,7 +258,7 @@ export default [
 | `pan` | `boolean` | `false` | 平移 |
 | `startAngles` | `array` | 未提供 | 起始角度 |
 
-3D parallax tilt effect on mouse move. Add `pp-depth` attributes to children to control depth layers.
+鼠标移动时触发的 3D 视差倾斜效果。为子元素添加 `pp-depth` 属性可控制景深层级。
 
 ```javascript jaml-playground
 export default [
@@ -281,7 +285,7 @@ export default [
 
 添加由悬停样式表使用的 hover-dynamicbg 类。
 
-Shows an animated dynamic background on hover. No args.
+悬停时显示动态动画背景。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -303,7 +307,7 @@ export default [
 
 添加 hover-withbg 类，由角色或强调色样式表选择悬停表面。
 
-Shows a solid background on hover. No args.
+悬停时显示纯色背景。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -329,7 +333,7 @@ export default [
 
 拔除时移除所拥有的图层，并恢复保存的标题样式。
 
-Highlights the `cap` slot text on hover by inserting a background layer behind it. Does not apply to `BananaButton` elements. No args.
+悬停时在 `cap` 插槽文本后插入背景图层以高亮显示。不适用于 `BananaButton` 元素。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -360,7 +364,7 @@ export default [
 | `b` | `number` | `1.04` | 亮度 |
 | `s` | `number` | `1.1` | 饱和度 |
 
-Brightness and saturation boost on hover.
+悬停时提升亮度与饱和度。
 
 ```javascript jaml-playground
 export default [
@@ -396,7 +400,7 @@ export default [
 | `selector` | `string` | 未提供 | 选择器 |
 | `align` | `string` | `center` | 对齐<br>选项: `top-left`, `top-right`, `bottom-left`, `bottom-right`, `top`, `bottom`, `left`, `center`, `right` |
 
-Shows a floating label clone of truncated text on hover. Useful for table cells or labels with `overflow: hidden` / `text-overflow: ellipsis`.
+悬停时为被截断的文本显示浮动克隆标签，适用于带 `overflow: hidden` / `text-overflow: ellipsis` 的表格单元格或标签。
 
 ```javascript jaml-playground
 export default [
@@ -418,7 +422,7 @@ export default [
 
 添加 hover-bouncing 类；不安装点击处理器。
 
-Bounce animation on hover. No args.
+悬停时触发弹跳动画。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -432,9 +436,11 @@ export default [
 
 ---
 
-## Combo example
+## 组合示例
 
-Combine `hover.parallax` with `interact.movable` for an interactive card:
+<a id="combo-example"></a>
+
+将 `hover.parallax` 与 `interact.movable` 组合，打造可交互卡片：
 
 ```javascript jaml-playground
 export default [

@@ -50,7 +50,7 @@
 | `getcontent` | `function` | 未提供 | 同步 getcontent(item) 返回原生页描语言内容或节点。 |
 | `triangleDebug` | `boolean` | `false` | 使用 var(--jam-color-primary-mask) 显示裁剪的指针保护区域，默认关闭。 |
 
-Popup plugins attach tooltip, help, floating-tip, or more-action popups. Each variant owns its target discovery and interaction lifecycle while native popup infrastructure handles display and dismissal.
+弹出层插件用于附加提示框（tooltip）、帮助信息、浮动提示或更多操作弹出层。各变体各自负责目标发现与交互生命周期，而原生弹出层基础设施负责显示与关闭。
 
 ---
 
@@ -95,9 +95,9 @@ Popup plugins attach tooltip, help, floating-tip, or more-action popups. Each va
 | `dismissOn` | `string` | 未提供 | 可选的点击关闭方式。'click' 在捕获阶段处理宿主内最近匹配行的激活，仅通过原生退场路径关闭该行待显示、已显示或由焦点触发的提示。省略时保留原有行为；点击仍会执行行操作。<br>选项: `click` |
 | `onshowstart` | `function` | 未提供 | 内容挂载连接完成且在定位和 onshow 之前接收冻结的 { target, content, container, popup } 快照。首次打开时仍处于待定位隐藏状态（opacity: 0）；可在此启动异步订阅、同步写入缓存状态，或调用 detail.popup.hide(0)（在同容器可见悬浮切换时同样会立即抑制显示）以在替代内容绘制前取消。使用 detail，不依赖 this（接收者为 null）。 |
 
-Shows a tooltip on hover over `jam-tip` targets (configurable via `tipAttr` or `selector`). By default, pointer matching tests the event target directly. Set `hoverClosest:true` to use the nearest selector match inside the plugin host: moving among one row’s labels and icons preserves the pending delay and visible presentation, while nested matching rows remain distinct targets. This option does not change focus matching or keyboard behavior.
+悬停在 `jam-tip` 目标上时显示提示框（可通过 `tipAttr` 或 `selector` 配置）。默认情况下，指针匹配会直接检测事件目标。设置 `hoverClosest:true` 可在插件宿主内匹配最近的选择器祖先：在同一行的标签与图标之间移动时会保留待触发延迟及当前可见展示，而嵌套的匹配行仍保持为相互独立的目标。该选项不会改变焦点匹配或键盘行为。
 
-Sub-tip replacement is enabled when `subTip` is omitted or true; `subTip:false` disables it. A `jam-sub-tip` target temporarily replaces an already showing main tip; returning restores its original content. Sub-tip swaps and direct slot updates do not retire the logical presentation.
+当 `subTip` 省略或为 `true` 时，启用子提示替换；`subTip:false` 将其禁用。`jam-sub-tip` 目标会临时替换已显示的主提示内容；移回主目标时恢复其原始内容。子提示切换与直接插槽更新不会终止该逻辑展示的生命周期。
 
 ```javascript jaml-playground
 export default {
@@ -118,26 +118,30 @@ export default {
 };
 ```
 
-### Activation and hidden targets
+### 激活与隐藏目标
 
-Set `dismissOn:'click'` to dismiss the matching tooltip when its row is activated. Omission preserves existing behavior. Capture-phase delegation resolves the nearest selector match inside the host and cancels only that row’s pending, visible or focused presentation before the row’s activation callback runs; it does not cancel the click. Pending content whose factory has not run stays uncreated. A visible tip uses native hiding and keeps its content through exit. With `focus:true`, the activated row stays dismissed until focus leaves: descendant hover does not immediately reopen it, and the tooltip does not consume the next Escape.
+<a id="activation-and-hidden-targets"></a>
 
-Retained targets that become hidden, including through a hidden ancestor, cancel pending tooltip display or dismiss the visible tooltip through native hiding. This also applies to the floating-tip and title profiles. It does not impose a visibility requirement on ordinary imperative click-dropdown presentations.
+设置 `dismissOn:'click'` 可在目标行被激活时关闭对应的提示框；省略该项则保留现有行为。捕获阶段的事件委托会在宿主内解析最近的选择器匹配项，并在该行的激活回调运行前仅取消该行待显示的、可见的或获焦的提示展示，但不会取消点击事件本身。工厂函数尚未运行的待显示内容不会被创建；可见提示框则通过原生隐藏机制退出，并在退出动画期间保留其内容。启用 `focus:true` 时，已激活的行在焦点移出前保持关闭状态：悬停在其后代元素上不会立即重新打开提示框，且提示框也不会消费下一次 Escape 按键。
 
-### Content lifecycle
+已被持有的目标若变为隐藏状态（包括因祖先元素隐藏所致），则会取消待显示的提示框，或通过原生隐藏机制关闭已显示的提示框。此规则同样适用于浮动提示（floating-tip）与 `title` 配置。对于常规命令式点击下拉框展示，则不施加可见性要求。
 
-`content(target, popup)` is synchronous and returns supported popup slot content. Native delay and target eligibility checks run first; a Promise is not a supported return. The popup keeps ownership of delay, positioning and exit animation.
+### 内容生命周期
 
-- `onshowstart(detail)` runs after content mounts and connects, before positioning and `'showing'` (`onshow`). On initial openings, placement is still pending (`opacity: 0`) until positioning completes; on same-container visible hover retargets, calling `detail.popup.hide(0)` suppresses visibility before the replacement paints and skips `onshow`. The canceled content still receives `oncontentretire` once with `reason: 'hide'` when exit completes, `'replace'` if another target takes over during exit, or `'destroy'` on teardown.
-- `onshow(detail)` runs after content is mounted and native positioning is ready.
-- `onhidestart(detail)` runs when hiding begins. Stop subscriptions and invalidate pending writes, but retain the visual content for the exit animation.
-- `oncontentretire(detail)` releases the logical content exactly once on committed replacement, completed hiding, or destruction. Unsubscribe defensively and dispose owned resources here, even if `onshowstart` or `onshow` never ran.
+<a id="content-lifecycle"></a>
 
-The first three callbacks receive a frozen `{ target, content, container, popup }` snapshot; retirement adds `reason: 'replace' | 'hide' | 'destroy'`. The snapshot identifies that presentation, rather than later mutable popup fields; referenced DOM objects remain live. Callbacks use a null receiver: read `detail`, not `this`.
+`content(target, popup)` 为同步函数，返回受支持的弹出层插槽内容。原生延迟与目标资格检查会先行执行；不支持返回 `Promise`。弹出层保留对延迟、定位和退出动画的控制权。
 
-If the factory never runs, there is no created content to retire. If its result is canceled before mounting, during `onshowstart`, or before `onshow`, it still receives retirement. Merely queueing a replacement does not retire the visible content; canceled exits cannot retire a successor. A temporary sub-tip or `setContent`/`reapplyContent` slot change is not a new logical content lifetime.
+- `onshowstart(detail)` 在内容挂载并连接完成后运行，早于定位与 `'showing'`（`onshow`）。首次打开时，定位完成前位置仍处于待定状态（`opacity: 0`）；在同一容器内可见悬停切换目标时，调用 `detail.popup.hide(0)` 可在替换内容绘制前抑制可见性并跳过 `onshow`。被取消的内容仍会收到一次 `oncontentretire`：退出完成时 `reason` 为 `'hide'`，退出期间被其他目标接管时为 `'replace'`，卸载清理时为 `'destroy'`。
+- `onshow(detail)` 在内容已挂载且原生定位就绪后运行。
+- `onhidestart(detail)` 在开始隐藏时运行。请在此停止订阅并使挂起的写入失效，同时保留视觉内容以供退出动画使用。
+- `oncontentretire(detail)` 在确认替换、隐藏完成或销毁时恰好触发一次，以释放逻辑内容。即使 `onshowstart` 或 `onshow` 从未运行，也请在此防御性地取消订阅并销毁自有资源。
 
-This JavaScript integration fragment accepts a caller-owned `EventTarget` named `updates` and an optional synchronous `readCache(target)` function. Starting the subscription in `onshowstart` populates cached state before positioning and entry fade-in (or cancels with `popup.hide(0)` when the target has nothing to preview), while `onhidestart` stops updates and `oncontentretire` disposes resources.
+前三个回调会接收一个冻结的 `{ target, content, container, popup }` 快照；回收回调在此基础上增加 `reason: 'replace' | 'hide' | 'destroy'`。该快照标识对应那一次展示，而非后续可变的弹出层字段；其中引用的 DOM 对象仍保持实时有效。回调调用时的 `this` 为 `null`：请读取 `detail`，不要使用 `this`。
+
+若工厂函数从未执行，则不存在需要回收的已创建内容。若其返回结果在挂载前、`onshowstart` 期间或 `onshow` 之前被取消，仍会触发回收回调。仅将替换内容加入队列并不会回收当前可见内容；被取消的退出流程也不能回收后续接替的内容。临时子提示或 `setContent`/`reapplyContent` 插槽变更不构成新的逻辑内容生命周期。
+
+下面的 JavaScript 集成片段接收一个调用方自有的 `EventTarget`（名为 `updates`）以及一个可选的同步 `readCache(target)` 函数。在 `onshowstart` 中启动订阅可在定位与入场淡入前填充缓存状态（若目标无内容可预览，则通过 `popup.hide(0)` 取消展示），`onhidestart` 负责停止更新，`oncontentretire` 负责释放资源。
 
 ```javascript
 function liveTip(updates, readCache) {
@@ -205,7 +209,7 @@ function liveTip(updates, readCache) {
 
 公共参数: [popup.tip](#entry-popup-tip).
 
-A floating tooltip variant that follows the cursor. No arrow. Type defaults to `PopupType.floatingTip`. Accepts all the same args as `popup.tip`.
+跟随光标移动的浮动提示框变体，无箭头。类型默认为 `PopupType.floatingTip`。接受与 `popup.tip` 完全相同的参数。
 
 ```javascript jaml-playground
 export default {
@@ -244,9 +248,9 @@ export default {
 | --- | --- | --- | --- |
 | `showDelay` | `number` | `2000` | 显示前的延迟（毫秒）。 |
 
-Replaces a target’s native `title` tooltip with a framework popup. It temporarily suppresses the title and restores it on leave, target unmount, target switch or plugin removal. A newer nonempty title or a removed title attribute is preserved. An external assignment of the same empty title cannot be distinguished from the plugin’s suppression.
+使用框架弹出层替换目标原生的 `title` 提示框。它会在交互期间临时抑制原生 `title`，并在指针移出、目标卸载、目标切换或移除插件时予以恢复。新设置的非空 `title` 或已被移除的 `title` 属性都会得到保留；外部主动赋值的空 `title` 则无法与插件的抑制状态区分。
 
-Removing the plugin detaches its listeners and destroys its popup, including pending display. Repeated application does not duplicate listeners. Use `popup.tip` for explicit tip content and provide keyboard/focus-accessible help when the product requires it.
+移除插件会解绑监听器并销毁其弹出层（包括待显示的弹出层）。重复应用不会产生重复监听器。如需显式指定提示内容，请使用 `popup.tip`；当产品有要求时，请提供支持键盘与焦点访问的无障碍帮助信息。
 
 ```javascript jaml-playground
 export default {
@@ -292,7 +296,7 @@ cap 触发方式为帮助标题添加装饰并处理点击。label 触发方式�
 | `autoFlip` | `boolean` | 未提供 | 允许自动翻转位置。 |
 | `container` | `functionOrString` | 未提供 | 弹出层容器解析函数。 |
 
-Shows help content on click. Listens for clicks on `[jam-help] > [slot="cap"]` elements and displays the `jam-help` attribute content in a popup. Accepts additional `PapayaPopup` configuration args.
+点击时显示帮助内容。监听 `[jam-help] > [slot="cap"]` 元素的点击事件，并在弹出层中显示 `jam-help` 属性的内容。支持传入额外的 `PapayaPopup` 配置参数。
 
 ```javascript jaml-playground
 export default {
@@ -305,9 +309,11 @@ export default {
 
 ---
 
-## Dynamic tooltip
+## 动态提示框
 
-A tooltip that updates its content on `mousemove`, snaps to cursor, and stays at a fixed position:
+<a id="dynamic-tooltip"></a>
+
+在 `mousemove` 时更新内容、吸附至光标并停留在固定位置的提示框：
 
 ```javascript jaml-playground
 export default {

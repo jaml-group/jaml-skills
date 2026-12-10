@@ -4,7 +4,9 @@
 
 [English](show-more.md)
 
-## Show more rows
+## 显示更多行
+
+<a id="show-more-rows"></a>
 
 <a id="entry-showmore"></a>
 

@@ -1,38 +1,44 @@
-# badge style variants
+# badge 样式变体
 
 <!-- Generated from native authoring; do not edit. -->
 
 [English](badge-style.md)
 
-**Element:** `jam-badge` · **Type:** `element`
+**元素：** `jam-badge` · **类型：** `element`
 
 ---
 
-## CSS custom properties
+## CSS 自定义属性
 
-| Property | Default | Description |
+<a id="css-custom-properties"></a>
+
+| 属性 | 默认值 | 说明 |
 |---|---|---|
-| `--font-size` | `0.75em` | Base font size |
-| `--outer-padding` | `0.5em` | Outer padding |
-| `--inner-padding` | `0.25em` | Inner padding between cap and content |
-| `--cross-padding` | `0em` | Cross-axis padding |
-| `--shadowed` | `var(--jam-cta-text-shadow)` | Text shadow |
-| `--carved` | `var(--jam-text-shadow-carved)` | Carved text shadow |
+| `--font-size` | `0.75em` | 基础字号 |
+| `--outer-padding` | `0.5em` | 外侧内边距 |
+| `--inner-padding` | `0.25em` | 标题与内容之间的内边距 |
+| `--cross-padding` | `0em` | 交叉轴内边距 |
+| `--shadowed` | `var(--jam-cta-text-shadow)` | 文本阴影 |
+| `--carved` | `var(--jam-text-shadow-carved)` | 雕刻文本阴影 |
 
 ---
 
-## Slots
+## 插槽
 
-| Slot | Type | Description |
+<a id="slots"></a>
+
+| 插槽 | 类型 | 说明 |
 |---|---|---|
-| `icon` | slotted | Icon content (left-most) |
-| `cap` | slotted | Label text |
-| `content` | slotted | Main content (default slot) |
-| `extra` | slotted | Extra action area |
+| `icon` | slotted | 图标内容（最左侧） |
+| `cap` | slotted | 标签文本 |
+| `content` | slotted | 主内容（默认插槽） |
+| `extra` | slotted | 扩展操作区域 |
 
 ---
 
-## Style variants
+## 样式变体
+
+<a id="style-variants"></a>
 
 ### `badge.vertical`
 
@@ -48,7 +54,7 @@
 
 共享类不代表几何形态相同，也不代表通用旋转；进度方向与标题和值的堆叠布局是不同用途。
 
-Vertical layout — stacks cap above content instead of side-by-side. No args.
+纵向布局——将标题叠放在内容上方而非并排排列。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -75,7 +81,7 @@ export default [
 
 当前源码基线中，徽章专用的 ghost 样式块为空；不要仅凭此标记依赖可见的 ghost 效果。
 
-Ghost / transparent style with no background fill. No args.
+幽灵 / 透明样式，无背景填充。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -102,7 +108,7 @@ export default [
 
 此预设仅控制外观，不解析、生成或格式化徽章内容。
 
-Code / monospace typography style. No args.
+代码 / 等宽字体排版样式。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -129,7 +135,7 @@ export default [
 
 此预设仅控制外观，不解析、生成或格式化徽章内容。
 
-Stamp / seal style with a bordered appearance. No args.
+印章样式，呈现带边框的外观。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -156,7 +162,7 @@ export default [
 
 此预设仅控制外观，不解析、生成或格式化徽章内容。
 
-Date-time display style. No args.
+日期时间显示样式。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -171,7 +177,9 @@ export default [
 
 ---
 
-## Usage
+## 用法
+
+<a id="usage"></a>
 
 ```javascript jaml-playground
 export default {

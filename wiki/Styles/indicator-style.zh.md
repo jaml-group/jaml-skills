@@ -1,25 +1,29 @@
-# indicator style variants
+# indicator 样式变体
 
 <!-- Generated from native authoring; do not edit. -->
 
 [English](indicator-style.md)
 
-**Element:** `jam-indicator` · **Type:** `element`
+**元素：** `jam-indicator` · **类型：** `element`
 
 ---
 
-## Slots
+## 插槽
 
-| Slot    | Type    | Description             |
-| ------- | ------- | ----------------------- |
-| `icon`  | slotted | Icon content            |
-| `cap`   | slotted | Label text              |
-| `value` | slotted | Value display (default) |
-| `unit`  | slotted | Unit label              |
+<a id="slots"></a>
+
+| 插槽    | 类型    | 说明             |
+| ------- | ------- | ---------------- |
+| `icon`  | slotted | 图标内容         |
+| `cap`   | slotted | 标题文本         |
+| `value` | slotted | 数值显示（默认） |
+| `unit`  | slotted | 单位标签         |
 
 ---
 
-## Style variants
+## 样式变体
+
+<a id="style-variants"></a>
 
 ### `indicator.bigicon`
 
@@ -35,9 +39,9 @@
 
 | 参数 | 类型 | 契约 |
 | --- | --- | --- |
-| `size` | `number` | 图标大小<br>Unit: `rem` |
+| `size` | `number` | 图标大小<br>单位: `rem` |
 
-Large icon display — increases the icon size.
+大图标展示——放大图标尺寸。
 
 ```javascript jaml-playground
 export default [
@@ -70,7 +74,7 @@ export default [
 
 这是行内显示样式，不是弹出提示框插件。
 
-Tooltip-style display — minimal presentation suitable for overlay hints. No args.
+提示框风格展示——适合覆盖层提示的精简样式。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -107,9 +111,9 @@ export default [
 | `maxduration` | `number` | `400` | 最大持续时间 |
 | `perdigit` | `boolean` | `true` | 逐位变化 |
 
-Animated number transitions — smoothly animates the value from its old to new state with per-digit or overall easing.
+数字过渡动画——使用逐位或整体缓动，将数值从旧状态平滑过渡到新状态。
 
-Overall duration takes priority over per-digit timing.
+整体时长优先于逐位计时。
 
 ```javascript jaml-playground
 export default [
@@ -151,20 +155,20 @@ export default [
 | `maxduration` | `number` | `400` | 最大持续时间 |
 | `easing` | `arrayOrString` | `[0.4,0,0.2,1]` | 缓动函数<br>选项: `linear` — 线性, `ease` — 平滑, `easeIn` — 淡入, `easeOut` — 淡出, `easeInOut` — 缓入缓出 |
 | `hideLeading0` | `boolean` | `true` | 隐藏前导零 |
-| `height` | `numberOrString` | 未提供 | 刻度高度<br>Unit: `rem` |
-| `width` | `numberOrString` | 未提供 | 刻度宽度<br>Unit: `rem` |
+| `height` | `numberOrString` | 未提供 | 刻度高度<br>单位: `rem` |
+| `width` | `numberOrString` | 未提供 | 刻度宽度<br>单位: `rem` |
 | `background` | `string` | 未提供 | 刻度背景 |
-| `borderRadius` | `numberOrString` | 未提供 | 刻度圆角<br>Unit: `rem` |
+| `borderRadius` | `numberOrString` | 未提供 | 刻度圆角<br>单位: `rem` |
 | `border` | `string` | 未提供 | 刻度边框 |
 | `boxShadow` | `string` | 未提供 | 阴影 |
-| `margin` | `numberOrString` | 未提供 | 外边距<br>Unit: `rem` |
-| `masklength` | `numberOrString` | 未提供 | 遮罩<br>Unit: `%` |
+| `margin` | `numberOrString` | 未提供 | 外边距<br>单位: `rem` |
+| `masklength` | `numberOrString` | 未提供 | 遮罩<br>单位: `%` |
 | `maskImage` | `string` | 未提供 | 遮罩 |
 | `digits` | `arrayOrString` | `0123456789` | 内容 |
 
-Dial-wheel digit animation — each digit is rendered on a spinning wheel that rolls to the target value.
+滚轮数字动画——每位数字渲染在旋转滚轮上，滚动至目标数值。
 
-Overall duration takes priority over per-digit timing. `maskImage` is an alternative to `masklength`.
+整体时长优先于逐位计时。`maskImage` 可作为 `masklength` 的替代项。
 
 ```javascript jaml-playground
 export default [
@@ -210,7 +214,7 @@ export default [
 | `digits` | `boolean` | `false` | 数字 |
 | `showdate` | `boolean` | `false` | 显示日期 |
 
-Analog or digital clock display rendered inside the indicator. Supports toggling between modes, showing labels, date, and continuous second hand.
+在指示器内渲染指针式或数字式时钟。支持模式切换、显示标签、日期以及连续扫秒针。
 
 ```javascript jaml-playground
 export default [
@@ -237,19 +241,19 @@ export default [
 
 将图标、标题、值和单位放入按基线对齐的横向网格。
 
-Inline grid layout — arranges icon, cap, value, and unit in a single row with automatic grid columns. No args.
+行内网格布局——通过自动网格列将图标、标题、数值和单位排列在同一行。无参数。
 
-Related layout trait variants:
+相关布局特性变体：
 
-| Variant                  | Description                                                                  |
-| ------------------------ | ---------------------------------------------------------------------------- |
-| `indicator.vertical`     | Stack indicator slots vertically                                             |
-| `indicator.valueTop`     | Place the value before the cap/content flow                                  |
-| `indicator.unitTop`      | Place the unit on the top row and span the value across both content columns |
-| `indicator.trailingIcon` | Place the icon after the cap/value text                                      |
-| `indicator.lefted`       | Left-align indicator content                                                 |
-| `indicator.useArea`      | Opt into named grid areas for the icon, cap, value, unit, and extra slots    |
-| `indicator.useLabel`     | Display the combined label slot and lay out its icon/caption together        |
+| 变体                     | 说明                                                   |
+| ------------------------ | ------------------------------------------------------ |
+| `indicator.vertical`     | 纵向堆叠指示器各插槽                                   |
+| `indicator.valueTop`     | 将数值置于标题/内容流之前                              |
+| `indicator.unitTop`      | 将单位置于顶行，并让数值横跨两个内容列                 |
+| `indicator.trailingIcon` | 将图标置于标题/数值文本之后                            |
+| `indicator.lefted`       | 左对齐指示器内容                                       |
+| `indicator.useArea`      | 启用命名网格区域以映射图标、标题、数值、单位及扩展插槽 |
+| `indicator.useLabel`     | 显示组合标签插槽，并将其中的图标与标题一起排布         |
 
 ```javascript jaml-playground
 export default [
@@ -280,7 +284,7 @@ export default [
 
 将单位移到第一行网格，并让值跨越两列。
 
-Places the unit on the top row beside the caption and lets the value span the two content columns below. No args.
+将单位置于顶行并排在标题旁，同时让数值横跨下方两个内容列。无参数。
 
 ### `indicator.useArea`
 
@@ -294,7 +298,7 @@ Places the unit on the top row beside the caption and lets the value span the tw
 
 需要调整默认按位置排列的布局时，使用原生插槽内容和基于网格区域的样式。
 
-Opts into the named grid-area layout `'i c c e' / '_ v u e'`, mapping the icon, cap, value, unit, and extra slots to `i`, `c`, `v`, `u`, and `e`. Use it when descendant styles need those area names; the default indicator layout uses numeric grid placement. No args.
+启用命名网格区域布局 `'i c c e' / '_ v u e'`，将图标、标题、数值、单位和扩展插槽分别映射到 `i`、`c`、`v`、`u` 和 `e`。当后代样式需要引用这些区域名称时使用；默认指示器布局采用数字网格定位。无参数。
 
 ### `indicator.useLabel`
 
@@ -306,7 +310,7 @@ Opts into the named grid-area layout `'i c c e' / '_ v u e'`, mapping the icon, 
 
 将标签插槽显示为 inline-flex，重置图标/标题的区域位置，同时调整指标列布局。
 
-Displays the indicator's combined label slot as an inline flex group spanning the caption columns. The icon and caption then flow inside that group instead of occupying independent grid areas. No args.
+将指示器的组合标签插槽以行内弹性容器形式显示，并横跨标题列。图标与标题随后在该容器内流动排列，而不再各自占据独立的网格区域。无参数。
 
 ### `indicator.centered`
 
@@ -318,7 +322,7 @@ Displays the indicator's combined label slot as an inline flex group spanning th
 
 应用居中的网格对齐，并根据宿主是否具有图标/单位调整列布局。
 
-Centered content layout — aligns all content to the center of the indicator. No args.
+居中内容布局——将指示器内的全部内容居中对齐。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -349,7 +353,7 @@ export default [
 | --- | --- | --- | --- |
 | `pattern` | `string` | `<p>yyyy-MM-dd</p><p>HH:mm:ss</p>` | 格式 |
 
-Date/time display with custom formatting pattern. Renders the value using the given HTML template.
+支持自定义格式的日期/时间显示。使用给定的 HTML 模板渲染数值。
 
 ```javascript jaml-playground
 export default [
@@ -378,7 +382,7 @@ JAML Logo
 
 添加 logo 和 JAML 变体类；标志样式会隐藏常规值插槽并绘制标志。
 
-JAML logo mark — displays the JAML branding mark. No args.
+JAML 标志——显示 JAML 品牌徽标。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -399,7 +403,7 @@ JAM-UI Logo
 
 添加 logo 和 Jam-UI 变体类；标志样式会隐藏常规值插槽并绘制标志。
 
-JAM-UI logo mark — displays the JAM-UI branding mark. No args.
+JAM-UI 标志——显示 JAM-UI 品牌徽标。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -412,7 +416,9 @@ export default [
 
 ---
 
-## Usage
+## 用法
+
+<a id="usage"></a>
 
 ```javascript jaml-playground
 export default {

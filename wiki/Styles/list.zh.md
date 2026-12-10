@@ -63,8 +63,8 @@
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
-| `margin` | `numberOrString` | `var(--jam-space-xs)` | 外边距<br>Unit: `rem` |
-| `borderRaidus` | `numberOrString` | `var(--jam-border-radius-s)` | 圆角<br>Unit: `rem` |
+| `margin` | `numberOrString` | `var(--jam-space-xs)` | 外边距<br>单位: `rem` |
+| `borderRaidus` | `numberOrString` | `var(--jam-border-radius-s)` | 圆角<br>单位: `rem` |
 
 ## `list.color`
 
@@ -168,10 +168,10 @@
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
-| `rowWidth` | `numberOrString` | 未提供 | 行分隔线宽度<br>Unit: `px` |
-| `colWidth` | `numberOrString` | 未提供 | 列<br>Unit: `px` |
+| `rowWidth` | `numberOrString` | 未提供 | 行分隔线宽度<br>单位: `px` |
+| `colWidth` | `numberOrString` | 未提供 | 列<br>单位: `px` |
 | `color` | `string` | 未提供 | 颜色 |
-| `outlineWidth` | `numberOrString` | 未提供 | 外框<br>Unit: `px` |
+| `outlineWidth` | `numberOrString` | 未提供 | 外框<br>单位: `px` |
 | `outlineColor` | `string` | 未提供 | 外框颜色 |
 | `neck` | `string` | `small` | 连接颈部<br>选项: `auto`, `small`, `none` |
 | `ankle` | `string` | 未提供 | tbody 与 tfoot 接合处的圆角。省略时沿用 neck。<br>选项: `auto`, `small`, `none` |
@@ -216,7 +216,7 @@ Markdown
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
-| `padding` | `numberOrString` | 未提供 | 左边距<br>Unit: `em` |
+| `padding` | `numberOrString` | 未提供 | 左边距<br>单位: `em` |
 | `style` | `string` | `pill` | 样式<br>选项: `pill` — 药丸, `plain` — 朴素, `stroke` — 描边 |
 
 ## `list.stretchrow`
@@ -332,14 +332,14 @@ Markdown
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
 | `scrollTarget` | `string` | 未提供 | 滚动目标 |
-| `height` | `numberOrString` | `2.5` | 行高<br>Unit: `rem`<br>支持简写 |
+| `height` | `numberOrString` | `2.5` | 行高<br>单位: `rem`<br>支持简写 |
 | `throttle` | `number` | 未提供 | 节流 |
 | `padding` | `number` | 未提供 | 额外渲染行数 |
 | `getChildrenByRow` | `function` | 未提供 | 获取子元素 |
 | `getRowNum` | `function` | 未提供 | 获取行数 |
 | `animation` | `booleanOrString` | `fade-in-` | 动画 |
 | `easing` | `string` | `ease` | 缓动<br>选项: `linear`, `ease`, `easeIn`, `easeOut`, `easeInOut`, `boing`, `urging`, `bouncing`, `decelerate`, `accelerate`, `smooth`, `sine`, `sineIn`, `sineOut`, `sineInOut`, `crisp`, `overshoot`, `runup`, `quartOut`, `velvet`, `gear`, `plateau` |
-| `duration` | `number` | `400` | 动画时长<br>Unit: `ms` |
+| `duration` | `number` | `400` | 动画时长<br>单位: `ms` |
 | `tileduration` | `number` | `0` | 砖块式动画时长 |
 | `tilerandom` | `boolean` | `false` | 砖块随机排列 |
 | `defaultDirection` | `string` | `up` | 默认方向<br>选项: `up`, `down`, `right`, `left` |
@@ -384,7 +384,7 @@ Markdown
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
-| `height` | `numberOrString` | `0.1` | 高度<br>Unit: `rem` |
+| `height` | `numberOrString` | `0.1` | 高度<br>单位: `rem` |
 | `color` | `string` | 未提供 | 颜色 |
 
 ## `list.td.text`

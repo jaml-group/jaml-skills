@@ -1,16 +1,18 @@
-# element style variants
+# element 样式变体
 
 <!-- Generated from native authoring; do not edit. -->
 
 [English](element-style.md)
 
-**Element:** `jam-element` · **Type:** `element`
+**元素：** `jam-element` · **类型：** `element`
 
-Element (`EndiveElement`) is a generic container used for representers (`divider`, `hr`, `vr`, `data`, `placeholder`). Minimal style variants.
+Element（`EndiveElement`）是用于表示器（`divider`、`hr`、`vr`、`data`、`placeholder`）的通用容器，仅包含最精简的样式变体。
 
 ---
 
-## Style variants
+## 样式变体
+
+<a id="style-variants"></a>
 
 ### `element.placeholder`
 
@@ -24,7 +26,7 @@ Element (`EndiveElement`) is a generic container used for representers (`divider
 
 适用于需要保持周围布局稳定的场景；条件渲染或通过 display 隐藏元素有不同的用途。
 
-Placeholder visibility — hides the element by default (sets `visibility: hidden`). Useful for representers that should not be visible. No args.
+占位可见性 — 默认隐藏元素（设置 `visibility: hidden`），适用于不应显示的表示器。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -53,7 +55,7 @@ export default [
 | --- | --- | --- | --- |
 | `level` | `number` | `1` | 标题级别 |
 
-Heading-style layout.
+标题样式布局。
 
 ```javascript jaml-playground
 export default [
@@ -83,7 +85,7 @@ export default [
 | --- | --- | --- | --- |
 | `indent` | `number` | `0` | 缩进 |
 
-Paragraph text layout.
+段落文本布局。
 
 ```javascript jaml-playground
 export default [
@@ -113,7 +115,7 @@ export default [
 | --- | --- | --- | --- |
 | `indent` | `number` | `0` | 缩进 |
 
-Blockquote style.
+引用块样式。
 
 ```javascript jaml-playground
 export default [
@@ -146,7 +148,7 @@ export default [
 | `todo` | `boolean` | `false` | 待办 |
 | `checked` | `boolean` | `false` | 已完成 |
 
-Reserved for Markdown-rendered list items. Ordinary JAML collections use `stylize: "list"` on their owner and `stylize: "item"` on their native children; use `buildFor` for data-driven repetition. Supply document bullets, numbering and task lists as Markdown.
+仅供 Markdown 渲染的列表项保留。普通 JAML 集合应在所属容器上使用 `stylize: "list"`、在原生子项上使用 `stylize: "item"`；数据驱动的重复渲染请使用 `buildFor`。文档项目符号、编号与任务列表请以 Markdown 提供。
 
 ### `element.image`
 
@@ -167,7 +169,7 @@ Reserved for Markdown-rendered list items. Ordinary JAML collections use `styliz
 | `src` | `string` | 地址 |
 | `alt` | `string` | 替代文本 |
 
-Image display — renders an `<img>` element inside the element.
+图像显示 — 在元素内部渲染一个 `<img>` 元素。
 
 ```javascript jaml-playground
 export default [
@@ -180,9 +182,11 @@ export default [
 
 ---
 
-## Usage
+## 用法
 
-Element (`EndiveElement`) is a generic container used for representers (`divider`, `hr`, `vr`, `data`, `placeholder`). Minimal style variants.
+<a id="usage"></a>
+
+Element（`EndiveElement`）是用于表示器（`divider`、`hr`、`vr`、`data`、`placeholder`）的通用容器，仅包含最精简的样式变体。
 
 ## `element.grid`
 

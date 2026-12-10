@@ -1,23 +1,27 @@
-# label style variants
+# label 样式变体
 
 <!-- Generated from native authoring; do not edit. -->
 
 [English](label-style.md)
 
-**Element:** `jam-label` · **Type:** `element`
+**元素：** `jam-label` · **类型：** `element`
 
 ---
 
-## Slots
+## 插槽
 
-| Slot | Type | Description |
+<a id="slots"></a>
+
+| 插槽 | 类型 | 说明 |
 |---|---|---|
-| `icon` | slotted | Icon content |
-| `cap` | slotted | Label text (default slot) |
+| `icon` | slotted | 图标内容 |
+| `cap` | slotted | 标签文本（默认插槽） |
 
 ---
 
-## Style variants
+## 样式变体
+
+<a id="style-variants"></a>
 
 ### `label.atTop`
 
@@ -31,7 +35,7 @@
 
 使用具有常规标签布局的原生元素。
 
-Top-aligned label — positions the cap text above the content instead of inline. No args. The public name remains `label.atTop`; its class is `jam-label-atop`. Automatic alignment owns the separate `jam-label-auto-atop` class and does not remove explicit placement. Neither label mode uses `jam-overflow`, which is reserved for scroll edges.
+顶部对齐标签——将标题文本置于内容上方而非行内并排。无参数。公开名称仍保持为 `label.atTop`，对应类名为 `jam-label-atop`。自动对齐机制独立管理 `jam-label-auto-atop` 类，不会移除显式放置的类名。这两种标签模式均不使用 `jam-overflow`，该类名保留给滚动边缘使用。
 
 ```javascript jaml-playground
 export default [
@@ -60,7 +64,7 @@ export default [
 
 添加 trailing-icon；标签和指标样式表分别调整各自图标插槽的位置。
 
-Places the icon after the cap text instead of before it. No args.
+将图标放在标题文本之后而非之前。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -75,7 +79,9 @@ export default [
 
 ---
 
-## Usage
+## 用法
+
+<a id="usage"></a>
 
 ```javascript jaml-playground
 export default {

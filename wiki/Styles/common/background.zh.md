@@ -4,11 +4,13 @@
 
 [English](background.md)
 
-`Styles.background.*` — background styling with extended variants.
+`Styles.background.*` — 背景样式及其扩展变体。
 
 ---
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `background`
 
@@ -36,7 +38,7 @@
 | `color` | `string` | 背景色<br>`{"cssKey":"backgroundColor"}` |
 | `background` | `arrayOrString` | 背景色<br>支持简写<br>`{"cssKey":"background"}` |
 
-Base background with color, image, size, position, and repeat.
+基础背景，支持颜色、图片、尺寸、位置与平铺。
 
 ```javascript jaml-playground
 export default [
@@ -48,23 +50,25 @@ export default [
 ];
 ```
 
-### Semantic background presets
+### 语义背景预设
 
-These no-argument paths set a theme-owned colored or surface background. When a colored family is used as the background, pair it with the matching `color.on.*` foreground.
+<a id="semantic-background-presets"></a>
 
-| Path                    | Color token                      | Description                   |
-| ----------------------- | -------------------------------- | ----------------------------- |
-| `background.primary`    | `--jam-color-primary-default`    | Primary colored background    |
-| `background.secondary`  | `--jam-color-secondary-default`  | Secondary colored background  |
-| `background.tertiary`   | `--jam-color-tertiary-default`   | Tertiary colored background   |
-| `background.quaternary` | `--jam-color-quaternary-default` | Quaternary colored background |
-| `background.neutral`    | `--jam-color-neutral-default`    | Neutral colored background    |
-| `background.elevated`   | `--jam-color-elevated-default`   | Elevated surface treatment    |
-| `background.highest`    | `--jam-color-surface-highest`    | Highest surface level         |
-| `background.higher`     | `--jam-color-surface-higher`     | Higher surface level          |
-| `background.default`    | `--jam-color-surface-default`    | Default surface level         |
-| `background.lower`      | `--jam-color-surface-lower`      | Lower surface level           |
-| `background.lowest`     | `--jam-color-surface-lowest`     | Lowest surface level          |
+这些无参数路径用于设置主题定义的彩色或表面背景。使用彩色色系作为背景时，请搭配对应的 `color.on.*` 前景色。
+
+| 路径                    | 颜色令牌                         | 说明         |
+| ----------------------- | -------------------------------- | ------------ |
+| `background.primary`    | `--jam-color-primary-default`    | 主色背景     |
+| `background.secondary`  | `--jam-color-secondary-default`  | 次色背景     |
+| `background.tertiary`   | `--jam-color-tertiary-default`   | 第三色背景   |
+| `background.quaternary` | `--jam-color-quaternary-default` | 第四色背景   |
+| `background.neutral`    | `--jam-color-neutral-default`    | 中性色背景   |
+| `background.elevated`   | `--jam-color-elevated-default`   | 抬升表面背景 |
+| `background.highest`    | `--jam-color-surface-highest`    | 最高层级表面 |
+| `background.higher`     | `--jam-color-surface-higher`     | 较高层级表面 |
+| `background.default`    | `--jam-color-surface-default`    | 默认层级表面 |
+| `background.lower`      | `--jam-color-surface-lower`      | 较低层级表面 |
+| `background.lowest`     | `--jam-color-surface-lowest`     | 最低层级表面 |
 
 ### `tint`
 
@@ -84,7 +88,7 @@ These no-argument paths set a theme-owned colored or surface background. When a 
 | --- | --- | --- | --- |
 | `intense` | `number` | `0.015` | 强度<br>支持简写 |
 
-Applies a computed tint using the accent color. This established root path is an intensity effect; the compact CSS value `background:tint` instead resolves directly to `--jam-color-tint-default`. See [css / state-prefixed CSS](css.md#property-aware-token-values).
+基于强调色应用计算得出的着色（tint）效果。该既有根路径是一种强度效果；而紧凑 CSS 值 `background:tint` 则直接解析为 `--jam-color-tint-default`。参见 [css / 状态前缀 CSS](css.zh.md#property-aware-token-values)。
 
 ```javascript jaml-playground
 export default [
@@ -108,7 +112,7 @@ export default [
 
 与清晰可读的前景色角色及合适尺寸组合；效果使用 background-image，而非子图层。
 
-Crystal effect via a CSS class (`background-crystal`). No arguments.
+通过 CSS 类（`background-crystal`）实现的水晶效果。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -134,7 +138,7 @@ export default [
 
 此辅助函数仅提供绘制属性，不创建图层、不建立布局，也不保证前景对比度。
 
-Glass morphism background with blur and opacity. No arguments; applies preset glass styles.
+带模糊与透明度的毛玻璃背景。无参数，应用预设的玻璃态样式。
 
 ```javascript jaml-playground
 export default [
@@ -164,12 +168,12 @@ background.gradient 写入 background-image；mask.gradient 写入 mask-image。
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
-| `deg` | `numberOrString` | 未提供 | 角度<br>Unit: `deg` |
+| `deg` | `numberOrString` | 未提供 | 角度<br>单位: `deg` |
 | `arg` | `string` | 未提供 | 位置参数 |
 | `stops` | `array` | `["hsla(var(--jam-ac-h), calc(var(--jam-ac-s) * 0.28), calc(var(--jam-lumi-o-base) + var(--jam-lumi-o-dev) * 46), 0.65)","50%","hsla(calc(var(--jam-ac-h) * 1.2), calc(var(--jam-ac-s) * 0.42), calc(var(--jam-lumi-o-base) + var(--jam-lumi-o-dev) * 45), 0.95)","hsla(var(--jam-ac-h), calc(var(--jam-ac-s) * 0.43), calc(var(--jam-lumi-o-base) + var(--jam-lumi-o-dev) * 44), 0.45)"]` | 渐变色标 |
 | `type` | `string` | `linear` | 样式<br>选项: `linear` — 线性, `radial` — 径向, `conic` — 锥形, `repeatingLinear` — 重复线性, `repeatingRadial` — 重复径向, `repeatingConic` — 重复锥形 |
 
-Standard gradient background.
+标准渐变背景。
 
 ```javascript jaml-playground
 export default [
@@ -199,9 +203,9 @@ export default [
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
-| `deg` | `number` | `166` | 角度<br>Unit: `deg` |
+| `deg` | `number` | `166` | 角度<br>单位: `deg` |
 
-Corner gradient with a subtle highlight angle.
+带有柔和微光角度的边角渐变。
 
 ```javascript jaml-playground
 export default [
@@ -231,9 +235,9 @@ export default [
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
-| `deg` | `number` | `-15` | 角度<br>Unit: `deg` |
+| `deg` | `number` | `-15` | 角度<br>单位: `deg` |
 
-Aurora-like gradient with a shallow angle.
+浅角度的极光质感渐变。
 
 ```javascript jaml-playground
 export default [
@@ -259,7 +263,7 @@ export default [
 
 此样式写入 background-image；应与其他 background-image 样式协调。
 
-Concave / depth gradient with a radial shadow effect. No arguments.
+带有径向阴影效果的内凹/景深渐变。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -289,16 +293,16 @@ export default [
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
-| `deg` | `number` | `135` | 角度<br>Unit: `deg` |
+| `deg` | `number` | `135` | 角度<br>单位: `deg` |
 | `color` | `string` | `hsla(var(--jam-ac-h), var(--jam-ac-s), calc(var(--jam-lumi-o-base) + var(--jam-lumi-o-dev) * 40), 0.25)` | 颜色 |
 | `width` | `string` | 未提供 | 宽度 |
 | `gap` | `string` | 未提供 | 间距 |
 | `stops` | `array` | `["transparent","0.15rem","hsla(var(--jam-ac-h), var(--jam-ac-s), calc(var(--jam-lumi-o-base) + var(--jam-lumi-o-dev) * 40), 0.25)","0.15rem"]` | 颜色和宽度 |
 | `fixed` | `boolean` | `false` | 固定 |
 
-Striped pattern background.
+条纹图案背景。
 
-Explicit stops override the color/width/gap composition.
+显式指定色标（stops）将覆盖 color/width/gap 的组合设置。
 
 ```javascript jaml-playground
 export default [
@@ -330,7 +334,7 @@ export default [
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
-| `bubbleSize` | `numberOrString` | `1` | 基础尺寸<br>Unit: `rem` |
+| `bubbleSize` | `numberOrString` | `1` | 基础尺寸<br>单位: `rem` |
 | `bubbleCount` | `numberOrString` | 未提供 | 个数 |
 | `countRange` | `array` | 未提供 | 个数 |
 | `sizeRange` | `array` | 未提供 | 尺寸范围 |
@@ -342,9 +346,9 @@ export default [
 | `allowOverflowY` | `boolean` | 未提供 | 允许 Y 轴溢出 |
 | `allowOverflowX` | `boolean` | 未提供 | 允许 X 轴溢出 |
 
-Bubble pattern background using multiple radial gradients.
+使用多重径向渐变生成的气泡图案背景。
 
-An explicit bubble count overrides the count range.
+显式指定气泡数量将覆盖数量范围设置。
 
 ```javascript jaml-playground
 export default [
@@ -368,7 +372,7 @@ export default [
 
 裁剪作用于整个渲染目标，包括内容。应为固定尺寸的缺口留出空间。
 
-Ribbon pattern with a clipped polygon shape and gradient. No arguments.
+带裁剪多边形与渐变效果的缎带图案。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -398,7 +402,7 @@ export default [
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
-| `deg` | `numberOrString` | `90` | 角度<br>Unit: `deg` |
+| `deg` | `numberOrString` | `90` | 角度<br>单位: `deg` |
 | `color` | `string` | `hsla(var(--jam-ac-h), calc(var(--jam-ac-s) * 0.1), calc(var(--jam-lumi-o-base) + var(--jam-lumi-o-dev) * 10), 0.075)` | 颜色 |
 | `width` | `string` | `0.0625rem` | 宽度 |
 | `gap` | `string` | `3.125rem` | 间距 |
@@ -406,7 +410,7 @@ export default [
 | `gapY` | `string` | 未提供 | Y轴间距 |
 | `size` | `string` | 未提供 | 宽度 |
 
-Grid pattern background with perpendicular lines.
+正交线条构成的网格图案背景。
 
 ```javascript jaml-playground
 export default [
@@ -440,7 +444,7 @@ export default [
 | `color4` | `string` | 未提供 | 颜色4 |
 | `size` | `string` | `25%` | 宽度 |
 
-Checkerboard pattern background.
+棋盘格图案背景。
 
 ```javascript jaml-playground
 export default [

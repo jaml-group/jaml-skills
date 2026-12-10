@@ -4,11 +4,13 @@
 
 [English](options-style.md)
 
-`Styles.options.*` -- option group elements for radio buttons, checkboxes, and selection lists.
+`Styles.options.*` -- 用于单选按钮、复选框与选择列表的选项组元素。
 
 ---
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `options.vertical`
 
@@ -24,7 +26,7 @@
 
 共享类不代表几何形态相同，也不代表通用旋转；进度方向与标题和值的堆叠布局是不同用途。
 
-Arranges options in a vertical column layout instead of the default horizontal flow.
+将选项以纵向列布局排列，而非默认的横向流式布局。
 
 ```javascript jaml-playground
 export default [
@@ -49,7 +51,7 @@ export default [
 
 为 options 展示添加 stripy。
 
-Adds alternating zebra-stripe background colors to option rows for improved readability.
+为选项行添加交替斑马纹背景色，提升可读性。
 
 ```javascript jaml-playground
 export default [
@@ -77,7 +79,7 @@ export default [
 
 通过其他可见处理保留选中状态反馈和无障碍标签。
 
-Hides the selection checkbox or radio box, showing only the option name label.
+隐藏选中复选框或单选框，仅显示选项名称标签。
 
 ```javascript jaml-playground
 export default [

@@ -2,7 +2,7 @@
 
 选择所属主题，再阅读具体条目的参数、前提和清理要求。
 
-这里的说明用于选型，不替代参数契约。控件、输入或指标先选[原生元素](../JAM-UI/JAM-UI.md)；用途不明确时，阅读[选型指南](../choosing-native-capabilities.md)中的相关主题。已确定的能力可直接进入所属参考。
+这里的说明用于选型，不替代参数契约。控件、输入或指标先选[原生元素](../JAM-UI/JAM-UI.zh.md)；用途不明确时，阅读[选型指南](../choosing-native-capabilities.zh.md)中的相关主题。已确定的能力可直接进入所属参考。
 
 - [active](active.zh.md) — 目标处于按下状态时的呈现；不触发该状态。
 - [after](after.zh.md) — CSS 伪元素呈现。
@@ -104,4 +104,4 @@
 
 上下文路径在相应元素或插槽内应用共享样式；先阅读元素/插槽的宿主要求，再阅读相应公共样式。根 text.mono 与上下文 cap.text.mono 的行为不同，分别见文本参考。
 
-[Style composition](styles.md#style-ownership-and-composition).
+[样式组合](styles.zh.md#style-ownership-and-composition)。

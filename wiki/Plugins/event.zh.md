@@ -35,9 +35,9 @@
 | `direction` | `string` | `y` | 进度和锚点轴（默认 y）<br>选项: `x`, `y` |
 | `updateAttr` | `boolean` | `false` | 在宿主上发布溢出状态（默认 false） |
 
-Publishes fractional scroll progress along `direction: 'y'` by default; use `'x'` for horizontal progress and anchor tracking. Progress retains the raw selected-axis offset divided by its scrollable extent: it is normally 0–1, but negative-origin or elastic scrolling can produce values outside that range. Anchor lookup retains the existing offset-based calculation on the selected axis; reversed-origin anchor ordering is not normalized.
+默认沿 `direction: 'y'` 发布小数形式的滚动进度；如需水平进度与锚点追踪，请使用 `'x'`。进度值保留所选轴上的原始偏移量除以可滚动范围的结果：通常位于 0–1 之间，但负起点滚动或弹性回弹滚动可能会产生超出该范围的值。锚点查找沿用所选轴上现有的基于偏移量的计算方式，不会对反向起点的锚点顺序进行归一化处理。
 
-With `updateAttr: true` (default `false`), the plugin also publishes attributes through its watcher subscription: it measures `target` and publishes `jam-overflow` direction tokens on the plugin host. All four physical edges are published regardless of `direction`; that option selects only progress and anchor coordinates, so `overflow.css(...)` and `overflow.left/right/top/bottom.css(...)` work without adding a second watcher. State refreshes on scrolling and observed layout/content changes; progress broadcasts keep their existing scroll-event throttle. The event plugin, `interact.scrollWatcher` and table progress share one scroll listener per target. Unplug releases its subscription and attribute ownership, restoring the preceding overflow attribute when applicable.
+启用 `updateAttr: true`（默认 `false`）后，该插件还会通过其监听器订阅发布属性：测量 `target` 并在插件宿主上发布 `jam-overflow` 方向令牌。无论 `direction` 为何值，都会发布全部四个物理边缘的状态；`direction` 仅用于选择进度与锚点坐标，因此无需添加第二个监听器即可配合 `overflow.css(...)` 和 `overflow.left/right/top/bottom.css(...)` 使用。状态会在滚动以及观察到的布局或内容变化时刷新；进度广播沿用现有的滚动事件节流机制。事件插件、`interact.scrollWatcher` 与表格进度对同一目标共享同一个滚动监听器。卸载时会释放其订阅及属性归属，并在适用时恢复先前的溢出属性。
 
 非空 key 就是进度订阅键：下面的示例发布到 pageProgress，锚点发布到 pageProgress-anchor。未指定 key 时，使用解析后滚动目标的标识加 -scroll-prog。锚点键将末尾的 -prog 替换为 -anchor；没有该后缀时追加 -anchor。订阅者应使用插件所在的 broker。anchorSelector 找到锚点时，锚点值为最后一个位于滚动位置上方的 DOM 元素。卸载插件时会清理这两个键。
 

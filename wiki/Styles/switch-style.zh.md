@@ -4,11 +4,13 @@
 
 [English](switch-style.md)
 
-`Styles.switch.*` — toggle switch elements for binary on/off states.
+`Styles.switch.*` — 用于二元开/关状态的切换开关元素。
 
 ---
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `switch.darkmode`
 
@@ -24,7 +26,7 @@
 
 这不会改变应用主题。请另行将开关值绑定到主题控制器，并保留无障碍名称。
 
-Dark mode toggle switch variant. Hides the label slot and uses a moon/sun icon indicator appropriate for theme switching.
+深色模式切换开关变体。隐藏标签插槽，并使用适用于主题切换的月亮/太阳图标指示器。
 
 ```javascript jaml-playground
 export default [
@@ -48,7 +50,7 @@ export default [
 
 它不反转布尔值。
 
-Inverts the switch — the toggle track color is reversed so the "on" state appears visually as the default side. Use for agreement/terms checkboxes where the checked state should be the expected default.
+反转开关 — 反转轨道颜色，使“开启”状态在视觉上呈现为默认侧。适用于以选中状态作为预期默认值的协议/条款勾选场景。
 
 ```javascript jaml-playground
 export default [

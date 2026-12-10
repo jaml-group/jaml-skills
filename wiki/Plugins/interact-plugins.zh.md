@@ -31,9 +31,9 @@
 | `dragstart` | `function` | 拖拽开始 |
 | `dragend` | `function` | 拖拽结束 |
 
-Makes an element a drag source for HTML5 native drag-and-drop. If a `selector` is provided, child elements matching it become draggable instead.
+将元素设为 HTML5 原生拖放的拖拽源。如果提供了 `selector`，则改为使匹配该选择器的子元素可拖拽。
 
-A selector makes matching children draggable instead of the host element.
+提供选择器时，匹配的子元素将代替宿主元素成为可拖拽对象。
 
 ```javascript jaml-playground
 export default {
@@ -76,11 +76,11 @@ export default {
 | `accept` | `functionOrAny` | (event: DragEvent) => boolean；普通函数的 this 是放置区域元素。在 dragenter 阶段检查 event.dataTransfer 的类型，此参数不是解码后的载荷。省略或传入非函数值（包括 MIME 数组和 false）均接受所有拖拽。 |
 | `prompt` | `string` | 提示 |
 
-Makes an element a drop target for HTML5 native drag-and-drop.
+将元素设为 HTML5 原生拖放的放置目标。
 
-`accept(event)` inspects a `DragEvent` during `dragenter` to decide whether to show the drop curtain. `dataHandler(data)` receives decoded data after a drop on that curtain; `handler(event)` then receives the event with decoded `event.data`. Normal functions receive the drop-zone element as `this`. MIME arrays, `false` and other non-function `accept` values currently accept all drags; use a function for filtering. The acceptance prompt is not an authorization boundary or a second payload check at drop time.
+`accept(event)` 在 `dragenter` 阶段检查 `DragEvent`，以决定是否显示放置幕布。元素放置到该幕布后，`dataHandler(data)` 接收解码后的数据；随后 `handler(event)` 接收带有已解码 `event.data` 的事件对象。普通函数调用时，`this` 指向放置区域元素。目前 MIME 数组、`false` 及其他非函数类型的 `accept` 值都会接受所有拖拽；如需过滤，请传入函数。接受提示既不构成权限边界，也不是放置时的二次载荷校验。
 
-The producer returns an object; the draggable helper serializes it. This example permits JSON drag types and validates the decoded record before changing app state. The second source is deliberately rejected by the payload handler even though its MIME type is accepted. Server-side validation, authorization and persistence remain separate application responsibilities.
+数据源返回一个对象，由可拖拽辅助方法将其序列化。本例允许 JSON 拖拽类型，并在修改应用状态前校验解码后的记录。尽管第二个拖拽源的 MIME 类型被接受，载荷处理函数仍有意将其拒绝。服务端校验、鉴权与持久化仍属于应用自身的独立职责。
 
 ```javascript jaml-playground
 export default {

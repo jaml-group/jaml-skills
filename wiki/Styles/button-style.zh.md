@@ -1,4 +1,4 @@
-# button style variants
+# button 样式变体
 
 <!-- Generated from native authoring; do not edit. -->
 
@@ -12,24 +12,30 @@
 
 可选类在静止、悬停、按下与聚焦状态移除背景、阴影和可见边框。交互时由默认文字色变为主要前景色。与 button-ghost 组合，不影响其他幽灵按钮。
 
-**Element:** `jam-button` · **Type:** `element`
+**元素：** `jam-button` · **类型：** `element`
 
 ---
 
-## Slots
+## 插槽
 
-| Slot   | Type    | Description                 |
-| ------ | ------- | --------------------------- |
-| `icon` | slotted | Icon content                |
-| `cap`  | slotted | Button label (default slot) |
+<a id="slots"></a>
+
+| 插槽   | 类型    | 说明                 |
+| ------ | ------- | -------------------- |
+| `icon` | slotted | 图标内容             |
+| `cap`  | slotted | 按钮标签（默认插槽） |
 
 ---
 
-## Style variants
+## 样式变体
 
-### Ghost button
+<a id="style-variants"></a>
 
-Use the `button-ghost` element type for a transparent button.
+### 幽灵按钮
+
+<a id="ghost-button"></a>
+
+如需透明按钮，请使用 `button-ghost` 元素类型。
 
 ```javascript jaml-playground
 export default [
@@ -52,7 +58,7 @@ CTA
 
 需要受支持的 cta 按钮变体时，显式选择原生按钮类型。此标记本身不会建立该变体或其操作。
 
-This legacy style adds a class only. Select the native `button-cta` type for the call-to-action variant; bind the action separately.
+该遗留样式仅添加类名。如需行动号召（CTA）变体，请选择原生 `button-cta` 类型，并单独绑定操作。
 
 ```javascript jaml-playground
 export default [
@@ -75,7 +81,7 @@ export default [
 
 仅控制呈现：实际操作需另行绑定；此样式不实现该操作。
 
-Close button (X icon style). No args.
+关闭按钮（X 图标样式）。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -99,7 +105,7 @@ export default [
 
 仅控制呈现：实际操作需另行绑定；此样式不实现该操作。
 
-Reset button style. No args.
+重置按钮样式。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -123,7 +129,7 @@ export default [
 
 仅控制呈现：实际操作需另行绑定；此样式不实现该操作。
 
-Add / create button with plus icon styling. No args.
+带加号图标样式的新增 / 创建按钮。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -148,7 +154,7 @@ export default [
 
 仅控制呈现：实际操作需另行绑定；此样式不实现该操作。
 
-Check / confirm button with checkmark styling. No args.
+带勾选图标样式的确认按钮。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -175,7 +181,7 @@ export default [
 
 共享类不代表几何形态相同，也不代表通用旋转；进度方向与标题和值的堆叠布局是不同用途。
 
-Vertical layout — stacks icon above the label. No args.
+纵向布局——将图标堆叠在标签上方。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -198,7 +204,7 @@ export default [
 
 以较大的圆角添加药丸形样式，同时保留按钮行为。
 
-Pill / rounded capsule shape. No args.
+胶囊形圆角外观。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -222,7 +228,7 @@ FAB
 
 需要受支持的 fab 按钮变体时，显式选择原生按钮类型。此标记本身不会建立该变体或其操作。
 
-This legacy style adds a class only. Use the native `button-fab` type for the floating-action presentation and `button.round` when a circular shape is required.
+该遗留样式仅添加类名。如需浮动操作按钮（FAB）外观，请使用原生 `button-fab` 类型；需要正圆外观时请使用 `button.round`。
 
 ```javascript jaml-playground
 export default [
@@ -247,7 +253,7 @@ export default [
 
 需要受支持的 link 按钮变体时，显式选择原生按钮类型。此标记本身不会建立该变体或其操作。
 
-This legacy style adds a class only. Use the native `button-link` type for link presentation; navigation or command handling remains explicit.
+该遗留样式仅添加类名。如需链接样式外观，请使用原生 `button-link` 类型；导航或命令处理仍需显式编写。
 
 ```javascript jaml-playground
 export default [
@@ -270,7 +276,7 @@ export default [
 
 与原生按钮及其已有的点击处理器配合使用。
 
-Blended button style. No args.
+融合风格按钮样式。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -294,7 +300,7 @@ export default [
 
 用于按钮角色的宿主，并提供可访问的操作标签。
 
-Round button shape. No args.
+圆形按钮外观。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -308,7 +314,9 @@ export default [
 
 ---
 
-## Usage
+## 用法
+
+<a id="usage"></a>
 
 ```javascript jaml-playground
 export default {

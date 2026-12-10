@@ -27,35 +27,35 @@
 | `config` | `any` | 组态化配置 |
 | `basePath` | `functionOrString` | 模块组 JSON 资源的基础 URL 前缀，或返回该前缀的函数。保留资源路径所需的末尾分隔符。 |
 
-A dashboard composition engine that renders an editable grid-based layout. Cards (widgets) can be dragged, resized, and closed by end users. The application owns saving and restoring its layout configuration.
+仪表盘编排引擎，用于渲染可编辑的网格布局。终端用户可对卡片（微件）进行拖拽、调整尺寸与关闭操作；布局配置的保存与恢复由应用自行负责。
 
-Registers routes for each page configuration through the shared router.
+通过共享路由器为每项页面配置注册路由。
 
-Supply `config` explicitly as an array; missing or non-array configuration skips initialization. `basePath` optionally selects the module-group resource prefix. Route lifetime and persistence remain application-owned.
+需显式传入数组形式的 `config`；若配置缺失或非数组，将跳过初始化。`basePath` 可选，用于指定模块组资源前缀。路由生命周期与持久化仍由应用负责。
 
-Each page config supports:
+每项页面配置支持以下字段：
 
-| Field   | Type       | Description               | Notes               |
-| ------- | ---------- | ------------------------- | ------------------- |
-| `path`  | `string`   | Route path for the page   | —                   |
-| `name`  | `string`   | Display name              | —                   |
-| `icon`  | `string`   | Page icon                 | —                   |
-| `size`  | `number[]` | Grid dimensions           | Default: `[24, 12]` |
-| `gap`   | `number`   | Grid gap                  | —                   |
-| `cards` | `object[]` | Array of card definitions | —                   |
+| 字段    | 类型       | 说明             | 备注                |
+| ------- | ---------- | ---------------- | ------------------- |
+| `path`  | `string`   | 页面路由路径     | —                   |
+| `name`  | `string`   | 显示名称         | —                   |
+| `icon`  | `string`   | 页面图标         | —                   |
+| `size`  | `number[]` | 网格尺寸         | 默认：`[24, 12]`    |
+| `gap`   | `number`   | 网格间距         | —                   |
+| `cards` | `object[]` | 卡片定义数组     | —                   |
 
-Each card in `cards`:
+`cards` 中每张卡片支持以下字段：
 
-| Field      | Type               | Description                                              |
+| 字段       | 类型               | 说明                                                     |
 | ---------- | ------------------ | -------------------------------------------------------- |
-| `id`       | `string`           | Unique card identifier                                   |
-| `resource` | `object \| string` | JAML config object or URL to lazy-load                   |
-| `coord`    | `object`           | `{ rowStart, colStart, rowSpan, colSpan }` grid position |
-| `src`      | `string`           | Iframe source URL (alternative to `resource`)            |
+| `id`       | `string`           | 卡片唯一标识                                             |
+| `resource` | `object \| string` | JAML 配置对象或懒加载资源 URL                            |
+| `coord`    | `object`           | `{ rowStart, colStart, rowSpan, colSpan }` 网格坐标    |
+| `src`      | `string`           | iframe 源 URL（`resource` 的替代项）                     |
 
-Every rendered card is assigned `stylize: 'tile'`, so it receives the active theme's tile role styling regardless of whether it comes from an inline resource, a lazy-loaded resource, or an iframe.
+每张渲染出的卡片都会自动赋予 `stylize: 'tile'`，因此无论卡片来自内联资源、懒加载资源还是 iframe，都会获得当前活动主题的 `tile` 角色样式。
 
-This integration requires an application-owned router and navigation to the configured route; it does not render a standalone preview.
+该集成能力需要应用自行持有路由器并导航至已配置的路由，不支持独立预览渲染。
 
 ```javascript
 export default {

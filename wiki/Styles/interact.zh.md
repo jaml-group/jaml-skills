@@ -4,11 +4,13 @@
 
 [English](interact.md)
 
-`Styles.interact.*` — interaction behaviors applied to any element.
+`Styles.interact.*` — 可应用于任意元素的交互行为。
 
 ---
 
-## Variants
+## 变体
+
+<a id="variants"></a>
 
 ### `interact.foldable`
 
@@ -119,19 +121,19 @@ export default {
 
 参数转发至 `jam.makeMovable`；未声明字段的类型、默认值和补全尚不可用。空参数表不表示拒绝参数。
 
-hosts: `HTMLElement`.
+宿主: `HTMLElement`.
 
-states: `mount`, `unmount`.
+状态: `mount`, `unmount`.
 
 开发示例需在提供对应场景的匹配版本 Playground 中打开：
 
 - `#/testground?jaml=intent-interact-movable`
 
-Movement and resize helpers are disabled on unmount, style teardown or host destruction. Resize disable removes its `passiveresize`, `resize` and `moveend` callbacks and invalidates old debounce/completion work. Observation remains active for other subscribers and stops after the last callback is removed. See [shared passive resize](../JAM-UI/JAM-UI.md#shared-passive-resize) for subscription, measurements and runtime prerequisites. Previous coordinates and dimensions are not restored; persistence and accessible alternatives remain application responsibilities.
+移动与缩放辅助能力会在宿主卸载、样式清理或宿主销毁时停用。停用缩放会移除其 `passiveresize`、`resize` 和 `moveend` 回调，并使旧的防抖/完成任务失效。对于其他订阅者，观察仍保持活跃，仅在最后一个回调移除后停止。订阅方式、尺寸测量与运行时前提请参阅[共享被动尺寸观察](../JAM-UI/JAM-UI.zh.md#shared-passive-resize)。停用不会恢复先前的坐标与尺寸；持久化与无障碍替代交互仍由应用负责。
 
-Makes the element draggable via `DamsonDragNDrop`. Use `handle` to restrict the drag start area; `contain` constrains movement to the parent bounds.
+通过 `DamsonDragNDrop` 使元素可拖拽移动。使用 `handle` 限定拖拽起始区域；`contain` 将移动范围限制在父级边界内。
 
-Arguments are forwarded to `jam.makeMovable` through an open contract. Field-level completion and inferred types/defaults are not yet available; the empty runtime profile does not reject forwarded options.
+参数通过开放契约转发给 `jam.makeMovable`。目前尚不支持字段级补全以及推断类型/默认值；空的运行时配置不会拒绝所转发的选项。
 
 ```javascript jaml-playground
 export default [
@@ -170,17 +172,17 @@ export default [
 
 参数转发至 `jam.makeResizable`；未声明字段的类型、默认值和补全尚不可用。空参数表不表示拒绝参数。
 
-hosts: `HTMLElement`.
+宿主: `HTMLElement`.
 
-states: `mount`, `unmount`.
+状态: `mount`, `unmount`.
 
 开发示例需在提供对应场景的匹配版本 Playground 中打开：
 
 - `#/testground?jaml=intent-interact-resizable`
 
-Makes the element resizable by edge and corner drag handles.
+通过边缘和边角拖拽手柄使元素可调整尺寸。
 
-Arguments are forwarded to `jam.makeResizable` through an open contract. Field-level completion and inferred types/defaults are not yet available; the empty runtime profile does not reject forwarded options.
+参数通过开放契约转发给 `jam.makeResizable`。目前尚不支持字段级补全以及推断类型/默认值；空的运行时配置不会拒绝所转发的选项。
 
 ```javascript jaml-playground
 export default [
@@ -224,7 +226,7 @@ export default [
 | `saveState` | `boolean` | `false` | 保存状态 |
 | `resizable` | `dictionaryOrBoolean` | `true` | 可调整大小 |
 
-Adds a toggle between this element and its adjacent sibling. Outside accordion, optional `saveState:true` enables `localStorage` persistence: flex requires the styled element’s own `id`; legacy grid uses the parent `id` (falling back to the element `id`) together with the axis. A parent-only `id` passes the initial prerequisite check but does not enable flex persistence. Inside accordion, configure the neighboring `interact.foldable` and the parent template; its legacy `default`, `saveState` and `resizeThreshold` options do not govern that track.
+在此元素与其相邻兄弟元素之间添加切换控件。在 accordion 外部，可选的 `saveState:true` 会启用 `localStorage` 持久化：flex 要求应用该样式的元素自身具有 `id`；旧式 grid 使用父级 `id`（若无则回退至元素 `id`）并结合轴向区分。仅父级具有 `id` 可通过初始前置检查，但不会启用 flex 持久化。在 accordion 内部，请配置相邻的 `interact.foldable` 与父级模板；此处的旧式 `default`、`saveState` 和 `resizeThreshold` 选项不会控制该轨道。
 
 ```javascript jaml-playground
 export default {
@@ -350,9 +352,9 @@ export default [
 | --- | --- | --- |
 | `onremove` | `function` | 移除回调 |
 
-Adds the `jam-removable` CSS class and a remove button. The button stops event propagation and calls the `onremove` callback (if provided).
+添加 `jam-removable` CSS 类及一个移除按钮。该按钮会阻止事件冒泡并调用 `onremove` 回调（若已提供）。
 
-The remove-button callback runs with the styled host as `this` and no positional arguments. Return `false` from `onremove` to cancel removal.
+移除按钮回调执行时以应用该样式的宿主作为 `this`，不传位置参数。在 `onremove` 中返回 `false` 可取消移除。
 
 ```javascript jaml-playground
 export default [
@@ -378,7 +380,7 @@ export default [
 
 此样式会消耗滚轮事件；嵌套滚动和触控板需要进行交互检查。
 
-Converts vertical mouse wheel input to horizontal scrolling via `scrollBy({ left, behavior: 'smooth' })`. No args.
+通过 `scrollBy({ left, behavior: 'smooth' })` 将纵向鼠标滚轮输入转换为横向滚动。无参数。
 
 ```javascript jaml-playground
 export default [
@@ -417,15 +419,15 @@ export default [
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
 | `scrollTarget` | `string` | 未提供 | 滚动目标 |
-| `height` | `numberOrString` | `2.5` | 行高<br>Unit: `rem`<br>支持简写 |
+| `height` | `numberOrString` | `2.5` | 行高<br>单位: `rem`<br>支持简写 |
 | `throttle` | `number` | 未提供 | 节流 |
 | `padding` | `number` | 未提供 | 额外渲染行数 |
 | `getChildrenByRow` | `function` | 未提供 | 获取子元素 |
 | `getRowNum` | `function` | 未提供 | 获取行数 |
 
-Virtual scrolling for large lists using `SaigonScroll`. Renders only visible rows for performance.
+使用 `SaigonScroll` 为大型列表提供虚拟滚动，仅渲染可见行以提升性能。
 
-Provide `getChildrenByRow(container, row)` to supply a row’s children and `getRowNum(container)` to report the total row count.
+需提供 `getChildrenByRow(container, row)` 返回指定行的子元素，以及 `getRowNum(container)` 返回总行数。
 
 ```javascript jaml-playground
 export default [
@@ -459,7 +461,7 @@ clazz 参数仍未使用。overflow 样式读取所选目标自身的属性，�
 | `target` | `string` | 未提供 | 目标 |
 | `listenScroll` | `boolean` | `true` | 监听原生滚动事件；false 仍保留初次及布局和内容变化观察 |
 
-Measures the resolved target initially and after scroll, resize and light-DOM content changes. Set `listenScroll:false` for clipped non-scrolling content; initial and layout/content measurements remain active, but this subscription does not listen to scroll events. Default is true. Scroll listeners are shared and exist only while at least one subscriber requests them. Publishes remaining physical edges as space-separated tokens in `jam-overflow` on the host. The legacy `jam-x-scrolled` / `jam-y-scrolled` classes retain their positive-offset meaning. `overflow.css(...)` and `overflow.left/right/top/bottom.css(...)` consume the selected target’s own attribute; no observation is installed by those styles. Slot and agent paths are excluded. Teardown restores the previous attribute unless externally replaced, preserves the last legacy classes, and releases all observation. Subscriptions from this style, event.scrollProgress and table progress share one native scroll listener per target; removing one consumer leaves the others active, and the last cleanup disconnects observation. Scroll updates are immediate; layout/content invalidations are coalesced into animation frames. Descendant shadow trees are not observed; vertical writing modes are outside the supported geometry contract. The declared `clazz` argument remains unused.
+在初始化时以及滚动、尺寸变化和轻 DOM 内容变化后测量解析得到的目标。对于被裁剪但不滚动的内容，可设置 `listenScroll:false`；初始测量与布局/内容测量仍保持活跃，但该订阅不会监听滚动事件。默认值为 `true`。滚动监听器为共享实例，仅在至少有一个订阅者需要时存在。在宿主上通过 `jam-overflow` 属性发布剩余可滚动的物理边缘（以空格分隔的令牌）。旧版 `jam-x-scrolled` / `jam-y-scrolled` 类保留其原有的正偏移语义。`overflow.css(...)` 与 `overflow.left/right/top/bottom.css(...)` 读取所选目标自身的该属性，这些样式不会自动安装观察。插槽与 agent 路径不在支持范围内。清理时会恢复先前的属性值（除非已被外部替换），保留最后的旧版滚动类，并释放所有观察。来自本样式、`event.scrollProgress` 与表格进度的订阅在每个目标上共享同一个原生滚动监听器；移除其中一个消费者不影响其余消费者，最后一个清理时断开观察。滚动更新立即生效；布局/内容失效会合并到动画帧中处理。不会观察后代影子树；竖排书写模式不在受支持的几何契约范围内。已声明的 `clazz` 参数目前未使用。
 
 ```javascript jaml-playground
 export default [
@@ -496,11 +498,11 @@ export default [
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
 | `callback` | `function` | 运行时决定 (function) | 回调 |
-| `gap` | `numberOrString` | `0` | 间距<br>Unit: `px`<br>支持简写 |
+| `gap` | `numberOrString` | `0` | 间距<br>单位: `px`<br>支持简写 |
 
-Adds a zoom-in button. Double-clicking the label slot toggles zoom via `positionFlip`.
+添加放大按钮。双击标签插槽会通过 `positionFlip` 切换缩放状态。
 
-The zoom callback receives `(element, gap)`. Without a custom callback, it toggles CSS zoom with a FLIP animation.
+缩放回调接收 `(element, gap)`。未提供自定义回调时，将配合 FLIP 动画切换 CSS 缩放。
 
 ```javascript jaml-playground
 export default [
@@ -532,7 +534,7 @@ export default [
 | `maxScale` | `number` | `5` | 最大缩放比例 |
 | `scaleStep` | `number` | `0.01` | 缩放步长 |
 
-Pan via drag + cursor-aware zoom via mouse wheel using `PearPanNZoom`.
+使用 `PearPanNZoom` 实现拖拽平移以及以光标为中心的滚轮缩放。
 
 ```javascript jaml-playground
 export default [
@@ -546,7 +548,9 @@ export default [
 
 ---
 
-## Usage
+## 用法
+
+<a id="usage"></a>
 
 ```javascript jaml-playground
 export default {

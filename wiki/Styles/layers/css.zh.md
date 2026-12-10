@@ -4,13 +4,15 @@
 
 [English](css.md)
 
-`Styles.layer.css` — arbitrary CSS layer. Wraps `common/css` options in a layer context.
+`Styles.layer.css` — 任意 CSS 图层，在图层上下文中封装 `common/css` 选项。
 
-Applies CSS to a generated child. The style does not supply full-size geometry: position the host, then give the child its own position and bounds. Use for custom backgrounds, borders, masks, or other CSS decoration.
+将 CSS 应用于生成的子节点。该样式不会自动提供全尺寸几何边界：请先为宿主设置定位，再为子节点指定其自身的定位与尺寸边界。适用于自定义背景、边框、遮罩或其他 CSS 装饰。
 
 ---
 
-## Args
+## 参数
+
+<a id="args"></a>
 
 <a id="entry-layer-css"></a>
 
@@ -76,7 +78,7 @@ CSS 属于所创建的图层，而不是宿主。此通用路径本身不提供�
 | `direct` | `boolean` | 仅作用于直接孩子<br>子元素选择器默认匹配直接子元素；有效 direct 值为 false 时，匹配所有后代元素。 |
 | `cssText` | `functionOrString` | CSS 内容<br>可以是字符串，也可以是返回字典或字符串的函数。<br>支持简写 |
 
-All CSS properties are also accepted as individual args (background, color, margin, padding, etc.).
+所有 CSS 属性也都可作为独立参数传入（如 background、color、margin、padding 等）。
 
 ```javascript jaml-playground
 export default [
