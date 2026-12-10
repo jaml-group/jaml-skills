@@ -4,7 +4,7 @@
 
 **类：** `CashewChart` · **类型：** `"chart"` · **继承自：** `AbstractOptionElement`
 
-由 ECharts 驱动的图表元素。复合 `type` 的第二部分直接映射到 ECharts 系列类型。可使用 `"chart-bar"`、`"chart-line"`、`"chart-pie"`、`"chart-radar"`、`"chart-scatter"` 等复合简写。
+由 ECharts 驱动的图表元素。复合 `type` 的第二部分既可解析为原生 ECharts 系列类型（`"chart-bar"`、`"chart-line"`、`"chart-pie"`、`"chart-radar"`、`"chart-scatter"`、`"chart-custom"` 等），也可解析为 `jaml.chartRegistry` 中[已注册的自定义图表](#registered-custom-charts)（内置：`"chart-bubble"`、`"chart-duvalTriangle"`）。
 
 ---
 

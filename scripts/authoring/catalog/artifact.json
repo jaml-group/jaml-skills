@@ -1,14 +1,14 @@
 {
     "formatVersion": 1,
     "sourcePackage": "@jam/jam-ui",
-    "sourceDigest": "sha256:1354:c3bae0f96d1beb3484cc76e4e137fe2dac5f89dce97623c4d94c1e84240296cc",
+    "sourceDigest": "sha256:1354:a499e59eb8b9503cc6b97e9e6df37736d9bf827a77a0df8d4b8d42f8c7ff6705",
     "compilerDigest": "f80cabe52323de23c3ec836edc639ae9d83523db4d87f0d1280f9d6a913442db",
     "frameworkVersion": "2.0.0-beta.1",
     "declaredLicense": "MIT",
-    "catalogDigest": "ae7b55480b6f2872cf6b2092dbc4ba813a2733f33830ccecbfeb7470c71c8c18",
-    "schemaDigest": "06680a0d0b0bd385413cfdb12785ae1035635108582383d45ab2fc26afb81c44",
+    "catalogDigest": "23a9c769b38e736ecec0f3b8611834aeca7bd9b41b1972d1e811220440eec123",
+    "schemaDigest": "100cf3f59ccc7e7fb1a17cc4cb317e1c29e8d88bcf092e0acd8ee2c1848a799c",
     "files": {
-        "catalog.json": "5154ed8fbfabf527e496cb383ed11520c947ce05d06c2071fdd00f9edc187331",
+        "catalog.json": "1e300cbff1cb9654f4de1470b75afb7c96d46266a0e5f8e265e463c1c7c00691",
         "authoringView.mjs": "9e99229c951c231c8a7bd42e32389389aaf6a6a70fb6d4b737d5fed9491e099b",
         "authoringCatalog.mjs": "5ddd7b6a721df3449e5acfc594910e348e881df125e4e2b8eac355d4984587d4",
         "catalogSchema.mjs": "a8d6a614a07aed0000f318bcb1c791d403b41968d4ffae1fafe78b8d3d8ac4c9",

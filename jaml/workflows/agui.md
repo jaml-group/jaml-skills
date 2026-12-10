@@ -20,7 +20,7 @@ JAMLL content and artifact records render progressively. The host enables contro
 
 Native [chart elements](../references/JAM-UI/chart.md#runtime-prerequisite) require `globalThis.echarts` in the runtime that mounts them. Current jam-dsh loads its packaged ECharts bundle in the shared page before mounting native results. Other hosts advertise their own chart readiness, and that declaration is the evidence to rely on.
 
-Use native `chart-*` definitions with bounded, nonzero dimensions and supplied data. Report an unavailable chart runtime to the host owner, and keep CDN loaders, unprovided packages and data fetches out of the view. Verify the actual instance and intended dataset, theme changes, resize and revision disposal; retained theme/size updates should not reset local state.
+Use native `chart-*` definitions — including built-in registered custom charts such as `chart-bubble` and `chart-duvalTriangle` or custom ECharts graphics via `chart-custom` (see [registered custom charts](../references/JAM-UI/chart.md#registered-custom-charts)) — with bounded, nonzero dimensions and supplied data instead of hand-authored inline SVG/HTML diagrams. Report an unavailable chart runtime to the host owner, and keep CDN loaders, unprovided packages and data fetches out of the view. Verify the actual instance and intended dataset, theme changes, resize and revision disposal; retained theme/size updates should not reset local state.
 
 ## Narrow embedded forms
 

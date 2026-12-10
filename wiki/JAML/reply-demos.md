@@ -14,21 +14,22 @@ For supported flat collections, the JAMLL examples use [data lines](../Plugins/m
 
 **Quick selection routing:**
 
-| User ask / data shape                                                    | Demo             | Not when → use instead                                                  |
-| ------------------------------------------------------------------------ | ---------------- | ----------------------------------------------------------------------- |
-| Independent counts, percentages, or status rates                         | `metrics`        | Shared tile row with context → `kpiCards`; signed change → `statCard`   |
-| Related KPI tiles with non-directional context or target                 | `kpiCards`       | Signed change vs a baseline → `statCard`; trend shape → `sparklineCard` |
-| Headline metric(s) with signed directional change vs baseline            | `statCard`       | Multi-point history curve → `sparklineCard`                             |
-| Headline metric(s) with background trendline shape                       | `sparklineCard`  | Need readable axes/values over time → `singleTrend` or `trend`          |
-| 2–4 alternatives with ≤3 differentiators and a recommendation            | `compareOptions` | >4 options or many attributes → `table`                                 |
-| Approval / QA / gate verdict cards (`APPROVED`, `BLOCKED`)               | `verdictCards`   | Feature recommendation → `compareOptions`                               |
-| Consumed/achieved fraction where distance to a limit or goal matters     | `goalProgress`   | Rate vs target → `metrics`/`kpiCards`; per-row bars → `table` column    |
-| Local what-if estimator (exact input, slider, toggle → derived total)    | `calculator`     | Static summary → `kpiCards` or `inlineFacts`                            |
-| Side-by-side non-additive series across ≤6 categories (periods, cohorts) | `grouped`        | Parts sum to a total → `stacked`; many time points → `trend`            |
-| Additive parts summing to a total across categories                      | `stacked`        | Non-additive period/cohort comparison → `grouped`                       |
-| Few categories highlighting the single highest value                     | `leader`         | Ordered directional benchmark → `ranked`                                |
-| Ordered directional benchmark (higher or lower is better)                | `ranked`         | 5+ rows with explicit top-3 leaderboard framing → `podium`              |
-| Sequence of numbered instructions vs status-tracked stages               | `ordered`        | Live stage status/blocker → `progress`; checkable tasks → `checklist`   |
+| User ask / data shape                                                             | Demo                                                                    | Not when → use instead                                                                                    |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Independent counts, percentages, or status rates                                  | `metrics`                                                               | Shared tile row with context → `kpiCards`; signed change → `statCard`                                     |
+| Related KPI tiles with non-directional context or target                          | `kpiCards`                                                              | Signed change vs a baseline → `statCard`; trend shape → `sparklineCard`                                   |
+| Headline metric(s) with signed directional change vs baseline                     | `statCard`                                                              | Multi-point history curve → `sparklineCard`                                                               |
+| Headline metric(s) with background trendline shape                                | `sparklineCard`                                                         | Need readable axes/values over time → `singleTrend` or `trend`                                            |
+| 2–4 alternatives with ≤3 differentiators and a recommendation                     | `compareOptions`                                                        | >4 options or many attributes → `table`                                                                   |
+| Approval / QA / gate verdict cards (`APPROVED`, `BLOCKED`)                        | `verdictCards`                                                          | Feature recommendation → `compareOptions`                                                                 |
+| Consumed/achieved fraction where distance to a limit or goal matters              | `goalProgress`                                                          | Rate vs target → `metrics`/`kpiCards`; per-row bars → `table` column                                      |
+| Local what-if estimator (exact input, slider, toggle → derived total)             | `calculator`                                                            | Static summary → `kpiCards` or `inlineFacts`                                                              |
+| Side-by-side non-additive series across ≤6 categories (periods, cohorts)          | `grouped`                                                               | Parts sum to a total → `stacked`; many time points → `trend`                                              |
+| Additive parts summing to a total across categories                               | `stacked`                                                               | Non-additive period/cohort comparison → `grouped`                                                         |
+| Few categories highlighting the single highest value                              | `leader`                                                                | Ordered directional benchmark → `ranked`                                                                  |
+| Ordered directional benchmark (higher or lower is better)                         | `ranked`                                                                | 5+ rows with explicit top-3 leaderboard framing → `podium`                                                |
+| Proportional packed bubbles, Duval Triangle (DGA ternary), or custom ECharts plot | [registered custom charts](../JAM-UI/chart.md#registered-custom-charts) | Standard shares → `ring`; prefer `chart-bubble`, `chart-duvalTriangle`, or `chart-custom` over inline SVG |
+| Sequence of numbered instructions vs status-tracked stages                        | `ordered`                                                               | Live stage status/blocker → `progress`; checkable tasks → `checklist`                                     |
 
 ## Independent metrics
 

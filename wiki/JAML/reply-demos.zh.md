@@ -14,21 +14,22 @@
 
 **快速选型路由：**
 
-| 用户诉求 / 数据形态                                 | 示例             | 不适用时 → 改用                                                |
-| --------------------------------------------------- | ---------------- | -------------------------------------------------------------- |
-| 独立的计数、百分比或状态比率                        | `metrics`        | 带上下文的共享卡片行 → `kpiCards`；带符号变化 → `statCard`     |
-| 带非方向性上下文或目标的相关 KPI 卡片               | `kpiCards`       | 相对基线的带符号变化 → `statCard`；趋势形态 → `sparklineCard`  |
-| 带相对基线的方向性变化的核心指标                    | `statCard`       | 多点历史曲线 → `sparklineCard`                                 |
-| 带背景趋势线形态的核心指标                          | `sparklineCard`  | 需要可读坐标轴与时间序列数值 → `singleTrend` 或 `trend`        |
-| 2–4 个备选方案，每项 ≤3 个差异点且含推荐选择        | `compareOptions` | 超过 4 个选项或属性较多 → `table`                              |
-| 审批 / 质检 / 门禁结论卡片（`APPROVED`、`BLOCKED`） | `verdictCards`   | 方案或功能推荐 → `compareOptions`                              |
-| 已消耗或已达成比例，关注距上限或目标的距离          | `goalProgress`   | 达成率对比目标 → `metrics`/`kpiCards`；逐行进度条 → `table` 列 |
-| 本地假设估算器（精确输入、滑块、开关 → 派生总计）   | `calculator`     | 静态汇总 → `kpiCards` 或 `inlineFacts`                         |
-| 跨 ≤6 个类目并排对比非累加系列（周期、分群）        | `grouped`        | 各部分累加为总计 → `stacked`；时间点较多 → `trend`             |
-| 跨类目累加构成总计的组成部分                        | `stacked`        | 非累加的周期或分群对比 → `grouped`                             |
-| 少数类目中突出单一最高值                            | `leader`         | 有序方向性基准对比 → `ranked`                                  |
-| 有序方向性基准对比（越大越好或越小越好）            | `ranked`         | 5 行以上且明确需要前三领奖台呈现 → `podium`                    |
-| 编号操作步骤 vs 带状态追踪的流程阶段                | `ordered`        | 实时阶段状态/阻塞 → `progress`；可勾选任务 → `checklist`       |
+| 用户诉求 / 数据形态                                         | 示例                                                                 | 不适用时 → 改用                                                                                       |
+| ----------------------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| 独立的计数、百分比或状态比率                                | `metrics`                                                            | 带上下文的共享卡片行 → `kpiCards`；带符号变化 → `statCard`                                            |
+| 带非方向性上下文或目标的相关 KPI 卡片                       | `kpiCards`                                                           | 相对基线的带符号变化 → `statCard`；趋势形态 → `sparklineCard`                                         |
+| 带相对基线的方向性变化的核心指标                            | `statCard`                                                           | 多点历史曲线 → `sparklineCard`                                                                        |
+| 带背景趋势线形态的核心指标                                  | `sparklineCard`                                                      | 需要可读坐标轴与时间序列数值 → `singleTrend` 或 `trend`                                               |
+| 2–4 个备选方案，每项 ≤3 个差异点且含推荐选择                | `compareOptions`                                                     | 超过 4 个选项或属性较多 → `table`                                                                     |
+| 审批 / 质检 / 门禁结论卡片（`APPROVED`、`BLOCKED`）         | `verdictCards`                                                       | 方案或功能推荐 → `compareOptions`                                                                     |
+| 已消耗或已达成比例，关注距上限或目标的距离                  | `goalProgress`                                                       | 达成率对比目标 → `metrics`/`kpiCards`；逐行进度条 → `table` 列                                        |
+| 本地假设估算器（精确输入、滑块、开关 → 派生总计）           | `calculator`                                                         | 静态汇总 → `kpiCards` 或 `inlineFacts`                                                                |
+| 跨 ≤6 个类目并排对比非累加系列（周期、分群）                | `grouped`                                                            | 各部分累加为总计 → `stacked`；时间点较多 → `trend`                                                    |
+| 跨类目累加构成总计的组成部分                                | `stacked`                                                            | 非累加的周期或分群对比 → `grouped`                                                                    |
+| 少数类目中突出单一最高值                                    | `leader`                                                             | 有序方向性基准对比 → `ranked`                                                                         |
+| 有序方向性基准对比（越大越好或越小越好）                    | `ranked`                                                             | 5 行以上且明确需要前三领奖台呈现 → `podium`                                                           |
+| 比例气泡图、杜瓦尔三角形（DGA 三元图）或自定义 ECharts 图形 | [已注册的自定义图表](../JAM-UI/chart.zh.md#registered-custom-charts) | 常规占比 → `ring`；优先使用 `chart-bubble`、`chart-duvalTriangle` 或 `chart-custom`，不要手写内联 SVG |
+| 编号操作步骤 vs 带状态追踪的流程阶段                        | `ordered`                                                            | 实时阶段状态/阻塞 → `progress`；可勾选任务 → `checklist`                                              |
 
 ## 独立指标
 

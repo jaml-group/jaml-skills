@@ -4,7 +4,7 @@
 
 **Class:** `CashewChart` · **Type:** `"chart"` · **Extends:** `AbstractOptionElement`
 
-An ECharts-powered chart element. The `type` second part maps directly to the ECharts series type. Use composite shorthand like `"chart-bar"`, `"chart-line"`, `"chart-pie"`, `"chart-radar"`, `"chart-scatter"`, etc.
+An ECharts-powered chart element. The `type` second part resolves either a native ECharts series type (`"chart-bar"`, `"chart-line"`, `"chart-pie"`, `"chart-radar"`, `"chart-scatter"`, `"chart-custom"`, etc.) or a [registered custom chart](#registered-custom-charts) in `jaml.chartRegistry` (built-in: `"chart-bubble"`, `"chart-duvalTriangle"`).
 
 ---
 

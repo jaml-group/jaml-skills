@@ -227,7 +227,7 @@ Drawer 服务于单个相对于宿主的保留面板并选择停靠/浮层模式
 
 [自动网格布局](Styles/echarts.zh.md#echartsgrid)会跟随生效的直角坐标系系列（包括混合图表）。请补全图表样式未提供的坐标轴；非直角坐标系图表应显式指定图例位置。依赖自动留白前，请先核查首网格/首图例及缩放限制。
 
-1. **数据与图表类型：** 使用原生图表类型及其数据契约。`echarts.bar`、`echarts.line`、`echarts.pie` 和 `echarts.Radar` 是不同的系列家族，并非可互换的装饰样式。
+1. **数据与图表类型：** 使用原生图表类型及其数据契约。`echarts.bar`、`echarts.line`、`echarts.pie` 和 `echarts.Radar` 是不同的系列家族，并非可互换的装饰样式。对于专用或非标准图形，请先检查 `jaml.chartRegistry` 中的[已注册自定义图表](JAM-UI/chart.zh.md#registered-custom-charts)（内置：`chart-bubble` 比例气泡图、`chart-duvalTriangle` IEC 60599 DGA 杜瓦尔三角形 1 型）或 [`chart-custom`](JAM-UI/chart.zh.md#custom-series-prepare-and-renderitem)（`prepare`/`renderItem`），而不要直接手写内联 SVG。
 2. **配置项组合：** 坐标轴、图例、标题、网格、提示框、标签与视觉映射等辅助样式各自写入特定配置归属方。跨系列复用辅助样式前，请查询完整路径（包括大小写）。
 3. **转换与专用配方：** 诸如 `echarts.bar.stackBar`、`echarts.pie.doubleCircle` 或地图层等预设可能会重写数据/系列或要求特定数据结构。务必查阅其精确前提条件与注意事项；效果出众的示例不等于通用的图表契约。
 

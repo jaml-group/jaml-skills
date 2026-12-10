@@ -203,7 +203,7 @@ Start with the native [chart element and chart styles](Styles/chart-style.md), t
 
 [Automatic grid layout](Styles/echarts.md#echartsgrid) follows effective Cartesian series, including mixed charts. Supply any axes not already provided by the chart style; use explicit legend positioning for non-Cartesian charts. Check the first-grid/first-legend and resize limits before relying on automatic spacing.
 
-1. **Data and chart type:** use the native chart type and its data contract. `echarts.bar`, `echarts.line`, `echarts.pie` and `echarts.Radar` are different series families, not interchangeable decorations.
+1. **Data and chart type:** use the native chart type and its data contract. `echarts.bar`, `echarts.line`, `echarts.pie` and `echarts.Radar` are different series families, not interchangeable decorations. For specialized or non-standard plots, check [registered custom charts](JAM-UI/chart.md#registered-custom-charts) in `jaml.chartRegistry` (built-in: `chart-bubble` for packed proportional bubbles, `chart-duvalTriangle` for IEC 60599 DGA Duval Triangle 1) or [`chart-custom`](JAM-UI/chart.md#custom-series-prepare-and-renderitem) (`prepare`/`renderItem`) before falling back to hand-authored inline SVG.
 2. **Option composition:** axis, legend, title, grid, tooltip, label and visual-map helpers write to particular option owners. Query the full path, including case, before sharing a helper across series.
 3. **Transformations and specialized recipes:** presets such as `echarts.bar.stackBar`, `echarts.pie.doubleCircle` or map layers may rewrite data/series or require specific shapes. Inspect their exact prerequisites and caveats; an attractive example is not a general-purpose chart contract.
 

@@ -62,13 +62,13 @@
 
 使用 tip 弹出层配置显示委托式悬停提示。
 
-为委托式悬停目标复用一个拥有的弹出层。默认直接匹配事件目标；hoverClosest:true 查找宿主内最近的匹配元素，并忽略同一目标内部的移动。除非指定 subTip:false，子提示可暂时替换已显示的主提示；返回时恢复主内容。 启用 dismissOn:'click' 后，行激活会取消待显示提示或开始原生隐藏；聚焦行在焦点离开前保持已关闭状态，且不会消耗下一次 Escape。
+为委托式悬停目标复用一个拥有的弹出层。默认在宿主内查找最近的匹配元素，并忽略同一目标内部的移动；设置 hoverClosest:false 可改为仅直接匹配事件目标。除非指定 subTip:false，子提示可暂时替换已显示的主提示；返回时恢复主内容。启用 dismissOn:'click' 后，行激活会取消待显示提示或开始原生隐藏；聚焦行在焦点离开前保持已关闭状态，且不会消耗下一次 Escape。
 
 安装在容纳目标的元素上，并标注预期目标。
 
 重复应用不会重复添加监听器。content(target, popup) 在原生延迟后同步执行；onshowstart 在内容挂载连接完成且定位与 onshow 之前触发（首次打开时处于待定位隐藏状态，调用 detail.popup.hide(0) 即使在同容器可见悬浮切换时也会在替代内容绘制前抑制显示并跳过 onshow；取消后的内容会在退场完成时以 hide、被新目标接管时以 replace 或销毁时以 destroy 原因释放一次）；onshow 在挂载和定位就绪后触发。onhidestart 停止异步任务并保留退场视觉。oncontentretire 以 replace、hide 或 destroy 为原因，对每份已创建内容执行一次最终释放，包括 onshowstart 或 onshow 前被取消的内容。插槽或子提示切换不触发最终释放。卸载移除监听器并销毁弹出层，沿用同一释放路径。保留在 DOM 中的目标自身或其祖先变为隐藏时，取消待显示提示或沿同一生命周期隐藏已显示提示。
 
-未启用 hoverClosest 时，嵌套后代不会继承祖先的悬停匹配。工厂未执行就没有需要释放的内容。生命周期回调接收者为 null，detail 是冻结快照，但其引用的 DOM 对象仍可变化。不支持返回 Promise 的内容工厂。子提示需要主弹出层已经显示。hoverClosest 不新增键盘帮助，也不改变焦点行为。 dismissOn:'click' 不改变行激活行为、普通点击下拉弹窗策略或焦点匹配。
+设置 hoverClosest:false 时，嵌套后代不会继承祖先的悬停匹配。工厂未执行就没有需要释放的内容。生命周期回调接收者为 null，detail 是冻结快照，但其引用的 DOM 对象仍可变化。不支持返回 Promise 的内容工厂。子提示需要主弹出层已经显示。hoverClosest 不新增键盘帮助，也不改变焦点行为。dismissOn:'click' 不改变行激活行为、普通点击下拉弹窗策略或焦点匹配。
 
 位置参数顺序: `tipAttr` → `subTip` → `subTipAttr` → `selector` → `content` → `showDelay` → `hideDelay` → `type` → `onshow` → `dynamic` → `position` → `bias` → `snapTo` → `autoFlip` → `focus` → `onhidestart` → `oncontentretire` → `hoverClosest` → `dismissOn` → `onshowstart`.
 
@@ -91,11 +91,11 @@
 | `focus` | `boolean` | `false` |  |
 | `onhidestart` | `function` | 未提供 | 开始隐藏时接收本次展示的快照。停止订阅并使异步写入失效，但保留视觉内容以完成退场动画。接收者为 null。 |
 | `oncontentretire` | `function` | 未提供 | 接收展示快照及 reason（replace、hide 或 destroy），每份已创建内容恰好回调一次。在此释放内容资源，包括 onshow 前被取消的结果。接收者为 null。 |
-| `hoverClosest` | `boolean` | `false` | 默认 false。true 时使用插件宿主内最近的选择器匹配元素；在其后代间移动保留显示延迟，嵌套匹配目标仍各自独立。不改变焦点行为。 |
+| `hoverClosest` | `boolean` | `true` | 默认 true。在插件宿主内匹配最近的选择器祖先，在其后代间移动保留显示延迟，嵌套匹配目标仍各自独立；设为 false 则仅直接匹配事件目标。不改变焦点行为。 |
 | `dismissOn` | `string` | 未提供 | 可选的点击关闭方式。'click' 在捕获阶段处理宿主内最近匹配行的激活，仅通过原生退场路径关闭该行待显示、已显示或由焦点触发的提示。省略时保留原有行为；点击仍会执行行操作。<br>选项: `click` |
 | `onshowstart` | `function` | 未提供 | 内容挂载连接完成且在定位和 onshow 之前接收冻结的 { target, content, container, popup } 快照。首次打开时仍处于待定位隐藏状态（opacity: 0）；可在此启动异步订阅、同步写入缓存状态，或调用 detail.popup.hide(0)（在同容器可见悬浮切换时同样会立即抑制显示）以在替代内容绘制前取消。使用 detail，不依赖 this（接收者为 null）。 |
 
-悬停在 `jam-tip` 目标上时显示提示框（可通过 `tipAttr` 或 `selector` 配置）。默认情况下，指针匹配会直接检测事件目标。设置 `hoverClosest:true` 可在插件宿主内匹配最近的选择器祖先：在同一行的标签与图标之间移动时会保留待触发延迟及当前可见展示，而嵌套的匹配行仍保持为相互独立的目标。该选项不会改变焦点匹配或键盘行为。
+悬停在 `jam-tip` 目标上时显示提示框（可通过 `tipAttr` 或 `selector` 配置）。默认情况下（`hoverClosest:true`），指针匹配会在插件宿主内解析最近的选择器祖先：在控件的标题、图标或行内后代元素之间移动时，会保留待触发延迟与当前可见展示，而嵌套的匹配目标仍保持相互独立。设置 `hoverClosest:false` 可改为仅直接检测事件目标。该选项不会改变焦点匹配或键盘行为。
 
 当 `subTip` 省略或为 `true` 时，启用子提示替换；`subTip:false` 将其禁用。`jam-sub-tip` 目标会临时替换已显示的主提示内容；移回主目标时恢复其原始内容。子提示切换与直接插槽更新不会终止该逻辑展示的生命周期。
 
@@ -197,13 +197,13 @@ function liveTip(updates, readCache) {
 
 使用 floatingTip 弹出层配置显示委托式悬停提示。
 
-为委托式悬停目标复用一个拥有的弹出层。默认直接匹配事件目标；hoverClosest:true 查找宿主内最近的匹配元素，并忽略同一目标内部的移动。除非指定 subTip:false，子提示可暂时替换已显示的主提示；返回时恢复主内容。 启用 dismissOn:'click' 后，行激活会取消待显示提示或开始原生隐藏；聚焦行在焦点离开前保持已关闭状态，且不会消耗下一次 Escape。
+为委托式悬停目标复用一个拥有的弹出层。默认在宿主内查找最近的匹配元素，并忽略同一目标内部的移动；设置 hoverClosest:false 可改为仅直接匹配事件目标。除非指定 subTip:false，子提示可暂时替换已显示的主提示；返回时恢复主内容。启用 dismissOn:'click' 后，行激活会取消待显示提示或开始原生隐藏；聚焦行在焦点离开前保持已关闭状态，且不会消耗下一次 Escape。
 
 安装在容纳目标的元素上，并标注预期目标。
 
 重复应用不会重复添加监听器。content(target, popup) 在原生延迟后同步执行；onshowstart 在内容挂载连接完成且定位与 onshow 之前触发（首次打开时处于待定位隐藏状态，调用 detail.popup.hide(0) 即使在同容器可见悬浮切换时也会在替代内容绘制前抑制显示并跳过 onshow；取消后的内容会在退场完成时以 hide、被新目标接管时以 replace 或销毁时以 destroy 原因释放一次）；onshow 在挂载和定位就绪后触发。onhidestart 停止异步任务并保留退场视觉。oncontentretire 以 replace、hide 或 destroy 为原因，对每份已创建内容执行一次最终释放，包括 onshowstart 或 onshow 前被取消的内容。插槽或子提示切换不触发最终释放。卸载移除监听器并销毁弹出层，沿用同一释放路径。保留在 DOM 中的目标自身或其祖先变为隐藏时，取消待显示提示或沿同一生命周期隐藏已显示提示。
 
-未启用 hoverClosest 时，嵌套后代不会继承祖先的悬停匹配。工厂未执行就没有需要释放的内容。生命周期回调接收者为 null，detail 是冻结快照，但其引用的 DOM 对象仍可变化。不支持返回 Promise 的内容工厂。子提示需要主弹出层已经显示。hoverClosest 不新增键盘帮助，也不改变焦点行为。 dismissOn:'click' 不改变行激活行为、普通点击下拉弹窗策略或焦点匹配。
+设置 hoverClosest:false 时，嵌套后代不会继承祖先的悬停匹配。工厂未执行就没有需要释放的内容。生命周期回调接收者为 null，detail 是冻结快照，但其引用的 DOM 对象仍可变化。不支持返回 Promise 的内容工厂。子提示需要主弹出层已经显示。hoverClosest 不新增键盘帮助，也不改变焦点行为。dismissOn:'click' 不改变行激活行为、普通点击下拉弹窗策略或焦点匹配。
 
 位置参数顺序: `tipAttr` → `subTip` → `subTipAttr` → `selector` → `content` → `showDelay` → `hideDelay` → `type` → `onshow` → `dynamic` → `position` → `bias` → `snapTo` → `autoFlip` → `focus` → `onhidestart` → `oncontentretire` → `hoverClosest` → `dismissOn` → `onshowstart`.
 
