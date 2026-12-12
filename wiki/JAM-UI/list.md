@@ -35,13 +35,13 @@ Give each record an `id` (string or number) and a caption in `name` (or `cap`). 
 
 ### Checklists
 
-`list-todo` gives each item a checkbox; `finish: true` marks it done. Its `value` is the flat array of leaf records with their current `finish`, so a peer can bind it like any input value.
+`list-todo` gives each item a checkbox (`type: 'zestTodo'` pairs `list-todo` with [`options.disc`](../Styles/options-style.md#entry-options-disc) for round controls); `finish: true` marks it done. Its `value` is the flat array of leaf records with their current `finish`, so a peer can bind it like any input value.
 
 <!-- generated-reply-demo:checklist:start -->
 
 ````text
 ```text jamll-content
-{ type: 'list-todo', cap: 'Launch checklist', styles: ['options.disc'] }
+{ type: 'zestTodo', cap: 'Launch checklist' }
     | {"id":"copy","name":"Final copy approved","finish":true}
     | {"id":"qa","name":"QA pass on mobile","finish":true}
     | {"id":"notes","name":"Release notes published"}

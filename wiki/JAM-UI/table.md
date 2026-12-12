@@ -537,13 +537,13 @@ Each cell is a `TomatoTd` instance, accessible via `this.jamtd` or the return va
 
 ### Typed columns in a reply
 
-Use `variant: 'standard'` so the active theme owns table headers, row numbers, gridlines, striping and hover feedback, and keep `table.stretchrow` for row sizing. Give each column the element that fits its values: `menu` maps codes to labels, `indicator-number` adds a unit, and `progress` with `valueStates` and `color.stateMap` shows a rate with its state.
+`type: 'zestTable'` sets `type: 'table'`, `variant: 'standard'`, `width: '100%'` and `table.stretchrow` so the active theme owns table headers, row numbers, gridlines, striping and hover feedback. Give each column the element that fits its values: `menu` maps codes to labels, `indicator-number` adds a unit, and `progress` with `valueStates` and `color.stateMap` shows a rate with its state.
 
 <!-- generated-reply-demo:table:start -->
 
 ````text
 ```text jamll-content
-{ type: 'table', variant: 'standard', cap: 'Delivery by region', style: { width: '100%' }, styles: ['table.stretchrow'], dataDef: [{ key: 'region', cap: 'Region', sort: 'ascend' }, { key: 'tier', cap: 'Tier', align: 'center', filterable: true, menu: { 1: 'Priority', 2: 'Standard' } }, { key: 'orders', cap: 'Orders', type: 'indicator-number', unit: 'orders', styles: ['indicator.capslot.hide', 'indicator.unit.color.accent'] }, { key: 'onTime', cap: 'On time', type: 'progress', width: '8rem', valueStates: { good: 'value>=0.9', watch: 'value>=0.7', late: 'value<0.7' }, styles: ['color.stateMap(good:success;watch:warn;late:error)'] }] }
+{ type: 'zestTable', cap: 'Delivery by region', dataDef: [{ key: 'region', cap: 'Region', sort: 'ascend' }, { key: 'tier', cap: 'Tier', align: 'center', filterable: true, menu: { 1: 'Priority', 2: 'Standard' } }, { key: 'orders', cap: 'Orders', type: 'indicator-number', unit: 'orders', styles: ['indicator.capslot.hide', 'indicator.unit.color.accent'] }, { key: 'onTime', cap: 'On time', type: 'progress', width: '8rem', valueStates: { good: 'value>=0.9', watch: 'value>=0.7', late: 'value<0.7' }, styles: ['color.stateMap(good:success;watch:warn;late:error)'] }] }
     | ["North",1,482,0.97]
     | ["Central",1,391,0.88]
     | ["South",2,256,0.64]

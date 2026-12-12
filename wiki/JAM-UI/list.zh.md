@@ -41,13 +41,13 @@
 
 <a id="checklists"></a>
 
-`list-todo` 为每个条目提供一个复选框；`finish: true` 表示该项已完成。其 `value` 是由所有叶子记录及其当前 `finish` 状态组成的扁平数组，因此同级组件可以像绑定普通输入值一样对其进行绑定。
+`list-todo` 为每个条目提供一个复选框（`type: 'zestTodo'` 将 `list-todo` 与 [`options.disc`](../Styles/options-style.zh.md#entry-options-disc) 组合为圆形勾选框）；`finish: true` 表示该项已完成。其 `value` 是由所有叶子记录及其当前 `finish` 状态组成的扁平数组，因此同级组件可以像绑定普通输入值一样对其进行绑定。
 
 <!-- generated-reply-demo:checklist:start -->
 
 ````text
 ```text jamll-content
-{ type: 'list-todo', cap: 'Launch checklist', styles: ['options.disc'] }
+{ type: 'zestTodo', cap: 'Launch checklist' }
     | {"id":"copy","name":"Final copy approved","finish":true}
     | {"id":"qa","name":"QA pass on mobile","finish":true}
     | {"id":"notes","name":"Release notes published"}

@@ -133,9 +133,9 @@ jaml.gitdiff({ before: 'const count = 1;', after: 'const count = 2;', language: 
 
 挂载完成后，`onReady(view)` 会提供公开句柄；`onError(error)` 负责处理挂载/加载失败。句柄支持以下方法：
 
-- `update(content, options?)`：合并选项并更新对比内容。
-- `selectRange(range, { reveal? }?)`：选中指定范围，并返回该请求是否被接受。
-- `destroy()`：释放此查看器；重复销毁无副作用。
+-   `update(content, options?)`：合并选项并更新对比内容。
+-   `selectRange(range, { reveal? }?)`：选中指定范围，并返回该请求是否被接受。
+-   `destroy()`：释放此查看器；重复销毁无副作用。
 
 范围对象形如 `{ side?: 'before' | 'after', from: { line, column? }, to: { line, column? } }`。行号从 1 开始，列号为从 0 开始的 UTF-16 偏移量。起始列默认为 0；开区间结束列默认为该行末尾。空范围与文档末尾光标均有效。默认侧为 `after`；选择 `before` 侧需要分栏模式。无效、起止倒置或越界的范围，以及不可用/已退役句柄，都会返回 `false` 且不改变当前选区。就绪前的调用不会排队缓存。与选区相交的已折叠未变更上下文会在两侧对齐窗格中一并展开。`reveal` 默认为 `'center'`，即使对于跨多行的范围也会将起始行居中；`'start'` 将其对齐到顶部，而 `false` 仅选中/展开而不触发显式滚动定位。程序化滚动定位仅作用于查看器内部，不会抢夺焦点。
 
@@ -212,10 +212,10 @@ model.vars.title = 'Updated'; // reactive — updates all bound {{title}} elemen
 
 每个 `jaml.application` 外壳以及使用 `Styles.layout.gutter(...)` 的独立分栏外壳，均支持在所有内置主题下实时切换**贴边（flush）**（边到边分割线）与**留白（guttered）**（独立浮动岛式面板）布局。
 
-- **单外壳控制（`jaml.application`）**：在应用布局描述中传入 `gutter: 'auto' | true | false`（默认 `'auto'`）。`'auto'` 跟随当前主题偏好及用户全局外壳布局覆盖；`false` 将外壳锁定为贴边（建议用于承载嵌套路由或嵌套分栏的外层外壳，避免外层留白叠加）；`true` 将外壳锁定为留白，不受主题默认值影响。
-- **独立分栏外壳**：在 `jaml.application` 之外直接承载外壳角色（`sidebar`、`header`、`footer`、`frame`、`main`、`panel-inspector`）的容器，可挂载 `Styles.layout.gutter('auto' | 'on' | 'off')`。
-- **留白模式下的主区表面**：未包裹 `frame` 的 `main` 在留白模式下默认保持透明画布，使瓦片仪表盘可直接落在背景上。若希望 `main` 呈现为带边框和圆角的独立卡片表面，请使用 `stylize: 'main-surface'`（或包裹在 `frame` 中）。
-- **全局用户切换与令牌**：用户可通过主题面板中的「外壳布局（Shell layout）」（在锁定外壳间距的应用中可传入 `jaml.themePanel({ shellLayout: false })` 隐藏该项）实时切换 `贴边`、`留白` 或 `自动`，也可通过 `jam.setShellGutter('auto' | true | false)` / `jam.shellGutter` 编程控制。主题通过 `cmpt.shell.gutter`（`--jam-shell-gutter`）与 `cmpt.shell.radius`（`--jam-shell-radius`）控制间距和圆角，并在主题定义中通过 `shellGutter: true | false` 声明默认偏好。
+-   **单外壳控制（`jaml.application`）**：在应用布局描述中传入 `gutter: 'auto' | true | false`（默认 `'auto'`）。`'auto'` 跟随当前主题偏好及用户全局外壳布局覆盖；`false` 将外壳锁定为贴边（建议用于承载嵌套路由或嵌套分栏的外层外壳，避免外层留白叠加）；`true` 将外壳锁定为留白，不受主题默认值影响。
+-   **独立分栏外壳**：在 `jaml.application` 之外直接承载外壳角色（`sidebar`、`header`、`footer`、`frame`、`main`、`panel-inspector`）的容器，可挂载 `Styles.layout.gutter('auto' | 'on' | 'off')`。
+-   **留白模式下的主区表面**：未包裹 `frame` 的 `main` 在留白模式下默认保持透明画布，使瓦片仪表盘可直接落在背景上。若希望 `main` 呈现为带边框和圆角的独立卡片表面，请使用 `stylize: 'main-surface'`（或包裹在 `frame` 中）。
+-   **全局用户切换与令牌**：用户可通过主题面板中的「外壳布局（Shell layout）」（在锁定外壳间距的应用中可传入 `jaml.themePanel({ shellLayout: false })` 隐藏该项）实时切换 `贴边`、`留白` 或 `自动`，也可通过 `jam.setShellGutter('auto' | true | false)` / `jam.shellGutter` 编程控制。主题通过 `cmpt.shell.gutter`（`--jam-shell-gutter`）与 `cmpt.shell.radius`（`--jam-shell-radius`）控制间距和圆角，并在主题定义中通过 `shellGutter: true | false` 声明默认偏好。
 
 ### 侧边栏构建器与应用集成
 
@@ -764,8 +764,8 @@ CC 不应自行定义 `vars`，也不应直接引用调用方未来可能使用�
 
 请使用 `props` 声明 CC 的公开输入与局部状态句柄：
 
-- 字面量配置：`props: { step: 2 }`
-- 响应式别名：`props: { count: '{{firstCount}}' }`
+-   字面量配置：`props: { step: 2 }`
+-   响应式别名：`props: { count: '{{firstCount}}' }`
 
 当嵌套子组件需要读写 CC 根节点的 props 时，在 CC 根节点上设置 `share: true`，并在子组件钩子中通过 `this.shared` 访问。这可让事件处理器面向 CC 自身契约，而非耦合到根模型的 `vars`。
 
@@ -976,6 +976,65 @@ JAM-UI 内置了一组精简的组件注册表，其名称可直接作为 JAML �
 
 **可用性：**`combobox` 与可搜索 `dropdown` 需要包含这些 CC 的运行时。较旧的构建包可能未注册 `combobox` 或 `dropdown` 的 `searchable` 属性；仅凭包版本号不足以判定是否支持。
 
+#### 响应式自定义组件 `setters`
+
+<a id="reactive-custom-component-setters"></a>
+
+已注册的组件配置（或任意 JAML 组件定义）均可声明顶层 `setters` 映射，在渲染出的元素上暴露扁平、响应式的根级参数：
+
+```javascript
+jaml.register('statusTile', {
+    type: 'indicator-number',
+    badge: 'READY',
+    setters: {
+        badge(value, prevValue) {
+            this.connected.run(() => {
+                const _current = this.badge;
+                this.applyStylesSync('status-tile-badge', _current ? [`layer.ribbon.corner(${_current})`] : []);
+            });
+        }
+    }
+});
+```
+
+每个条目可以是 `(value, prevValue) => void` 或 `{ get?(), set(value, prevValue) }`，调用时 `this` 指向渲染元素。由于 `setters` 位于 JAML 层，`{{...}}` 响应式绑定（含计算表达式与动态主题模板）、`jaml.res()`/`jaml.pre()`、`*URL` 后缀异步加载（`badgeURL`）以及 `el.<key>` 属性读写对**任意** `HTMLElement`（包括 `vanilla-*` 元素）均通用；在 Jam-UI 元素上，setter 键还会进一步接入基于 `getParam(key)` 的 `states` / `valueStates` 快照与回滚、`el.setParams(...)` 以及 `jam-*` 属性反射。setter 键**严禁**与保留控制键（明确包含 `variant`）、组件成员、事件/后缀模式（`on*`、`*Styles`、`*Plugins`、`*URL`）或元素及其 `agent` 上已有的属性冲突。
+
+#### 内置 `zest*` L2 CC
+
+<a id="built-in-zest-l2-ccs"></a>
+
+JAM-UI 在 `jaml.registry` 中内置了 27 个驼峰命名的 `zest*` L2 自定义组件，用于紧凑的便当盒仪表盘、图表、表格与对话式交互流。CC 的 `type` 仅表示纯粹的组件身份——切勿在 `type` 字符串中书写 `(...)` 调用参数。真实的底层元素子类型使用 `<ccBase>-<subType>`（如 `zestKpi-percent`、`zestDelta-number`、`zestChoices-checkbox`），视觉变体使用原生 `variant`，元素自有选项使用原生参数（`color`、`lang`、`folded`、`slot`），CC 专属扁平选项则使用响应式 `setters`（`ribbon`、`stamp`、`tier`、`better`、`multi`、`barMode`、`top`、`legendWidth`、`itemWidth`、`backdropHeight`、`endDot`）。调用方 `style`/`styles` 会平滑叠加，JAMLL `| ` 数据行会自动推断底层集合类型，`jaml.<cc>(...)` / `jaml.<cc>.<subType>(...)` 快捷构建器亦可正常使用（例如 `jaml.zestKpi('MRR', 48200)`、`jaml.zestKpi.percent('On time', 0.94)`）。
+
+| 类型（`jaml.registry`） | 默认原生 `type`                | 允许的 `-subType`                          | 原生 `variant` / 参数与响应式 `setters`                                                                                                                                                                              |
+| ----------------------- | ------------------------------ | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `zestBento`             | `container`                    | —                                          | 响应式便当盒容器（`layout.autoalign`、`group.bento`）；`variant: 'stack'` 切换为全宽单列 `minmax(0,1fr)` 堆叠并置顶换行子项标题                                                                                      |
+| `zestKpi`               | `indicator-number`             | `-percent`、`-number`、`-text`、`-default` | KPI 指标磁贴（`indicator.trailingIcon`、`indicator.vertical`、`indicator.lefted`、`value.major()`、`cap.main(0.75)`、`value.grouped`、`l` 内边距）；`variant: 'neutral'` 将数值从主色切换为中性前景色                |
+| `zestSub`               | `label`（`layer`）             | —                                          | 指标辅助说明行（`['indicator.sub', 'cap.sub']`）；`variant: 'above'` 将说明行置于标题与数值之间                                                                                                                      |
+| `zestDelta`             | `indicator-percent`（`layer`） | `-number`、`-text`、`-default`、`-percent` | 带符号与方向箭头的增减胶囊（`indicator.delta`、`color.stateMap(good:success;bad:error)`）；setter `better: 'up' \| 'down' \| 'lower'`（默认 `'up'`）动态翻转 `good`/`bad` 阈值；带单位差值使用 `zestDelta-number`    |
+| `zestVerdict`           | `indicator-number`             | `-percent`、`-number`、`-text`、`-default` | 带印章空间的门禁/审批结论卡片（`min-width:15rem;min-height:9.5rem;align-content:end;overflow:visible`）；搭配原生 `color`（`'success'`、`'error'`、`'warn'`）与 setter `stamp`（字符串或 `{ content, tilt, ... }`）  |
+| `zestNote`              | `label`（`layer`）             | —                                          | 图表顶部结论摘要（`style: { order: -1 }`、`cap.sub(0.75)`，默认居中自动换行）；`variant: 'left' \| 'right'` 同步对齐容器与换行文本                                                                                   |
+| `zestTrend`             | `chart-line`                   | —                                          | 标准全宽 `16rem` 折线趋势图（`variant: 'standard'`），默认启用渐变面积与拐点标记；setter `multi: true` 切换为 `echarts.legend` + 拐点标记                                                                            |
+| `zestBars`              | `chart-bar`                    | —                                          | 标准全宽 `16rem` 柱状图（`variant: 'standard'`）；setter `barMode: 'grouped' \| 'stack' \| 'stacked' \| 'leader'`（默认 `'grouped'`）切换分组、堆叠总计与最高值高亮+顶部标签                                         |
+| `zestRank`              | `chart-bar`                    | —                                          | 标准全宽 `16rem` 水平基准排名图（`variant: 'standard'`、`echarts.bar.benchmark`）；setter `top`（如 `top: 3`）为前三根柱条应用金/银/铜配色                                                                           |
+| `zestRing`              | `chart-pie`                    | —                                          | 标准全宽 `16rem` 环形占比图（`variant: 'standard'`、`echarts.pie.ring`、`innerR:45%;outerR:68%;cX:30%`），可搭配右侧 `zestLegend` 图层                                                                               |
+| `zestLegend`            | `container`（`layer`）         | —                                          | 环形图右侧停靠的图例列（`indicator.inline`、`value.color.primary`、不换行数值，默认 `12rem`、`maxWidth: '48%'`）；setter `legendWidth`（如 `legendWidth: '14rem'`）调整宽度                                          |
+| `zestTable`             | `table`                        | —                                          | 标准全宽表格（`variant: 'standard'`、`['table.stretchrow']`），将斑马纹、网格线、表头与悬停标记交由当前主题托管                                                                                                      |
+| `zestCallout`           | `label`                        | —                                          | 全宽语义提示横幅（默认 `color: 'info'`）；使用原生 `color` 设置 `'info'`、`'success'`、`'warn'` 或 `'error'`                                                                                                         |
+| `zestKv`                | `container`                    | —                                          | 对齐的行内键值事实列表（`stylize: 'item'`，默认 `18rem`）；setter `itemWidth`（如 `itemWidth: '14rem'`）调整共享行宽；数值型事实用 `indicator-number`/`indicator-percent`，文本或标识类值用 `indicator`              |
+| `zestHero`              | `indicator-number`             | `-percent`、`-number`、`-text`、`-default` | 居中焦点大号指标（`indicator.bigicon`）；`variant: 'neutral'` 将数值从主色切换为中性前景色                                                                                                                           |
+| `zestStat`              | `indicator-number`             | `-percent`、`-number`、`-text`、`-default` | 独立大图标指标（`indicator.bigicon`）；`variant: 'neutral'` 将数值从主色切换为中性前景色                                                                                                                             |
+| `zestPick`              | `indicator-number`             | `-percent`、`-number`、`-text`、`-default` | 带 `layer.ribbon.corner` 推荐角标的中性对比卡片（`min-height:9rem`、`5.625rem` 避让尺寸）；setter `ribbon`（默认 `'TOP PICK'`，9–12 字符如 `'RECOMMENDED'`/`'BEST VALUE'` 自动缩放，亦支持 `{ label, onclick }`）    |
+| `zestMedal`             | `indicator-number`             | `-percent`、`-number`、`-text`、`-default` | 带倾斜 `layer.ribbon.medal` 奖牌装饰的领奖台卡片；setter `tier`（默认 `'gold'`，支持 `'silver'`、`'bronze'` 或配置对象）；支持 `variant: 'neutral'`                                                                  |
+| `zestChips`             | `tags`                         | —                                          | 隐藏计数的胶囊标签组（`showCount: false`、`['tags.chip']`）；置于指标卡片内时设置原生 `slot: 'layer'` 即可自动按辅助行排布。仅展示 `tuple[0]`（`["Label","val"]` → `"Label"`），键值对请改用 `zestKv` 或 `zestTable` |
+| `zestForm`              | `container`                    | —                                          | 适配窄容器的单列响应式表单（`stylize: 'form'`、`minmax(0,1fr)` 网格、`gap:m`、置顶换行标题）                                                                                                                         |
+| `zestPills`             | `container`                    | —                                          | 左对齐自动换行的胶囊按钮操作行（`layout.flex(wrap:wrap)`、`childStyles: ['button.pill']`）                                                                                                                           |
+| `zestTabs`              | `buttongroup-radio`            | —                                          | 下划线页签切换条（`['check.underscore']`），同级面板配合 `showIf: '{{tab}} === "..."'` 切换显隐                                                                                                                      |
+| `zestFold`              | `wrapper-foldable`             | —                                          | 全宽纵向可折叠面板（默认 `folded: true`）；设置原生 `folded: false` 即可默认展开                                                                                                                                     |
+| `zestChoices`           | `options-radio`                | `-checkbox`、`-radio`                      | 适配窄宽度的纵向换行选项组；`zestChoices-checkbox` 切换为 `options-checkbox`                                                                                                                                         |
+| `zestTodo`              | `list-todo`                    | —                                          | 圆形勾选框交互清单（`['options.disc']`）                                                                                                                                                                             |
+| `zestCode`              | `input-code`                   | —                                          | 全宽只读代码或差异查看器（`readOnly: true`）；通过原生 `lang` 指定语言（`'diff'`、`'ts'`、`'js'`、`'json'`、`'sql'` 等）                                                                                             |
+| `zestSparkline`         | `chart-line`（`layer`）        | —                                          | 开箱即用的 KPI 背景迷你趋势图（`52%` 底部区域，存在 `zestDelta`/`zestSub` 时自动预留避让空间、渐变面积、左侧渐隐与发光尾点）；setter `backdropHeight` 与 `endDot`（布尔值，默认 `true`）                             |
+
 ```javascript jaml-playground
 export default {
     type: 'wrapper',
@@ -1043,6 +1102,7 @@ export default {
 | `fisheyeRadius` | `3.5`        | 指针影响半径（rem）。                                                                                                                                                |
 | `fisheyeScale`  | `4`          | 最大长度放大倍数；设为 `1` 可关闭放大效果。                                                                                                                          |
 | `getTip`        | `null`       | `(item, index, tick) => content`；提供函数时启用预览。返回原生浮动提示支持的内容。                                                                                   |
+| `tipOptions`    | `null`       | 原生浮动提示的定位与选项覆写；导航轨保留其委托刻度选择器与内容回调。                                                                                                 |
 | `onhover`       | `null`       | 指针进入刻度时触发 `(item, index, tick, event)`；离开悬停时传入 `null` 调用。                                                                                        |
 | `onactivate`    | `null`       | 激活刻度时触发 `(item, index, tick, event)`；由调用方执行导航。                                                                                                      |
 
@@ -1085,7 +1145,7 @@ export default {
 
 **布局与外观：**父容器负责整条导航轨的定位与居中。若需将横向导航轨放在内容下方，可在纵向列布局中将其置于内容之后。刻度放大仅改变视觉刻度线，按钮命中区域保持固定。指针更新按 50ms 节流，配合 80ms 的 `transform` 过渡；颜色与透明度过渡时长为 150ms。当前的节流策略可能会略过时间窗口内的最后一次指针更新，因此放大位置可能会停留在上一次被接受的位置，直至指针再次移动。
 
-CSS 自定义属性 `--jam-minimap-color` 与 `--jam-minimap-visible-color` 分别覆盖普通刻度与可见刻度的颜色，默认使用主题前景令牌。该工厂还支持通过[组件工厂语法](#built-in-registered-components)（如 `type: 'minimap({key:"id"})'`）传入 `key`（字段名或取键函数）、`tickStyles`（附加刻度样式）与 `tipOptions`（原生浮动提示选项）。
+CSS 自定义属性 `--jam-minimap-color` 与 `--jam-minimap-visible-color` 分别覆盖普通刻度与可见刻度的颜色，默认使用主题前景令牌。在 `type: 'minimap'` 上，可通过 `props.tipOptions` 自定义原生浮动提示，并通过 `childStyles` 附加刻度样式。
 
 **预览所有权：**每条导航轨共用一个位于 `body` 边界内的原生浮动提示，支持自动翻转与边界约束。纵向默认定位为右/上，横向默认定位为下/左。`tipOptions` 可覆写原生定位选项；导航轨保留其委托刻度选择器与内容回调。移入预览浮层的交互由原生弹窗行为接管。滚动导航轨会重置放大状态与提示挂载；卸载时会将其释放。该 CC 未实现额外的方向键导航模型。
 
@@ -1150,7 +1210,7 @@ export default {
 
 <a id="jamlregisterusage--custom-usages"></a>
 
-以名称注册一个可复用的动作预设。组件通过 `usage` 键应用它。一个 usage 本质上是部分组件选项——可定义事件处理器（`onclick`、`onmount`）、元素参数、`watchers`、`autoState` 以及嵌套 `components`。
+以名称注册一个可复用的动作或呈现预设。组件通过 `usage` 键应用它。一个 usage 本质上是部分组件选项——可定义默认 `type`（使调用方及 JAMLL `|` 数据行可省略 `type`）、事件处理器（`onclick`、`onmount`）、元素参数、`styles`、`watchers`、`autoState` 以及嵌套 `components`。
 
 ```typescript signature
 // Signature
@@ -1188,14 +1248,14 @@ jaml.registerUsage('notify', (msg, level = 'info') => ({
 
 **内置用法：**
 
-| 值                                  | 效果                                                                                                                    |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `"reset"`                           | 调用 `model.resetAll()` — 将所有输入项重置为 `defaultValue`                                                             |
-| `"clear"`                           | 调用 `model.clearAll()` — 将所有输入项清空为 `null`                                                                     |
-| `"cancel"`                          | 关闭最近的 `.jam-closable` 祖先节点                                                                                     |
-| `"dateBadge(year?)"`                | 将类日期值格式化为日期标题加 `HH:mm:ss`；无效值渲染为空。`year` 可为 `true`、`false` 或 `'auto'`                        |
-| `"backdropChart(height?,opacity?)"` | 将 `components` 中的图表（`slot: 'layer'`，默认 `chart-line`）转为无外框底图，锚定在宿主卡片背后                        |
-| `"sparkline(height?,endDot?)"`      | 开箱即用的 KPI 背景迷你趋势图（`slot: 'layer'` 中的 `chart-line`），底部占 `60%` 高度、平滑渐变面积、左侧渐隐及发光尾点 |
+| 值                                  | 效果                                                                                                                                                                                                                   |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `"reset"`                           | 调用 `model.resetAll()` — 将所有输入项重置为 `defaultValue`                                                                                                                                                            |
+| `"clear"`                           | 调用 `model.clearAll()` — 将所有输入项清空为 `null`                                                                                                                                                                    |
+| `"cancel"`                          | 关闭最近的 `.jam-closable` 祖先节点                                                                                                                                                                                    |
+| `"dateBadge(year?)"`                | 将类日期值格式化为日期标题加 `HH:mm:ss`；无效值渲染为空。`year` 可为 `true`、`false` 或 `'auto'`                                                                                                                       |
+| `"backdropChart(height?,opacity?)"` | 将 `components` 中的图表（`slot: 'layer'`，默认 `chart-line`）转为无外框底图，锚定在宿主卡片背后                                                                                                                       |
+| `"sparkline(height?,endDot?)"`      | 开箱即用的 KPI 背景迷你趋势图（`slot: 'layer'` 中的 `chart-line`），底部占 `52%` 高度（存在 `zestDelta`/`zestSub` 时自动预留底部避让空间）、平滑渐变面积、左侧渐隐及发光尾点（亦可使用 L2 CC `type: 'zestSparkline'`） |
 
 **检视用法注册表：**
 
@@ -1217,9 +1277,9 @@ Object.keys(jaml.usageRegistry.registry); // ['reset', 'clear', 'cancel', 'dateB
 jaml.registerChart(name: string, option: BaseComponentOption | ((...args: any[]) => BaseComponentOption))
 ```
 
-- **内置根类型：**注册条目默认使用 `type: 'chart-custom'`（也可指向其他 `chart-*` 基础类型）。内置 ECharts 图表类型（`bar`、`line`、`pie`、`scatter`、`radar`、`map`、`custom` 等）不可被覆盖。
-- **`data` 覆盖：**与数组型的 styles/watchers 不同，调用方传入的 `data` 或 `dataURL` 会**替换**已注册图表上的默认 `data`，而不会拼接数组。`styles`、`watchers`、`on`、`once` 与 `class` 仍按常规合并。
-- **官方 `CashewChart` 钩子：**直接在注册图表选项中使用 `prepare` 与 `renderItem`，既可保持系列声明式，又能与主题配方（`variant: 'standard'`、`name: 'shadow-target'`）配合工作。请参阅[自定义系列](../JAM-UI/chart.zh.md#custom-series-prepare-and-renderitem)。
+-   **内置根类型：**注册条目默认使用 `type: 'chart-custom'`（也可指向其他 `chart-*` 基础类型）。内置 ECharts 图表类型（`bar`、`line`、`pie`、`scatter`、`radar`、`map`、`custom` 等）不可被覆盖。
+-   **`data` 覆盖：**与数组型的 styles/watchers 不同，调用方传入的 `data` 或 `dataURL` 会**替换**已注册图表上的默认 `data`，而不会拼接数组。`styles`、`watchers`、`on`、`once` 与 `class` 仍按常规合并。
+-   **官方 `CashewChart` 钩子：**直接在注册图表选项中使用 `prepare` 与 `renderItem`，既可保持系列声明式，又能与主题配方（`variant: 'standard'`、`name: 'shadow-target'`）配合工作。请参阅[自定义系列](../JAM-UI/chart.zh.md#custom-series-prepare-and-renderitem)。
 
 ```javascript jaml-playground
 jaml.registerChart('pillMeter', ({ barHeight = '1.25rem' } = {}) => ({

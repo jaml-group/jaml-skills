@@ -125,9 +125,9 @@ Use `fontSize` as a positive finite rem number, for example `1.125`. Without tha
 
 `onReady(view)` supplies the public handle after mounting; `onError(error)` handles mount/loading failures. The handle supports:
 
-- `update(content, options?)`: merge options and update the comparison.
-- `selectRange(range, { reveal? }?)`: select a range and return whether the request was accepted.
-- `destroy()`: release this viewer; repeated destruction is harmless.
+-   `update(content, options?)`: merge options and update the comparison.
+-   `selectRange(range, { reveal? }?)`: select a range and return whether the request was accepted.
+-   `destroy()`: release this viewer; repeated destruction is harmless.
 
 A range is `{ side?: 'before' | 'after', from: { line, column? }, to: { line, column? } }`. Lines are one-based and columns are zero-based UTF-16 offsets. Start columns default to zero; the exclusive end defaults to the end of its line. Empty ranges and end-of-document cursors are valid. The default side is after; before-side selection requires split mode. Invalid/reversed/out-of-bounds ranges and unavailable/retired handles return false without changing selection. Calls are not queued before readiness. Hidden unchanged context intersecting the selection expands in both aligned panes. `reveal` defaults to `'center'`, centering the starting line even for a tall range; `'start'` aligns it at the top, and `false` selects/expands without explicit reveal. Programmatic reveal stays inside the viewer and does not steal focus.
 
@@ -194,10 +194,10 @@ The token sizes the application header’s border box, including inside a frame.
 
 Every `jaml.application` shell and standalone split shell using `Styles.layout.gutter(...)` supports switching between **flush** (edge-to-edge dividers) and **guttered** (floating island panels) layouts across all built-in themes.
 
-- **Per-shell control (`jaml.application`)**: Pass `gutter: 'auto' | true | false` in the application layout descriptor (default `'auto'`). `'auto'` follows the active theme's preference and the user's global shell layout override; `false` locks the shell flush (recommended on outer shells that host nested routes or nested split views so outer gutters never stack); `true` locks the shell guttered regardless of theme.
-- **Standalone split shells**: Attach `Styles.layout.gutter('auto' | 'on' | 'off')` to a container that directly hosts shell roles (`sidebar`, `header`, `footer`, `frame`, `main`, `panel-inspector`) outside `jaml.application`.
-- **Main surface in guttered mode**: An unframed `main` remains a transparent canvas in guttered mode so tile dashboards sit directly on the backdrop. Use `stylize: 'main-surface'` (or wrap inside `frame`) when `main` should render as a bordered, rounded surface panel.
-- **Global user switch & tokens**: Users can switch live between `Flush`, `Guttered`, and `Auto` via the Theme Panel (`Shell layout`, which can be hidden on locked shells with `jaml.themePanel({ shellLayout: false })`) or programmatically via `jam.setShellGutter('auto' | true | false)` / `jam.shellGutter`. Themes expose `cmpt.shell.gutter` (`--jam-shell-gutter`) and `cmpt.shell.radius` (`--jam-shell-radius`), and declare their default preference with `shellGutter: true | false`.
+-   **Per-shell control (`jaml.application`)**: Pass `gutter: 'auto' | true | false` in the application layout descriptor (default `'auto'`). `'auto'` follows the active theme's preference and the user's global shell layout override; `false` locks the shell flush (recommended on outer shells that host nested routes or nested split views so outer gutters never stack); `true` locks the shell guttered regardless of theme.
+-   **Standalone split shells**: Attach `Styles.layout.gutter('auto' | 'on' | 'off')` to a container that directly hosts shell roles (`sidebar`, `header`, `footer`, `frame`, `main`, `panel-inspector`) outside `jaml.application`.
+-   **Main surface in guttered mode**: An unframed `main` remains a transparent canvas in guttered mode so tile dashboards sit directly on the backdrop. Use `stylize: 'main-surface'` (or wrap inside `frame`) when `main` should render as a bordered, rounded surface panel.
+-   **Global user switch & tokens**: Users can switch live between `Flush`, `Guttered`, and `Auto` via the Theme Panel (`Shell layout`, which can be hidden on locked shells with `jaml.themePanel({ shellLayout: false })`) or programmatically via `jam.setShellGutter('auto' | true | false)` / `jam.shellGutter`. Themes expose `cmpt.shell.gutter` (`--jam-shell-gutter`) and `cmpt.shell.radius` (`--jam-shell-radius`), and declare their default preference with `shellGutter: true | false`.
 
 ### Sidebar builder and application integration
 
@@ -712,8 +712,8 @@ A CC should not define its own `vars` or refer to the caller's future `vars` nam
 
 Use `props` for the CC's public inputs and local state handles:
 
-- Literal configuration: `props: { step: 2 }`
-- Reactive aliases: `props: { count: '{{firstCount}}' }`
+-   Literal configuration: `props: { step: 2 }`
+-   Reactive aliases: `props: { count: '{{firstCount}}' }`
 
 When nested children need to read or write the CC root props, set `share: true` on the CC root and use `this.shared` from child hooks. This keeps event handlers pointed at the CC contract instead of the root model's `vars`.
 
@@ -914,6 +914,61 @@ Both `combobox` and `dropdown` accept either reactive `{{...}}` bindings (two-wa
 
 **Availability:** `combobox` and searchable `dropdown` require a runtime containing those CCs. Older bundles may not register `combobox` or the `searchable` dropdown props; the package version alone does not establish availability.
 
+#### Reactive custom-component `setters`
+
+A registered component option (or any JAML component definition) may declare a top-level `setters` map to expose flat, reactive root-level parameters on the rendered element:
+
+```javascript
+jaml.register('statusTile', {
+    type: 'indicator-number',
+    badge: 'READY',
+    setters: {
+        badge(value, prevValue) {
+            this.connected.run(() => {
+                const _current = this.badge;
+                this.applyStylesSync('status-tile-badge', _current ? [`layer.ribbon.corner(${_current})`] : []);
+            });
+        }
+    }
+});
+```
+
+Each entry is either `(value, prevValue) => void` or `{ get?(), set(value, prevValue) }` bound with `this` as the rendered element. Because `setters` live in the JAML layer, `{{...}}` reactive bindings (including computed expressions and dynamic topic templates), `jaml.res()`/`jaml.pre()`, `*URL` suffix loading (`badgeURL`), and `el.<key>` reads/writes work on **any** `HTMLElement` (including `vanilla-*` elements); Jam-UI elements additionally integrate setter keys with `states` / `valueStates` snapshot and rollback via `getParam(key)`, `el.setParams(...)`, and `jam-*` attribute reflection. Setter keys must **never** conflict with reserved control keys (explicitly including `variant`), component members, event/suffix patterns (`on*`, `*Styles`, `*Plugins`, `*URL`), or existing properties on the element or its `agent`.
+
+#### Built-in `zest*` L2 CCs
+
+JAM-UI also registers 27 camelCase `zest*` L2 CCs in `jaml.registry` for compact bento dashboards, charts, tables, and interactive chat flows. A CC `type` is a pure component identity — never pass `(...)` call arguments inside `type`. Real element subtypes use `<ccBase>-<subType>` (`zestKpi-percent`, `zestDelta-number`, `zestChoices-checkbox`), visual variants use native `variant`, element-owned options use native params (`color`, `lang`, `folded`, `slot`), and CC-specific flat options use reactive `setters` (`ribbon`, `stamp`, `tier`, `better`, `multi`, `barMode`, `top`, `legendWidth`, `itemWidth`, `backdropHeight`, `endDot`). Caller `style`/`styles` merge cleanly on top, JAMLL `| ` data lines infer the native collection type directly, and `jaml.<cc>(...)` / `jaml.<cc>.<subType>(...)` easy builders work as usual (e.g. `jaml.zestKpi('MRR', 48200)` and `jaml.zestKpi.percent('On time', 0.94)`).
+
+| Type (`jaml.registry`) | Default native `type`         | Allowed `-subType`                         | Native `variant` / params & reactive `setters`                                                                                                                                                                                                   |
+| ---------------------- | ----------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `zestBento`            | `container`                   | —                                          | Autoalign bento grid (`layout.autoalign`, `group.bento`); `variant: 'stack'` switches to a single-column `minmax(0,1fr)` stack with top-aligned wrapping child captions                                                                          |
+| `zestKpi`              | `indicator-number`            | `-percent`, `-number`, `-text`, `-default` | KPI tile (`indicator.trailingIcon`, `indicator.vertical`, `indicator.lefted`, `value.major()`, `cap.main(0.75)`, `value.grouped`, `l` padding); `variant: 'neutral'` switches value color from primary to neutral ink                            |
+| `zestSub`              | `label` (`layer`)             | —                                          | Supporting indicator detail row (`['indicator.sub', 'cap.sub']`); `variant: 'above'` places the row between caption and value                                                                                                                    |
+| `zestDelta`            | `indicator-percent` (`layer`) | `-number`, `-text`, `-default`, `-percent` | Signed directional change pill (`indicator.delta`, `color.stateMap(good:success;bad:error)`); setter `better: 'up' \| 'down' \| 'lower'` (default `'up'`) flips `good`/`bad` thresholds dynamically; use `zestDelta-number` for unit deltas      |
+| `zestVerdict`          | `indicator-number`            | `-percent`, `-number`, `-text`, `-default` | Stamped verdict tile (`min-width:15rem;min-height:9.5rem;align-content:end;overflow:visible`); use native `color` (`'success'`, `'error'`, `'warn'`) and setter `stamp` (string or `{ content, tilt, ... }`) for `layer.ribbon.stamp`            |
+| `zestNote`             | `label` (`layer`)             | —                                          | Top chart takeaway (`style: { order: -1 }`, `cap.sub(0.75)`, centered wrapping text); `variant: 'left' \| 'right'` aligns both container and wrapped text                                                                                        |
+| `zestTrend`            | `chart-line`                  | —                                          | Full-width `16rem` standard line chart (`variant: 'standard'`) with area gradient + symbols; setter `multi: true` switches to `echarts.legend` + symbols                                                                                         |
+| `zestBars`             | `chart-bar`                   | —                                          | Full-width `16rem` standard bar chart (`variant: 'standard'`); setter `barMode: 'grouped' \| 'stack' \| 'stacked' \| 'leader'` (default `'grouped'`) switches between grouped, stacked totals, and `maxHighlight` + top labels                   |
+| `zestRank`             | `chart-bar`                   | —                                          | Full-width `16rem` horizontal benchmark bar chart (`variant: 'standard'`, `echarts.bar.benchmark`); setter `top` (e.g. `top: 3`) highlights the top bars in gold/silver/bronze                                                                   |
+| `zestRing`             | `chart-pie`                   | —                                          | Full-width `16rem` standard donut (`variant: 'standard'`, `echarts.pie.ring`, `innerR:45%;outerR:68%;cX:30%`) ready for a right-hand `zestLegend` layer                                                                                          |
+| `zestLegend`           | `container` (`layer`)         | —                                          | Right-docked donut legend column (`indicator.inline`, `value.color.primary`, non-wrapping values, default `12rem`, `maxWidth: '48%'`); setter `legendWidth` (e.g. `legendWidth: '14rem'`) adjusts width                                          |
+| `zestTable`            | `table`                       | —                                          | Full-width `variant: 'standard'` table (`['table.stretchrow']`) delegating striping, borders, headers, and hover markers to the active theme                                                                                                     |
+| `zestCallout`          | `label`                       | —                                          | Full-width semantic callout banner (default `color: 'info'`); set native `color` to `'info'`, `'success'`, `'warn'`, or `'error'`                                                                                                                |
+| `zestKv`               | `container`                   | —                                          | Aligned inline key-value fact stack (`stylize: 'item'`, default `18rem`); setter `itemWidth` (e.g. `itemWidth: '14rem'`) adjusts shared row width; use `indicator-number`/`indicator-percent` for numbers and `indicator` for text/identifiers   |
+| `zestHero`             | `indicator-number`            | `-percent`, `-number`, `-text`, `-default` | Centered `indicator.bigicon` spotlight metric; `variant: 'neutral'` switches value color from primary to neutral ink                                                                                                                             |
+| `zestStat`             | `indicator-number`            | `-percent`, `-number`, `-text`, `-default` | Standalone `indicator.bigicon` metric; `variant: 'neutral'` switches value color from primary to neutral ink                                                                                                                                     |
+| `zestPick`             | `indicator-number`            | `-percent`, `-number`, `-text`, `-default` | Neutral KPI comparison tile (`min-height:9rem`, `5.625rem` corner clearance) with `layer.ribbon.corner`; setter `ribbon` (default `'TOP PICK'`, auto-scales 9–12 char labels such as `'RECOMMENDED'` / `'BEST VALUE'`, or `{ label, onclick }`)  |
+| `zestMedal`            | `indicator-number`            | `-percent`, `-number`, `-text`, `-default` | Leaderboard KPI tile with tilted `layer.ribbon.medal`; setter `tier` (default `'gold'`, or `'silver'`, `'bronze'`, or options dict); supports `variant: 'neutral'`                                                                               |
+| `zestChips`            | `tags`                        | —                                          | Count-free chip tag list (`showCount: false`, `['tags.chip']`); set native `slot: 'layer'` inside a metric tile for automatic sub-row placement. Displays only `tuple[0]` (`["Label","val"]` → `"Label"`), so key-value pairs belong in `zestKv` |
+| `zestForm`             | `container`                   | —                                          | Responsive narrow-safe single-column form (`stylize: 'form'`, `minmax(0,1fr)` grid, `gap:m`, top-aligned wrapping labels)                                                                                                                        |
+| `zestPills`            | `container`                   | —                                          | Left-aligned wrapping pill-button action row (`layout.flex(wrap:wrap)`, `childStyles: ['button.pill']`)                                                                                                                                          |
+| `zestTabs`             | `buttongroup-radio`           | —                                          | Underline tab switcher (`['check.underscore']`) for progressive JAMLL sibling panels; gate each panel with `showIf: '{{tab}} === "..."'`                                                                                                         |
+| `zestFold`             | `wrapper-foldable`            | —                                          | Full-width collapsible disclosure (`folded: true` default); set native `folded: false` to start expanded                                                                                                                                         |
+| `zestChoices`          | `options-radio`               | `-checkbox`, `-radio`                      | Narrow-safe vertical wrapping choice group; `zestChoices-checkbox` switches to `options-checkbox`                                                                                                                                                |
+| `zestTodo`             | `list-todo`                   | —                                          | Round-disc interactive checklist (`['options.disc']`)                                                                                                                                                                                            |
+| `zestCode`             | `input-code`                  | —                                          | Full-width read-only code or diff viewer (`readOnly: true`); set native `lang` (`'diff'`, `'ts'`, `'js'`, `'json'`, `'sql'`, etc.)                                                                                                               |
+| `zestSparkline`        | `chart-line` (`layer`)        | —                                          | Ready-made KPI background sparkline (`52%` framing, automatic clearance below `zestDelta` / `zestSub`, area gradient, left fade, glowing end-dot); setters `backdropHeight` and `endDot` (boolean, default `true`)                               |
+
 ```javascript jaml-playground
 export default {
     type: 'wrapper',
@@ -979,6 +1034,7 @@ The caller owns the item data, identity, viewport observation, navigation and pe
 | `fisheyeRadius` | `3.5`        | Pointer influence radius in rem.                                                                                                                                                                                   |
 | `fisheyeScale`  | `4`          | Maximum length multiplier; `1` disables magnification.                                                                                                                                                             |
 | `getTip`        | `null`       | `(item, index, tick) => content`; enables previews when a function is supplied. Return content accepted by the native floating tip.                                                                                |
+| `tipOptions`    | `null`       | Native floating-tip placement and option overrides; the rail retains its delegated tick selector and content callback.                                                                                             |
 | `onhover`       | `null`       | `(item, index, tick, event)` on tick entry; called with `null` on hover exit.                                                                                                                                      |
 | `onactivate`    | `null`       | `(item, index, tick, event)` on activation; caller performs navigation.                                                                                                                                            |
 
@@ -1021,7 +1077,7 @@ This example supplies visibility explicitly. In an application, update each item
 
 **Layout and appearance.** The parent places and centers the whole rail. To place a horizontal rail below content, put it after that content in a column layout. Tick magnification changes only the mark; button hit areas remain fixed. Pointer updates are throttled to 50ms with an 80ms transform transition; color and opacity transitions use 150ms. The current throttle can omit the final pointer update within its interval, so the magnification may remain at the last accepted position until movement resumes.
 
-The CSS custom properties `--jam-minimap-color` and `--jam-minimap-visible-color` override ordinary and visible tick colors; defaults use theme foreground tokens. The factory also accepts `key` (a field name or key function), `tickStyles` (additional tick styles), and `tipOptions` (native floating-tip options) through the [component factory syntax](#built-in-registered-components), for example `type: 'minimap({key:"id"})'`.
+The CSS custom properties `--jam-minimap-color` and `--jam-minimap-visible-color` override ordinary and visible tick colors; defaults use theme foreground tokens. On `type: 'minimap'`, pass `tipOptions` in `props` to customize the native floating tip and use `childStyles` for additional tick styles.
 
 **Preview ownership.** Each rail uses a shared native floating tip in the body boundary, with automatic flipping/containment. Vertical defaults are right/top; horizontal defaults are bottom/left. `tipOptions` can override native placement options; the rail retains its delegated tick selector and content callback. Native popup behavior handles entering the preview. Scrolling the rail resets magnification and its tip attachment; unmount releases it. No additional arrow-key navigation model is implemented by this CC.
 
@@ -1082,7 +1138,7 @@ This explicit mode requires the updated development runtime; an older bundle bea
 
 ### `jaml.registerUsage()` — custom usages
 
-Register a reusable action preset under a name. Components apply it with the `usage` key. A usage is a partial component option — it can define event handlers (`onclick`, `onmount`), element params, `watchers`, `autoState`, and nested `components`.
+Register a reusable action or presentation preset under a name. Components apply it with the `usage` key. A usage is a partial component option — it can define a default `type` (allowing callers and JAMLL `|` data lines to omit `type`), event handlers (`onclick`, `onmount`), element params, `styles`, `watchers`, `autoState`, and nested `components`.
 
 ```typescript signature
 // Signature
@@ -1120,14 +1176,14 @@ jaml.registerUsage('notify', (msg, level = 'info') => ({
 
 **Built-in usages:**
 
-| Value                               | Effect                                                                                                                                                |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `"reset"`                           | Calls `model.resetAll()` — resets all inputs to `defaultValue`                                                                                        |
-| `"clear"`                           | Calls `model.clearAll()` — clears all inputs to `null`                                                                                                |
-| `"cancel"`                          | Closes the nearest `.jam-closable` ancestor                                                                                                           |
-| `"dateBadge(year?)"`                | Formats a date-like value as a date caption plus `HH:mm:ss`; invalid values render empty. `year`: `true`, `false`, or `'auto'`                        |
-| `"backdropChart(height?,opacity?)"` | Turns a `components` chart (`slot: 'layer'`, default `chart-line`) into a chrome-free backdrop anchored behind the host card                          |
-| `"sparkline(height?,endDot?)"`      | Ready-made KPI background sparkline (`chart-line` in `slot: 'layer'`) with bottom `60%` framing, smooth area gradient, left fade, and glowing end-dot |
+| Value                               | Effect                                                                                                                                                                                                                                                     |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `"reset"`                           | Calls `model.resetAll()` — resets all inputs to `defaultValue`                                                                                                                                                                                             |
+| `"clear"`                           | Calls `model.clearAll()` — clears all inputs to `null`                                                                                                                                                                                                     |
+| `"cancel"`                          | Closes the nearest `.jam-closable` ancestor                                                                                                                                                                                                                |
+| `"dateBadge(year?)"`                | Formats a date-like value as a date caption plus `HH:mm:ss`; invalid values render empty. `year`: `true`, `false`, or `'auto'`                                                                                                                             |
+| `"backdropChart(height?,opacity?)"` | Turns a `components` chart (`slot: 'layer'`, default `chart-line`) into a chrome-free backdrop anchored behind the host card                                                                                                                               |
+| `"sparkline(height?,endDot?)"`      | Ready-made KPI background sparkline (`chart-line` in `slot: 'layer'`) with bottom `52%` framing (auto-clearing below `zestDelta` / `zestSub` rows), smooth area gradient, left fade, and glowing end-dot (also available as L2 CC `type: 'zestSparkline'`) |
 
 **Inspecting the usage registry:**
 
@@ -1147,9 +1203,9 @@ Register a reusable custom ECharts chart preset or factory under a short name. U
 jaml.registerChart(name: string, option: BaseComponentOption | ((...args: any[]) => BaseComponentOption))
 ```
 
-- **Built-in root type:** Entries default to `type: 'chart-custom'` (or may target another `chart-*` base type). Built-in ECharts chart types (`bar`, `line`, `pie`, `scatter`, `radar`, `map`, `custom`, etc.) cannot be overwritten.
-- **`data` override:** Unlike array styles/watchers, caller `data` or `dataURL` **replaces** any default `data` on the registered chart instead of concatenating arrays. `styles`, `watchers`, `on`, `once`, and `class` merge as usual.
-- **Official `CashewChart` hooks:** Use `prepare` and `renderItem` directly inside the registered chart option so the series stays declarative and works with theme recipes (`variant: 'standard'`, `name: 'shadow-target'`). See [Custom series](../JAM-UI/chart.md#custom-series-prepare-and-renderitem).
+-   **Built-in root type:** Entries default to `type: 'chart-custom'` (or may target another `chart-*` base type). Built-in ECharts chart types (`bar`, `line`, `pie`, `scatter`, `radar`, `map`, `custom`, etc.) cannot be overwritten.
+-   **`data` override:** Unlike array styles/watchers, caller `data` or `dataURL` **replaces** any default `data` on the registered chart instead of concatenating arrays. `styles`, `watchers`, `on`, `once`, and `class` merge as usual.
+-   **Official `CashewChart` hooks:** Use `prepare` and `renderItem` directly inside the registered chart option so the series stays declarative and works with theme recipes (`variant: 'standard'`, `name: 'shadow-target'`). See [Custom series](../JAM-UI/chart.md#custom-series-prepare-and-renderitem).
 
 ```javascript jaml-playground
 jaml.registerChart('pillMeter', ({ barHeight = '1.25rem' } = {}) => ({

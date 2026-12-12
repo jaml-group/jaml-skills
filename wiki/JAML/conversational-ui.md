@@ -106,15 +106,15 @@ Choose a supported complete-definition fence when the task calls for JSON or mod
 
 For a JAMLL-enabled host, use `text jamll-content` for lightweight views between paragraphs or `text jamll-artifact` for a distinct view. This choice is separate from L3/L2/L1. Independent records mount under the native result owner, and native child styles arrange them. Use the complete-definition or editable-source fallback above when its contract is needed.
 
-| Need                     | Native choice                                           | Minimal contract / boundary                                                                                                                                                                                                                                                                                                                                                      |
-| ------------------------ | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| One metric               | `indicator-number`                                      | `cap`, numeric `value`, optional `unit`/`icon`; owns all four parts. Add a nested `indicator.delta` child (`slot: 'layer'`) for directional change pills, a `{ type: 'chart-line', usage: 'sparkline' }` child for a background trendline, or `layer.ribbon.{medal,stamp,corner,dogear}` for rank/status callouts.                                                               |
-| Fraction as percentage   | `indicator-percent`                                     | `value: 0.84` displays 84%.                                                                                                                                                                                                                                                                                                                                                      |
-| Trend or comparison      | `chart-line` / `chart-bar`                              | Set `variant: 'standard'`; header-plus-rows `data`; ECharts must already be loaded; author a nonzero height. Named axes also need [title clearance](../Styles/echarts.md#named-axis-with-location). For horizontal benchmark bars, use `echarts.bar.benchmark` (or `echarts.bar.benchmark(3)` with top-three `layer.ribbon.medal` podium tiles) and scale height with row count. |
-| Specialized/custom chart | `chart-bubble` / `chart-duvalTriangle` / `chart-custom` | Check built-in `jaml.chartRegistry` types (`chart-bubble` for packed proportional bubbles, `chart-duvalTriangle` for IEC 60599 DGA Duval Triangle 1) or `chart-custom` (`prepare`/`renderItem`) instead of hand-authoring inline SVG; set `variant: 'standard'` and a nonzero height. See [registered custom charts](../JAM-UI/chart.md#registered-custom-charts).               |
-| Typed-column records     | `table`                                                 | Set `variant: 'standard'` so the active theme owns table headers, row numbers, gridlines, striping and hover feedback; do not stack conflicting theme-owned table styles such as `table.stripy`, `table.gridline`, `table.thead.*` or `table.hovermarker`.                                                                                                                       |
-| Geographic view          | `map` / `map3d`                                         | Set `variant: 'standard'` for theme region fills, overlays and terrain finish; requires host geographic assets.                                                                                                                                                                                                                                                                  |
-| Local action             | `button`                                                | `cap`, `onclick`; assistant input needs the host's response contract.                                                                                                                                                                                                                                                                                                            |
+| Need                     | Native choice                                           | Minimal contract / boundary                                                                                                                                                                                                                                                                                                                                                    |
+| ------------------------ | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| One metric               | `indicator-number`                                      | `cap`, numeric `value`, optional `unit`/`icon`; owns all four parts. In bento cards, `type: 'zestKpi'` (plus `zestKpi-percent`, `zestSub`, `zestDelta`, or `zestVerdict`) provides built-in L2 CC shorthands; add `{ type: 'zestSparkline' }` (or `{ usage: 'sparkline' }`) for a background trendline or `layer.ribbon.{medal,stamp,corner,dogear}` for rank/status callouts. |
+| Fraction as percentage   | `indicator-percent`                                     | `value: 0.84` displays 84%.                                                                                                                                                                                                                                                                                                                                                    |
+| Trend or comparison      | `chart-line` / `chart-bar`                              | Prefer `zestTrend` (optional `multi: true`), `zestBars` (optional `barMode: 'stack' \| 'leader'`), `zestRank` (optional `top: 3`), or `zestRing` + `zestLegend` (all preconfigure `variant: 'standard'` and `16rem` height; ECharts must already be loaded). Named axes also need [title clearance](../Styles/echarts.md#named-axis-with-location).                            |
+| Specialized/custom chart | `chart-bubble` / `chart-duvalTriangle` / `chart-custom` | Check built-in `jaml.chartRegistry` types (`chart-bubble` for packed proportional bubbles, `chart-duvalTriangle` for IEC 60599 DGA Duval Triangle 1) or `chart-custom` (`prepare`/`renderItem`) instead of hand-authoring inline SVG; set `variant: 'standard'` and a nonzero height. See [registered custom charts](../JAM-UI/chart.md#registered-custom-charts).             |
+| Typed-column records     | `table`                                                 | Prefer `type: 'zestTable'` (`variant: 'standard'`, `width: '100%'`, `table.stretchrow`) so the active theme owns table headers, row numbers, gridlines, striping and hover feedback; do not stack conflicting theme-owned table styles such as `table.stripy`, `table.gridline`, `table.thead.*` or `table.hovermarker`.                                                       |
+| Geographic view          | `map` / `map3d`                                         | Set `variant: 'standard'` for theme region fills, overlays and terrain finish; requires host geographic assets.                                                                                                                                                                                                                                                                |
+| Local action             | `button`                                                | `cap`, `onclick`; assistant input needs the host's response contract.                                                                                                                                                                                                                                                                                                          |
 
 Default content wraps at intrinsic sizes. Native child styles provide explicit sizing; a full-width chart can follow compact metrics without an outer wrapper. The chart below uses illustrative supplied data, not a live source.
 
@@ -126,25 +126,25 @@ Default content wraps at intrinsic sizes. Native child styles provide explicit s
 ```
 ````
 
-For several related views, compose a panel. `layout.autoalign` fits the tiles to the available width, `group.bento` gives them a shared surface, and each child keeps its native parts:
+For several related views, compose a `zestBento` panel (`layout.autoalign` fits the tiles to the available width, `group.bento` gives them a shared surface, and each child keeps its native parts):
 
 <!-- generated-reply-demo:panel:start -->
 
 ````text
 ```text jamll-content
-{ type: 'container', style: { width: '100%' }, styles: ['layout.autoalign', 'group.bento'], childStyles: ['props(minHeight:8rem;padding:0.75rem)'] }
-    { type: 'indicator-number', icon: '📦', cap: 'Orders', value: 1284, styles: ['indicator.trailingIcon', 'indicator.vertical', 'indicator.lefted', 'value.major()', 'cap.main(0.75)', 'value.color.primary', 'value.grouped'] }
-        { type: 'label', cap: 'Four weeks to date', slot: 'layer', styles: ['indicator.sub', 'cap.sub'] }
-    { type: 'indicator-percent', icon: '🚚', cap: 'On time', value: 0.94, valueStates: { good: 'value>=0.9', watch: 'value>=0.7', late: 'value<0.7' }, styles: ['indicator.trailingIcon', 'indicator.vertical', 'indicator.lefted', 'value.major()', 'cap.main(0.75)', 'color.stateMap(good:success;watch:warn;late:error)', 'value.color.primary'] }
-        { type: 'label', cap: 'Target 90%', slot: 'layer', styles: ['indicator.sub', 'cap.sub'] }
-    { type: 'chart-line', variant: 'standard', cap: 'Orders by week', style: { width: '100%', height: '14rem' }, styles: ['echarts.line.gradientBg'] }
+{ type: 'zestBento' }
+    { type: 'zestKpi', icon: '📦', cap: 'Orders', value: 1284 }
+        { type: 'zestSub', cap: 'Four weeks to date' }
+    { type: 'zestKpi-percent', icon: '🚚', cap: 'On time', value: 0.94, valueStates: { good: 'value>=0.9', watch: 'value>=0.7', late: 'value<0.7' }, styles: ['color.stateMap(good:success;watch:warn;late:error)'] }
+        { type: 'zestSub', cap: 'Target 90%' }
+    { type: 'zestTrend', cap: 'Orders by week', style: { height: '14rem' } }
         | ["Week","Orders"]
         | ["W1",280]
         | ["W2",312]
         | ["W3",305]
         | ["W4",387]
-        { type: 'label', cap: 'W1–W4: up from 280 to 387', slot: 'layer', styles: ['cap.sub(0.5)', 'cap.text(align:center;whitespace:normal)'], style: { order: -1 } }
-    { type: 'table', variant: 'standard', cap: 'Regions', styles: ['table.stretchrow'], dataDef: [{ key: 'region', cap: 'Region' }, { key: 'orders', cap: 'Orders', type: 'indicator-number', styles: ['indicator.capslot.hide'] }] }
+        { type: 'zestNote', cap: 'W1–W4: up from 280 to 387' }
+    { type: 'zestTable', cap: 'Regions', dataDef: [{ key: 'region', cap: 'Region' }, { key: 'orders', cap: 'Orders', type: 'indicator-number', styles: ['indicator.capslot.hide'] }] }
         | ["North",482]
         | ["South",256]
 ```
@@ -181,17 +181,17 @@ This example has one model because the input, switch, metric and restore action 
 ```
 ````
 
-An emptied number input publishes `null`, and `null` multiplies as zero. Keep an empty result distinct from a real zero by returning `null` from the expression, so `placeholder` shows. `group.bento` gives each field and the result its own tile:
+An emptied number input publishes `null`, and `null` multiplies as zero. Keep an empty result distinct from a real zero by returning `null` from the expression, so `placeholder` shows. `zestBento` (`group.bento`) gives each field and the neutral `zestKpi` (`variant: 'neutral'`) result its own tile:
 
 <!-- generated-reply-demo:calculator:start -->
 
 ````text
 ```text jamll-content
-{ type: 'container', vars: { seats: 5, hours: 40, annual: false }, styles: ['layout.autoalign', 'group.bento'] }
+{ type: 'zestBento', vars: { seats: 5, hours: 40, annual: false } }
     { type: 'input-number', cap: 'Seats', value: '{{seats}}' }
     { type: 'input-range', cap: 'Usage hours / month', min: 0, max: 160, step: 10, value: '{{hours}}' }
     { type: 'switch', cap: 'Annual billing (−20%)', value: '{{annual}}' }
-    { type: 'indicator-number', cap: 'Estimated monthly cost', decimalPos: 2, unit: 'USD', placeholder: '—', value: '{{seats == null ? null : (seats * 12 + hours * 0.5) * (annual ? 0.8 : 1)}}', styles: ['value.major()'] }
+    { type: 'zestKpi', variant: 'neutral', cap: 'Estimated monthly cost', decimalPos: 2, unit: 'USD', placeholder: '—', value: '{{seats == null ? null : (seats * 12 + hours * 0.5) * (annual ? 0.8 : 1)}}' }
 ```
 ````
 

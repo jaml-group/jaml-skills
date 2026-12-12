@@ -87,13 +87,13 @@
 
 <a id="goals-budgets-in-a-reply"></a>
 
-目标类进度条在完成前保持中性色（`value>=1` → `success`）；对于接近 `1` 表示风险的消耗上限（预算、配额），则应用警告/错误阈值。
+在 `{ type: 'zestBento', variant: 'stack' }`（单列 `minmax(0,1fr)` 的 `group.bento` 网格，支持子项标题自动换行）中纵向堆叠一组关联进度条。目标类进度条在完成前保持中性色（`value>=1` → `success`）；对于接近 `1` 表示风险的消耗上限（预算、配额），则应用警告/错误阈值。
 
 <!-- generated-reply-demo:goalProgress:start -->
 
 ````text
 ```text jamll-content
-{ type: 'container', style: { width: '100%' }, styles: ['layout.flex(direction:column)', 'group.bento', 'css(gap:m;padding:l;align-items:stretch)'] }
+{ type: 'zestBento', variant: 'stack' }
     { type: 'progress', cap: 'Running goal · 62 of 100 km', value: 0.62, valueStates: { done: 'value>=1' }, styles: ['color.stateMap(done:success)'] }
     { type: 'progress', cap: 'Storage quota · 71 of 128 GB', value: 0.55, valueStates: { ok: 'value<0.8', near: 'value<1', over: 'value>=1' }, styles: ['color.stateMap(ok:success;near:warn;over:error)'] }
     { type: 'progress', cap: 'Cloud budget · 940 of 1,000 USD', value: 0.94, valueStates: { ok: 'value<0.8', near: 'value<1', over: 'value>=1' }, styles: ['color.stateMap(ok:success;near:warn;over:error)'] }

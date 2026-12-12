@@ -118,15 +118,15 @@
 
 在支持 JAMLL 的宿主中，段落间的轻量视图使用 `text jamll-content`，独立视图使用 `text jamll-artifact`。这一选择独立于 L3/L2/L1。独立记录会挂载在原生结果所有者之下，由原生子样式负责排布。只有在需要完整定义或可编辑源码契约时，再回退到上述相应格式。
 
-| 需求             | 原生选择                                                | 最小契约 / 边界                                                                                                                                                                                                                                                                                                                          |
-| ---------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 单个指标         | `indicator-number`                                      | `cap`、数值型 `value`、可选的 `unit`/`icon`；自带全部四个部分。                                                                                                                                                                                                                                                                          |
-| 百分比小数       | `indicator-percent`                                     | `value: 0.84` 显示为 84%。                                                                                                                                                                                                                                                                                                               |
-| 趋势或对比       | `chart-line` / `chart-bar`                              | 设置 `variant: 'standard'`；使用表头加数据行形式的 `data`；ECharts 必须已预先加载；需指定非零高度。带名称的坐标轴还需要[标题避让空间](../Styles/echarts.zh.md#named-axis-with-location)。对于横向基准对比柱图，使用 `echarts.bar.benchmark`（或带前三名 `layer.ribbon.medal` 领奖台图块的 `echarts.bar.benchmark(3)`）并按行数缩放高度。 |
-| 专用或自定义图表 | `chart-bubble` / `chart-duvalTriangle` / `chart-custom` | 优先检查 `jaml.chartRegistry` 内置图表（`chart-bubble` 比例气泡图、`chart-duvalTriangle` 符合 IEC 60599 的 DGA 杜瓦尔三角形 1 型）或 `chart-custom`（`prepare`/`renderItem`），不要手写内联 SVG；设置 `variant: 'standard'` 与非零高度。参见[已注册的自定义图表](../JAM-UI/chart.zh.md#registered-custom-charts)。                       |
-| 带类型列的记录   | `table`                                                 | 设置 `variant: 'standard'`，由当前激活主题接管表头、行号、网格线、斑马纹和悬停反馈；不要叠加冲突的主题所属表格样式，如 `table.stripy`、`table.gridline`、`table.thead.*` 或 `table.hovermarker`。                                                                                                                                        |
-| 地理视图         | `map` / `map3d`                                         | 设置 `variant: 'standard'` 以应用主题区域填充、叠加层和地形质感；需要宿主提供地理资源。                                                                                                                                                                                                                                                  |
-| 本地操作         | `button`                                                | `cap`、`onclick`；若要回传输入给助手，需要宿主响应契约。                                                                                                                                                                                                                                                                                 |
+| 需求             | 原生选择                                                | 最小契约 / 边界                                                                                                                                                                                                                                                                                                                                 |
+| ---------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 单个指标         | `indicator-number`                                      | `cap`、数值型 `value`、可选的 `unit`/`icon`；自带全部四个部分。在 Bento 卡片中，`type: 'zestKpi'`（搭配 `zestKpi-percent`、`zestSub`、`zestDelta` 或 `zestVerdict`）提供内置 L2 CC 简写；可嵌套 `{ type: 'zestSparkline' }`（或 `{ usage: 'sparkline' }`）添加背景趋势线，或附加 `layer.ribbon.{medal,stamp,corner,dogear}` 展示排名/状态角标。 |
+| 百分比小数       | `indicator-percent`                                     | `value: 0.84` 显示为 84%。                                                                                                                                                                                                                                                                                                                      |
+| 趋势或对比       | `chart-line` / `chart-bar`                              | 优先使用 `zestTrend`（可选 `multi: true`）、`zestBars`（可选 `barMode: 'stack' \| 'leader'`）、`zestRank`（可选 `top: 3`）或 `zestRing` + `zestLegend`（均已预置 `variant: 'standard'` 与 `16rem` 高度；ECharts 必须已预先加载）。带名称的坐标轴还需要[标题避让空间](../Styles/echarts.zh.md#named-axis-with-location)。                        |
+| 专用或自定义图表 | `chart-bubble` / `chart-duvalTriangle` / `chart-custom` | 优先检查 `jaml.chartRegistry` 内置图表（`chart-bubble` 比例气泡图、`chart-duvalTriangle` 符合 IEC 60599 的 DGA 杜瓦尔三角形 1 型）或 `chart-custom`（`prepare`/`renderItem`），不要手写内联 SVG；设置 `variant: 'standard'` 与非零高度。参见[已注册的自定义图表](../JAM-UI/chart.zh.md#registered-custom-charts)。                              |
+| 带类型列的记录   | `table`                                                 | 优先使用 `type: 'zestTable'`（预置 `variant: 'standard'`、`width: '100%'`、`table.stretchrow`），由当前激活主题接管表头、行号、网格线、斑马纹和悬停反馈；不要叠加冲突的主题所属表格样式，如 `table.stripy`、`table.gridline`、`table.thead.*` 或 `table.hovermarker`。                                                                          |
+| 地理视图         | `map` / `map3d`                                         | 设置 `variant: 'standard'` 以应用主题区域填充、叠加层和地形质感；需要宿主提供地理资源。                                                                                                                                                                                                                                                         |
+| 本地操作         | `button`                                                | `cap`、`onclick`；若要回传输入给助手，需要宿主响应契约。                                                                                                                                                                                                                                                                                        |
 
 默认内容按固有尺寸自动换行。原生子样式可提供显式尺寸；全宽图表可以直接跟在紧凑指标之后，无需外层包装。下面的图表使用的是演示用静态数据，而非实时数据源。
 
@@ -138,25 +138,25 @@
 ```
 ````
 
-当有多组关联视图时，可以组合成一个面板。`layout.autoalign` 会让图块自适应可用宽度，`group.bento` 为它们提供共享表面，每个子元素仍保留自身的原生部件：
+当有多组关联视图时，可以组合成一个 `zestBento` 面板（`layout.autoalign` 让图块自适应可用宽度，`group.bento` 为它们提供共享表面，每个子元素仍保留自身的原生部件）：
 
 <!-- generated-reply-demo:panel:start -->
 
 ````text
 ```text jamll-content
-{ type: 'container', style: { width: '100%' }, styles: ['layout.autoalign', 'group.bento'], childStyles: ['props(minHeight:8rem;padding:0.75rem)'] }
-    { type: 'indicator-number', icon: '📦', cap: 'Orders', value: 1284, styles: ['indicator.trailingIcon', 'indicator.vertical', 'indicator.lefted', 'value.major()', 'cap.main(0.75)', 'value.color.primary', 'value.grouped'] }
-        { type: 'label', cap: 'Four weeks to date', slot: 'layer', styles: ['indicator.sub', 'cap.sub'] }
-    { type: 'indicator-percent', icon: '🚚', cap: 'On time', value: 0.94, valueStates: { good: 'value>=0.9', watch: 'value>=0.7', late: 'value<0.7' }, styles: ['indicator.trailingIcon', 'indicator.vertical', 'indicator.lefted', 'value.major()', 'cap.main(0.75)', 'color.stateMap(good:success;watch:warn;late:error)', 'value.color.primary'] }
-        { type: 'label', cap: 'Target 90%', slot: 'layer', styles: ['indicator.sub', 'cap.sub'] }
-    { type: 'chart-line', variant: 'standard', cap: 'Orders by week', style: { width: '100%', height: '14rem' }, styles: ['echarts.line.gradientBg'] }
+{ type: 'zestBento' }
+    { type: 'zestKpi', icon: '📦', cap: 'Orders', value: 1284 }
+        { type: 'zestSub', cap: 'Four weeks to date' }
+    { type: 'zestKpi-percent', icon: '🚚', cap: 'On time', value: 0.94, valueStates: { good: 'value>=0.9', watch: 'value>=0.7', late: 'value<0.7' }, styles: ['color.stateMap(good:success;watch:warn;late:error)'] }
+        { type: 'zestSub', cap: 'Target 90%' }
+    { type: 'zestTrend', cap: 'Orders by week', style: { height: '14rem' } }
         | ["Week","Orders"]
         | ["W1",280]
         | ["W2",312]
         | ["W3",305]
         | ["W4",387]
-        { type: 'label', cap: 'W1–W4: up from 280 to 387', slot: 'layer', styles: ['cap.sub(0.5)', 'cap.text(align:center;whitespace:normal)'], style: { order: -1 } }
-    { type: 'table', variant: 'standard', cap: 'Regions', styles: ['table.stretchrow'], dataDef: [{ key: 'region', cap: 'Region' }, { key: 'orders', cap: 'Orders', type: 'indicator-number', styles: ['indicator.capslot.hide'] }] }
+        { type: 'zestNote', cap: 'W1–W4: up from 280 to 387' }
+    { type: 'zestTable', cap: 'Regions', dataDef: [{ key: 'region', cap: 'Region' }, { key: 'orders', cap: 'Orders', type: 'indicator-number', styles: ['indicator.capslot.hide'] }] }
         | ["North",482]
         | ["South",256]
 ```
@@ -195,17 +195,17 @@
 ```
 ````
 
-被清空的数字输入框会发布 `null`，而 `null` 参与乘法时会变成 0。为了将空结果与真正的零值区分开来，请在表达式中返回 `null`，从而显示 `placeholder`。`group.bento` 为每个字段和结果赋予独立的图块：
+被清空的数字输入框会发布 `null`，而 `null` 参与乘法时会变成 0。为了将空结果与真正的零值区分开来，请在表达式中返回 `null`，从而显示 `placeholder`。`zestBento`（`group.bento`）为每个字段与中性色 `zestKpi`（`variant: 'neutral'`）结果赋予独立的图块：
 
 <!-- generated-reply-demo:calculator:start -->
 
 ````text
 ```text jamll-content
-{ type: 'container', vars: { seats: 5, hours: 40, annual: false }, styles: ['layout.autoalign', 'group.bento'] }
+{ type: 'zestBento', vars: { seats: 5, hours: 40, annual: false } }
     { type: 'input-number', cap: 'Seats', value: '{{seats}}' }
     { type: 'input-range', cap: 'Usage hours / month', min: 0, max: 160, step: 10, value: '{{hours}}' }
     { type: 'switch', cap: 'Annual billing (−20%)', value: '{{annual}}' }
-    { type: 'indicator-number', cap: 'Estimated monthly cost', decimalPos: 2, unit: 'USD', placeholder: '—', value: '{{seats == null ? null : (seats * 12 + hours * 0.5) * (annual ? 0.8 : 1)}}', styles: ['value.major()'] }
+    { type: 'zestKpi', variant: 'neutral', cap: 'Estimated monthly cost', decimalPos: 2, unit: 'USD', placeholder: '—', value: '{{seats == null ? null : (seats * 12 + hours * 0.5) * (annual ? 0.8 : 1)}}' }
 ```
 ````
 

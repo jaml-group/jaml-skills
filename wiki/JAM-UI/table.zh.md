@@ -593,13 +593,13 @@ onvaluechange(value) {
 
 <a id="typed-columns-in-a-reply"></a>
 
-使用 `variant: 'standard'` 让当前激活主题托管表头、行号、网格线、斑马纹和悬停反馈，并保留 `table.stretchrow` 控制行尺寸。为每列配置与其值匹配的元素：`menu` 将编码映射为标签，`indicator-number` 添加单位，带 `valueStates` 与 `color.stateMap` 的 `progress` 则展示比率及其状态。
+`type: 'zestTable'` 自动设置 `type: 'table'`、`variant: 'standard'`、`width: '100%'` 与 `table.stretchrow`，让当前激活主题托管表头、行号、网格线、斑马纹和悬停反馈。为每列配置与其值匹配的元素：`menu` 将编码映射为标签，`indicator-number` 添加单位，带 `valueStates` 与 `color.stateMap` 的 `progress` 则展示比率及其状态。
 
 <!-- generated-reply-demo:table:start -->
 
 ````text
 ```text jamll-content
-{ type: 'table', variant: 'standard', cap: 'Delivery by region', style: { width: '100%' }, styles: ['table.stretchrow'], dataDef: [{ key: 'region', cap: 'Region', sort: 'ascend' }, { key: 'tier', cap: 'Tier', align: 'center', filterable: true, menu: { 1: 'Priority', 2: 'Standard' } }, { key: 'orders', cap: 'Orders', type: 'indicator-number', unit: 'orders', styles: ['indicator.capslot.hide', 'indicator.unit.color.accent'] }, { key: 'onTime', cap: 'On time', type: 'progress', width: '8rem', valueStates: { good: 'value>=0.9', watch: 'value>=0.7', late: 'value<0.7' }, styles: ['color.stateMap(good:success;watch:warn;late:error)'] }] }
+{ type: 'zestTable', cap: 'Delivery by region', dataDef: [{ key: 'region', cap: 'Region', sort: 'ascend' }, { key: 'tier', cap: 'Tier', align: 'center', filterable: true, menu: { 1: 'Priority', 2: 'Standard' } }, { key: 'orders', cap: 'Orders', type: 'indicator-number', unit: 'orders', styles: ['indicator.capslot.hide', 'indicator.unit.color.accent'] }, { key: 'onTime', cap: 'On time', type: 'progress', width: '8rem', valueStates: { good: 'value>=0.9', watch: 'value>=0.7', late: 'value<0.7' }, styles: ['color.stateMap(good:success;watch:warn;late:error)'] }] }
     | ["North",1,482,0.97]
     | ["Central",1,391,0.88]
     | ["South",2,256,0.64]

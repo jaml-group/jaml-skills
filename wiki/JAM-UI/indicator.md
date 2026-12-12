@@ -98,47 +98,44 @@ Inherits all `AbstractInputElement` methods, plus:
 
 ### Metric cards in a reply
 
-A parent's `childStyles` gives every card one treatment: `stylize: 'list'` with `stylize.bento` on the parent and `params(stylize:item)` on each card, `value.major()` and `cap.main(0.75)` for the hierarchy, and `value.grouped` for thousands separators. Each card adds a divider and a sub-caption as children with `slot: 'layer'` and `indicator.sub(above)`, which places them between the caption and the value, in source order; plain `indicator.sub` places a child after the value instead. `indicator.sub` only places the row, so the sub-caption label also adds `cap.sub` for muted sub-caption text.
+`type: 'zestBento'` wraps metric cards in a full-width `layout.autoalign` + `group.bento` container, while `type: 'zestKpi'` expands to a flush-left `indicator-number` card (`indicator.trailingIcon`, `indicator.vertical`, `indicator.lefted`, `value.major()`, `cap.main(0.75)`, `value.grouped`, `padding:l` and `overflow:visible`; use `type: 'zestKpi-percent'` for percentage tiles or `variant: 'neutral'` to switch the value ink from primary to neutral). Each card adds a muted sub-caption via `type: 'zestSub'` (`slot: 'layer'` with `indicator.sub` and `cap.sub` below the value, or `variant: 'above'` to place a row between the caption and the value).
 
 <!-- generated-reply-demo:kpiCards:start -->
 
 ````text
 ```text jamll-content
-{ type: 'wrapper', stylize: 'list', style: { width: '100%' }, styles: ['layout.autoalign', 'group.bento'], childStyles: ['params(stylize:item)', 'value.major()', 'cap.main(0.75)', 'value.color.primary', 'value.grouped', 'css(padding:l;gap:xs)'] }
-    { type: 'indicator-number', icon: '📦', cap: 'Orders', value: 1284 }
-        { type: 'hr', slot: 'layer', styles: ['indicator.sub(above)'] }
-        { type: 'label', cap: 'Four weeks to date', slot: 'layer', styles: ['indicator.sub(above)', 'cap.sub'] }
-    { type: 'indicator-percent', icon: '🚚', cap: 'On time', value: 0.94 }
-        { type: 'hr', slot: 'layer', styles: ['indicator.sub(above)'] }
-        { type: 'label', cap: 'Target 90%', slot: 'layer', styles: ['indicator.sub(above)', 'cap.sub'] }
-    { type: 'indicator-number', icon: '⭐', cap: 'Rating', value: 4.7, decimalPos: 1, unit: '/ 5' }
-        { type: 'hr', slot: 'layer', styles: ['indicator.sub(above)'] }
-        { type: 'label', cap: '312 reviews', slot: 'layer', styles: ['indicator.sub(above)', 'cap.sub'] }
+{ type: 'zestBento' }
+    { type: 'zestKpi', icon: '📦', cap: 'Orders', value: 1284 }
+        { type: 'zestSub', cap: 'Four weeks to date' }
+    { type: 'zestKpi-percent', icon: '🚚', cap: 'On time', value: 0.94 }
+        { type: 'zestSub', cap: 'Target 90%' }
+    { type: 'zestKpi', icon: '⭐', cap: 'Rating', value: 4.7, decimalPos: 1, unit: '/ 5' }
+        { type: 'zestSub', cap: '312 reviews' }
 ```
 ````
 
 <!-- generated-reply-demo:kpiCards:end -->
 
-One featured figure: `indicator.vertical` with `indicator.bigicon` stacks icon, caption and value, centred.
+One featured figure: `type: 'zestHero'` (`indicator.vertical` with `indicator.bigicon`, `value.major()`, `cap.main(0.75)`, `value.color.primary` and `value.grouped`) stacks icon, caption and value, centred.
 
 <!-- generated-reply-demo:heroStat:start -->
 
 ````text
 ```text jamll-content
-{ type: 'indicator-number', icon: '💧', cap: 'Water saved this month', value: 2480, unit: 'litres', styles: ['indicator.vertical', 'indicator.bigicon', 'value.major()', 'cap.main(0.75)', 'value.color.primary', 'value.grouped'] }
-    { type: 'label', cap: 'About 16 full baths', slot: 'layer', styles: ['indicator.sub', 'cap.sub'] }
+{ type: 'zestHero', icon: '💧', cap: 'Water saved this month', value: 2480, unit: 'litres' }
+    { type: 'zestSub', cap: 'About 16 full baths' }
 ```
 ````
 
 <!-- generated-reply-demo:heroStat:end -->
 
-Compact facts: `indicator.inline` puts caption and value on one row; a shared width aligns the values.
+Compact facts: `type: 'zestKv'` (`indicator.inline` with a shared `18rem` width and `value.color.primary`) puts caption and value on one row and aligns the values across rows.
 
 <!-- generated-reply-demo:inlineFacts:start -->
 
 ````text
 ```text jamll-content
-{ type: 'container', style: { width: '100%' }, styles: ['layout.flex(direction:column)', 'css(gap:xs)'], childStyles: ['indicator.inline', 'value.color.primary', 'css(width:18rem)'] }
+{ type: 'zestKv' }
     { type: 'indicator-number', icon: '🛣️', cap: 'Distance', value: 12.4, decimalPos: 1, unit: 'km' }
     { type: 'indicator-number', icon: '⏱️', cap: 'Moving time', value: 58, unit: 'min' }
     { type: 'indicator-number', icon: '⛰️', cap: 'Elevation gain', value: 214, unit: 'm' }
@@ -147,31 +144,31 @@ Compact facts: `indicator.inline` puts caption and value on one row; a shared wi
 
 <!-- generated-reply-demo:inlineFacts:end -->
 
-A stat card stacks caption, a large value and a directional change pill (`indicator.delta`): `indicator.vertical` with `indicator.lefted`, inside a `group.bento` wrapper. Place a child `indicator-number` or `indicator-percent` in `slot: 'layer'` with `indicator.delta` and `valueStates` + `color.stateMap(good:success;bad:error)` (`indicator.delta` attaches `icon.arrow`, adds a leading `+` for positive numbers, orders `[arrow] [+value][unit] [cap]` inline, and styles the pill in a unified semantic tint).
+A stat card stacks caption, a large neutral figure (`zestKpi` with `variant: 'neutral'`) and a directional change pill (`zestDelta`, which expands to `slot: 'layer'`, `indicator.delta`, `valueStates` and `color.stateMap(good:success;bad:error)`). `zestDelta` defaults to `indicator-percent` where higher is better (`better: 'down'` flips `good`/`bad` thresholds for lower-is-better metrics, and `type: 'zestDelta-number'` switches to unit deltas; `indicator.delta` attaches `icon.arrow`, adds a leading `+` for positive numbers, orders `[arrow] [+value][unit] [cap]` inline, and styles the pill in a unified semantic tint).
 
 <!-- generated-reply-demo:statCard:start -->
 
 ````text
 ```text jamll-content
-{ type: 'wrapper', stylize: 'list', style: { width: '100%' }, styles: ['layout.autoalign', 'group.bento'], childStyles: ['params(stylize:item)', 'indicator.vertical', 'indicator.lefted', 'value.major()', 'cap.main(0.75)', 'value.grouped', 'css(padding:l;gap:xs)'] }
-    { type: 'indicator-number', cap: 'Monthly revenue', value: 48200, unit: 'USD' }
-        { type: 'indicator-percent', cap: 'vs last month', value: 0.12, slot: 'layer', valueStates: { good: 'value>=0', bad: 'value<0' }, styles: ['indicator.delta', 'color.stateMap(good:success;bad:error)'] }
-    { type: 'indicator-number', cap: 'Page load', value: 820, unit: 'ms' }
-        { type: 'indicator-number', cap: 'vs last release', value: -140, unit: 'ms', slot: 'layer', valueStates: { good: 'value<=0', bad: 'value>0' }, styles: ['indicator.delta', 'color.stateMap(good:success;bad:error)'] }
+{ type: 'zestBento' }
+    { type: 'zestKpi', variant: 'neutral', cap: 'Monthly revenue', value: 48200, unit: 'USD' }
+        { type: 'zestDelta', cap: 'vs last month', value: 0.12 }
+    { type: 'zestKpi', variant: 'neutral', cap: 'Page load', value: 820, unit: 'ms' }
+        { type: 'zestDelta-number', better: 'down', cap: 'vs last release', value: -140, unit: 'ms' }
 ```
 ````
 
 <!-- generated-reply-demo:statCard:end -->
 
-For a background KPI sparkline, place a real `chart-line` child in `components` (or indented in JAMLL with data lines) using `usage: 'sparkline'` (or `usage: 'backdropChart'` for bar/custom backdrops) instead of `layer.chart`.
+For a background KPI sparkline, place a child with `type: 'zestSparkline'` (while `usage: 'sparkline'` and `usage: 'backdropChart'` for bar or custom backdrops remain available; JAMLL data lines infer `chart-line` directly) instead of `layer.chart`.
 
 <!-- generated-reply-demo:sparklineCard:start -->
 
 ````text
 ```text jamll-content
-{ type: 'wrapper', stylize: 'list', style: { width: '100%' }, styles: ['layout.autoalign', 'group.bento'], childStyles: ['params(stylize:item)', 'indicator.vertical', 'indicator.lefted', 'value.major()', 'cap.main(0.75)', 'value.grouped', 'css(padding:l;gap:xs;min-width:15rem)'] }
-    { type: 'indicator-number', cap: 'Revenue', value: 57400, unit: 'USD' }
-        { type: 'chart-line', usage: 'sparkline' }
+{ type: 'zestBento' }
+    { type: 'zestKpi', variant: 'neutral', cap: 'Revenue', value: 57400, unit: 'USD' }
+        { type: 'zestSparkline' }
             | ["Month","Revenue"]
             | ["Jan",34]
             | ["Feb",42]
@@ -179,8 +176,8 @@ For a background KPI sparkline, place a real `chart-line` child in `components` 
             | ["Apr",51]
             | ["May",47]
             | ["Jun",57]
-    { type: 'indicator-number', cap: 'Active users', value: 12840 }
-        { type: 'chart-line', usage: 'sparkline' }
+    { type: 'zestKpi', variant: 'neutral', cap: 'Active users', value: 12840 }
+        { type: 'zestSparkline' }
             | ["Month","Users"]
             | ["Jan",9200]
             | ["Feb",9850]
@@ -193,34 +190,34 @@ For a background KPI sparkline, place a real `chart-line` child in `components` 
 
 <!-- generated-reply-demo:sparklineCard:end -->
 
-For side-by-side option or plan comparisons with a single recommended choice, attach `layer.ribbon.corner(TOP PICK)` to the recommended tile (`overflow:visible`):
+For side-by-side option or plan comparisons with a single recommended choice, use `type: 'zestPick'` (with optional `ribbon: 'BEST VALUE'` / `'RECOMMENDED'`, which adds `layer.ribbon.corner` to a neutral KPI tile):
 
 <!-- generated-reply-demo:compareOptions:start -->
 
 ````text
 ```text jamll-content
-{ type: 'wrapper', stylize: 'list', style: { width: '100%' }, styles: ['layout.autoalign', 'group.bento'], childStyles: ['params(stylize:item)', 'indicator.vertical', 'indicator.lefted', 'value.major()', 'cap.main(0.75)', 'value.grouped', 'css(padding:l;gap:xs;overflow:visible)'] }
-    { type: 'indicator-number', cap: 'Starter', value: 9, unit: 'USD / mo' }
-        { type: 'label', cap: '1 seat · 10 GB', slot: 'layer', styles: ['indicator.sub', 'cap.sub'] }
-    { type: 'indicator-number', cap: 'Pro', value: 24, unit: 'USD / mo', styles: ['layer.ribbon.corner(TOP PICK)'] }
-        { type: 'label', cap: '5 seats · 100 GB', slot: 'layer', styles: ['indicator.sub', 'cap.sub'] }
-    { type: 'indicator-number', cap: 'Team', value: 59, unit: 'USD / mo' }
-        { type: 'label', cap: '20 seats · 1 TB', slot: 'layer', styles: ['indicator.sub', 'cap.sub'] }
+{ type: 'zestBento' }
+    { type: 'zestKpi', variant: 'neutral', cap: 'Starter', value: 9, unit: 'USD / mo' }
+        { type: 'zestSub', cap: '1 seat · 10 GB' }
+    { type: 'zestPick', cap: 'Pro', value: 24, unit: 'USD / mo' }
+        { type: 'zestSub', cap: '5 seats · 100 GB' }
+    { type: 'zestKpi', variant: 'neutral', cap: 'Team', value: 59, unit: 'USD / mo' }
+        { type: 'zestSub', cap: '20 seats · 1 TB' }
 ```
 ````
 
 <!-- generated-reply-demo:compareOptions:end -->
 
-Tags added the same way list what stands behind the number.
+Tags added via `{ type: 'zestChips', slot: 'layer' }` (`tags` with `showCount: false` and `tags.chip`, automatically laid out as a sub-row inside `jam-indicator`) list what stands behind the number.
 
 <!-- generated-reply-demo:tagCard:start -->
 
 ````text
 ```text jamll-content
-{ type: 'container', styles: ['group.bento'] }
-    { type: 'indicator-number', cap: 'Open tickets', value: 23, styles: ['css(padding:l)', 'indicator.vertical', 'indicator.lefted', 'value.major()', 'cap.main(0.75)', 'value.color.primary'] }
-        { type: 'label', cap: 'Most reported', slot: 'layer', styles: ['indicator.sub', 'cap.sub'] }
-        { type: 'tags', showCount: false, slot: 'layer', styles: ['indicator.sub', 'tags.chip'] }
+{ type: 'zestBento' }
+    { type: 'zestKpi', cap: 'Open tickets', value: 23 }
+        { type: 'zestSub', cap: 'Most reported' }
+        { type: 'zestChips', slot: 'layer' }
             | ["Billing","Billing"]
             | ["Login","Login"]
             | ["Export","Export"]
@@ -229,17 +226,17 @@ Tags added the same way list what stands behind the number.
 
 <!-- generated-reply-demo:tagCard:end -->
 
-For approval or release-gate verdicts, attach `layer.ribbon.stamp` directly to the metric tile (`color: 'success'` or `'error'`). All `layer.ribbon.*` ornaments stay pointer-transparent by default and accept an optional `onclick(e, ribbonEl)` hook (enabling click and `Enter`/`Space` activation without bubbling to the host) when interactive corner actions are needed.
+For approval or release-gate verdicts, `{ type: 'zestVerdict', stamp: 'APPROVED', color: 'success' }` (or `'error'`) pre-reserves stamp clearance (`min-width:15rem`, `min-height:9.5rem`, `overflow:visible`, `align-content:end`) and attaches `layer.ribbon.stamp`. All `layer.ribbon.*` ornaments stay pointer-transparent by default and accept an optional `onclick(e, ribbonEl)` hook (enabling click and `Enter`/`Space` activation without bubbling to the host) when interactive corner actions are needed.
 
 <!-- generated-reply-demo:verdictCards:start -->
 
 ````text
 ```text jamll-content
-{ type: 'wrapper', stylize: 'list', style: { width: '100%' }, styles: ['layout.autoalign', 'group.bento'], childStyles: ['params(stylize:item)', 'indicator.vertical', 'indicator.lefted', 'value.major()', 'cap.main(0.75)', 'value.grouped', 'css(padding:l;gap:xs;overflow:visible;min-width:15rem;min-height:9.5rem;align-content:end)'] }
-    { type: 'indicator-number', cap: 'Release v2.0', value: 42, unit: 'checks', color: 'success', styles: ['layer.ribbon.stamp(APPROVED)'] }
-        { type: 'label', cap: 'Ready to ship', slot: 'layer', styles: ['indicator.sub', 'cap.sub'] }
-    { type: 'indicator-number', cap: 'Security audit', value: 2, unit: 'blockers', color: 'error', styles: ['layer.ribbon.stamp(content:BLOCKED;tilt:-12deg)'] }
-        { type: 'label', cap: 'Needs review', slot: 'layer', styles: ['indicator.sub', 'cap.sub'] }
+{ type: 'zestBento' }
+    { type: 'zestVerdict', stamp: 'APPROVED', cap: 'Release v2.0', value: 42, unit: 'checks', color: 'success' }
+        { type: 'zestSub', cap: 'Ready to ship' }
+    { type: 'zestVerdict', stamp: { content: 'BLOCKED', tilt: '-12deg' }, cap: 'Security audit', value: 2, unit: 'blockers', color: 'error' }
+        { type: 'zestSub', cap: 'Needs review' }
 ```
 ````
 

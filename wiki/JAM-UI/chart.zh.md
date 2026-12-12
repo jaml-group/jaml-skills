@@ -513,12 +513,12 @@ CashewChart.debounce = 100;
 
 <a id="choose-a-chart-for-a-reply"></a>
 
-每种图表类型默认均已应用各自的 `basic` 样式，因此以下示例仅列出额外添加的项。设置 `variant: 'standard'` 可让图表继承当前主题的 `chart-standard` 配方（如分层阴影、轮廓描边或倒角柱体）。在 `slot: 'layer'` 中放置一个标签子元素可用于给出简短的数据结论或阅读说明（例如“数值越小越好”）。在说明标签上设置 `style: { order: -1 }` 可将其置于图表标题和绘图区域上方。
+每种图表类型默认均已应用各自的 `basic` 样式，而 `zestTrend`、`zestBars`、`zestRank` 与 `zestRing` 等 L2 组件已预置 `variant: 'standard'`（继承当前主题的 `chart-standard` 配方）、全宽、`16rem` 高度及对应的 ECharts 样式（`zest*` 图表组件同时自动为缩进的 JAMLL `| ` 数据行提供底层图表 `type`）。带有 `type: 'zestNote'` 的说明子元素（展开为位于 `slot: 'layer'`、设置 `style: { order: -1 }`、`cap.sub(0.75)` 且居中自动换行的 `label`）可在图表标题与绘图区域上方呈现简短的数据结论或阅读提示（例如“数值越小越好”）。
 
 让说明标签的水平对齐方式与图表原生的 `cap` 保持一致：标题居中时，说明标签也应居中；标题左对齐时，使标题行与说明标签共用同一左侧边缘。将文本对齐应用在说明标签自身上，以便换行后的文本保持一致对齐。
 
--   **居中标题。** 保持说明标签居中，并在其上应用 `cap.text(align:center;whitespace:normal)`。
--   **左对齐标题。** 在说明标签的 `style` 中通过 `alignSelf: 'flex-start'` 将其置于起始位置，并应用 `cap.text(align:left;whitespace:normal)`。若要让图表标题本身左对齐，请在图表样式中同时添加 `labelslot.css(alignSelf:flex-start)` 与 `cap.text(align:left;whitespace:normal)`。
+-   **居中标题。** 使用 `type: 'zestNote'`（或在自定义说明标签上保持居中并应用 `cap.text(align:center;whitespace:normal)`）。
+-   **左对齐标题。** 使用 `{ type: 'zestNote', variant: 'left' }`（自动将容器与换行文本同步左对齐）。若要让图表标题本身左对齐，请在图表样式中同时添加 `labelslot.css(alignSelf:flex-start)` 与 `cap.text(align:left;whitespace:normal)`。
 
 对比多个系列随时间的变化趋势：
 
@@ -526,13 +526,13 @@ CashewChart.debounce = 100;
 
 ````text
 ```text jamll-content
-{ type: 'chart-line', variant: 'standard', cap: 'Visits by channel', style: { width: '100%', height: '16rem' }, styles: ['echarts.legend', 'echarts.line.symbol(show:true)'] }
+{ type: 'zestTrend', multi: true, cap: 'Visits by channel' }
     | ["Month","Search","Direct"]
     | ["Jan",120,80]
     | ["Feb",132,90]
     | ["Mar",158,96]
     | ["Apr",171,104]
-    { type: 'label', cap: 'Jan–Apr: Search rose from 120 to 171, Direct from 80 to 104', slot: 'layer', styles: ['cap.sub(0.5)', 'cap.text(align:center;whitespace:normal)'], style: { order: -1 } }
+    { type: 'zestNote', cap: 'Jan–Apr: Search rose from 120 to 171, Direct from 80 to 104' }
 ```
 ````
 
@@ -544,13 +544,13 @@ CashewChart.debounce = 100;
 
 ````text
 ```text jamll-content
-{ type: 'chart-line', variant: 'standard', cap: 'Revenue', style: { width: '100%', height: '16rem' }, styles: ['echarts.line.gradientBg', 'echarts.line.symbol(show:true)'] }
+{ type: 'zestTrend', cap: 'Revenue' }
     | ["Month","Revenue"]
     | ["Jan",42]
     | ["Feb",48]
     | ["Mar",45]
     | ["Apr",57]
-    { type: 'label', cap: 'Jan–Apr: up from 42 to 57, with a dip in March', slot: 'layer', styles: ['cap.sub(0.5)', 'cap.text(align:center;whitespace:normal)'], style: { order: -1 } }
+    { type: 'zestNote', cap: 'Jan–Apr: up from 42 to 57, with a dip in March' }
 ```
 ````
 
@@ -562,13 +562,13 @@ CashewChart.debounce = 100;
 
 ````text
 ```text jamll-content
-{ type: 'chart-bar', variant: 'standard', cap: 'Sales by quarter', style: { width: '100%', height: '16rem' }, styles: ['echarts.legend', 'echarts.bar(maxWidth:20)'] }
+{ type: 'zestBars', cap: 'Sales by quarter' }
     | ["Quarter","Last year","This year"]
     | ["Q1",42,51]
     | ["Q2",48,55]
     | ["Q3",45,59]
     | ["Q4",57,63]
-    { type: 'label', cap: 'Up in every quarter; Q3 gained most (+14)', slot: 'layer', styles: ['cap.sub(0.5)', 'cap.text(align:center;whitespace:normal)'], style: { order: -1 } }
+    { type: 'zestNote', cap: 'Up in every quarter; Q3 gained most (+14)' }
 ```
 ````
 
@@ -580,13 +580,13 @@ CashewChart.debounce = 100;
 
 ````text
 ```text jamll-content
-{ type: 'chart-bar', variant: 'standard', cap: 'Output by source', style: { width: '100%', height: '16rem' }, styles: ['echarts.legend', 'echarts.bar(stack:output;maxWidth:28)'] }
+{ type: 'zestBars', barMode: 'stack', cap: 'Output by source' }
     | ["Quarter","Solar","Wind"]
     | ["Q1",30,44]
     | ["Q2",52,38]
     | ["Q3",61,29]
     | ["Q4",34,47]
-    { type: 'label', cap: 'Solar peaks in Q3 at 61; wind in Q4 at 47', slot: 'layer', styles: ['cap.sub(0.5)', 'cap.text(align:center;whitespace:normal)'], style: { order: -1 } }
+    { type: 'zestNote', cap: 'Solar peaks in Q3 at 61; wind in Q4 at 47' }
 ```
 ````
 
@@ -598,13 +598,13 @@ CashewChart.debounce = 100;
 
 ````text
 ```text jamll-content
-{ type: 'chart-bar', variant: 'standard', cap: 'Sales by store', style: { width: '100%', height: '16rem' }, styles: ['echarts.bar(maxWidth:28)', 'echarts.bar.maxHighlight', 'echarts.bar.label(show:true;position:top)'] }
+{ type: 'zestBars', barMode: 'leader', cap: 'Sales by store' }
     | ["Store","Sales"]
     | ["Elm",42]
     | ["Oak",68]
     | ["Pine",51]
     | ["Ash",37]
-    { type: 'label', cap: 'Oak leads with 68, 17 ahead of Pine', slot: 'layer', styles: ['cap.sub(0.5)', 'cap.text(align:center;whitespace:normal)'], style: { order: -1 } }
+    { type: 'zestNote', cap: 'Oak leads with 68, 17 ahead of Pine' }
 ```
 ````
 
@@ -616,61 +616,61 @@ CashewChart.debounce = 100;
 
 ````text
 ```text jamll-content
-{ type: 'chart-bar', variant: 'standard', cap: 'Page load time', style: { width: '100%', height: '16rem' }, styles: ['echarts.bar.benchmark'] }
+{ type: 'zestRank', cap: 'Page load time' }
     | ["Page","Load time"]
     | ["Checkout",1380]
     | ["Search",1140]
     | ["Product",960]
     | ["Home",820]
-    { type: 'label', cap: 'Load time in ms, smaller is better', slot: 'layer', styles: ['cap.sub(0.85)', 'cap.text(align:center;whitespace:normal)'], style: { order: -1 } }
+    { type: 'zestNote', cap: 'Load time in ms, smaller is better' }
 ```
 ````
 
 <!-- generated-reply-demo:ranked:end -->
 
-在完整水平基准图上方以体育领奖台样式突出前三名：通过 [`layer.ribbon.medal`](../Styles/layers/ribbon.zh.md#entry-layer-ribbon-medal) 为三个领奖台磁贴附着倾斜的金、银、铜奖牌（`overflow:visible` 可避免倾斜的奖牌币面与燕尾丝带被裁剪），并传入 `echarts.bar.benchmark(3)` 使前三根水平柱条带有对应的金、银、铜配色：
+在完整水平基准图上方以体育领奖台样式突出前三名：使用 `zestMedal` 搭配 `tier: 'gold'`、`'silver'` 与 `'bronze'`（在不裁剪的 KPI 磁贴上封装 [`layer.ribbon.medal`](../Styles/layers/ribbon.zh.md#entry-layer-ribbon-medal)），并搭配 `zestRank`（`top: 3`，应用 `echarts.bar.benchmark(3)`）使前三根水平柱条带有对应的金、银、铜配色：
 
 <!-- generated-reply-demo:podium:start -->
 
 ````text
 ```text jamll-content
 { type: 'container', style: { width: '100%' }, styles: ['layout.flex(direction:column)', 'css(gap:m)'] }
-    { type: 'wrapper', stylize: 'list', style: { width: '100%' }, styles: ['layout.autoalign', 'group.bento'], childStyles: ['params(stylize:item)', 'indicator.vertical', 'indicator.lefted', 'value.major()', 'cap.main(0.75)', 'value.color.primary', 'value.grouped', 'css(padding:l;gap:xs;overflow:visible)'] }
-        { type: 'indicator-number', cap: 'Home', value: 820, unit: 'ms', styles: ['layer.ribbon.medal(gold)'] }
-            { type: 'label', cap: '1st · Fastest', slot: 'layer', styles: ['indicator.sub', 'cap.sub'] }
-        { type: 'indicator-number', cap: 'Product', value: 960, unit: 'ms', styles: ['layer.ribbon.medal(silver)'] }
-            { type: 'label', cap: '2nd · +140 ms', slot: 'layer', styles: ['indicator.sub', 'cap.sub'] }
-        { type: 'indicator-number', cap: 'Search', value: 1140, unit: 'ms', styles: ['layer.ribbon.medal(bronze)'] }
-            { type: 'label', cap: '3rd · +320 ms', slot: 'layer', styles: ['indicator.sub', 'cap.sub'] }
-    { type: 'chart-bar', variant: 'standard', cap: 'Full benchmark', style: { width: '100%', height: '16rem' }, styles: ['echarts.bar.benchmark(3)'] }
+    { type: 'zestBento' }
+        { type: 'zestMedal', tier: 'gold', cap: 'Home', value: 820, unit: 'ms' }
+            { type: 'zestSub', cap: '1st · Fastest' }
+        { type: 'zestMedal', tier: 'silver', cap: 'Product', value: 960, unit: 'ms' }
+            { type: 'zestSub', cap: '2nd · +140 ms' }
+        { type: 'zestMedal', tier: 'bronze', cap: 'Search', value: 1140, unit: 'ms' }
+            { type: 'zestSub', cap: '3rd · +320 ms' }
+    { type: 'zestRank', top: 3, cap: 'Full benchmark' }
         | ["Page","Load time"]
         | ["Checkout",1380]
         | ["Cart",1260]
         | ["Search",1140]
         | ["Product",960]
         | ["Home",820]
-        { type: 'label', cap: 'Load time in ms, smaller is better', slot: 'layer', styles: ['cap.sub(0.85)', 'cap.text(align:center;whitespace:normal)'], style: { order: -1 } }
+        { type: 'zestNote', cap: 'Load time in ms, smaller is better' }
 ```
 ````
 
 <!-- generated-reply-demo:podium:end -->
 
-展示整体中的各项占比。饼图没有数值轴，因此将数值放在图形旁侧：在 `layer` 插槽中放置一组行内指标，每个圆点分别使用对应扇区的调色板条目着色（`ac0`、`ac1` 等），用以替代扇区标签：
+使用 `zestRing` 展示整体中的各项占比。饼图没有数值轴，因此将数值放在右侧 `zestLegend`（停靠在 `layer` 插槽中的行内指标容器）中，每个圆点分别使用对应扇区的调色板条目着色（`ac0`、`ac1` 等）：
 
 <!-- generated-reply-demo:ring:start -->
 
 ````text
 ```text jamll-content
-{ type: 'chart-pie', variant: 'standard', cap: 'Traffic share', style: { width: '100%', height: '16rem' }, styles: ['echarts.tooltip(trigger:item)', 'echarts.pie.ring', 'echarts.pie.position(innerR:45%;outerR:70%;cX:35%)'] }
+{ type: 'zestRing', cap: 'Traffic share' }
     | ["Source","Share"]
     | ["Search",46]
     | ["Direct",31]
     | ["Referral",23]
-    { type: 'container', slot: 'layer', styles: ['layout.flex(direction:column)', 'css(gap:xs;position:absolute;right:15%;top:50%;transform:translateY(-50%))'], childStyles: ['indicator.inline', 'value.color.primary', 'css(width:9rem)'] }
+    { type: 'zestLegend' }
         { type: 'indicator-percent', icon: '●', cap: 'Search', value: 0.46, styles: ['indicator.icon.text(color:ac0)'] }
         { type: 'indicator-percent', icon: '●', cap: 'Direct', value: 0.31, styles: ['indicator.icon.text(color:ac1)'] }
         { type: 'indicator-percent', icon: '●', cap: 'Referral', value: 0.23, styles: ['indicator.icon.text(color:ac2)'] }
-    { type: 'label', cap: 'Search brings almost half of all visits', slot: 'layer', styles: ['cap.sub(0.5)', 'cap.text(align:center;whitespace:normal)'], style: { order: -1 } }
+    { type: 'zestNote', cap: 'Search brings almost half of all visits' }
 ```
 ````
 

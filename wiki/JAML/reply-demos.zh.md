@@ -6,7 +6,7 @@
 
 在 `table`、`chart-*` 和 `map` / `map3d` 上使用 `variant: 'standard'`，以便它们遵循当前激活主题的标准配方。在设置了 `variant: 'standard'` 的表格上，省略由主题拥有的呈现样式（`table.stripy`、`table.gridline`、`table.thead.*`、`table.showrownum`、`table.hoverhighlight`、`table.hovermarker`），避免覆盖主题或与主题冲突；仅在需要时保留尺寸或滚动类样式，例如 `table.stretchrow`。
 
-图表示例通过对 `slot: 'layer'` 标签设置 `style: { order: -1 }`，将简短说明放在标题和绘图区域上方。让这段说明的对齐方式与图表的 `cap` 对齐方式保持一致：要么两者居中，要么共享同一左侧边缘。[图表指南](../JAM-UI/chart.zh.md#choose-a-chart-for-a-reply)展示了如何对齐该标签及其换行文本。
+图表、表格、清单与指标示例均采用内置的 `zest*` L2 CC（`zestBento`、`zestKpi`、`zestSub`、`zestDelta`、`zestSparkline`、`zestVerdict`、`zestPick`、`zestMedal`、`zestHero`、`zestKv`、`zestChips`、`zestTrend`、`zestBars`、`zestRank`、`zestRing`、`zestLegend`、`zestNote`、`zestTable`、`zestTodo`，以及[组件指南](component.zh.md#built-in-registered-components)中的 `zestCallout`、`zestStat`、`zestForm`、`zestPills`、`zestTabs`、`zestFold`、`zestChoices` 与 `zestCode`），支持 `<ccBase>-<subType>` 子类型透传，调用方 `style` 与 `styles` 可在此基础上平滑叠加。已注册 CC 同样支持为缩进的 JAMLL `| ` 数据行自动推断原生集合类型。
 
 宿主声明的能力决定了哪些示例可以直接使用。有关呈现、交互与回退规则，请参考[回复指南](conversational-ui.zh.md)。
 
@@ -53,20 +53,17 @@
 
 <!-- reply-demo:kpiCards -->
 
-展示一组相关的核心指标，并在每个标题下方附带非方向性上下文、目标值或补充说明。相对基线的带符号变化 → `statCard`。
+在 `zestBento` 网格中使用 `zestKpi` / `zestKpi-percent` 卡片与 `zestSub` 补充行展示一组关联的核心指标（若需将说明置于数值上方，可设置 `variant: 'above'`）。相对基线的带符号变化 → `statCard`。
 
 ````text
 ```text jamll-content
-{ type: 'wrapper', stylize: 'list', style: { width: '100%' }, styles: ['layout.autoalign', 'group.bento'], childStyles: ['params(stylize:item)', 'value.major()', 'cap.main(0.75)', 'value.color.primary', 'value.grouped', 'css(padding:l;gap:xs)'] }
-    { type: 'indicator-number', icon: '📦', cap: 'Orders', value: 1284 }
-        { type: 'hr', slot: 'layer', styles: ['indicator.sub(above)'] }
-        { type: 'label', cap: 'Four weeks to date', slot: 'layer', styles: ['indicator.sub(above)', 'cap.sub'] }
-    { type: 'indicator-percent', icon: '🚚', cap: 'On time', value: 0.94 }
-        { type: 'hr', slot: 'layer', styles: ['indicator.sub(above)'] }
-        { type: 'label', cap: 'Target 90%', slot: 'layer', styles: ['indicator.sub(above)', 'cap.sub'] }
-    { type: 'indicator-number', icon: '⭐', cap: 'Rating', value: 4.7, decimalPos: 1, unit: '/ 5' }
-        { type: 'hr', slot: 'layer', styles: ['indicator.sub(above)'] }
-        { type: 'label', cap: '312 reviews', slot: 'layer', styles: ['indicator.sub(above)', 'cap.sub'] }
+{ type: 'zestBento' }
+    { type: 'zestKpi', icon: '📦', cap: 'Orders', value: 1284 }
+        { type: 'zestSub', cap: 'Four weeks to date' }
+    { type: 'zestKpi-percent', icon: '🚚', cap: 'On time', value: 0.94 }
+        { type: 'zestSub', cap: 'Target 90%' }
+    { type: 'zestKpi', icon: '⭐', cap: 'Rating', value: 4.7, decimalPos: 1, unit: '/ 5' }
+        { type: 'zestSub', cap: '312 reviews' }
 ```
 ````
 
@@ -76,12 +73,12 @@
 
 <!-- reply-demo:heroStat -->
 
-赋予单个已提供指标最高的视觉优先级，并附带简短的解释说明。
+使用 `zestHero` 赋予单个已提供指标最高的视觉优先级，并附带简短的解释说明。
 
 ````text
 ```text jamll-content
-{ type: 'indicator-number', icon: '💧', cap: 'Water saved this month', value: 2480, unit: 'litres', styles: ['indicator.vertical', 'indicator.bigicon', 'value.major()', 'cap.main(0.75)', 'value.color.primary', 'value.grouped'] }
-    { type: 'label', cap: 'About 16 full baths', slot: 'layer', styles: ['indicator.sub', 'cap.sub'] }
+{ type: 'zestHero', icon: '💧', cap: 'Water saved this month', value: 2480, unit: 'litres' }
+    { type: 'zestSub', cap: 'About 16 full baths' }
 ```
 ````
 
@@ -91,11 +88,11 @@
 
 <!-- reply-demo:inlineFacts -->
 
-在紧凑的纵向分组中展示若干单位不同的简短事实数据。
+在对齐的 `zestKv` 纵向分组中展示若干单位不同的简短事实数据（`itemWidth: '14rem'` 可调整共享行宽）。数值型事实使用 `type: 'indicator-number'`（或 `'indicator-percent'`），文本或标识类值（如 `'us-east-1'`、`'Healthy'`）使用 `type: 'indicator'`。
 
 ````text
 ```text jamll-content
-{ type: 'container', style: { width: '100%' }, styles: ['layout.flex(direction:column)', 'css(gap:xs)'], childStyles: ['indicator.inline', 'value.color.primary', 'css(width:18rem)'] }
+{ type: 'zestKv' }
     { type: 'indicator-number', icon: '🛣️', cap: 'Distance', value: 12.4, decimalPos: 1, unit: 'km' }
     { type: 'indicator-number', icon: '⏱️', cap: 'Moving time', value: 58, unit: 'min' }
     { type: 'indicator-number', icon: '⛰️', cap: 'Elevation gain', value: 214, unit: 'm' }
@@ -108,15 +105,15 @@
 
 <!-- reply-demo:statCard -->
 
-展示核心数值及带方向性的变化胶囊（`indicator.delta`）。将每个嵌套的 `indicator-percent` 或 `indicator-number` 子项（`slot: 'layer'`）与 `valueStates` 及 `color.stateMap(good:success;bad:error)` 配对，使 `indicator.delta` 自动翻转箭头、为正数添加前导 `+`，并让“越小越好”的指标（例如延迟）在负值时呈现绿色。保持变化说明文案中性（如 `vs last release`），以便无论正负都准确无误。
+展示核心数值与带方向性的增减胶囊（`zestDelta` 默认使用“越大越优”的 `indicator-percent`；`better: 'down'` 针对延迟等“越小越优”指标翻转 `good`/`bad` 阈值，`type: 'zestDelta-number'` 切换为带单位差值）。变化说明文案应保持中性（如 `vs last release`），以便无论正负都准确无误。
 
 ````text
 ```text jamll-content
-{ type: 'wrapper', stylize: 'list', style: { width: '100%' }, styles: ['layout.autoalign', 'group.bento'], childStyles: ['params(stylize:item)', 'indicator.vertical', 'indicator.lefted', 'value.major()', 'cap.main(0.75)', 'value.grouped', 'css(padding:l;gap:xs)'] }
-    { type: 'indicator-number', cap: 'Monthly revenue', value: 48200, unit: 'USD' }
-        { type: 'indicator-percent', cap: 'vs last month', value: 0.12, slot: 'layer', valueStates: { good: 'value>=0', bad: 'value<0' }, styles: ['indicator.delta', 'color.stateMap(good:success;bad:error)'] }
-    { type: 'indicator-number', cap: 'Page load', value: 820, unit: 'ms' }
-        { type: 'indicator-number', cap: 'vs last release', value: -140, unit: 'ms', slot: 'layer', valueStates: { good: 'value<=0', bad: 'value>0' }, styles: ['indicator.delta', 'color.stateMap(good:success;bad:error)'] }
+{ type: 'zestBento' }
+    { type: 'zestKpi', variant: 'neutral', cap: 'Monthly revenue', value: 48200, unit: 'USD' }
+        { type: 'zestDelta', cap: 'vs last month', value: 0.12 }
+    { type: 'zestKpi', variant: 'neutral', cap: 'Page load', value: 820, unit: 'ms' }
+        { type: 'zestDelta-number', better: 'down', cap: 'vs last release', value: -140, unit: 'ms' }
 ```
 ````
 
@@ -126,13 +123,13 @@
 
 <!-- reply-demo:sparklineCard -->
 
-使用带有 `usage: 'sparkline'` 和 JAMLL 数据行的真实 `chart-line` 子元素，在背景趋势线上方展示核心指标。`.jam-sparkline` 宿主规则会自动预留卡片高度并将数值对齐在曲线上方；若读者需要精确坐标轴数值，请改用 `singleTrend` 或 `trend`。
+使用带有 JAMLL 数据行的 `type: 'zestSparkline'` 子元素（或 `usage: 'sparkline'`），在背景趋势线上方展示核心指标。`.jam-sparkline` 宿主规则会自动预留卡片高度并将数值对齐在曲线上方；若读者需要精确坐标轴数值，请改用 `singleTrend` 或 `trend`。
 
 ````text
 ```text jamll-content
-{ type: 'wrapper', stylize: 'list', style: { width: '100%' }, styles: ['layout.autoalign', 'group.bento'], childStyles: ['params(stylize:item)', 'indicator.vertical', 'indicator.lefted', 'value.major()', 'cap.main(0.75)', 'value.grouped', 'css(padding:l;gap:xs;min-width:15rem)'] }
-    { type: 'indicator-number', cap: 'Revenue', value: 57400, unit: 'USD' }
-        { type: 'chart-line', usage: 'sparkline' }
+{ type: 'zestBento' }
+    { type: 'zestKpi', variant: 'neutral', cap: 'Revenue', value: 57400, unit: 'USD' }
+        { type: 'zestSparkline' }
             | ["Month","Revenue"]
             | ["Jan",34]
             | ["Feb",42]
@@ -140,8 +137,8 @@
             | ["Apr",51]
             | ["May",47]
             | ["Jun",57]
-    { type: 'indicator-number', cap: 'Active users', value: 12840 }
-        { type: 'chart-line', usage: 'sparkline' }
+    { type: 'zestKpi', variant: 'neutral', cap: 'Active users', value: 12840 }
+        { type: 'zestSparkline' }
             | ["Month","Users"]
             | ["Jan",9200]
             | ["Feb",9850]
@@ -158,17 +155,17 @@
 
 <!-- reply-demo:compareOptions -->
 
-对比 2–4 个备选方案，每项列出不超过 3 条简短差异点并给出有依据的推荐。最多只在一个推荐卡片上附加 `layer.ribbon.corner(TOP PICK)`（无推荐项时省略；飘带文案控制在约 9 个字符以内以免裁剪）。超过 4 个选项或属性较多 → `table`。
+对比 2–4 个备选方案，每项列出不超过 3 条简短差异点并给出有依据的推荐。最多只在一张推荐卡片上使用 `zestPick`（可通过 `ribbon: 'BEST VALUE'` / `'RECOMMENDED'` 自定义角标文案；无推荐项时统一使用 `zestKpi` 搭配 `variant: 'neutral'`；9–12 字符的飘带文案会自动缩放以免裁剪）。超过 4 个选项或属性较多 → `table`。
 
 ````text
 ```text jamll-content
-{ type: 'wrapper', stylize: 'list', style: { width: '100%' }, styles: ['layout.autoalign', 'group.bento'], childStyles: ['params(stylize:item)', 'indicator.vertical', 'indicator.lefted', 'value.major()', 'cap.main(0.75)', 'value.grouped', 'css(padding:l;gap:xs;overflow:visible)'] }
-    { type: 'indicator-number', cap: 'Starter', value: 9, unit: 'USD / mo' }
-        { type: 'label', cap: '1 seat · 10 GB', slot: 'layer', styles: ['indicator.sub', 'cap.sub'] }
-    { type: 'indicator-number', cap: 'Pro', value: 24, unit: 'USD / mo', styles: ['layer.ribbon.corner(TOP PICK)'] }
-        { type: 'label', cap: '5 seats · 100 GB', slot: 'layer', styles: ['indicator.sub', 'cap.sub'] }
-    { type: 'indicator-number', cap: 'Team', value: 59, unit: 'USD / mo' }
-        { type: 'label', cap: '20 seats · 1 TB', slot: 'layer', styles: ['indicator.sub', 'cap.sub'] }
+{ type: 'zestBento' }
+    { type: 'zestKpi', variant: 'neutral', cap: 'Starter', value: 9, unit: 'USD / mo' }
+        { type: 'zestSub', cap: '1 seat · 10 GB' }
+    { type: 'zestPick', cap: 'Pro', value: 24, unit: 'USD / mo' }
+        { type: 'zestSub', cap: '5 seats · 100 GB' }
+    { type: 'zestKpi', variant: 'neutral', cap: 'Team', value: 59, unit: 'USD / mo' }
+        { type: 'zestSub', cap: '20 seats · 1 TB' }
 ```
 ````
 
@@ -178,14 +175,14 @@
 
 <!-- reply-demo:tagCard -->
 
-展示单个计数以及一组简短的相关分类标签（`tags.chip` 也可作为 `indicator.sub` 行组合到任意指标卡片中）。
+使用带 `slot: 'layer'` 的 `zestChips` 展示单个计数以及一组简短的相关分类标签（在指标卡片之外独立渲染胶囊标签时省略 `slot`）。`zestChips`（`tags`）仅展示元组第一项 `tuple[0]`（`["Label","val"]` → `"Label"`），如需展示键值对请改用 `zestKv` 或 `zestTable`。
 
 ````text
 ```text jamll-content
-{ type: 'container', styles: ['group.bento'] }
-    { type: 'indicator-number', cap: 'Open tickets', value: 23, styles: ['css(padding:l)', 'indicator.vertical', 'indicator.lefted', 'value.major()', 'cap.main(0.75)', 'value.color.primary'] }
-        { type: 'label', cap: 'Most reported', slot: 'layer', styles: ['indicator.sub', 'cap.sub'] }
-        { type: 'tags', showCount: false, slot: 'layer', styles: ['indicator.sub', 'tags.chip'] }
+{ type: 'zestBento' }
+    { type: 'zestKpi', cap: 'Open tickets', value: 23 }
+        { type: 'zestSub', cap: 'Most reported' }
+        { type: 'zestChips', slot: 'layer' }
             | ["Billing","Billing"]
             | ["Login","Login"]
             | ["Export","Export"]
@@ -198,15 +195,15 @@
 
 <!-- reply-demo:verdictCards -->
 
-使用 `layer.ribbon.stamp`（`color: 'success'` 或 `'error'`）展示明确的通过/拦截或发布门禁结论。保持 `overflow:visible` 与 `min-height:9.5rem`，以便倾斜的三重印章避开标题且不被裁剪。方案或选项推荐请改用 `compareOptions`。
+使用 `zestVerdict` 搭配 `stamp` 与 `color: 'success'` 或 `'error'` 展示明确的通过/拦截或发布门禁结论；该组件已预留 `min-width:15rem`、`min-height:9.5rem` 与 `overflow:visible`，确保倾斜的三重印章干净避开标题且不被裁剪。方案或选项推荐请改用 `compareOptions`。
 
 ````text
 ```text jamll-content
-{ type: 'wrapper', stylize: 'list', style: { width: '100%' }, styles: ['layout.autoalign', 'group.bento'], childStyles: ['params(stylize:item)', 'indicator.vertical', 'indicator.lefted', 'value.major()', 'cap.main(0.75)', 'value.grouped', 'css(padding:l;gap:xs;overflow:visible;min-width:15rem;min-height:9.5rem;align-content:end)'] }
-    { type: 'indicator-number', cap: 'Release v2.0', value: 42, unit: 'checks', color: 'success', styles: ['layer.ribbon.stamp(APPROVED)'] }
-        { type: 'label', cap: 'Ready to ship', slot: 'layer', styles: ['indicator.sub', 'cap.sub'] }
-    { type: 'indicator-number', cap: 'Security audit', value: 2, unit: 'blockers', color: 'error', styles: ['layer.ribbon.stamp(content:BLOCKED;tilt:-12deg)'] }
-        { type: 'label', cap: 'Needs review', slot: 'layer', styles: ['indicator.sub', 'cap.sub'] }
+{ type: 'zestBento' }
+    { type: 'zestVerdict', stamp: 'APPROVED', cap: 'Release v2.0', value: 42, unit: 'checks', color: 'success' }
+        { type: 'zestSub', cap: 'Ready to ship' }
+    { type: 'zestVerdict', stamp: { content: 'BLOCKED', tilt: '-12deg' }, cap: 'Security audit', value: 2, unit: 'blockers', color: 'error' }
+        { type: 'zestSub', cap: 'Needs review' }
 ```
 ````
 
@@ -216,11 +213,11 @@
 
 <!-- reply-demo:goalProgress -->
 
-展示关注距目标或上限距离的已消耗或已达成比例（`X of Y`）。目标类进度条在完成前保持中性色（`value>=1` → `success`）；仅对接近或超出 `1` 表示风险的消耗上限（预算、配额）应用 `warn`/`error` 阈值。将绝对数值写在 `cap` 中，并重新计算 `value = current / target`。达成率对比目标 → `metrics`/`kpiCards`；逐行比例 → `table` 进度列。
+在纵向 `zestBento`（`variant: 'stack'`）卡片中展示关注距目标或上限距离的已消耗或已达成比例（`X of Y`）。目标类进度条在完成前保持中性色（`value>=1` → `success`）；仅对接近或超出 `1` 表示风险的消耗上限（预算、配额）应用 `warn`/`error` 阈值。将绝对数值写在 `cap` 中，并重新计算 `value = current / target`。达成率对比目标 → `metrics`/`kpiCards`；逐行比例 → `table` 进度列。
 
 ````text
 ```text jamll-content
-{ type: 'container', style: { width: '100%' }, styles: ['layout.flex(direction:column)', 'group.bento', 'css(gap:m;padding:l;align-items:stretch)'] }
+{ type: 'zestBento', variant: 'stack' }
     { type: 'progress', cap: 'Running goal · 62 of 100 km', value: 0.62, valueStates: { done: 'value>=1' }, styles: ['color.stateMap(done:success)'] }
     { type: 'progress', cap: 'Storage quota · 71 of 128 GB', value: 0.55, valueStates: { ok: 'value<0.8', near: 'value<1', over: 'value>=1' }, styles: ['color.stateMap(ok:success;near:warn;over:error)'] }
     { type: 'progress', cap: 'Cloud budget · 940 of 1,000 USD', value: 0.94, valueStates: { ok: 'value<0.8', near: 'value<1', over: 'value>=1' }, styles: ['color.stateMap(ok:success;near:warn;over:error)'] }
@@ -233,15 +230,15 @@
 
 <!-- reply-demo:calculator -->
 
-允许用户调整假设条件并即时查看派生计算结果：使用 `input-number` 进行精确输入，使用 `input-range`（将 `min`/`max`/`step` 写在 `value` 之前）进行有界探索，使用 `switch` 切换开关条件。让派生总计保持默认文本颜色以确保对比度，并在数值输入框被清空时防范 `null`。
+允许用户调整假设条件并即时查看派生计算结果：使用 `input-number` 进行精确输入，使用 `input-range`（将 `min`/`max`/`step` 写在 `value` 之前）进行有界探索，使用 `switch` 切换开关条件。将派生总计置于 `zestKpi`（`variant: 'neutral'`）卡片中以确保高对比度，并在数值输入框被清空时防范 `null`。
 
 ````text
 ```text jamll-content
-{ type: 'container', vars: { seats: 5, hours: 40, annual: false }, styles: ['layout.autoalign', 'group.bento'] }
+{ type: 'zestBento', vars: { seats: 5, hours: 40, annual: false } }
     { type: 'input-number', cap: 'Seats', value: '{{seats}}' }
     { type: 'input-range', cap: 'Usage hours / month', min: 0, max: 160, step: 10, value: '{{hours}}' }
     { type: 'switch', cap: 'Annual billing (−20%)', value: '{{annual}}' }
-    { type: 'indicator-number', cap: 'Estimated monthly cost', decimalPos: 2, unit: 'USD', placeholder: '—', value: '{{seats == null ? null : (seats * 12 + hours * 0.5) * (annual ? 0.8 : 1)}}', styles: ['value.major()'] }
+    { type: 'zestKpi', variant: 'neutral', cap: 'Estimated monthly cost', decimalPos: 2, unit: 'USD', placeholder: '—', value: '{{seats == null ? null : (seats * 12 + hours * 0.5) * (annual ? 0.8 : 1)}}' }
 ```
 ````
 
@@ -251,11 +248,11 @@
 
 <!-- reply-demo:table -->
 
-跨字段对比多条记录，提供有语义的数值单元格、排序和分类筛选。使用 `variant: 'standard'`，由当前激活主题统一管理表格边框、斑马纹、表头填充和悬停提示，避免与表格样式插件产生冲突。
+跨字段对比多条记录，提供有语义的数值单元格、排序和分类筛选。`zestTable` 默认设置 `variant: 'standard'`、`width: '100%'` 与 `table.stretchrow`，由当前激活主题统一管理表格边框、斑马纹、表头填充和悬停提示，避免与表格样式插件产生冲突。
 
 ````text
 ```text jamll-content
-{ type: 'table', variant: 'standard', cap: 'Delivery by region', style: { width: '100%' }, styles: ['table.stretchrow'], dataDef: [{ key: 'region', cap: 'Region', sort: 'ascend' }, { key: 'tier', cap: 'Tier', align: 'center', filterable: true, menu: { 1: 'Priority', 2: 'Standard' } }, { key: 'orders', cap: 'Orders', type: 'indicator-number', unit: 'orders', styles: ['indicator.capslot.hide', 'indicator.unit.color.accent'] }, { key: 'onTime', cap: 'On time', type: 'progress', width: '8rem', valueStates: { good: 'value>=0.9', watch: 'value>=0.7', late: 'value<0.7' }, styles: ['color.stateMap(good:success;watch:warn;late:error)'] }] }
+{ type: 'zestTable', cap: 'Delivery by region', dataDef: [{ key: 'region', cap: 'Region', sort: 'ascend' }, { key: 'tier', cap: 'Tier', align: 'center', filterable: true, menu: { 1: 'Priority', 2: 'Standard' } }, { key: 'orders', cap: 'Orders', type: 'indicator-number', unit: 'orders', styles: ['indicator.capslot.hide', 'indicator.unit.color.accent'] }, { key: 'onTime', cap: 'On time', type: 'progress', width: '8rem', valueStates: { good: 'value>=0.9', watch: 'value>=0.7', late: 'value<0.7' }, styles: ['color.stateMap(good:success;watch:warn;late:error)'] }] }
     | ["North",1,482,0.97]
     | ["Central",1,391,0.88]
     | ["South",2,256,0.64]
@@ -269,17 +266,17 @@
 
 <!-- reply-demo:trend -->
 
-在相同时间段内对比两个或多个实测数据系列。
+使用 `zestTrend`（`multi: true`）在相同时间段内对比两个或多个实测数据系列。
 
 ````text
 ```text jamll-content
-{ type: 'chart-line', variant: 'standard', cap: 'Visits by channel', style: { width: '100%', height: '16rem' }, styles: ['echarts.legend', 'echarts.line.symbol(show:true)'] }
+{ type: 'zestTrend', multi: true, cap: 'Visits by channel' }
     | ["Month","Search","Direct"]
     | ["Jan",120,80]
     | ["Feb",132,90]
     | ["Mar",158,96]
     | ["Apr",171,104]
-    { type: 'label', cap: 'Jan–Apr: Search rose from 120 to 171, Direct from 80 to 104', slot: 'layer', styles: ['cap.sub(0.5)', 'cap.text(align:center;whitespace:normal)'], style: { order: -1 } }
+    { type: 'zestNote', cap: 'Jan–Apr: Search rose from 120 to 171, Direct from 80 to 104' }
 ```
 ````
 
@@ -289,17 +286,17 @@
 
 <!-- reply-demo:singleTrend -->
 
-展示单个实测数据系列随时间的变化。
+使用 `zestTrend` 展示单个实测数据系列随时间的变化（默认 `16rem` 高度并启用渐变面积与拐点标记；按需通过 `style: { height: '14rem' }` 调整高度）。
 
 ````text
 ```text jamll-content
-{ type: 'chart-line', variant: 'standard', cap: 'Revenue', style: { width: '100%', height: '16rem' }, styles: ['echarts.line.gradientBg', 'echarts.line.symbol(show:true)'] }
+{ type: 'zestTrend', cap: 'Revenue' }
     | ["Month","Revenue"]
     | ["Jan",42]
     | ["Feb",48]
     | ["Mar",45]
     | ["Apr",57]
-    { type: 'label', cap: 'Jan–Apr: up from 42 to 57, with a dip in March', slot: 'layer', styles: ['cap.sub(0.5)', 'cap.text(align:center;whitespace:normal)'], style: { order: -1 } }
+    { type: 'zestNote', cap: 'Jan–Apr: up from 42 to 57, with a dip in March' }
 ```
 ````
 
@@ -309,17 +306,17 @@
 
 <!-- reply-demo:grouped -->
 
-在不超过 6 个类目上并排对比 2–3 个非累加系列（周期、分群、计划与实际）。系列表头使用文字标签（例如 `"Last year"`、`"This year"`）。各部分累加为总计 → `stacked`；多个有序时间点 → `trend`。
+使用 `zestBars` 在不超过 6 个类目上并排对比 2–3 个非累加系列（周期、分群、计划与实际）。系列表头使用文字标签（例如 `"Last year"`、`"This year"`）。各部分累加为总计 → `stacked`；多个有序时间点 → `trend`。
 
 ````text
 ```text jamll-content
-{ type: 'chart-bar', variant: 'standard', cap: 'Sales by quarter', style: { width: '100%', height: '16rem' }, styles: ['echarts.legend', 'echarts.bar(maxWidth:20)'] }
+{ type: 'zestBars', cap: 'Sales by quarter' }
     | ["Quarter","Last year","This year"]
     | ["Q1",42,51]
     | ["Q2",48,55]
     | ["Q3",45,59]
     | ["Q4",57,63]
-    { type: 'label', cap: 'Up in every quarter; Q3 gained most (+14)', slot: 'layer', styles: ['cap.sub(0.5)', 'cap.text(align:center;whitespace:normal)'], style: { order: -1 } }
+    { type: 'zestNote', cap: 'Up in every quarter; Q3 gained most (+14)' }
 ```
 ````
 
@@ -329,17 +326,17 @@
 
 <!-- reply-demo:stacked -->
 
-跨类别比较总量及其可累加的组成部分。非累加的并排系列对比 → `grouped`。
+使用 `zestBars`（`barMode: 'stack'`）跨类别比较总量及其可累加的组成部分。非累加的并排系列对比 → `grouped`。
 
 ````text
 ```text jamll-content
-{ type: 'chart-bar', variant: 'standard', cap: 'Output by source', style: { width: '100%', height: '16rem' }, styles: ['echarts.legend', 'echarts.bar(stack:output;maxWidth:28)'] }
+{ type: 'zestBars', barMode: 'stack', cap: 'Output by source' }
     | ["Quarter","Solar","Wind"]
     | ["Q1",30,44]
     | ["Q2",52,38]
     | ["Q3",61,29]
     | ["Q4",34,47]
-    { type: 'label', cap: 'Solar peaks in Q3 at 61; wind in Q4 at 47', slot: 'layer', styles: ['cap.sub(0.5)', 'cap.text(align:center;whitespace:normal)'], style: { order: -1 } }
+    { type: 'zestNote', cap: 'Solar peaks in Q3 at 61; wind in Q4 at 47' }
 ```
 ````
 
@@ -349,17 +346,17 @@
 
 <!-- reply-demo:leader -->
 
-在少数可直接比较的类别中突出显示最高值。有序方向性基准对比 → `ranked`。
+使用 `zestBars`（`barMode: 'leader'`）在少数可直接比较的类别中突出显示最高值。有序方向性基准对比 → `ranked`。
 
 ````text
 ```text jamll-content
-{ type: 'chart-bar', variant: 'standard', cap: 'Sales by store', style: { width: '100%', height: '16rem' }, styles: ['echarts.bar(maxWidth:28)', 'echarts.bar.maxHighlight', 'echarts.bar.label(show:true;position:top)'] }
+{ type: 'zestBars', barMode: 'leader', cap: 'Sales by store' }
     | ["Store","Sales"]
     | ["Elm",42]
     | ["Oak",68]
     | ["Pine",51]
     | ["Ash",37]
-    { type: 'label', cap: 'Oak leads with 68, 17 ahead of Pine', slot: 'layer', styles: ['cap.sub(0.5)', 'cap.text(align:center;whitespace:normal)'], style: { order: -1 } }
+    { type: 'zestNote', cap: 'Oak leads with 68, 17 ahead of Pine' }
 ```
 ````
 
@@ -369,17 +366,17 @@
 
 <!-- reply-demo:ranked -->
 
-使用水平条形图展示有序的基准对比，并明确说明哪一方向表现更优。`echarts.bar.benchmark` 通过单个样式字符串完成完整的水平基准布局（翻转坐标轴、隐藏轴线/刻度/网格线/X 轴标签、通过 `interval:0` 强制显示每个 Y 轴类别标签、通过 `categoryGap:50%` 加宽类别间距、预留右侧标签空间并将数值标签置于右侧）。根据行数按比例设置图表高度（大约每行 `2rem` 再加 `4rem`），并按从差到优的顺序列出数值，使最优项位于最上方。5 行以上且明确需要前三领奖台呈现 → `podium`。
+通过 `zestRank`（`echarts.bar.benchmark`）使用水平条形图展示有序基准对比，并明确说明哪一方向表现更优。当行数明显偏离 4–6 行时，按行数缩放 `style: { height: '...' }`（大约每行 `2rem` 再加 `4rem`），并按从差到优的顺序列出数值，使最优项位于最上方。5 行以上且明确需要前三领奖台呈现 → `podium`。
 
 ````text
 ```text jamll-content
-{ type: 'chart-bar', variant: 'standard', cap: 'Page load time', style: { width: '100%', height: '16rem' }, styles: ['echarts.bar.benchmark'] }
+{ type: 'zestRank', cap: 'Page load time' }
     | ["Page","Load time"]
     | ["Checkout",1380]
     | ["Search",1140]
     | ["Product",960]
     | ["Home",820]
-    { type: 'label', cap: 'Load time in ms, smaller is better', slot: 'layer', styles: ['cap.sub(0.85)', 'cap.text(align:center;whitespace:normal)'], style: { order: -1 } }
+    { type: 'zestNote', cap: 'Load time in ms, smaller is better' }
 ```
 ````
 
@@ -389,26 +386,26 @@
 
 <!-- reply-demo:podium -->
 
-仅在包含 5 项以上排名的榜单明确需要前三名领奖台呈现时使用（普通排名列表优先使用 `ranked`）。将倾斜的金、银、铜奖牌卡片（`layer.ribbon.medal`）与下方的 `echarts.bar.benchmark(3)` 结合，让前三名条形呈现对应的金、银、铜填充色。在每张奖牌卡片上保持 `overflow:visible`，并按行数调整图表高度（大约每行 `2rem` 再加 `4rem`）。
+仅在包含 5 项以上排名的榜单明确需要前三名领奖台呈现时使用（普通排名列表优先使用 `ranked`）。将倾斜的金、银、铜 `zestMedal` 领奖台卡片（`tier: 'gold' | 'silver' | 'bronze'`）与下方的 `zestRank`（`top: 3`）结合，使前三名条形呈现对应的金、银、铜填充色。
 
 ````text
 ```text jamll-content
 { type: 'container', style: { width: '100%' }, styles: ['layout.flex(direction:column)', 'css(gap:m)'] }
-    { type: 'wrapper', stylize: 'list', style: { width: '100%' }, styles: ['layout.autoalign', 'group.bento'], childStyles: ['params(stylize:item)', 'indicator.vertical', 'indicator.lefted', 'value.major()', 'cap.main(0.75)', 'value.color.primary', 'value.grouped', 'css(padding:l;gap:xs;overflow:visible)'] }
-        { type: 'indicator-number', cap: 'Home', value: 820, unit: 'ms', styles: ['layer.ribbon.medal(gold)'] }
-            { type: 'label', cap: '1st · Fastest', slot: 'layer', styles: ['indicator.sub', 'cap.sub'] }
-        { type: 'indicator-number', cap: 'Product', value: 960, unit: 'ms', styles: ['layer.ribbon.medal(silver)'] }
-            { type: 'label', cap: '2nd · +140 ms', slot: 'layer', styles: ['indicator.sub', 'cap.sub'] }
-        { type: 'indicator-number', cap: 'Search', value: 1140, unit: 'ms', styles: ['layer.ribbon.medal(bronze)'] }
-            { type: 'label', cap: '3rd · +320 ms', slot: 'layer', styles: ['indicator.sub', 'cap.sub'] }
-    { type: 'chart-bar', variant: 'standard', cap: 'Full benchmark', style: { width: '100%', height: '16rem' }, styles: ['echarts.bar.benchmark(3)'] }
+    { type: 'zestBento' }
+        { type: 'zestMedal', tier: 'gold', cap: 'Home', value: 820, unit: 'ms' }
+            { type: 'zestSub', cap: '1st · Fastest' }
+        { type: 'zestMedal', tier: 'silver', cap: 'Product', value: 960, unit: 'ms' }
+            { type: 'zestSub', cap: '2nd · +140 ms' }
+        { type: 'zestMedal', tier: 'bronze', cap: 'Search', value: 1140, unit: 'ms' }
+            { type: 'zestSub', cap: '3rd · +320 ms' }
+    { type: 'zestRank', top: 3, cap: 'Full benchmark' }
         | ["Page","Load time"]
         | ["Checkout",1380]
         | ["Cart",1260]
         | ["Search",1140]
         | ["Product",960]
         | ["Home",820]
-        { type: 'label', cap: 'Load time in ms, smaller is better', slot: 'layer', styles: ['cap.sub(0.85)', 'cap.text(align:center;whitespace:normal)'], style: { order: -1 } }
+        { type: 'zestNote', cap: 'Load time in ms, smaller is better' }
 ```
 ````
 
@@ -418,20 +415,20 @@
 
 <!-- reply-demo:ring -->
 
-展示一个有意义整体中的若干份额，并在图表旁标注精确百分比。
+使用 `zestRing`（`cX:30%`）展示一个有意义整体中的若干份额，并在右侧 `zestLegend` 中标注精确百分比（默认宽度 `12rem` 且数值不换行；分类名特别长时可传入 `legendWidth: '14rem'`）。
 
 ````text
 ```text jamll-content
-{ type: 'chart-pie', variant: 'standard', cap: 'Traffic share', style: { width: '100%', height: '16rem' }, styles: ['echarts.tooltip(trigger:item)', 'echarts.pie.ring', 'echarts.pie.position(innerR:45%;outerR:70%;cX:35%)'] }
+{ type: 'zestRing', cap: 'Traffic share' }
     | ["Source","Share"]
     | ["Search",46]
     | ["Direct",31]
     | ["Referral",23]
-    { type: 'container', slot: 'layer', styles: ['layout.flex(direction:column)', 'css(gap:xs;position:absolute;right:15%;top:50%;transform:translateY(-50%))'], childStyles: ['indicator.inline', 'value.color.primary', 'css(width:9rem)'] }
+    { type: 'zestLegend' }
         { type: 'indicator-percent', icon: '●', cap: 'Search', value: 0.46, styles: ['indicator.icon.text(color:ac0)'] }
         { type: 'indicator-percent', icon: '●', cap: 'Direct', value: 0.31, styles: ['indicator.icon.text(color:ac1)'] }
         { type: 'indicator-percent', icon: '●', cap: 'Referral', value: 0.23, styles: ['indicator.icon.text(color:ac2)'] }
-    { type: 'label', cap: 'Search brings almost half of all visits', slot: 'layer', styles: ['cap.sub(0.5)', 'cap.text(align:center;whitespace:normal)'], style: { order: -1 } }
+    { type: 'zestNote', cap: 'Search brings almost half of all visits' }
 ```
 ````
 
@@ -458,11 +455,11 @@
 
 <!-- reply-demo:checklist -->
 
-允许用户在当前视图内将已提供的任务标记为完成。
+使用 `zestTodo` 允许用户在当前视图内将已提供的任务标记为完成。
 
 ````text
 ```text jamll-content
-{ type: 'list-todo', cap: 'Launch checklist', styles: ['options.disc'] }
+{ type: 'zestTodo', cap: 'Launch checklist' }
     | {"id":"copy","name":"Final copy approved","finish":true}
     | {"id":"qa","name":"QA pass on mobile","finish":true}
     | {"id":"notes","name":"Release notes published"}
@@ -495,23 +492,23 @@
 
 <!-- reply-demo:panel -->
 
-将相关指标、趋势图与记录明细组合到同一个紧凑视图中。
+将相关指标、趋势图与记录明细组合到同一个紧凑的 `zestBento` 视图中。
 
 ````text
 ```text jamll-content
-{ type: 'container', style: { width: '100%' }, styles: ['layout.autoalign', 'group.bento'], childStyles: ['props(minHeight:8rem;padding:0.75rem)'] }
-    { type: 'indicator-number', icon: '📦', cap: 'Orders', value: 1284, styles: ['indicator.trailingIcon', 'indicator.vertical', 'indicator.lefted', 'value.major()', 'cap.main(0.75)', 'value.color.primary', 'value.grouped'] }
-        { type: 'label', cap: 'Four weeks to date', slot: 'layer', styles: ['indicator.sub', 'cap.sub'] }
-    { type: 'indicator-percent', icon: '🚚', cap: 'On time', value: 0.94, valueStates: { good: 'value>=0.9', watch: 'value>=0.7', late: 'value<0.7' }, styles: ['indicator.trailingIcon', 'indicator.vertical', 'indicator.lefted', 'value.major()', 'cap.main(0.75)', 'color.stateMap(good:success;watch:warn;late:error)', 'value.color.primary'] }
-        { type: 'label', cap: 'Target 90%', slot: 'layer', styles: ['indicator.sub', 'cap.sub'] }
-    { type: 'chart-line', variant: 'standard', cap: 'Orders by week', style: { width: '100%', height: '14rem' }, styles: ['echarts.line.gradientBg'] }
+{ type: 'zestBento' }
+    { type: 'zestKpi', icon: '📦', cap: 'Orders', value: 1284 }
+        { type: 'zestSub', cap: 'Four weeks to date' }
+    { type: 'zestKpi-percent', icon: '🚚', cap: 'On time', value: 0.94, valueStates: { good: 'value>=0.9', watch: 'value>=0.7', late: 'value<0.7' }, styles: ['color.stateMap(good:success;watch:warn;late:error)'] }
+        { type: 'zestSub', cap: 'Target 90%' }
+    { type: 'zestTrend', cap: 'Orders by week', style: { height: '14rem' } }
         | ["Week","Orders"]
         | ["W1",280]
         | ["W2",312]
         | ["W3",305]
         | ["W4",387]
-        { type: 'label', cap: 'W1–W4: up from 280 to 387', slot: 'layer', styles: ['cap.sub(0.5)', 'cap.text(align:center;whitespace:normal)'], style: { order: -1 } }
-    { type: 'table', variant: 'standard', cap: 'Regions', styles: ['table.stretchrow'], dataDef: [{ key: 'region', cap: 'Region' }, { key: 'orders', cap: 'Orders', type: 'indicator-number', styles: ['indicator.capslot.hide'] }] }
+        { type: 'zestNote', cap: 'W1–W4: up from 280 to 387' }
+    { type: 'zestTable', cap: 'Regions', dataDef: [{ key: 'region', cap: 'Region' }, { key: 'orders', cap: 'Orders', type: 'indicator-number', styles: ['indicator.capslot.hide'] }] }
         | ["North",482]
         | ["South",256]
 ```

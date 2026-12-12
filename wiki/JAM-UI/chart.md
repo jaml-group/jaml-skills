@@ -461,12 +461,12 @@ CashewChart.debounce = 100;
 
 ### Choose a chart for a reply
 
-Each chart type already applies its `basic` style, so these records list only what they add. Set `variant: 'standard'` so the chart inherits the active theme's `chart-standard` recipe (such as layered shadows, outlines, or chamfered bars). A label child in `slot: 'layer'` gives a short summary of the data or explains how to read the chart, such as "smaller is better". Set `style: { order: -1 }` on the detail label to place it above the chart caption and plot.
+Each chart type already applies its `basic` style, and the `zestTrend`, `zestBars`, `zestRank` and `zestRing` L2 components preconfigure `variant: 'standard'` (so the chart inherits the active theme's `chart-standard` recipe) along with full width, `16rem` height and matching ECharts styles (`zest*` chart components also supply their native chart `type` automatically for indented JAMLL `| ` data lines). A detail child with `type: 'zestNote'` (expanding to a `label` in `slot: 'layer'` with `style: { order: -1 }`, `cap.sub(0.75)` and centered wrapping text) places a short summary or reading cue — such as "smaller is better" — above the chart caption and plot.
 
 Match the detail label's horizontal alignment to the chart's native `cap`. Center the detail when the caption is centered. When the caption is left-aligned, use the same left edge for the caption row and detail. Apply the text alignment to the detail label itself so wrapped lines follow it.
 
--   **Centered caption.** Keep the detail label centered and use `cap.text(align:center;whitespace:normal)` on it.
--   **Left-aligned caption.** Place the detail label at the start with `alignSelf: 'flex-start'` in its `style` and use `cap.text(align:left;whitespace:normal)` on it. To left-align the chart caption itself, add `labelslot.css(alignSelf:flex-start)` to the chart's styles along with `cap.text(align:left;whitespace:normal)`.
+-   **Centered caption.** Use `type: 'zestNote'` (or keep a custom detail label centered with `cap.text(align:center;whitespace:normal)`).
+-   **Left-aligned caption.** Use `{ type: 'zestNote', variant: 'left' }` (which aligns both the container and wrapped text to the left). To left-align the chart caption itself, add `labelslot.css(alignSelf:flex-start)` to the chart's styles along with `cap.text(align:left;whitespace:normal)`.
 
 Compare several series over time:
 
@@ -474,13 +474,13 @@ Compare several series over time:
 
 ````text
 ```text jamll-content
-{ type: 'chart-line', variant: 'standard', cap: 'Visits by channel', style: { width: '100%', height: '16rem' }, styles: ['echarts.legend', 'echarts.line.symbol(show:true)'] }
+{ type: 'zestTrend', multi: true, cap: 'Visits by channel' }
     | ["Month","Search","Direct"]
     | ["Jan",120,80]
     | ["Feb",132,90]
     | ["Mar",158,96]
     | ["Apr",171,104]
-    { type: 'label', cap: 'Jan–Apr: Search rose from 120 to 171, Direct from 80 to 104', slot: 'layer', styles: ['cap.sub(0.5)', 'cap.text(align:center;whitespace:normal)'], style: { order: -1 } }
+    { type: 'zestNote', cap: 'Jan–Apr: Search rose from 120 to 171, Direct from 80 to 104' }
 ```
 ````
 
@@ -492,13 +492,13 @@ Show one series with its area:
 
 ````text
 ```text jamll-content
-{ type: 'chart-line', variant: 'standard', cap: 'Revenue', style: { width: '100%', height: '16rem' }, styles: ['echarts.line.gradientBg', 'echarts.line.symbol(show:true)'] }
+{ type: 'zestTrend', cap: 'Revenue' }
     | ["Month","Revenue"]
     | ["Jan",42]
     | ["Feb",48]
     | ["Mar",45]
     | ["Apr",57]
-    { type: 'label', cap: 'Jan–Apr: up from 42 to 57, with a dip in March', slot: 'layer', styles: ['cap.sub(0.5)', 'cap.text(align:center;whitespace:normal)'], style: { order: -1 } }
+    { type: 'zestNote', cap: 'Jan–Apr: up from 42 to 57, with a dip in March' }
 ```
 ````
 
@@ -510,13 +510,13 @@ Compare 2–3 non-additive series side by side across categories:
 
 ````text
 ```text jamll-content
-{ type: 'chart-bar', variant: 'standard', cap: 'Sales by quarter', style: { width: '100%', height: '16rem' }, styles: ['echarts.legend', 'echarts.bar(maxWidth:20)'] }
+{ type: 'zestBars', cap: 'Sales by quarter' }
     | ["Quarter","Last year","This year"]
     | ["Q1",42,51]
     | ["Q2",48,55]
     | ["Q3",45,59]
     | ["Q4",57,63]
-    { type: 'label', cap: 'Up in every quarter; Q3 gained most (+14)', slot: 'layer', styles: ['cap.sub(0.5)', 'cap.text(align:center;whitespace:normal)'], style: { order: -1 } }
+    { type: 'zestNote', cap: 'Up in every quarter; Q3 gained most (+14)' }
 ```
 ````
 
@@ -528,13 +528,13 @@ Show parts of a total. Each stack rounds its outer end:
 
 ````text
 ```text jamll-content
-{ type: 'chart-bar', variant: 'standard', cap: 'Output by source', style: { width: '100%', height: '16rem' }, styles: ['echarts.legend', 'echarts.bar(stack:output;maxWidth:28)'] }
+{ type: 'zestBars', barMode: 'stack', cap: 'Output by source' }
     | ["Quarter","Solar","Wind"]
     | ["Q1",30,44]
     | ["Q2",52,38]
     | ["Q3",61,29]
     | ["Q4",34,47]
-    { type: 'label', cap: 'Solar peaks in Q3 at 61; wind in Q4 at 47', slot: 'layer', styles: ['cap.sub(0.5)', 'cap.text(align:center;whitespace:normal)'], style: { order: -1 } }
+    { type: 'zestNote', cap: 'Solar peaks in Q3 at 61; wind in Q4 at 47' }
 ```
 ````
 
@@ -546,13 +546,13 @@ Point out the highest value:
 
 ````text
 ```text jamll-content
-{ type: 'chart-bar', variant: 'standard', cap: 'Sales by store', style: { width: '100%', height: '16rem' }, styles: ['echarts.bar(maxWidth:28)', 'echarts.bar.maxHighlight', 'echarts.bar.label(show:true;position:top)'] }
+{ type: 'zestBars', barMode: 'leader', cap: 'Sales by store' }
     | ["Store","Sales"]
     | ["Elm",42]
     | ["Oak",68]
     | ["Pine",51]
     | ["Ash",37]
-    { type: 'label', cap: 'Oak leads with 68, 17 ahead of Pine', slot: 'layer', styles: ['cap.sub(0.5)', 'cap.text(align:center;whitespace:normal)'], style: { order: -1 } }
+    { type: 'zestNote', cap: 'Oak leads with 68, 17 ahead of Pine' }
 ```
 ````
 
@@ -564,61 +564,61 @@ Compare a benchmark where smaller is better. Use `echarts.bar.benchmark` to appl
 
 ````text
 ```text jamll-content
-{ type: 'chart-bar', variant: 'standard', cap: 'Page load time', style: { width: '100%', height: '16rem' }, styles: ['echarts.bar.benchmark'] }
+{ type: 'zestRank', cap: 'Page load time' }
     | ["Page","Load time"]
     | ["Checkout",1380]
     | ["Search",1140]
     | ["Product",960]
     | ["Home",820]
-    { type: 'label', cap: 'Load time in ms, smaller is better', slot: 'layer', styles: ['cap.sub(0.85)', 'cap.text(align:center;whitespace:normal)'], style: { order: -1 } }
+    { type: 'zestNote', cap: 'Load time in ms, smaller is better' }
 ```
 ````
 
 <!-- generated-reply-demo:ranked:end -->
 
-Spotlight the top three leaders as a sports-style podium above the full horizontal benchmark: attach tilted gold, silver and bronze medals via [`layer.ribbon.medal`](../Styles/layers/ribbon.md#entry-layer-ribbon-medal) on the three podium tiles (`overflow:visible` keeps the tilted coin and swallowtail ribbons unclipped), and pass `echarts.bar.benchmark(3)` so the top three horizontal bars carry matching gold, silver and bronze fills:
+Spotlight the top three leaders as a sports-style podium above the full horizontal benchmark: use `zestMedal` with `tier: 'gold'`, `'silver'`, and `'bronze'` (wrapping [`layer.ribbon.medal`](../Styles/layers/ribbon.md#entry-layer-ribbon-medal) on unclipped KPI tiles), and pair with `zestRank` (`top: 3`, applying `echarts.bar.benchmark(3)`) so the top three horizontal bars carry matching gold, silver and bronze fills:
 
 <!-- generated-reply-demo:podium:start -->
 
 ````text
 ```text jamll-content
 { type: 'container', style: { width: '100%' }, styles: ['layout.flex(direction:column)', 'css(gap:m)'] }
-    { type: 'wrapper', stylize: 'list', style: { width: '100%' }, styles: ['layout.autoalign', 'group.bento'], childStyles: ['params(stylize:item)', 'indicator.vertical', 'indicator.lefted', 'value.major()', 'cap.main(0.75)', 'value.color.primary', 'value.grouped', 'css(padding:l;gap:xs;overflow:visible)'] }
-        { type: 'indicator-number', cap: 'Home', value: 820, unit: 'ms', styles: ['layer.ribbon.medal(gold)'] }
-            { type: 'label', cap: '1st · Fastest', slot: 'layer', styles: ['indicator.sub', 'cap.sub'] }
-        { type: 'indicator-number', cap: 'Product', value: 960, unit: 'ms', styles: ['layer.ribbon.medal(silver)'] }
-            { type: 'label', cap: '2nd · +140 ms', slot: 'layer', styles: ['indicator.sub', 'cap.sub'] }
-        { type: 'indicator-number', cap: 'Search', value: 1140, unit: 'ms', styles: ['layer.ribbon.medal(bronze)'] }
-            { type: 'label', cap: '3rd · +320 ms', slot: 'layer', styles: ['indicator.sub', 'cap.sub'] }
-    { type: 'chart-bar', variant: 'standard', cap: 'Full benchmark', style: { width: '100%', height: '16rem' }, styles: ['echarts.bar.benchmark(3)'] }
+    { type: 'zestBento' }
+        { type: 'zestMedal', tier: 'gold', cap: 'Home', value: 820, unit: 'ms' }
+            { type: 'zestSub', cap: '1st · Fastest' }
+        { type: 'zestMedal', tier: 'silver', cap: 'Product', value: 960, unit: 'ms' }
+            { type: 'zestSub', cap: '2nd · +140 ms' }
+        { type: 'zestMedal', tier: 'bronze', cap: 'Search', value: 1140, unit: 'ms' }
+            { type: 'zestSub', cap: '3rd · +320 ms' }
+    { type: 'zestRank', top: 3, cap: 'Full benchmark' }
         | ["Page","Load time"]
         | ["Checkout",1380]
         | ["Cart",1260]
         | ["Search",1140]
         | ["Product",960]
         | ["Home",820]
-        { type: 'label', cap: 'Load time in ms, smaller is better', slot: 'layer', styles: ['cap.sub(0.85)', 'cap.text(align:center;whitespace:normal)'], style: { order: -1 } }
+        { type: 'zestNote', cap: 'Load time in ms, smaller is better' }
 ```
 ````
 
 <!-- generated-reply-demo:podium:end -->
 
-Show shares of a whole. A pie has no value axis, so put the numbers beside it: an inline indicator group in the `layer` slot, each dot coloured with the slice's palette entry (`ac0`, `ac1`, …), takes the place of slice labels:
+Show shares of a whole with `zestRing`. A pie has no value axis, so put the numbers beside it inside `zestLegend` (a right-docked `layer` container of inline indicators), colouring each dot with the slice's palette entry (`ac0`, `ac1`, …):
 
 <!-- generated-reply-demo:ring:start -->
 
 ````text
 ```text jamll-content
-{ type: 'chart-pie', variant: 'standard', cap: 'Traffic share', style: { width: '100%', height: '16rem' }, styles: ['echarts.tooltip(trigger:item)', 'echarts.pie.ring', 'echarts.pie.position(innerR:45%;outerR:70%;cX:35%)'] }
+{ type: 'zestRing', cap: 'Traffic share' }
     | ["Source","Share"]
     | ["Search",46]
     | ["Direct",31]
     | ["Referral",23]
-    { type: 'container', slot: 'layer', styles: ['layout.flex(direction:column)', 'css(gap:xs;position:absolute;right:15%;top:50%;transform:translateY(-50%))'], childStyles: ['indicator.inline', 'value.color.primary', 'css(width:9rem)'] }
+    { type: 'zestLegend' }
         { type: 'indicator-percent', icon: '●', cap: 'Search', value: 0.46, styles: ['indicator.icon.text(color:ac0)'] }
         { type: 'indicator-percent', icon: '●', cap: 'Direct', value: 0.31, styles: ['indicator.icon.text(color:ac1)'] }
         { type: 'indicator-percent', icon: '●', cap: 'Referral', value: 0.23, styles: ['indicator.icon.text(color:ac2)'] }
-    { type: 'label', cap: 'Search brings almost half of all visits', slot: 'layer', styles: ['cap.sub(0.5)', 'cap.text(align:center;whitespace:normal)'], style: { order: -1 } }
+    { type: 'zestNote', cap: 'Search brings almost half of all visits' }
 ```
 ````
 
