@@ -46,6 +46,8 @@ export default {
 
 如果改为设置 `tile: []`，则该条目不会贡献任何插件。其他匹配条目、元素局部样式以及样式表 CSS 仍会照常生效。更窄或不同的键（例如 `'main > tile'`）只会新增一条独立配方，并不会移除基线的 `tile` 条目或其任何插件。替换基线键时请检查目标运行时的基线键列表；上述示例仅用于说明替换机制，并不承诺固定的基线插件清单。
 
+如需在应用层配置优先级高于框架基线及当前主题 `styles` 映射的覆盖规则（在应用主题时生效），请使用 [`jam.defaultStyleOverrides`](../utils.zh.md#jamdefaultstyleoverrides)。
+
 ## 变体选择器
 
 <a id="variant-selectors"></a>

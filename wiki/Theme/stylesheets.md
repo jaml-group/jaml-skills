@@ -44,6 +44,8 @@ export default {
 
 Using `tile: []` instead contributes no plugins from that entry. Other matching entries, element-local styles and stylesheet CSS still apply. A narrower or different key, such as `'main > tile'`, adds a separate recipe; it does not remove the baseline `tile` entry or any of its plugins. Check the target runtime's baseline keys when replacing one; this example illustrates replacement and does not promise a fixed baseline plugin list.
 
+For application-level overrides that take priority over both the framework baseline and the active theme's `styles` map at theme-apply time, configure [`jam.defaultStyleOverrides`](../utils.md#jamdefaultstyleoverrides).
+
 ## Variant Selectors
 
 `variant` is a native element param. Its numeric or descriptive value is serialized into `jam-variant`. The compact JAML form `stylize: 'list-legend'` is equivalent to `stylize: 'list', variant: 'legend'` and emits `class="jam-list-style" jam-variant="legend"`.

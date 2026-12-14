@@ -37,11 +37,19 @@ The same attribute works on a parser-loaded classic `<script>` tag. Automatic in
 
 ### `jam.defaultStyleOverrides`
 
-Assign a selector-to-style dictionary to extend or replace entries in the framework default style map. Set it before themes are discovered or constructed; each `Theme` snapshots the combined defaults in its constructor.
+Assign a selector-to-style dictionary to override, extend, or suppress global style recipes with the **highest priority**—above both the framework default style map and the active theme's own `styles` recipes (effective order: framework defaults → theme `styles` → `jam.defaultStyleOverrides`).
+
+Overrides are resolved dynamically whenever a theme is applied (`jam.setTheme(...)`, `jam.applyTheme(...)`, or `theme.apply(el)`) and when registering the default theme at startup, without mutating the underlying theme's own recipes. You can assign `jam.defaultStyleOverrides` before initial theme discovery or before applying a theme; updates made while a theme is already active take effect on the next theme application. Assigning `null` or `undefined` resets it to `{}`.
+
+-   **Replacement & suppression:** Array values replace the entire matching baseline or theme entry rather than merging plugin arrays. Set a selector to `[]` to suppress that recipe (including suppressing a nested block such as `'map-standard': []`). `undefined` entries are ignored.
+-   **Nested overrides:** Plain-object values merge recursively into matching nested baseline/theme blocks so you can override a single sub-selector while preserving sibling entries.
+-   **Selector matching & cascade order:** Overrides match both raw selector keys and equivalent refined or flattened selectors (for example, `'jam-table[jam-variant="standard"]'` replaces `'table-standard'`, and `'map-standard item-line'` replaces a nested `'map-standard': { 'item-line': [...] }`), and overridden entries are emitted after theme recipes (including `document.header`) so CSS rules in `defaultStyleOverrides` also win in cascade order.
 
 ```javascript
 jam.defaultStyleOverrides = {
     'tile > section': ['group.gridline'],
+    'table-standard': [Styles.table.stripy],
+    'app > header-1': [],
     'map-standard': {
         'item-external': ['text.muted']
     }

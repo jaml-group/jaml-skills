@@ -41,11 +41,19 @@ document.head.append(script);
 
 ### `jam.defaultStyleOverrides`
 
-赋值一个选择器到样式的字典，用于扩展或替换框架默认样式映射中的条目。请在主题被发现或构造之前进行设置；每个 `Theme` 都会在其构造函数中对合并后的默认值做快照。
+赋值一个选择器到样式的字典，以**最高优先级**覆盖、扩展或屏蔽全局样式配方——优先级同时高于框架默认样式映射和当前主题自身的 `styles` 配方（生效顺序：框架默认样式 → 主题 `styles` → `jam.defaultStyleOverrides`）。
+
+覆盖规则在每次应用主题（`jam.setTheme(...)`、`jam.applyTheme(...)` 或 `theme.apply(el)`）以及启动注册默认主题时动态解析，不会修改主题自身的原始配方。既可以在初始主题发现前设置，也可以在应用或切换主题前更新；若在主题已生效后修改，变更会在下一次应用主题时生效。赋值为 `null` 或 `undefined` 会将其重置为 `{}`。
+
+-   **替换与屏蔽：** 数组值会完整替换匹配的基线或主题条目，而非合并插件数组。将选择器设为 `[]` 可屏蔽该配方（包括屏蔽整个嵌套块，如 `'map-standard': []`）。值为 `undefined` 的条目会被忽略。
+-   **嵌套覆盖：** 普通对象值会递归合并到匹配的嵌套基线/主题块中，便于仅覆盖单个子选择器而保留同级配方。
+-   **选择器匹配与层叠顺序：** 覆盖项同时支持原始选择器键和等价的精炼/扁平选择器写法（例如 `'jam-table[jam-variant="standard"]'` 可替换 `'table-standard'`，`'map-standard item-line'` 可替换嵌套的 `'map-standard': { 'item-line': [...] }`）；被覆盖的条目会在主题配方（含 `document.header`）之后输出，使 `defaultStyleOverrides` 中的 CSS 规则同样在层叠顺序中胜出。
 
 ```javascript
 jam.defaultStyleOverrides = {
     'tile > section': ['group.gridline'],
+    'table-standard': [Styles.table.stripy],
+    'app > header-1': [],
     'map-standard': {
         'item-external': ['text.muted']
     }
