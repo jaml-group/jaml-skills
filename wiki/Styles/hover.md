@@ -175,6 +175,12 @@ Positional order: `size` → `width` → `bias` → `glow` → `radius` → `del
 
 Common arguments: [hover.frame](#common-args-hover-frame).
 
+Additions and overrides:
+
+| Argument | Type | Contract |
+| --- | --- | --- |
+| `glow` | `number` | Glow |
+
 Shows a shaded locator behind the element on mouseenter. Same args as `frame`.
 
 ```javascript jaml-playground

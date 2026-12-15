@@ -2339,7 +2339,7 @@ Positional order: `align` → `verticalAlign` → `rotate` → `width` → `heig
 | `padding` | `array` | Not supplied | Padding |
 | `formatter` | `functionOrString` | Not supplied | Formatter |
 | `opacity` | `number` | Not supplied | Opacity |
-| `interval` | `number` | Not supplied | Label interval |
+| `interval` | `functionOrNumberOrString` | Not supplied | Label interval |
 | `insideLabel` | `boolean` | Not supplied | Place labels inside |
 | `margin` | `number` | Not supplied | Distance between labels and axis |
 | `showMinLabel` | `boolean` | Not supplied | Show the minimum label |
@@ -3966,7 +3966,7 @@ Positional order: `align` → `verticalAlign` → `rotate` → `width` → `heig
 | `padding` | `array` | Not supplied | Padding |
 | `formatter` | `functionOrString` | Not supplied | Formatter |
 | `opacity` | `number` | Not supplied | Opacity |
-| `interval` | `number` | Not supplied | Label interval |
+| `interval` | `functionOrNumberOrString` | Not supplied | Label interval |
 | `insideLabel` | `boolean` | Not supplied | Place labels inside |
 | `margin` | `number` | Not supplied | Distance between labels and axis |
 | `showMinLabel` | `boolean` | Not supplied | Show the minimum label |
@@ -4006,7 +4006,7 @@ Positional order: `align` → `verticalAlign` → `rotate` → `width` → `heig
 | `padding` | `array` | Not supplied | Padding |
 | `formatter` | `functionOrString` | Not supplied | Formatter |
 | `opacity` | `number` | Not supplied | Opacity |
-| `interval` | `number` | Not supplied | Label interval |
+| `interval` | `functionOrNumberOrString` | Not supplied | Label interval |
 | `insideLabel` | `boolean` | Not supplied | Place labels inside |
 | `margin` | `number` | Not supplied | Distance between labels and axis |
 | `showMinLabel` | `boolean` | Not supplied | Show the minimum label |

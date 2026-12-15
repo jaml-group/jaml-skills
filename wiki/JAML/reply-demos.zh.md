@@ -248,11 +248,11 @@
 
 <!-- reply-demo:table -->
 
-跨字段对比多条记录，提供有语义的数值单元格、排序和分类筛选。`zestTable` 默认设置 `variant: 'standard'`、`width: '100%'` 与 `table.stretchrow`，由当前激活主题统一管理表格边框、斑马纹、表头填充和悬停提示，避免与表格样式插件产生冲突。
+跨字段对比多条记录，提供有语义的数值单元格、排序和分类筛选。`zestTable` 默认设置 `variant: 'standard'`、`width: '100%'`、`table.stretchrow`、`table.xscrollable` 与文本列默认左对齐，由当前激活主题统一管理表格边框、斑马纹、表头填充和悬停提示，避免与表格样式插件产生冲突。请按数据语义设置 `align`（文本/代码/说明用 `'left'`，数值/百分比/格式化指标用 `'right'`，仅简短等宽徽章/编码/开关用 `'center'`）。
 
 ````text
 ```text jamll-content
-{ type: 'zestTable', cap: 'Delivery by region', dataDef: [{ key: 'region', cap: 'Region', sort: 'ascend' }, { key: 'tier', cap: 'Tier', align: 'center', filterable: true, menu: { 1: 'Priority', 2: 'Standard' } }, { key: 'orders', cap: 'Orders', type: 'indicator-number', unit: 'orders', styles: ['indicator.capslot.hide', 'indicator.unit.color.accent'] }, { key: 'onTime', cap: 'On time', type: 'progress', width: '8rem', valueStates: { good: 'value>=0.9', watch: 'value>=0.7', late: 'value<0.7' }, styles: ['color.stateMap(good:success;watch:warn;late:error)'] }] }
+{ type: 'zestTable', cap: 'Delivery by region', dataDef: [{ key: 'region', cap: 'Region', align: 'left', sort: 'ascend' }, { key: 'tier', cap: 'Tier', align: 'center', filterable: true, menu: { 1: 'Priority', 2: 'Standard' } }, { key: 'orders', cap: 'Orders', align: 'right', type: 'indicator-number', unit: 'orders', styles: ['indicator.capslot.hide', 'indicator.unit.color.accent'] }, { key: 'onTime', cap: 'On time', align: 'right', type: 'progress', width: '8rem', valueStates: { good: 'value>=0.9', watch: 'value>=0.7', late: 'value<0.7' }, styles: ['color.stateMap(good:success;watch:warn;late:error)'] }] }
     | ["North",1,482,0.97]
     | ["Central",1,391,0.88]
     | ["South",2,256,0.64]
@@ -508,7 +508,7 @@
         | ["W3",305]
         | ["W4",387]
         { type: 'zestNote', cap: 'W1–W4: up from 280 to 387' }
-    { type: 'zestTable', cap: 'Regions', dataDef: [{ key: 'region', cap: 'Region' }, { key: 'orders', cap: 'Orders', type: 'indicator-number', styles: ['indicator.capslot.hide'] }] }
+    { type: 'zestTable', cap: 'Regions', dataDef: [{ key: 'region', cap: 'Region', align: 'left' }, { key: 'orders', cap: 'Orders', align: 'right', type: 'indicator-number', styles: ['indicator.capslot.hide'] }] }
         | ["North",482]
         | ["South",256]
 ```

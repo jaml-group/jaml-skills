@@ -28,7 +28,7 @@
 | `width` | `numberOrString` | 运行时决定 (number) | 边框宽度 |
 | `bias` | `number` | `0` | 边框距离 |
 | `glow` | `number` | `false` | 发光 |
-| `radius` | `numberOrString` | 运行时决定 (number) | 圆角半径<br>auto：自动适配元素；数值表示半径，单位为 px。 |
+| `radius` | `numberOrString` | 未提供 | 圆角半径<br>auto：自动适配元素；数值表示半径，单位为 px。 |
 | `delay` | `number` | `200` | 延迟 |
 | `breathe` | `boolean` | `false` | 呼吸 |
 | `container` | `any` | 未提供 | 容器 |
@@ -90,7 +90,7 @@ export default [
 
 在 valuechange 时定位第一个选中的 DOM 项；没有选中项时隐藏现有定位器。首次创建定位器前使用配置的延迟；此样式不改变选中值。
 
-位置参数顺序: `size` → `width` → `bias` → `glow` → `radius` → `delay` → `breathe` → `container` → `clipTarget` → `easing` → `duration` → `css`.
+位置参数顺序: `size` → `width` → `bias` → `glow` → `radius` → `delay` → `breathe` → `container` → `clipTarget` → `easing` → `duration` → `css` → `track` → `pill`.
 
 公共参数: [check.frame](#common-args-check-frame).
 
@@ -99,7 +99,9 @@ export default [
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
 | `width` | `numberOrString` | `auto` | 边框宽度 |
-| `bias` | `number` | 运行时决定 (number) | 边框距离 |
+| `bias` | `number` | 未提供 | 边框距离 |
+| `track` | `boolean` | `false` | 带同心内圆角的凹槽容器 |
+| `pill` | `boolean` | `false` | 胶囊圆角 |
 
 位于选中项后方的底色阴影定位器。参数与 `frame` 相同，`bias` 默认为 `'0.25rem'`。
 
@@ -130,7 +132,7 @@ export default [
 
 由原生选项元素负责选择，此样式仅提供可选外观。优先使用命名参数：check.underscore(width:3;glow:5)。位置参数顺序为 size、width、bias、glow、radius、delay、breathe、container、clipTarget、easing、duration、css；前两位不是 width 和 glow。数字尺寸使用 px，delay 和 duration 使用 ms；省略参数保留运行时解析的默认值。
 
-位置参数顺序: `size` → `width` → `bias` → `glow` → `radius` → `delay` → `breathe` → `container` → `clipTarget` → `easing` → `duration` → `css`.
+位置参数顺序: `size` → `width` → `bias` → `glow` → `radius` → `delay` → `breathe` → `container` → `clipTarget` → `easing` → `duration` → `css` → `rail`.
 
 公共参数: [check.frame](#common-args-check-frame).
 
@@ -138,10 +140,12 @@ export default [
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
-| `width` | `numberOrString` | 运行时决定 (number) | 下划线粗细，不是长度。传入以 px 为单位的数字，或 auto（取选中目标的边框宽度，至少 2 px）。默认值为运行时换算为像素的 0.25rem；此参数可省略。 |
+| `width` | `numberOrString` | 运行时决定 (number) | 下划线粗细，不是长度。传入以 px 为单位的数字，或 auto（取选中目标的边框宽度，至少 2 px）。默认值为运行时换算为像素的 0.1875rem；此参数可省略。 |
 | `glow` | `number` | `false` | 发光模糊半径，单位 px。正数启用，0 关闭；解析后的默认值 false 同样关闭发光，这是运行时默认值，不表示必须传入布尔值。 |
+| `radius` | `numberOrString` | 运行时决定 (number) | 圆角半径<br>auto：自动适配元素；数值表示半径，单位为 px。 |
+| `rail` | `boolean` | `false` | 标签栏底部的细分隔导轨 |
 
-选中项下方的可选下划线。参数与 `frame` 相同，`width` 默认为 `'0.25rem'`。这仅是视觉表现，并非标签页/面板或键盘交互契约。
+选中项下方的可选下划线。参数与 `frame` 相同，`width` 默认为 `'0.1875rem'`。这仅是视觉表现，并非标签页/面板或键盘交互契约。
 
 ```javascript jaml-playground
 export default [
@@ -176,9 +180,10 @@ export default [
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
-| `bias` | `number` | 运行时决定 (number) | 边框距离 |
+| `bias` | `number` | 未提供 | 边框距离 |
+| `radius` | `numberOrString` | 运行时决定 (number) | 圆角半径<br>auto：自动适配元素；数值表示半径，单位为 px。 |
 
-选中项侧边的竖条指示器。参数与 `frame` 相同，`width` 默认为 `'0.25rem'`，`bias` 默认为 `'0.25rem'`。
+选中项侧边的竖条指示器。参数与 `frame` 相同，`width` 默认为 `'0.1875rem'`，`bias` 默认为 `'0.25rem'`。
 
 ```javascript jaml-playground
 export default [
@@ -248,3 +253,49 @@ export default jaml.wrapper({ styles: ['wrapper.vertical', 'group.gridline', 'la
     })
 ]);
 ```
+
+## `check.accent`
+
+<a id="entry-check-accent"></a>
+
+强调底色
+
+当选项元素已负责选择状态时，用滑动的强调色实底与反色文字标记当前选中项。
+
+在 valuechange 时定位第一个选中的 DOM 项；没有选中项时隐藏现有定位器。首次创建定位器前使用配置的延迟；此样式不改变选中值。
+
+位置参数顺序: `size` → `width` → `bias` → `glow` → `radius` → `delay` → `breathe` → `container` → `clipTarget` → `easing` → `duration` → `css` → `track` → `pill`.
+
+公共参数: [check.frame](#common-args-check-frame).
+
+新增与覆盖:
+
+| 参数 | 类型 | 默认值 | 契约 |
+| --- | --- | --- | --- |
+| `width` | `numberOrString` | `auto` | 边框宽度 |
+| `radius` | `numberOrString` | `auto` | 圆角半径<br>auto：自动适配元素；数值表示半径，单位为 px。 |
+| `track` | `boolean` | `false` | 带同心内圆角的凹槽容器 |
+| `pill` | `boolean` | `false` | 胶囊圆角 |
+
+## `check.segment`
+
+<a id="entry-check-segment"></a>
+
+分段器
+
+当选项元素已负责选择状态时，用带同心凹槽与滑动浮起卡片的分段器标记当前选中项。
+
+在 valuechange 时定位第一个选中的 DOM 项；没有选中项时隐藏现有定位器。首次创建定位器前使用配置的延迟；此样式不改变选中值。
+
+位置参数顺序: `size` → `width` → `bias` → `glow` → `radius` → `delay` → `breathe` → `container` → `clipTarget` → `easing` → `duration` → `css` → `track` → `pill`.
+
+公共参数: [check.frame](#common-args-check-frame).
+
+新增与覆盖:
+
+| 参数 | 类型 | 默认值 | 契约 |
+| --- | --- | --- | --- |
+| `width` | `numberOrString` | `auto` | 边框宽度 |
+| `radius` | `numberOrString` | `auto` | 圆角半径<br>auto：自动适配元素；数值表示半径，单位为 px。 |
+| `track` | `boolean` | `true` | 带同心内圆角的凹槽容器 |
+| `pill` | `boolean` | `false` | 胶囊圆角 |

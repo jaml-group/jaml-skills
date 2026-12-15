@@ -630,3 +630,27 @@ export default {
     ]
 };
 ```
+
+## `interact.keyScope`
+
+<a id="entry-interact-keyscope"></a>
+
+Focus-scoped keyboard region
+
+Isolate bindKey and bindKeySequence shortcuts to one interactive widget so keys only fire while focus is inside that region.
+
+Stamps jam-key-scope and defaults missing tabindex to 0 on the host. Primary pointerdown on non-editable areas inside the scope focuses the host (without scrolling), and the default ring stays visible via :focus-within while focus is on the host or any descendant. Descendant button/switch bindKey shortcuts, jam.bindKey, and jam.bindKeySequence bindings inside the scope fire only while focus is within this scope (including nested buttons) and never leak globally or across sibling scopes. Editable targets inside the scope (including Shadow DOM jam-input and contenteditable editors) are skipped via composedPath() unless allowEditable:true. Consumed keys call preventDefault() on the scope before reaching enclosing drawers or window button-activation listeners.
+
+Removal detaches scope listeners, resets scoped key sequences, and removes jam-key-scope and any owned tabindex.
+
+Apply to the root container of a keyboard-driven widget such as a calculator, keypad, or keyboard tester, and wire keys with native bindKey on buttons/switches or jam.bindKey on the scope host instead of window keydown listeners.
+
+Nested keyScope hosts isolate independently; only the innermost scope containing focus handles each key. Unscoped bindKey controls outside any keyScope retain global document.body-focus behavior.
+
+Positional order: `autoFocus` → `allowEditable` → `ring`.
+
+| Argument | Type | Default | Contract |
+| --- | --- | --- | --- |
+| `autoFocus` | `boolean` | `false` | Focus the scope host after mount repaint (default false). Keep false for inline widgets inside multi-pane or chat apps. |
+| `allowEditable` | `boolean` | `false` | Allow scoped bindKey shortcuts even when focus is inside an editable control within the scope (default false). |
+| `ring` | `boolean` | `true` | Show the theme active focus-within outline on the scope host whenever focus is inside the scope (default true; set false when providing a custom focus cue). |

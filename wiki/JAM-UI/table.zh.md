@@ -129,7 +129,7 @@
 | `cap`         | `string`               | —                              | 列头显示文本。                                                                                                                         |
 | `key`         | `string`               | —                              | 当数据为对象数组时，从每个行对象中读取的数据键名。                                                                                     |
 | `width`       | `string`               | —                              | 列宽（CSS 值，例如 `'120px'`、`'2fr'`、`'minmax(80px, auto)'`）。                                                                      |
-| `align`       | `string`               | 未设置（文本居中；数字右对齐） | 单元格文本对齐方式：`'left'`、`'center'`、`'right'`。文本列请显式设置 `'left'`；树形首列有其独立的展示方式。                           |
+| `align`       | `string`               | 未设置（`number`/`percent`：`'right'`；`zestTable` 文本：`'left'`；原生 `table` 文本：`'center'`） | 列头与单元格的水平对齐方式：`'left'`、`'center'`、`'right'`。列头自动跟随所属列的对齐方式（分组跨列表头保持居中）。详见[列对齐规范](#column-alignment)。 |
 | `type`        | `string`               | `'text'`                       | 单元格内容类型：`'text'`、`'number'`、`'datetime'`，或用于自定义单元格渲染的 JAM-UI 元素类型。                                         |
 | `sortable`    | `boolean`              | `true`                         | 在列头显示排序按钮。                                                                                                                   |
 | `sort`        | `string`               | `'none'`                       | 初始排序方向：`'none'`、`'ascend'`、`'descend'`。                                                                                      |
@@ -143,6 +143,21 @@
 | `hidden`      | `boolean`              | `false`                        | 完全隐藏该列。                                                                                                                         |
 | `hide`        | `boolean`              | `false`                        | `hidden` 的别名。                                                                                                                      |
 | `order`       | `number`               | —                              | 列显示顺序索引。                                                                                                                       |
+
+### 列对齐规范
+
+<a id="column-alignment"></a>
+
+按数据语义对齐每一列，并在每个 `dataDef` 列上显式声明 `align`（列头与单元格会自动保持一致）：
+
+| 列数据语义 | `align` | 示例与说明 |
+| --- | --- | --- |
+| 文本、名称、标识符、路径、CLI 命令、代码、说明与正文 | `'left'` | `Script`、`Command`、`Purpose`、`Store`、`Owner`、`Endpoint`。切勿将多词或可换行单元格居中。 |
+| 数值、金额、百分比、计数、耗时、增减量 | `'right'` | `Revenue`、`Orders`、`Share`、`Latency`、`Δ`。`number`、`indicator-number`、`percent` 与 `indicator-percent` 默认 `'right'`；字符串格式化指标（如 `"$42k"`、`"184 ms"`、`"98.4%"`）须显式设置 `align: 'right'`。 |
+| 短且等宽的编码、状态徽章、图标、布尔开关、单字符等级 | `'center'` | `Status`、`Tier`、`Active` 开关、`US`/`EU`、`✓`/`—`。仅当单元格内容简短且宽度接近时使用 `'center'`。 |
+| 日期与时间戳 | `'left'`（等宽 ISO/时间也可用 `'right'`） | 自然语言日期（`Oct 19, 2026`）用 `'left'`；等宽 ISO 日期（`2026-12-14`）用 `'left'` 或 `'right'`，长度不一时切勿居中。 |
+
+`zestTable` 对未设置 `align` 的文本列默认左对齐，使对话中的表格天然易于扫读；原生 `table` 仍保留原有的默认居中行为以兼容既有应用。树形首列保留其缩进左对齐呈现。
 
 ---
 
@@ -599,7 +614,7 @@ onvaluechange(value) {
 
 ````text
 ```text jamll-content
-{ type: 'zestTable', cap: 'Delivery by region', dataDef: [{ key: 'region', cap: 'Region', sort: 'ascend' }, { key: 'tier', cap: 'Tier', align: 'center', filterable: true, menu: { 1: 'Priority', 2: 'Standard' } }, { key: 'orders', cap: 'Orders', type: 'indicator-number', unit: 'orders', styles: ['indicator.capslot.hide', 'indicator.unit.color.accent'] }, { key: 'onTime', cap: 'On time', type: 'progress', width: '8rem', valueStates: { good: 'value>=0.9', watch: 'value>=0.7', late: 'value<0.7' }, styles: ['color.stateMap(good:success;watch:warn;late:error)'] }] }
+{ type: 'zestTable', cap: 'Delivery by region', dataDef: [{ key: 'region', cap: 'Region', align: 'left', sort: 'ascend' }, { key: 'tier', cap: 'Tier', align: 'center', filterable: true, menu: { 1: 'Priority', 2: 'Standard' } }, { key: 'orders', cap: 'Orders', align: 'right', type: 'indicator-number', unit: 'orders', styles: ['indicator.capslot.hide', 'indicator.unit.color.accent'] }, { key: 'onTime', cap: 'On time', align: 'right', type: 'progress', width: '8rem', valueStates: { good: 'value>=0.9', watch: 'value>=0.7', late: 'value<0.7' }, styles: ['color.stateMap(good:success;watch:warn;late:error)'] }] }
     | ["North",1,482,0.97]
     | ["Central",1,391,0.88]
     | ["South",2,256,0.64]

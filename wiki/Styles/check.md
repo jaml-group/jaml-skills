@@ -26,7 +26,7 @@ Positional order: `size` → `width` → `bias` → `glow` → `radius` → `del
 | `width` | `numberOrString` | Runtime-determined (number) | Border width |
 | `bias` | `number` | `0` | Border distance |
 | `glow` | `number` | `false` | Glow |
-| `radius` | `numberOrString` | Runtime-determined (number) | Border radius<br>auto: fit the element automatically; a numeric value specifies the radius in px. |
+| `radius` | `numberOrString` | Not supplied | Border radius<br>auto: fit the element automatically; a numeric value specifies the radius in px. |
 | `delay` | `number` | `200` | Delay |
 | `breathe` | `boolean` | `false` | Breathing |
 | `container` | `any` | Not supplied | Container |
@@ -86,7 +86,7 @@ Use a shaded background behind the current selected option when the option eleme
 
 On valuechange, locate the first checked DOM item, or hide the existing locator when none is checked. A configured delay is used before the first locator is created; the style does not change the selected value.
 
-Positional order: `size` → `width` → `bias` → `glow` → `radius` → `delay` → `breathe` → `container` → `clipTarget` → `easing` → `duration` → `css`.
+Positional order: `size` → `width` → `bias` → `glow` → `radius` → `delay` → `breathe` → `container` → `clipTarget` → `easing` → `duration` → `css` → `track` → `pill`.
 
 Common arguments: [check.frame](#common-args-check-frame).
 
@@ -95,7 +95,9 @@ Additions and overrides:
 | Argument | Type | Default | Contract |
 | --- | --- | --- | --- |
 | `width` | `numberOrString` | `auto` | Border width |
-| `bias` | `number` | Runtime-determined (number) | Border distance |
+| `bias` | `number` | Not supplied | Border distance |
+| `track` | `boolean` | `false` | Recessed track container with concentric inner radius |
+| `pill` | `boolean` | `false` | Capsule pill corner radius |
 
 Shaded background behind the checked option. Same args as `frame`, with `bias` default `'0.25rem'`.
 
@@ -126,7 +128,7 @@ On valuechange, locate the first checked DOM item, or hide the existing locator 
 
 Let the native option element own selection; this is optional presentation. Prefer named arguments: check.underscore(width:3;glow:5). Positional order is size, width, bias, glow, radius, delay, breathe, container, clipTarget, easing, duration, css; width and glow are not the first two positions. Numeric dimensions use px; delay and duration use ms. Omitted arguments retain resolved runtime defaults.
 
-Positional order: `size` → `width` → `bias` → `glow` → `radius` → `delay` → `breathe` → `container` → `clipTarget` → `easing` → `duration` → `css`.
+Positional order: `size` → `width` → `bias` → `glow` → `radius` → `delay` → `breathe` → `container` → `clipTarget` → `easing` → `duration` → `css` → `rail`.
 
 Common arguments: [check.frame](#common-args-check-frame).
 
@@ -134,10 +136,12 @@ Additions and overrides:
 
 | Argument | Type | Default | Contract |
 | --- | --- | --- | --- |
-| `width` | `numberOrString` | Runtime-determined (number) | Underline thickness, not length. Supply a number in px or auto (checked target border width, at least 2 px). The default is 0.25rem resolved to pixels at runtime; the argument is optional. |
+| `width` | `numberOrString` | Runtime-determined (number) | Underline thickness, not length. Supply a number in px or auto (checked target border width, at least 2 px). The default is 0.1875rem resolved to pixels at runtime; the argument is optional. |
 | `glow` | `number` | `false` | Glow blur radius in px. Positive numbers enable glow; 0 disables it. The resolved default false also disables glow; it is a runtime default, not a requirement to pass a boolean. |
+| `radius` | `numberOrString` | Runtime-determined (number) | Border radius<br>auto: fit the element automatically; a numeric value specifies the radius in px. |
+| `rail` | `boolean` | `false` | Subtle bottom hairline rail beneath the tab strip |
 
-Optional underline below the checked option. Same args as `frame`, with `width` default `'0.25rem'`. This is a visual treatment, not a tab/panel or keyboard contract.
+Optional underline below the checked option. Same args as `frame`, with `width` default `'0.1875rem'`. This is a visual treatment, not a tab/panel or keyboard contract.
 
 ```javascript jaml-playground
 export default [
@@ -172,9 +176,10 @@ Additions and overrides:
 
 | Argument | Type | Default | Contract |
 | --- | --- | --- | --- |
-| `bias` | `number` | Runtime-determined (number) | Border distance |
+| `bias` | `number` | Not supplied | Border distance |
+| `radius` | `numberOrString` | Runtime-determined (number) | Border radius<br>auto: fit the element automatically; a numeric value specifies the radius in px. |
 
-Side pipe indicator on the checked option. Same args as `frame`, with `width` default `'0.25rem'`, `bias` default `'0.25rem'`.
+Side pipe indicator on the checked option. Same args as `frame`, with `width` default `'0.1875rem'`, `bias` default `'0.25rem'`.
 
 ```javascript jaml-playground
 export default [
@@ -240,3 +245,49 @@ export default jaml.wrapper({ styles: ['wrapper.vertical', 'group.gridline', 'la
     })
 ]);
 ```
+
+## `check.accent`
+
+<a id="entry-check-accent"></a>
+
+Accent
+
+Use a sliding solid accent background with on-accent foreground color behind the current selected option when the option element already owns selection.
+
+On valuechange, locate the first checked DOM item, or hide the existing locator when none is checked. A configured delay is used before the first locator is created; the style does not change the selected value.
+
+Positional order: `size` → `width` → `bias` → `glow` → `radius` → `delay` → `breathe` → `container` → `clipTarget` → `easing` → `duration` → `css` → `track` → `pill`.
+
+Common arguments: [check.frame](#common-args-check-frame).
+
+Additions and overrides:
+
+| Argument | Type | Default | Contract |
+| --- | --- | --- | --- |
+| `width` | `numberOrString` | `auto` | Border width |
+| `radius` | `numberOrString` | `auto` | Border radius<br>auto: fit the element automatically; a numeric value specifies the radius in px. |
+| `track` | `boolean` | `false` | Recessed track container with concentric inner radius |
+| `pill` | `boolean` | `false` | Capsule pill corner radius |
+
+## `check.segment`
+
+<a id="entry-check-segment"></a>
+
+Segment
+
+Use a recessed segmented track with a sliding elevated surface pill behind the current selected option when the option element already owns selection.
+
+On valuechange, locate the first checked DOM item, or hide the existing locator when none is checked. A configured delay is used before the first locator is created; the style does not change the selected value.
+
+Positional order: `size` → `width` → `bias` → `glow` → `radius` → `delay` → `breathe` → `container` → `clipTarget` → `easing` → `duration` → `css` → `track` → `pill`.
+
+Common arguments: [check.frame](#common-args-check-frame).
+
+Additions and overrides:
+
+| Argument | Type | Default | Contract |
+| --- | --- | --- | --- |
+| `width` | `numberOrString` | `auto` | Border width |
+| `radius` | `numberOrString` | `auto` | Border radius<br>auto: fit the element automatically; a numeric value specifies the radius in px. |
+| `track` | `boolean` | `true` | Recessed track container with concentric inner radius |
+| `pill` | `boolean` | `false` | Capsule pill corner radius |

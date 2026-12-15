@@ -579,6 +579,39 @@ export default [
 ];
 ```
 
+## `layer.background.dots`
+
+<a id="entry-layer-background-dots"></a>
+
+点阵
+
+在独立装饰图层上绘制重复的点阵图案。
+
+根据 dotSize、平铺间距（size / sizeX / sizeY）与 position 构建抗锯齿的径向渐变点阵网格。
+
+使用具有有效几何尺寸的宿主，并加载框架图层样式。图层尺寸和堆叠关系取决于宿主及所选变体。
+
+创建独立子图层；撤销其样式时移除创建的图层，而非宿主。
+
+通过图层自身的参数或 css 配置一个图层。应用另一个图层样式会创建另一个子元素，而不会更新第一个图层。
+
+位置参数顺序: `zIndex` → `dropShadow` → `boxShadow` → `mask` → `filter` → `padding` → `borderRadius` → `transform` → `border` → `clipPath` → `animation` → `opacity` → `css` → `depth` → `class` → `attrs` → `rotateX` → `rotateY` → `translateY` → `slot` → `content` → `entryAnimation` → `exitAnimation` → `color` → `dotSize` → `size` → `sizeX` → `sizeY` → `position`.
+
+公共参数: [layer.overlay](overlay.zh.md#entry-layer-overlay).
+
+新增与覆盖:
+
+| 参数 | 类型 | 默认值 | 契约 |
+| --- | --- | --- | --- |
+| `class` | `string` | 未提供 | 类 |
+| `content` | `any` | 未提供 | 内容 |
+| `color` | `string` | `hsla(var(--jam-ac-h), calc(var(--jam-ac-s) * 0.1), calc(var(--jam-lumi-o-base) + var(--jam-lumi-o-dev) * 18), 0.18)` | 颜色 |
+| `dotSize` | `numberOrString` | `0.09375rem` | 圆点直径<br>单位: `rem` |
+| `size` | `numberOrString` | `1.25rem` | 平铺间距<br>单位: `rem` |
+| `sizeX` | `numberOrString` | 未提供 | X轴平铺间距<br>单位: `rem` |
+| `sizeY` | `numberOrString` | 未提供 | Y轴平铺间距<br>单位: `rem` |
+| `position` | `string` | `0 0` | 位置 |
+
 ## `layer.background.size`
 
 <a id="entry-layer-background-size"></a>

@@ -456,6 +456,31 @@ export default [
 ];
 ```
 
+## `background.dots`
+
+<a id="entry-background-dots"></a>
+
+点阵
+
+绘制细腻的重复点阵背景，不添加额外 DOM。
+
+根据 dotSize、平铺间距（size / sizeX / sizeY）与 position 构建抗锯齿的径向渐变点阵网格。
+
+用作宿主的视觉背景；需要时可搭配基础背景色。
+
+此样式写入 background-image、background-size、background-position 与 background-repeat。
+
+位置参数顺序: `color` → `dotSize` → `size` → `sizeX` → `sizeY` → `position`.
+
+| 参数 | 类型 | 默认值 | 契约 |
+| --- | --- | --- | --- |
+| `color` | `string` | `hsla(var(--jam-ac-h), calc(var(--jam-ac-s) * 0.1), calc(var(--jam-lumi-o-base) + var(--jam-lumi-o-dev) * 18), 0.18)` | 颜色 |
+| `dotSize` | `numberOrString` | `0.09375rem` | 圆点直径<br>单位: `rem` |
+| `size` | `numberOrString` | `1.25rem` | 平铺间距<br>单位: `rem` |
+| `sizeX` | `numberOrString` | 未提供 | X轴平铺间距<br>单位: `rem` |
+| `sizeY` | `numberOrString` | 未提供 | Y轴平铺间距<br>单位: `rem` |
+| `position` | `string` | `0 0` | 位置 |
+
 ## `background.size`
 
 <a id="entry-background-size"></a>

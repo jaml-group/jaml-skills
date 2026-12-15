@@ -634,3 +634,27 @@ export default {
     ]
 };
 ```
+
+## `interact.keyScope`
+
+<a id="entry-interact-keyscope"></a>
+
+焦点隔离的键盘作用域
+
+将 bindKey 与 bindKeySequence 快捷键隔离到单个交互组件内，仅在焦点位于该区域内时响应按键。
+
+为宿主设置 jam-key-scope，并在缺少 tabindex 时默认设为 0。主指针按下作用域内非可编辑区域时会自动聚焦宿主（不滚动页面），且默认轮廓通过 :focus-within 在宿主或内部子控件持有焦点期间持续显示。作用域内的按钮/开关 bindKey、jam.bindKey 及 jam.bindKeySequence 仅在焦点位于该作用域内（含内部按钮）时触发，不会全局泄漏或串扰其他同级作用域。默认通过 composedPath() 跳过作用域内的可编辑目标（含 Shadow DOM 中的 jam-input 与 contenteditable），除非设置 allowEditable:true。已消费的按键在作用域处调用 preventDefault()，早于外层抽屉或窗口级按钮激活监听器执行。
+
+移除样式时解绑作用域监听器、重置作用域内按键序列，并移除 jam-key-scope 与样式自身添加的 tabindex。
+
+应用于计算器、键盘面板或按键测试器等键盘交互组件的根容器，并配合按钮/开关的原生 bindKey 或作用域宿主上的 jam.bindKey，替代全局 window keydown 监听。
+
+嵌套的 keyScope 相互独立，仅包含焦点的最内层作用域处理按键。未处于任何 keyScope 内的 bindKey 控件仍保持原有的全局 document.body 焦点行为。
+
+位置参数顺序: `autoFocus` → `allowEditable` → `ring`.
+
+| 参数 | 类型 | 默认值 | 契约 |
+| --- | --- | --- | --- |
+| `autoFocus` | `boolean` | `false` | 挂载重绘后自动聚焦作用域宿主（默认 false）。多面板或对话流中的内联视图应保持 false。 |
+| `allowEditable` | `boolean` | `false` | 允许焦点位于作用域内的可编辑控件时仍触发 bindKey 快捷键（默认 false）。 |
+| `ring` | `boolean` | `true` | 当焦点位于作用域内时，在作用域宿主上显示主题 focus-within 激活轮廓（默认 true；提供自定义焦点提示时可设为 false）。 |

@@ -106,7 +106,7 @@
 ```
 ````
 
-各条记录独立求值；请通过原生模型状态和引用来共享值，而不要依赖前面行中的 JavaScript 变量声明。既有绑定可以正常更新先前的元素。每个代码块拥有各自独立的模型；跨代码块状态共享、持久化以及向助手提交结果都需要宿主契约支持。流式源码应保持仅追加语义：重复相同的 `id` 并不是补丁更新操作。当必须使用模块作用域初始化、异步初始化、跨记录词法依赖或无法拆分为独立记录的现成结果时，请使用完整定义的 `javascript jaml-content` 或 `javascript jaml-artifact`。JavaScript 模块通过 `export default` 导出单个定义或扁平数组。相互独立的元素可以保持为各自的 JAMLL 记录，无需仅仅为了组合而套一层数组。普通的内联处理器和嵌套 `components` 依然属于原生 JAML。
+各条记录独立求值；请通过原生模型状态和引用来共享值，而不要依赖前面行中的 JavaScript 变量声明。既有绑定可以正常更新先前的元素。每个代码块拥有各自独立的模型；跨代码块状态共享、持久化以及向助手提交结果都需要宿主契约支持。流式源码应保持仅追加语义：重复相同的 `id` 并不是补丁更新操作。当必须使用模块作用域初始化、异步初始化、跨记录词法依赖或无法拆分为独立记录的现成结果时，请使用完整定义的 `javascript jaml-content` 或 `javascript jaml-artifact`（单 `l`，**切勿**写成 `javascript jamll-*` 或 `json jamll-*`）。JavaScript 模块通过 `export default` 导出单个定义或扁平数组，且 `text jamll-patch` 仅适用于 `text jamll-*` 基线（修改 `javascript` 或 `json` 成品时需输出新的 `javascript jaml-artifact` 或 `json jaml-artifact` 基线）。相互独立的元素可以保持为各自的 JAMLL 记录，无需仅仅为了组合而套一层数组。普通的内联处理器和嵌套 `components` 依然属于原生 JAML。
 
 内容型和成品面板型记录可以在到达时即刻渲染。渲染器负责节点插入和默认的子节点缩放进入动效，父级布局也会立即更新。宿主会在**整条消息成功完成**且所有渐进式 JAMLL 代码块均有效闭合后，启用渐进式控件的交互能力。中断或无效的回复可能会保留未激活的前缀视图。在 jam-dsh 中，可编辑的 JAMLL Playground 会在整条消息成功后打开。原生初始化、定时器和请求继续遵循各自的执行与清理契约。
 
@@ -156,7 +156,7 @@
         | ["W3",305]
         | ["W4",387]
         { type: 'zestNote', cap: 'W1–W4: up from 280 to 387' }
-    { type: 'zestTable', cap: 'Regions', dataDef: [{ key: 'region', cap: 'Region' }, { key: 'orders', cap: 'Orders', type: 'indicator-number', styles: ['indicator.capslot.hide'] }] }
+    { type: 'zestTable', cap: 'Regions', dataDef: [{ key: 'region', cap: 'Region', align: 'left' }, { key: 'orders', cap: 'Orders', align: 'right', type: 'indicator-number', styles: ['indicator.capslot.hide'] }] }
         | ["North",482]
         | ["South",256]
 ```

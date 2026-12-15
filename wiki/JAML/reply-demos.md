@@ -224,11 +224,11 @@ Let the user adjust assumptions and see a derived calculation immediately: use `
 
 <!-- reply-demo:table -->
 
-Compare records across fields with meaningful numeric cells, sorting and category filtering. `zestTable` sets `variant: 'standard'`, `width: '100%'` and `table.stretchrow` so the active theme owns table borders, striping, header fill and hover cues without conflicting table style plugins.
+Compare records across fields with meaningful numeric cells, sorting and category filtering. `zestTable` sets `variant: 'standard'`, `width: '100%'`, `table.stretchrow`, `table.xscrollable` and left-aligned default text columns so the active theme owns table borders, striping, header fill and hover cues without conflicting table style plugins. Set `align` by semantics (`'left'` for text/code/descriptions, `'right'` for numbers/percentages/formatted metrics, `'center'` only for short uniform badges/codes/switches).
 
 ````text
 ```text jamll-content
-{ type: 'zestTable', cap: 'Delivery by region', dataDef: [{ key: 'region', cap: 'Region', sort: 'ascend' }, { key: 'tier', cap: 'Tier', align: 'center', filterable: true, menu: { 1: 'Priority', 2: 'Standard' } }, { key: 'orders', cap: 'Orders', type: 'indicator-number', unit: 'orders', styles: ['indicator.capslot.hide', 'indicator.unit.color.accent'] }, { key: 'onTime', cap: 'On time', type: 'progress', width: '8rem', valueStates: { good: 'value>=0.9', watch: 'value>=0.7', late: 'value<0.7' }, styles: ['color.stateMap(good:success;watch:warn;late:error)'] }] }
+{ type: 'zestTable', cap: 'Delivery by region', dataDef: [{ key: 'region', cap: 'Region', align: 'left', sort: 'ascend' }, { key: 'tier', cap: 'Tier', align: 'center', filterable: true, menu: { 1: 'Priority', 2: 'Standard' } }, { key: 'orders', cap: 'Orders', align: 'right', type: 'indicator-number', unit: 'orders', styles: ['indicator.capslot.hide', 'indicator.unit.color.accent'] }, { key: 'onTime', cap: 'On time', align: 'right', type: 'progress', width: '8rem', valueStates: { good: 'value>=0.9', watch: 'value>=0.7', late: 'value<0.7' }, styles: ['color.stateMap(good:success;watch:warn;late:error)'] }] }
     | ["North",1,482,0.97]
     | ["Central",1,391,0.88]
     | ["South",2,256,0.64]
@@ -460,7 +460,7 @@ Combine related metrics, a trend and record detail into one compact `zestBento` 
         | ["W3",305]
         | ["W4",387]
         { type: 'zestNote', cap: 'W1–W4: up from 280 to 387' }
-    { type: 'zestTable', cap: 'Regions', dataDef: [{ key: 'region', cap: 'Region' }, { key: 'orders', cap: 'Orders', type: 'indicator-number', styles: ['indicator.capslot.hide'] }] }
+    { type: 'zestTable', cap: 'Regions', dataDef: [{ key: 'region', cap: 'Region', align: 'left' }, { key: 'orders', cap: 'Orders', align: 'right', type: 'indicator-number', styles: ['indicator.capslot.hide'] }] }
         | ["North",482]
         | ["South",256]
 ```

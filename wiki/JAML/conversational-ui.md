@@ -96,7 +96,7 @@ For a shared-state interaction, emit the owner and its initial `vars` before the
 ```
 ````
 
-Records evaluate independently; share values through native model state and references, not JavaScript declarations on previous lines. Existing bindings can update earlier elements normally. Each fence has its own model; cross-fence state, persistence and assistant submission require the host's contract. Keep streamed source append-only: repeating an `id` is not a patch operation. Use complete-definition `javascript jaml-content` or `javascript jaml-artifact` when necessary module-scope setup, asynchronous setup, cross-record lexical dependencies or a ready result cannot fit independent records. A JavaScript module uses `export default` with one definition or a flat array. Independent elements can remain separate JAMLL records; an array is not required just to compose them. Ordinary inline handlers and nested `components` remain native JAML.
+Records evaluate independently; share values through native model state and references, not JavaScript declarations on previous lines. Existing bindings can update earlier elements normally. Each fence has its own model; cross-fence state, persistence and assistant submission require the host's contract. Keep streamed source append-only: repeating an `id` is not a patch operation. Use complete-definition `javascript jaml-content` or `javascript jaml-artifact` (single `l`, **never** `javascript jamll-*` or `json jamll-*`) when necessary module-scope setup, asynchronous setup, cross-record lexical dependencies or a ready result cannot fit independent records. A JavaScript module uses `export default` with one definition or a flat array, and `text jamll-patch` applies only to `text jamll-*` bases (to revise a `javascript` or `json` artifact, emit a fresh `javascript jaml-artifact` or `json jaml-artifact` base). Independent elements can remain separate JAMLL records; an array is not required just to compose them. Ordinary inline handlers and nested `components` remain native JAML.
 
 Content and artifact records can render as they arrive. The renderer owns insertion and default child zoom entry. Parent layout updates immediately. The host enables progressive controls after the **whole message succeeds** and all progressive JAMLL blocks are valid and closed. An interrupted or invalid reply can retain an inactive prefix. In jam-dsh, the editable JAMLL playground opens after whole-message success. Native initialization, timers and requests retain their own execution and cleanup contracts.
 
@@ -144,7 +144,7 @@ For several related views, compose a `zestBento` panel (`layout.autoalign` fits 
         | ["W3",305]
         | ["W4",387]
         { type: 'zestNote', cap: 'W1–W4: up from 280 to 387' }
-    { type: 'zestTable', cap: 'Regions', dataDef: [{ key: 'region', cap: 'Region' }, { key: 'orders', cap: 'Orders', type: 'indicator-number', styles: ['indicator.capslot.hide'] }] }
+    { type: 'zestTable', cap: 'Regions', dataDef: [{ key: 'region', cap: 'Region', align: 'left' }, { key: 'orders', cap: 'Orders', align: 'right', type: 'indicator-number', styles: ['indicator.capslot.hide'] }] }
         | ["North",482]
         | ["South",256]
 ```

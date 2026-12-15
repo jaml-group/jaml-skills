@@ -651,11 +651,29 @@ jam.applyStyle(el, 'display:none;opacity:0.5');
 
 ### `jam.bindKey(el, key, callback, event?)` / `jam.unbindKey(el, key?, event?)`
 
-为单个元素绑定或解除全局组合键。组合键使用 `+` 连接（如 `ctrl+k`）；逗号分隔的键可一次注册多个组合。
+为单个元素绑定或解除组合键。修饰键组合使用 `+` 连接（如 `'ctrl+k'`、`'shift+='`、`'meta+s'`）；逗号分隔的条目可一次注册多个别名（如 `'Enter,='`、`'Escape,c'`、`'*,x'`）。
+
+- **数字、标点与符号可直接绑定：** `'0'`–`'9'`（同时匹配主键盘与小键盘数字）、单独的 `'+'`（已做特例处理，同时匹配 Shift+`=` 与小键盘 `+`）、`'-'`、`'*'`（同时匹配 Shift+`8` 与小键盘 `*`）、`'/'`、`'.'`、`'='`、`'%`'，以及具名按键（`'Enter'`、`'Escape'`、`'Backspace'`、`'Space'`）与物理 `KeyboardEvent.code` 名称（`'Digit0'`、`'Equal'`、`'Minus'`、`'Period'`、`'Slash'`、`'Comma'`、`'NumpadAdd'`、`'NumpadEnter'`）。由于 `,` 用作别名分隔符，绑定字面逗号请使用其键码名 `'comma'`（例如 `'.,comma'`）。
+- **焦点隔离：** 当 `el` 位于（或本身就是）[`interact.keyScope`](./Styles/interact.zh.md#entry-interact-keyscope) 宿主内时，仅在焦点位于该作用域内且目标非可编辑控件（通过 `composedPath()` 判断）时触发；未处于任何作用域内时，仅在 `document.body` 获焦时全局触发。
 
 ### `jam.bindKeySequence(el, sequence, callback)` / `jam.unbindKeySequence(el, sequence?)`
 
-绑定或解除字符序列（如 `'edit'`）。焦点离开 `document.body` 时匹配进度会重置；省略 `sequence` 会移除该元素拥有的所有序列。
+绑定或解除字符序列（如 `'edit'`）。在 `interact.keyScope` 内按作用域隔离并在焦点离开该作用域时重置进度；在作用域外则于焦点离开 `document.body` 时重置；省略 `sequence` 会移除该元素拥有的所有序列。
+
+### `jam.attachKeyScope(el, options?)` / `jam.isEditableKeyTarget(event, stopAt?)`
+
+[`interact.keyScope`](./Styles/interact.zh.md#entry-interact-keyscope) 的编程式辅助函数。`attachKeyScope(el, { autoFocus?, allowEditable?, ring? })` 在 `el` 上注册焦点隔离的键盘作用域（自带主指针 `pointerdown` 点击获焦与 `ring !== false` 时的 `:focus-within` 激活轮廓）并返回清理函数；`isEditableKeyTarget(event, stopAt?)` 通过遍历 `event.composedPath()`（支持 `<jam-input>` 等开放 Shadow DOM 控件）判断事件是否源自可编辑输入框、文本域、选择框或 `contenteditable` 区域。
+
+如需自定义的激活/未激活视觉提示（例如在作用域失焦时显示半透明遮罩或状态徽标，替代默认轮廓），可搭配 `interact.keyScope(ring:false)` 并在作用域内子元素上监听 `focuschange`：
+
+```javascript
+on: {
+    focuschange() {
+        const scope = this.closest('[jam-key-scope]');
+        this.state = scope?.matches(':focus-within') ? 'active' : 'default';
+    }
+}
+```
 
 ### 选中态与分组辅助函数
 

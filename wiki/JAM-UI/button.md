@@ -29,7 +29,7 @@ Inherits all params from [AbstractElement](./JAM-UI.md). For a disclosure with d
 | ------------- | --------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `cap`         | `string \| Text \| Element` | —       | Fills the `cap` slot; strings can contain authored HTML. See [literal slot text](./JAM-UI.md#slot-content-and-literal-text).                                                                                                                                  |
 | `icon`        | `string`                    | —       | Icon content. Fills the `icon` slot. Emoji or single symbols work directly; font-icon names (such as `'rotate-right'`) require a matching `icon.*` style such as `'icon.solid'` in `styles`—without `icon.*`, multi-character strings render as literal text. |
-| `bindKey`     | `string`                    | —       | Keyboard shortcut. Pressing the key fires a `click` event.                                                                                                                                                                                                    |
+| `bindKey`     | `string`                    | —       | Keyboard shortcut. Pressing the key fires a `click` event. Scoped to the nearest [`interact.keyScope`](../Styles/interact.md#entry-interact-keyscope) ancestor when present; otherwise global while `document.body` has focus. |
 | `repeat`      | `boolean \| number`         | `0`     | Hold-to-repeat interval in ms. `true` defaults to 50ms.                                                                                                                                                                                                       |
 | `repeatDelay` | `number`                    | `500`   | Delay in ms before repeat starts.                                                                                                                                                                                                                             |
 
@@ -68,11 +68,40 @@ Key release clears held state and repetition even when an application handler st
 
 In the current development runtime, native buttons and specializations such as `button-cta` default each missing attribute independently to `role="button"` and `tabindex="0"`. Authored roles and tab indexes are preserved for composite controls. Explicit `none`/`presentation` roles do not receive a default tab stop. Button-group choice wrappers retain button focus and activation because their backing native inputs may be hidden by the theme; this does not establish complete radio-group keyboard or ARIA behavior. `disabled` synchronizes `aria-disabled`, removes the button from sequential tab order and restores its previous index when enabled. The visible caption supplies an accessible name; give icon-only buttons an explicit name with `attrs: { 'aria-label': 'Close' }`. These defaults do not implement complete menu, group navigation or tablist behavior.
 
-Explicit `bindKey` shortcuts are separate: their click is generated on keydown, while keyup removes active state and ends repetition. Ordinary focused activation is not a second shortcut registration. Older 1.6.0 bundles may lack focused activation; verify the consuming runtime and the actual keyboard interaction.
+Explicit `bindKey` shortcuts are separate: their click is generated on keydown, while keyup removes active state (`.jam-active`) and ends repetition—giving native hold-and-release press feedback without manual `keydown` listeners. Ordinary focused activation is not a second shortcut registration. Outside any [`interact.keyScope`](../Styles/interact.md#entry-interact-keyscope) container, `bindKey` is a global `document.body`-focus shortcut; inside an `interact.keyScope` container, `bindKey` fires only while focus stays inside that scope (including buttons inside it), skips editable targets via `composedPath()`, and consumes the key on the scope before enclosing drawers or window button-activation listeners. Punctuation, operator symbols, and physical `e.code` names work directly in `bindKey`—including standalone `'+'`, `'-'`, `'*'`, `'/'`, `'.'`, `'='`, `'%'`, comma-separated aliases (`'Enter,='`, `'Escape,c'`, `'*,x'`), and `'comma'` for literal `,` (see [`jam.bindKey`](../utils.md#jambindkeyel-key-callback-event--jamunbindkeyel-key-event)). For momentary keys that expose a boolean held state and `keydown`/`keyup` events (such as a keyboard tester), use `type: 'switch-button'` with `holdingOn: true` and `bindKey`. Prefer `interact.keyScope` plus `bindKey` over manual `window` `keydown` listeners: native `jam-input` controls live inside open Shadow DOM, so `event.target.tagName` / `event.target.isContentEditable` checks on `window` miss retargeted `<jam-input>` events and leak keystrokes across widgets. Older 1.6.0 bundles may lack focused activation or `interact.keyScope`; verify the consuming runtime and the actual keyboard interaction.
 
 ---
 
 ## Examples
+
+### Focus-scoped keypad with native `bindKey`
+
+Put `interact.keyScope` on the widget card root and declare `bindKey` on each button. Clicking anywhere on the card activates the scope and shows the `:focus-within` ring; clicking outside releases it cleanly.
+
+```javascript jaml-playground
+export default {
+    type: 'container',
+    vars: { display: '0' },
+    styles: ['interact.keyScope', 'layout.flex(direction:column)', 'css(width:16rem;gap:s;padding:m;border-radius:m;background:var(--jam-color-surface-alter))'],
+    components: [
+        { type: 'label', cap: '{{display}}', styles: ['cap.text.mono', 'cap.text(size:1.5rem;align:right)'] },
+        {
+            type: 'container',
+            styles: ['container.layout(display:grid)', 'container.grid(templateColumns:repeat(4,1fr))', 'css(gap:xs)'],
+            components: [
+                { type: 'button', cap: '7', bindKey: '7', onclick() { this.model.vars.display = this.model.vars.display === '0' ? '7' : this.model.vars.display + '7'; } },
+                { type: 'button', cap: '+', bindKey: '+', onclick() { this.model.vars.display += '+'; } },
+                { type: 'button', cap: '×', bindKey: '*,x', onclick() { this.model.vars.display += '×'; } },
+                { type: 'button', cap: 'AC', bindKey: 'Escape,c', onclick() { this.model.vars.display = '0'; } },
+                { type: 'button', cap: '⌫', bindKey: 'Backspace', onclick() { this.model.vars.display = this.model.vars.display.slice(0, -1) || '0'; } },
+                { type: 'button', cap: '.', bindKey: '.,comma', onclick() { this.model.vars.display += '.'; } },
+                { type: 'button', cap: '%', bindKey: '%', onclick() { this.model.vars.display += '%'; } },
+                { type: 'button-cta', cap: '=', bindKey: 'Enter,=', onclick() { this.model.vars.display = 'OK'; } }
+            ]
+        }
+    ]
+};
+```
 
 ### Sidebar icons and left-aligned captions
 

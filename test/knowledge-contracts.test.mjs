@@ -38,11 +38,11 @@ test('underscore documentation supplies hosts, units, positional order and compu
             assert.ok(output.includes(host));
         }
         assert.match(output, /check.underscore\(width:3;glow:5\)/);
-        assert.match(profile.args.width.desc, /0\.25\s*rem/);
+        assert.match(profile.args.width.desc, /0\.1875\s*rem/);
         assert.match(profile.args.width.desc, /px/);
         assert.match(profile.args.glow.desc, /px/);
         assert.ok(profile.args.width.defaultMetadata);
-        assert.deepEqual(Object.keys(profile.args), ['size', 'width', 'bias', 'glow', 'radius', 'delay', 'breathe', 'container', 'clipTarget', 'easing', 'duration', 'css']);
+        assert.deepEqual(Object.keys(profile.args), ['size', 'width', 'bias', 'glow', 'radius', 'delay', 'breathe', 'container', 'clipTarget', 'easing', 'duration', 'css', 'rail']);
         assert.ok(
             output.includes(
                 Object.keys(profile.args)

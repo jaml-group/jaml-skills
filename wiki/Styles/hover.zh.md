@@ -179,6 +179,12 @@ export default [
 
 公共参数: [hover.frame](#common-args-hover-frame).
 
+新增与覆盖:
+
+| 参数 | 类型 | 契约 |
+| --- | --- | --- |
+| `glow` | `number` | 发光 |
+
 在 `mouseenter` 时于元素背后显示阴影底衬定位器。参数与 `frame` 相同。
 
 ```javascript jaml-playground

@@ -2393,7 +2393,7 @@ insideLabel 按原名传递；此辅助样式不将其映射为 inside。
 | `padding` | `array` | 未提供 | 内边距 |
 | `formatter` | `functionOrString` | 未提供 | 格式化器 |
 | `opacity` | `number` | 未提供 | 透明度 |
-| `interval` | `number` | 未提供 | 标签间隔 |
+| `interval` | `functionOrNumberOrString` | 未提供 | 标签间隔 |
 | `insideLabel` | `boolean` | 未提供 | 标签是否朝内 |
 | `margin` | `number` | 未提供 | 标签与轴线的距离 |
 | `showMinLabel` | `boolean` | 未提供 | 是否显示最小标签 |
@@ -4020,7 +4020,7 @@ insideLabel 按原名传递；此辅助样式不将其映射为 inside。
 | `padding` | `array` | 未提供 | 内边距 |
 | `formatter` | `functionOrString` | 未提供 | 格式化器 |
 | `opacity` | `number` | 未提供 | 透明度 |
-| `interval` | `number` | 未提供 | 标签间隔 |
+| `interval` | `functionOrNumberOrString` | 未提供 | 标签间隔 |
 | `insideLabel` | `boolean` | 未提供 | 标签是否朝内 |
 | `margin` | `number` | 未提供 | 标签与轴线的距离 |
 | `showMinLabel` | `boolean` | 未提供 | 是否显示最小标签 |
@@ -4060,7 +4060,7 @@ insideLabel 按原名传递；此辅助样式不将其映射为 inside。
 | `padding` | `array` | 未提供 | 内边距 |
 | `formatter` | `functionOrString` | 未提供 | 格式化器 |
 | `opacity` | `number` | 未提供 | 透明度 |
-| `interval` | `number` | 未提供 | 标签间隔 |
+| `interval` | `functionOrNumberOrString` | 未提供 | 标签间隔 |
 | `insideLabel` | `boolean` | 未提供 | 标签是否朝内 |
 | `margin` | `number` | 未提供 | 标签与轴线的距离 |
 | `showMinLabel` | `boolean` | 未提供 | 是否显示最小标签 |

@@ -146,6 +146,7 @@ Drawer 服务于单个相对于宿主的保留面板并选择停靠/浮层模式
 | 响应子元素可见性变化   | `plugin observe.intersection`                                                                   | 可见性回调；自定义添加/移除钩子需自行管理观察状态。                                                 |
 | 悬停项上的业务操作     | [`Plugins.shortcut({ selector, optionsGetter })`](Plugins/shortcut.zh.md#entry-shortcut)        | 应用拥有操作逻辑与目标选择；插件拥有悬停浮层。必须为关键操作提供明确的键盘/触控路径。               |
 | 上下文网页搜索操作     | `plugin shortcut.search`                                                                        | 悬停浮层操作，并非键盘快捷键注册；请查阅其搜索源与查询限制。                                        |
+| 组件级焦点隔离键盘快捷键 | [`interact.keyScope`](Styles/interact.zh.md#entry-interact-keyscope) + `bindKey`               | 作用域容器负责焦点隔离与跨 Shadow DOM 的可编辑目标跳过；按钮/开关负责按键激活，无需 `window` 监听。 |
 
 对于显示期间会动态增减的建议列表或选项，请先选用[带 `moreSteady` 的浮层边缘锚定](JAM-UI/popup.zh.md#dynamic-content-and-edge-anchoring)，而不是自行编写基于定时的定位修补。当前开发版的 flyout 配置已默认启用该能力；请阅读尺寸变更示例与定位要求。若组件本身已拥有 flyout，应直接配置该 flyout，而非再创建一个竞争浮层。
 

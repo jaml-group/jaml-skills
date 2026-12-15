@@ -611,11 +611,29 @@ Find the nearest scrollable ancestor.
 
 ### `jam.bindKey(el, key, callback, event?)` / `jam.unbindKey(el, key?, event?)`
 
-Bind or remove a global key combination for one element. Combinations use `+`, such as `ctrl+k`; comma-separated keys register multiple combinations.
+Bind or remove a key combination for one element. Modifier combinations use `+` (such as `'ctrl+k'`, `'shift+='`, `'meta+s'`), and comma-separated entries register multiple aliases (such as `'Enter,='`, `'Escape,c'`, `'*,x'`).
+
+- **Digits, punctuation, and symbols work directly:** `'0'`–`'9'` (matches both top-row and Numpad digits), standalone `'+'` (special-cased, matches Shift+`=` and Numpad `+`), `'-'`, `'*'` (matches Shift+`8` and Numpad `*`), `'/'`, `'.'`, `'='`, `'%'`, named keys (`'Enter'`, `'Escape'`, `'Backspace'`, `'Space'`), and physical `KeyboardEvent.code` names (`'Digit0'`, `'Equal'`, `'Minus'`, `'Period'`, `'Slash'`, `'Comma'`, `'NumpadAdd'`, `'NumpadEnter'`). Because `,` separates aliases, bind a literal comma via its code name `'comma'` (for example `'.,comma'`).
+- **Focus isolation:** When `el` is inside (or is) an [`interact.keyScope`](./Styles/interact.md#entry-interact-keyscope) host, the binding fires only while focus stays inside that scope and skips editable targets via `composedPath()`; outside any scope, it fires globally only while `document.body` has focus.
 
 ### `jam.bindKeySequence(el, sequence, callback)` / `jam.unbindKeySequence(el, sequence?)`
 
-Bind or remove a character sequence such as `'edit'`. Progress resets when focus leaves `document.body`; omitting `sequence` removes every sequence owned by the element.
+Bind or remove a character sequence such as `'edit'`. Inside an `interact.keyScope`, progress is isolated to that scope and resets when focus leaves it; outside any scope, progress resets when focus leaves `document.body`. Omitting `sequence` removes every sequence owned by the element.
+
+### `jam.attachKeyScope(el, options?)` / `jam.isEditableKeyTarget(event, stopAt?)`
+
+Programmatic backing helpers for [`interact.keyScope`](./Styles/interact.md#entry-interact-keyscope). `attachKeyScope(el, { autoFocus?, allowEditable?, ring? })` registers a focus-scoped keyboard region on `el` (with primary `pointerdown` focus activation and `:focus-within` active ring when `ring !== false`) and returns a disposer. `isEditableKeyTarget(event, stopAt?)` inspects `event.composedPath()` (including open Shadow DOM controls such as `<jam-input>`) to detect editable inputs, textareas, selects and `contenteditable` targets.
+
+For custom active/inactive visuals (such as a dimmed overlay mask or active badge instead of the default ring), pair `interact.keyScope(ring:false)` with a `focuschange` listener on a child inside the scope:
+
+```javascript
+on: {
+    focuschange() {
+        const scope = this.closest('[jam-key-scope]');
+        this.state = scope?.matches(':focus-within') ? 'active' : 'default';
+    }
+}
+```
 
 ### Checked-state and group helpers
 

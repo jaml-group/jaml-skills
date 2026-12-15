@@ -33,7 +33,7 @@
 | ------------- | --------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `cap`         | `string \| Text \| Element` | —      | 填充 `cap` 插槽；字符串可包含作者编写的 HTML。详见 [插槽字面文本](./JAM-UI.zh.md#slot-content-and-literal-text)。                                                                                             |
 | `icon`        | `string`                    | —      | 图标内容，填充 `icon` 插槽。Emoji 或单个符号可直接生效；字体图标名称（如 `'rotate-right'`）需要在 `styles` 中搭配对应的 `icon.*` 样式（如 `'icon.solid'`）——若未配置 `icon.*`，多字符字符串将按字面文本渲染。 |
-| `bindKey`     | `string`                    | —      | 键盘快捷键。按下对应按键时会触发 `click` 事件。                                                                                                                                                               |
+| `bindKey`     | `string`                    | —      | 键盘快捷键。按下对应按键时会触发 `click` 事件。位于 [`interact.keyScope`](../Styles/interact.zh.md#entry-interact-keyscope) 内时仅在该作用域获焦期间生效；否则在 `document.body` 获焦时全局生效。 |
 | `repeat`      | `boolean \| number`         | `0`    | 长按自动连发的时间间隔（单位：ms）。设为 `true` 时默认为 50ms。                                                                                                                                               |
 | `repeatDelay` | `number`                    | `500`  | 开始连发前的等待延迟（单位：ms）。                                                                                                                                                                            |
 
@@ -80,13 +80,44 @@
 
 在当前开发运行时中，原生按钮及其特化类型（如 `button-cta`）会分别对缺失的属性设置默认值 `role="button"` 和 `tabindex="0"`。作者显式声明的 `role` 与 `tabindex` 会为复合控件予以保留。显式设置 `none`/`presentation` 角色的元素不会获得默认 Tab 停靠点。按钮组选项包装器会保留按钮的焦点与激活能力，因为主题可能会隐藏其底层的原生输入控件；但这并不构成完整的单选组键盘或 ARIA 行为。`disabled` 状态会同步更新 `aria-disabled`，将按钮移出顺序 Tab 焦点链，并在重新启用时恢复其先前的索引值。可见标题会提供无障碍名称；对于纯图标按钮，请通过 `attrs: { 'aria-label': 'Close' }` 显式提供名称。这些默认行为不实现完整的菜单、组导航或选项卡列表（tablist）交互。
 
-显式配置的 `bindKey` 快捷键是独立机制：其 `click` 在 `keydown` 时生成，而 `keyup` 负责清除激活状态并结束连发。常规的聚焦激活不会注册第二套快捷键。较旧的 1.6.0 构建包可能尚未包含聚焦激活能力，请在消费端运行时中核实实际的键盘交互表现。
+显式配置的 `bindKey` 快捷键是独立机制：其 `click` 在 `keydown` 时生成，而 `keyup` 负责移除激活态（`.jam-active`）并结束连发——无需手写 `keydown` 监听器即可获得原生的按下保持与抬起释放反馈。常规的聚焦激活不会注册第二套快捷键。在没有 [`interact.keyScope`](../Styles/interact.zh.md#entry-interact-keyscope) 祖先容器时，`bindKey` 是仅在 `document.body` 获焦时生效的全局快捷键；置于 `interact.keyScope` 容器内时，`bindKey` 仅在焦点位于该作用域内（包含其中的按钮）时触发，通过 `composedPath()` 跳过可编辑控件，并在作用域上先于外层抽屉或窗口级按钮激活监听器消费按键。标点、运算符号与物理 `e.code` 名称均可直接用于 `bindKey`——包括单独的 `'+'`、`'-'`、`'*'`、`'/'`、`'.'`、`'='`、`'%`'、逗号分隔别名（`'Enter,='`、`'Escape,c'`、`'*,x'`）以及用于字面逗号的 `'comma'`（详见 [`jam.bindKey`](../utils.zh.md#jambindkeyel-key-callback-event--jamunbindkeyel-key-event)）。如需带有布尔按住状态与 `keydown`/`keyup` 事件的瞬时按键（如键盘测试器），请使用 `type: 'switch-button'` 搭配 `holdingOn: true` 与 `bindKey`。构建带键盘交互的局部组件时，应优先使用 `interact.keyScope` 搭配 `bindKey`，而非手写 `window` `keydown` 监听器：原生 `jam-input` 位于 Shadow DOM 内，`window` 上对 `event.target.tagName` / `event.target.isContentEditable` 的判断会被重定目标为 `<jam-input>` 从而漏判并导致按键串扰。较旧的 1.6.0 构建包可能尚未包含聚焦激活或 `interact.keyScope` 能力，请在消费端运行时中核实实际的键盘交互表现。
 
 ---
 
 ## 示例
 
 <a id="examples"></a>
+
+### 搭配原生 `bindKey` 的焦点隔离按键面板
+
+<a id="focus-scoped-keypad-with-native-bindkey"></a>
+
+在组件卡片根容器上启用 `interact.keyScope`，并在各个按钮上声明 `bindKey`。点击卡片任意位置即可激活作用域并显示 `:focus-within` 激活轮廓，点击外部则干净释放。
+
+```javascript jaml-playground
+export default {
+    type: 'container',
+    vars: { display: '0' },
+    styles: ['interact.keyScope', 'layout.flex(direction:column)', 'css(width:16rem;gap:s;padding:m;border-radius:m;background:var(--jam-color-surface-alter))'],
+    components: [
+        { type: 'label', cap: '{{display}}', styles: ['cap.text.mono', 'cap.text(size:1.5rem;align:right)'] },
+        {
+            type: 'container',
+            styles: ['container.layout(display:grid)', 'container.grid(templateColumns:repeat(4,1fr))', 'css(gap:xs)'],
+            components: [
+                { type: 'button', cap: '7', bindKey: '7', onclick() { this.model.vars.display = this.model.vars.display === '0' ? '7' : this.model.vars.display + '7'; } },
+                { type: 'button', cap: '+', bindKey: '+', onclick() { this.model.vars.display += '+'; } },
+                { type: 'button', cap: '×', bindKey: '*,x', onclick() { this.model.vars.display += '×'; } },
+                { type: 'button', cap: 'AC', bindKey: 'Escape,c', onclick() { this.model.vars.display = '0'; } },
+                { type: 'button', cap: '⌫', bindKey: 'Backspace', onclick() { this.model.vars.display = this.model.vars.display.slice(0, -1) || '0'; } },
+                { type: 'button', cap: '.', bindKey: '.,comma', onclick() { this.model.vars.display += '.'; } },
+                { type: 'button', cap: '%', bindKey: '%', onclick() { this.model.vars.display += '%'; } },
+                { type: 'button-cta', cap: '=', bindKey: 'Enter,=', onclick() { this.model.vars.display = 'OK'; } }
+            ]
+        }
+    ]
+};
+```
 
 ### 侧边栏图标与左对齐标题
 

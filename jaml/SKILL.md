@@ -32,9 +32,17 @@ When the host already supplies a complete current capability and renderer contra
 
 For a small conversational view, use the local composition contract below and retrieve only the selected element or behavior details that are missing; the [reply guide](references/JAML/conversational-ui.md#local-state-and-actions) expands that contract. For missing native metric or chart contracts, use its [compact selection and panel recipe](references/JAML/conversational-ui.md#native-elements-without-an-outer-wrapper) when the host advertises content or artifact presentations. A self-contained reply skips the new-application Design → Compose sequence.
 
-## JAMLL format
+## JAMLL format and fence pairing
 
-Once interactive JAML is chosen, default to **JAMLL** when the host advertises it with whole-message-success integration: `text jamll-content` for content between paragraphs, `text jamll-artifact` for a distinct panel. Use `text jamll-playground` for editable records when the host supports it. The first token identifies the source syntax. The second chooses the presentation. Write each element as one complete expression on its own line and indent children with spaces. Use a complete JavaScript module when setup or its result needs module scope. See [JAMLL examples and format fallback](references/JAML/conversational-ui.md#progressive-replies-with-jamll). Choose a matching [reply demo](references/JAML/reply-demos.md) when you need a runnable pattern.
+Once interactive JAML is chosen, default to **JAMLL** when the host advertises it with whole-message-success integration: `text jamll-content` for content between paragraphs, `text jamll-artifact` for a distinct panel, or `text jamll-playground` for editable records. The first token names the source syntax; the second chooses the presentation. Keep the two tokens strictly paired:
+
+| Source syntax | Valid fence headers | Body contract |
+| --- | --- | --- |
+| `text` (JAMLL, **double `l`**) | `text jamll-content`, `text jamll-artifact`, `text jamll-patch`, `text jamll-spotlight`, `text jamll-playground` | One complete element expression per physical line; indent children with spaces. |
+| `javascript` (complete module, **single `l`**) | `javascript jaml-content`, `javascript jaml-artifact`, `javascript jaml-playground` | Complete JS module with `export default` yielding one definition or flat array. |
+| `json` (complete JSON, **single `l`**) | `json jaml-content`, `json jaml-artifact`, `json jaml-playground` | Strict JSON object or flat array. |
+
+Never write `javascript jamll-*` or `json jamll-*` (mismatched headers render as literal code blocks). `text jamll-patch` applies only to `text jamll-*` bases; to update a `javascript` or `json` artifact, emit a fresh `javascript jaml-artifact` or `json jaml-artifact` base. Use a complete JavaScript module when setup or its result needs module scope. See [JAMLL examples and format fallback](references/JAML/conversational-ui.md#progressive-replies-with-jamll) and [fence matrix](references/Plugins/markdown.md#playground-presentation). Choose a matching [reply demo](references/JAML/reply-demos.md) when you need a runnable pattern.
 
 When the host supports [JAMLL data lines](references/Plugins/markdown.md#jamll-data-lines), default to them for supported option elements with flat collections. Declare the element without `data`, then indent one `| <strict JSON row>` per row under it. Set `"checked": true` on an enabled choice row to preselect it.
 
@@ -48,7 +56,7 @@ Read installed Markdown under `references/`, resolving paths relative to this `S
 
 Treat missing facts as unknown. Determine whether an argument is required from its owning contract; an absent default settles neither requiredness nor optionality. Read a forwarding contract's named owner before supplying fields whose behavior is undescribed. Undeclared argument names are accepted by default; declared types and explicit schema restrictions still apply.
 
-Stop retrieval once the selected contract answers the task's inputs, owner, prerequisites and relevant cleanup. Expand only a specific unresolved fact; a missing callback input requires its exact contract or a precise gap report before executable code. Send a structural no-fit, such as server authorization, to the application or backend. On contradiction or failure, expand the affected guide or current source and runtime evidence, staying within the affected capability.
+Stop retrieval once the selected contract answers the task's inputs, owner, prerequisites and relevant cleanup. Expand only a specific unresolved fact; a missing callback input requires its exact contract or a precise gap report before executable code. Send a structural no-fit, such as server authorization, to the application or backend. When authoring or debugging a UI reply, **never** grep, read, or reverse-engineer minified/built host or framework bundles (`jam-ui.js`, `preview-client.js`, `dist/`, `node_modules/`, or app-install directories) to discover fence rules or JAML APIs: check the fence pairing table and the skill's `references/` Markdown pages (`references/Plugins/markdown.md`, `references/JAML/conversational-ui.md`, and the owning element/style guide) first; if a contract is genuinely missing from the docs, report that documentation gap rather than reading compiled bundles. Reserve framework source inspection strictly for explicit framework-development or runtime-debugging tasks in a source checkout.
 
 ### Element documentation map
 
@@ -98,7 +106,7 @@ Before sending, compare every claim in prose, UI text and advice with the defini
 -   Promise only behavior the definition implements.
 -   Limit advice and comparisons to supplied or verified facts, and label a necessary assumption.
 -   Report actions within their observed scope, and support API limitations with contract evidence.
--   Write both tokens on each rendered JAML or JAMLL fence; other code, math and Mermaid fences keep their own language syntax.
+-   Write both tokens on each rendered JAML or JAMLL fence and verify their pairing (`text jamll-*` vs `javascript jaml-*` / `json jaml-*`); other code, math and Mermaid fences keep their own language syntax.
 
 See [reply claim boundaries](references/JAML/conversational-ui.md#ground-the-complete-reply).
 

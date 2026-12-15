@@ -577,6 +577,39 @@ export default [
 ];
 ```
 
+## `layer.background.dots`
+
+<a id="entry-layer-background-dots"></a>
+
+Dots
+
+Use a repeating dot-matrix pattern on a separate decorative layer.
+
+Builds a repeating anti-aliased radial-gradient dot grid using dotSize, tile pitch (size / sizeX / sizeY), and position.
+
+Use a host with usable geometry and load the framework layer styles. Layer dimensions and stacking depend on the host and the chosen variant.
+
+Creates a separate child layer; reverting its style ownership removes the created layer rather than the host.
+
+Configure one layer through its own arguments or css. Applying another layer style creates another child rather than updating the first layer.
+
+Positional order: `zIndex` → `dropShadow` → `boxShadow` → `mask` → `filter` → `padding` → `borderRadius` → `transform` → `border` → `clipPath` → `animation` → `opacity` → `css` → `depth` → `class` → `attrs` → `rotateX` → `rotateY` → `translateY` → `slot` → `content` → `entryAnimation` → `exitAnimation` → `color` → `dotSize` → `size` → `sizeX` → `sizeY` → `position`.
+
+Common arguments: [layer.overlay](overlay.md#entry-layer-overlay).
+
+Additions and overrides:
+
+| Argument | Type | Default | Contract |
+| --- | --- | --- | --- |
+| `class` | `string` | Not supplied | Class |
+| `content` | `any` | Not supplied | Content |
+| `color` | `string` | `hsla(var(--jam-ac-h), calc(var(--jam-ac-s) * 0.1), calc(var(--jam-lumi-o-base) + var(--jam-lumi-o-dev) * 18), 0.18)` | Color |
+| `dotSize` | `numberOrString` | `0.09375rem` | Dot diameter<br>Unit: `rem` |
+| `size` | `numberOrString` | `1.25rem` | Tile pitch<br>Unit: `rem` |
+| `sizeX` | `numberOrString` | Not supplied | X-axis tile pitch<br>Unit: `rem` |
+| `sizeY` | `numberOrString` | Not supplied | Y-axis tile pitch<br>Unit: `rem` |
+| `position` | `string` | `0 0` | Position |
+
 ## `layer.background.size`
 
 <a id="entry-layer-background-size"></a>

@@ -452,6 +452,31 @@ export default [
 ];
 ```
 
+## `background.dots`
+
+<a id="entry-background-dots"></a>
+
+Dots
+
+Paint a subtle repeating dot-matrix pattern without adding DOM.
+
+Builds a repeating anti-aliased radial-gradient dot grid using dotSize, tile pitch (size / sizeX / sizeY), and position.
+
+Use as a visual backdrop on the host; combine with a base background color when needed.
+
+Writes background-image, background-size, background-position, and background-repeat.
+
+Positional order: `color` → `dotSize` → `size` → `sizeX` → `sizeY` → `position`.
+
+| Argument | Type | Default | Contract |
+| --- | --- | --- | --- |
+| `color` | `string` | `hsla(var(--jam-ac-h), calc(var(--jam-ac-s) * 0.1), calc(var(--jam-lumi-o-base) + var(--jam-lumi-o-dev) * 18), 0.18)` | Color |
+| `dotSize` | `numberOrString` | `0.09375rem` | Dot diameter<br>Unit: `rem` |
+| `size` | `numberOrString` | `1.25rem` | Tile pitch<br>Unit: `rem` |
+| `sizeX` | `numberOrString` | Not supplied | X-axis tile pitch<br>Unit: `rem` |
+| `sizeY` | `numberOrString` | Not supplied | Y-axis tile pitch<br>Unit: `rem` |
+| `position` | `string` | `0 0` | Position |
+
 ## `background.size`
 
 <a id="entry-background-size"></a>

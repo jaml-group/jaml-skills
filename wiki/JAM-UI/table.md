@@ -117,7 +117,7 @@ Columns are defined via the `theads` param, or auto-detected from data keys when
 | `cap`         | `string`               | —                                    | Column header label text.                                                                                                                                                     |
 | `key`         | `string`               | —                                    | Data key to read from each row object when data is an array of objects.                                                                                                       |
 | `width`       | `string`               | —                                    | Column width (CSS value, e.g. `'120px'`, `'2fr'`, `'minmax(80px, auto)'`).                                                                                                    |
-| `align`       | `string`               | Unset (text: center; numbers: right) | Cell text alignment: `'left'`, `'center'`, `'right'`. Set `'left'` explicitly for text columns; tree-leading columns have their own presentation.                             |
+| `align`       | `string`               | Unset (`number`/`percent`: `'right'`; `zestTable` text: `'left'`; raw `table` text: `'center'`) | Header and cell alignment: `'left'`, `'center'`, `'right'`. Column headers match the resolved column alignment (grouped span headers stay centered). See [Column alignment](#column-alignment). |
 | `type`        | `string`               | `'text'`                             | Cell content type: `'text'`, `'number'`, `'datetime'`, or a JAM-UI element type for custom cell rendering.                                                                    |
 | `sortable`    | `boolean`              | `true`                               | Show sort buttons in the column header.                                                                                                                                       |
 | `sort`        | `string`               | `'none'`                             | Initial sort direction: `'none'`, `'ascend'`, `'descend'`.                                                                                                                    |
@@ -131,6 +131,19 @@ Columns are defined via the `theads` param, or auto-detected from data keys when
 | `hidden`      | `boolean`              | `false`                              | Hide the column entirely.                                                                                                                                                     |
 | `hide`        | `boolean`              | `false`                              | Alias for hidden.                                                                                                                                                             |
 | `order`       | `number`               | —                                    | Column display order index.                                                                                                                                                   |
+
+### Column alignment
+
+Always align columns by data semantics and set `align` explicitly on every `dataDef` column (matching headers and body cells automatically):
+
+| Column content | `align` | Examples & notes |
+| --- | --- | --- |
+| Text, names, identifiers, paths, CLI commands, code, descriptions, prose | `'left'` | `Script`, `Command`, `Purpose`, `Store`, `Owner`, `Endpoint`. Never center multi-word or wrapping cells. |
+| Quantities, currency, percentages, counts, durations, deltas | `'right'` | `Revenue`, `Orders`, `Share`, `Latency`, `Δ`. `number`, `indicator-number`, `percent`, and `indicator-percent` default to `'right'`; string-formatted metrics (`"$42k"`, `"184 ms"`, `"98.4%"`) must set `align: 'right'` explicitly. |
+| Short uniform tokens, status pills/badges, icons, booleans/switches, single-char codes | `'center'` | `Status`, `Tier`, `Active` switch, `US`/`EU`, `✓`/`—`. Use `'center'` only when values are short and uniform in width. |
+| Dates & timestamps | `'left'` (or `'right'` for fixed-width tabular ISO/times) | Prose dates (`Oct 19, 2026`) → `'left'`; fixed-width ISO (`2026-12-14`) → `'left'` or `'right'`, never `'center'` when lengths vary. |
+
+`zestTable` defaults unset text columns to `'left'` so conversational tables stay scannable even when `align` is omitted, while raw `table` keeps its centered default for legacy compatibility. Tree-leading columns keep their own indented left presentation.
 
 ---
 
@@ -543,7 +556,7 @@ Each cell is a `TomatoTd` instance, accessible via `this.jamtd` or the return va
 
 ````text
 ```text jamll-content
-{ type: 'zestTable', cap: 'Delivery by region', dataDef: [{ key: 'region', cap: 'Region', sort: 'ascend' }, { key: 'tier', cap: 'Tier', align: 'center', filterable: true, menu: { 1: 'Priority', 2: 'Standard' } }, { key: 'orders', cap: 'Orders', type: 'indicator-number', unit: 'orders', styles: ['indicator.capslot.hide', 'indicator.unit.color.accent'] }, { key: 'onTime', cap: 'On time', type: 'progress', width: '8rem', valueStates: { good: 'value>=0.9', watch: 'value>=0.7', late: 'value<0.7' }, styles: ['color.stateMap(good:success;watch:warn;late:error)'] }] }
+{ type: 'zestTable', cap: 'Delivery by region', dataDef: [{ key: 'region', cap: 'Region', align: 'left', sort: 'ascend' }, { key: 'tier', cap: 'Tier', align: 'center', filterable: true, menu: { 1: 'Priority', 2: 'Standard' } }, { key: 'orders', cap: 'Orders', align: 'right', type: 'indicator-number', unit: 'orders', styles: ['indicator.capslot.hide', 'indicator.unit.color.accent'] }, { key: 'onTime', cap: 'On time', align: 'right', type: 'progress', width: '8rem', valueStates: { good: 'value>=0.9', watch: 'value>=0.7', late: 'value<0.7' }, styles: ['color.stateMap(good:success;watch:warn;late:error)'] }] }
     | ["North",1,482,0.97]
     | ["Central",1,391,0.88]
     | ["South",2,256,0.64]

@@ -41,7 +41,7 @@
 | ---------------- | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `checked`        | `boolean` | —       | `value` 的别名。用于读取或设置布尔状态。                                                                                       |
 | `indeterminate`  | `boolean` | `false` | 三态不确定模式（checkbox 子类型）。显示短横线而非勾选或空白。                                                                  |
-| `bindKey`        | `string`  | —       | 当文档 `body` 获得焦点时的全局快捷键（例如 `"Space"`、`"Enter"`）；与滑块聚焦激活相互独立。                                    |
+| `bindKey`        | `string`  | —       | 键盘快捷键（例如 `"Space"`、`"Enter"`）：位于 [`interact.keyScope`](../Styles/interact.zh.md#entry-interact-keyscope) 内时限定于该聚焦作用域，否则在 `document.body` 获焦时全局生效；与滑块聚焦激活相互独立。 |
 | `holdingOn`      | `boolean` | `false` | 为 `true` 时，仅在按住鼠标按键或键盘按键期间值为 `true`（`mousedown`/`keydown` 设为 `true`，`mouseup`/`keyup` 设为 `false`）。 |
 | `triggeredByKey` | `boolean` | `false` | 只读标志：若最近一次 `setValue()` 源自键盘事件，则为 `true`。                                                                  |
 
@@ -241,4 +241,4 @@ export default {
 
 `setValueQuietly(value)` 会更新视觉与 ARIA 状态而不再发出变更通知。对于异步外部所有者，可在派发其操作前静默恢复已接受的值，并在操作被接受后再将结果投影回控件。原生开关不会等待外部操作，也不拥有其回滚策略。
 
-`bindKey` 仍是**全局 body 焦点快捷键**，与聚焦激活相互独立。它可能同时匹配多个已注册控件；不要用它来实现聚焦后的 Space/Enter 操作。修正前的运行时从 `getAgent()` 返回 `null` 且缺少这些滑块语义，因此使用该契约前请先验证交付产物。自定义 `slider` 插槽行为、其他变体以及辅助技术支持需要各自的验收检查。
+未处于 [`interact.keyScope`](../Styles/interact.zh.md#entry-interact-keyscope) 祖先内时，`bindKey` 仍是**全局 body 焦点快捷键**，与聚焦激活相互独立；置于 `interact.keyScope` 内时则隔离到该聚焦作用域。同一作用域内它仍可能匹配多个已注册控件；不要用它来实现聚焦后的 Space/Enter 操作。修正前的运行时从 `getAgent()` 返回 `null` 且缺少这些滑块语义，因此使用该契约前请先验证交付产物。自定义 `slider` 插槽行为、其他变体以及辅助技术支持需要各自的验收检查。
