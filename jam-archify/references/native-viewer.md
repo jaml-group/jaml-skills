@@ -1,0 +1,31 @@
+# Shared native viewer
+
+`assets/viewer.jaml.mjs` exports `createDiagramViewer({id,title,diagrams,locale,supporting})`. It returns ordinary JAML. Use this wrapper for diagram output; `assets/architecture.jaml.mjs` demonstrates minimal canvas composition only.
+
+Each diagram supplies `{id,label,type,canvas,connections,chapters?,legend?,supporting?}`. `canvas` is authored native JAML; `connections` is the exact array passed to its `Styles.layout.connections` style. No renderer, second geometry store or graph authoring format is introduced. Each semantic native node uses `archify: {id,label,kind?,detail?,context?,tag?,brand?,evidence?}`. Each connection has its own stable ID and native selectors; a native `labelTarget` is its label source. Sequence message ports use `archify: {participant: semanticParticipantId}`. The wrapper removes annotations before native construction.
+
+The semantic index validates static component trees, unique identities, exact endpoints, supported per-type roles, label agreement and curated stops. Search, direct relationships, cycle-safe reachability, one/two-type lens, deterministic directed routes and chapter classification derive from these native facts. A file-backed report is not automatically a database. Multiple relationships retain their individual IDs and directions; grouped chapter stops never create a connection.
+
+The shell includes a compact toolbar, diagram tabs across all 10 supported types, chapter director, canvas legend, supporting content, floating navigation, semantic panels, `MAP`/`READ`/`FULL` reading-depth disclosure, offline brand marks, same-directory drilldowns, and English/Chinese controls. Theme and the four grid presets are independent. The source's authored text is not machine-translated by the locale switch. Legends support auto/all/hidden and per-key label/visibility overrides. Find/Guide and panel navigation support keyboard use, with typing guards and Escape focus restoration. Hash links restore validated selections without starting motion; hash-router hosts use the `archify` query parameter.
+
+Pear owns fit, pan, zoom, radar and follow. Camera callbacks attach after native readiness and are restored on disposal. Accepted manual input pauses a story. Lychee owns finite effects. Story, relationship and route playback preempt old runs; pause retains native elapsed progress and grouped dwell time. Hiding pauses without automatic resume; reduced motion, print and disposal cancel as appropriate. The viewer's default is static (`Still`).
+
+## Export ownership
+
+`assets/viewer-export.mjs` privately reconstructs the same static native canvas with remapped IDs and connection references, a static legend, no camera or source callbacks, and an element-local theme. It waits for fonts, images and settled native paths before calling Jam artifact APIs. It disposes private native elements, event handlers, timers and URL resources. Live camera, theme, selection and playback are not temporarily cleared for capture.
+
+Supported outputs are PNG, JPEG, WebP, dual-theme SVG, 1200×630 Share Card, PNG/Copy Card where the browser permits clipboard writes, and finite WebM. SVG includes complete light and dark captures selected by CSS. WebM resolves exact native relationships, including parallel/reverse groups and relationship-free dwell steps. The recording start callback returns the finite playback completion promise; capture waits for a final frame, with a hard deadline. A duration guess is not animation-completion evidence.
+
+Route/Reach cards revalidate a resolved selection against current native source and reject stale or missing identities. Private static highlighting retains full diagram context; the card is explicitly marked noncanonical. Reach displays a set, never an invented ordered path. These cards require an authored fixed-pixel canvas height and are download-only. Other exports require one inspectable native connection scope, static JAML and named native styles. Unsupported executable/dynamic/private reconstruction inputs reject rather than silently disappear.
+
+## Verification scope
+
+Pure tests, runtime geometry checks, decoded media and visual inspection are separate evidence. The viewer exposes `verifyViewer(formats)` for full export bounds, decoding, motion-frame differences and unchanged live state, and `verifyDiagrams()` for measured geometry, containment, clipping, and Lychee routing diagnostics at the current viewport. Neither replaces human visual inspection of captured screenshots.
+
+## Source evidence, comparison, and packaging helpers
+
+`scripts/archify-source-evidence.mjs` exports `verifyNativeRepositoryEvidence({index,repository,repoRoot})`. Evidence is an architecture node's 1–3 `{path,line?,endLine?,label?}` records. Repository metadata is `{url,revision,provider?,linkMode?}`; `revision` is a full commit SHA and `linkMode` is `web` or `local-only`. Verification reads original local Git objects with replacement refs and lazy fetch disabled, checks the declared origin, regular blobs and line bounds, and emits hashes without checkout paths or credentials. It never fetches. A citation does not establish runtime causality or public access.
+
+`scripts/archify-architecture-compare.mjs` exports `snapshotNativeArchitecture(nativeDiagram)` and `compareNativeArchitectures(before,after,{beforeEvidence?,afterEvidence?})`. Snapshots derive from native semantic facts and authored layout controls. Stable-ID semantic/topology changes remain separate from source, layout and presentation changes. Revision-pinned proof requires fresh in-process evidence attestations; copied JSON cannot elevate it. Results explicitly remain limited: boundaries, computed layout and actual path pixels are not compared.
+
+`scripts/package-jaml-artifact.mjs` freezes imported sources, runtime and embedded assets before invoking an explicit verifier. A successful verifier returns named passing checks bound to the candidate. Failed verification leaves the previous publication intact; generation aliases switch through one pointer. No verifier means `not-run`. Receipts must describe exactly what was checked. Existing regular-file migration and cross-file reads are not a crash-proof multi-file transaction; pin the returned generation for coherent reads.

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Jam Archify"
+  short_description: "Create editable architecture diagrams in native JAML"
+  default_prompt: "Use $jam-archify to turn this system description into a clear, editable JAML architecture diagram."

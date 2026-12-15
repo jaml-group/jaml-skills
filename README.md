@@ -34,6 +34,14 @@ npx skills add . --skill jaml figma2jaml
 
 Example: “Use figma2jaml to implement this Figma frame in the existing app and visually verify it.” The versioned offline archive below currently includes only `jaml`.
 
+## Jam Archify & PR Walkthroughs
+
+The [jam-archify skill](jam-archify/SKILL.md) creates editable native JAML diagrams across 10 types (`architecture`, `workflow`, `sequence`, `dataflow`, `lifecycle`, `erd`, `class`, `tree`, `timeline`, `waterfall`), 4-style One-Page Explainers (`.archify.md`), Story choreography & Stage players, and offline static Code Analysis workbenches using Jam-UI theme tokens, Lychee connections, Pear pan/zoom, and `ArtifactExport` (requires a Jam-UI 2.0+ runtime with `Styles.layout.connections`). The companion [jam-archify-pr skill](jam-archify-pr/SKILL.md) visualizes pull requests and branch diffs as change-marked merged-superset diagrams and dual-theme Camo-safe SVG walkthrough packs without risk grading.
+
+```sh
+npx skills add jaml-group/jaml-skills --skill jaml jam-archify jam-archify-pr
+```
+
 ## Knowledge maintenance
 
 Framework knowledge maintenance lives with the private Jam-UI source in its repository-local `jamldoc` and `jaml-knowledge` skills. This public repository distributes the consuming `jaml` skill. Reading and using its references requires no private source access or maintenance-skill installation.
