@@ -65,6 +65,7 @@ graph LR
 | 标签页                             | `jaml.tabs(items, options?, jamlOverride?)`                             |
 | 预览器                             | `jaml.previewer(resource, options?, jamlOverride?)`                     |
 | Git diff                           | `jaml.gitdiff(content, options?, jamlOverride?)`                        |
+| 思维导图                           | `jaml.mindmap(data?, options?, jamlOverride?)`                          |
 | 确认对话框内容                     | `jaml.yesNoDialog(prompt, yes?, no?, styles?, options?, jamlOverride?)` |
 | CC 辅助构建器                      | `jaml.cc.<helper>(options?, classOrStyles?, jamlOverride?)`             |
 | Markdown                           | `jaml.md(content, options?, jamlOverride?)`                             |
@@ -108,6 +109,31 @@ export default jaml.md(
 覆盖机制不会引入新的构建器生命周期。若构建器没有对应的钩子，调用方钩子会直接透传；若构建器已经拥有该钩子，请传入函数：构建器原有处理器会先以相同的接收者与参数运行，随后再运行调用方处理器。既有的同步分发行为保持不变，返回的 Promise 不会引入等待。对于原生卸载/销毁钩子，调用方通知通过 `finally` 予以保留；调用方出错不会跳过先运行的构建器清理逻辑。初始化失败时不会执行调用方的成功钩子。对话框键盘行为同样在追加的调用方处理器之前运行。构建器安装的原生挂载/卸载/销毁订阅保持挂载状态。
 
 定制既有内部区域时请使用构建器的具名输入。末尾覆盖项不会搜索后代节点，也不会从追加的子元素推断出新区域。空的 `components` 数组只会保留生成的子元素，并不是清空操作。如果所需结构超出了构建器的契约范围，请选择其他组合方式，而不是试图绕过保护报错。尤其要注意，[侧边栏覆盖项](#sidebar-builder-and-application-integration)针对的是侧边栏根节点，独立于应用的末尾根覆盖项。
+
+## 思维导图构建器
+
+<a id="mind-map-builder"></a>
+
+`jaml.mindmap(data?, options?, jamlOverride?)` 构建基于主题令牌、由 `LycheeLine`、`PearPanNZoom` 与 `DamsonDragNDrop` 驱动的交互式思维导图。支持结构化树（`{ id?, label, note?, collapsed?, color?, side?, children? }`）、旧版嵌套 `MindNode` 对象（`{ Root: { Branch: { Leaf: 'note' } } }`）以及原始大纲/JSON 字符串。
+
+可用选项包括 `direction: 'right' | 'left' | 'balanced' | 'down'`（默认 `'right'`）、`alignLevels`（默认 `true`，使同层级节点沿列/行边缘对齐）、`path: 'smooth' | 'orthogonal' | 'polyline' | 'catmullRom'`（默认 `'smooth'`）、`editable`（默认 `true`）、`draggable`（默认 `true`）、`panZoom`（默认 `true`）、`toolbar`（默认 `true`）、`hoverToolbar`（默认 `true`，悬停、键盘聚焦或触控时显示控制栏）、`grid`（默认 `true`，设为 `false` 可隐藏画布网格点）、`fitOnMount`（默认 `true`）、`height`（默认 `'var(--jam-mindmap-height, 26rem)'`），以及回调 `onReady(view)`、`onSelect(node)`、`onChange(data)` 与 `onDirectionChange(direction)`。
+
+展开或折叠分支时，被切换节点会在任意缩放比例下保持在当前屏幕位置不跳动。内置键盘快捷键支持方向键导航、`Space` 展开/折叠、`Tab` 新增子节点、`Enter` 新增同级节点、`F2`/双击重命名、`Delete`/`Backspace` 删除，以及 `0`/`f` 适配视图。拖拽节点会连同可见子树一起移动并实时重绘连线；可编辑模式下拖放到另一节点上可重新挂载父级。
+
+```javascript
+jaml.mindmap(
+    {
+        id: 'root',
+        label: 'Architecture',
+        children: [
+            { id: 'core', label: 'Core', children: [{ label: 'Bindings', note: 'Reactive vars' }] },
+            { id: 'ui', label: 'UI', children: [{ label: 'Themes', note: 'Light & dark tokens' }] }
+        ]
+    },
+    { direction: 'balanced', alignLevels: true, height: '24rem' },
+    { id: 'arch-map' }
+);
+```
 
 ## 只读 Git diff 构建器
 
@@ -962,17 +988,18 @@ jaml.registry.entry('userCard'); // → current registered option or factory
 
 JAM-UI 内置了一组精简的组件注册表，其名称可直接作为 JAML 的 `type` 值使用。
 
-| 类型                        | 说明                                                                             | Props                                                                                                                                  |
-| --------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `notifycntr`                | 通知容器，在构建前应用 `NutmegNotify.config()`                                   | —                                                                                                                                      |
-| `themebutton`、`themepanel` | [主题与配色方案面板](#theme-panel-composition-and-readiness)                     | —                                                                                                                                      |
-| `composablebuttons`         | 可组合仪表盘的工具栏操作按钮                                                     | `addPageModalPath`、`registerModalPath`                                                                                                |
-| `breadcrumb`                | 基于最近已安装路由器或 `rambutan` 构建的路由面包屑                               | `separator`、`subpath`、`scoped`、`items`、`onactivate`                                                                                |
-| `minimap`                   | [支持多项同时可见的有序导航轨](#minimap-navigation)                              | `items`、`orientation`、`tickAlign`、尺寸与回调                                                                                        |
-| `dropdown`                  | 基于标签的多选控件，通过 `jam.dropDown()` 打开复选框菜单；支持可选实时筛选       | `value`、`data`、`searchable`、`searchPlaceholder`、`optionTextPolicy`、`disabled`、`readOnly`、`ariaLabel`、`onchange`                |
-| `combobox`                  | 由输入框风格按钮触发器、`input-search` 与 `radio` 选项组合而成的可搜索单选下拉框 | `value`、`data`、`placeholder`、`searchPlaceholder`、`searchable`、`optionTextPolicy`、`disabled`、`readOnly`、`ariaLabel`、`onchange` |
+| 类型                        | 说明                                                                             | Props                                                                                                                                                                                                                   |
+| --------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `notifycntr`                | 通知容器，在构建前应用 `NutmegNotify.config()`                                   | —                                                                                                                                                                                                                       |
+| `themebutton`、`themepanel` | [主题与配色方案面板](#theme-panel-composition-and-readiness)                     | —                                                                                                                                                                                                                       |
+| `composablebuttons`         | 可组合仪表盘的工具栏操作按钮                                                     | `addPageModalPath`、`registerModalPath`                                                                                                                                                                                 |
+| `breadcrumb`                | 基于最近已安装路由器或 `rambutan` 构建的路由面包屑                               | `separator`、`subpath`、`scoped`、`items`、`onactivate`                                                                                                                                                                 |
+| `minimap`                   | [支持多项同时可见的有序导航轨](#minimap-navigation)                              | `items`、`orientation`、`tickAlign`、尺寸与回调                                                                                                                                                                         |
+| `mindnode`                  | [交互式思维导图包装组件](#mind-map-builder)（亦可通过 `jaml.mindmap(...)` 构建） | 顶层选项（非 `props`）：`data`/`value`、`direction`、`alignLevels`、`path`、`editable`、`draggable`、`panZoom`、`toolbar`、`hoverToolbar`、`grid`、`fitOnMount`、`onReady`、`onSelect`、`onChange`、`onDirectionChange` |
+| `dropdown`                  | 基于标签的多选控件，通过 `jam.dropDown()` 打开复选框菜单；支持可选实时筛选       | `value`、`data`、`searchable`、`searchPlaceholder`、`optionTextPolicy`、`disabled`、`readOnly`、`ariaLabel`、`onchange`                                                                                                 |
+| `combobox`                  | 由输入框风格按钮触发器、`input-search` 与 `radio` 选项组合而成的可搜索单选下拉框 | `value`、`data`、`placeholder`、`searchPlaceholder`、`searchable`、`optionTextPolicy`、`disabled`、`readOnly`、`ariaLabel`、`onchange`                                                                                  |
 
-`combobox` 与 `dropdown` 的 `props` 均支持响应式 `{{...}}` 绑定（`value` 为双向绑定）或普通字面量值，且相邻实例之间不会冲突。`optionTextPolicy` 默认为 `'trusted'`；当选项文本来自不可信或用户输入数据时，请传入 `'literal'`。在 `combobox` 上，外层 `cap` 会通过 `aria-labelledby` 为触发按钮提供无障碍名称；当未渲染可见 `cap` 时，可通过 `props.ariaLabel` 覆写该无障碍名称。
+与上方通过 `props` 配置的组件不同，`mindnode` 直接从组件配置的顶层字段读取参数（`{ type: 'mindnode', data, direction, ... }`），而不会读取嵌套在 `props` 中的字段。`combobox` 与 `dropdown` 的 `props` 均支持响应式 `{{...}}` 绑定（`value` 为双向绑定）或普通字面量值，且相邻实例之间不会冲突。`optionTextPolicy` 默认为 `'trusted'`；当选项文本来自不可信或用户输入数据时，请传入 `'literal'`。在 `combobox` 上，外层 `cap` 会通过 `aria-labelledby` 为触发按钮提供无障碍名称；当未渲染可见 `cap` 时，可通过 `props.ariaLabel` 覆写该无障碍名称。
 
 **可用性：**`combobox` 与可搜索 `dropdown` 需要包含这些 CC 的运行时。较旧的构建包可能未注册 `combobox` 或 `dropdown` 的 `searchable` 属性；仅凭包版本号不足以判定是否支持。
 
@@ -1028,7 +1055,7 @@ JAM-UI 在 `jaml.registry` 中内置了 27 个驼峰命名的 `zest*` L2 自定�
 | `zestChips`             | `tags`                         | —                                          | 隐藏计数的胶囊标签组（`showCount: false`、`['tags.chip']`）；置于指标卡片内时设置原生 `slot: 'layer'` 即可自动按辅助行排布。仅展示 `tuple[0]`（`["Label","val"]` → `"Label"`），键值对请改用 `zestKv` 或 `zestTable` |
 | `zestForm`              | `container`                    | —                                          | 适配窄容器的单列响应式表单（`stylize: 'form'`、`minmax(0,1fr)` 网格、`gap:m`、置顶换行标题）                                                                                                                         |
 | `zestPills`             | `container`                    | —                                          | 左对齐自动换行的胶囊按钮操作行（`layout.flex(wrap:wrap)`、`childStyles: ['button.pill']`）                                                                                                                           |
-| `zestTabs`              | `buttongroup-radio`            | —                                          | 下划线页签切换条（`['check.underscore']`），同级面板配合 `showIf: '{{tab}} === "..."'` 切换显隐                                                                                                                      |
+| `zestTabs`              | `buttongroup-ghostradio`       | —                                          | 嵌入式分段页签切换条（`['check.accent(track:true)', 'hover.shade']`，轨道贴合页签宽度而不强制 `width: '100%'`），同级面板配合 `showIf: '{{tab}} === "..."'` 切换显隐                                                 |
 | `zestFold`              | `wrapper-foldable`             | —                                          | 全宽纵向可折叠面板（默认 `folded: true`）；设置原生 `folded: false` 即可默认展开                                                                                                                                     |
 | `zestChoices`           | `options-radio`                | `-checkbox`、`-radio`                      | 适配窄宽度的纵向换行选项组；`zestChoices-checkbox` 切换为 `options-checkbox`                                                                                                                                         |
 | `zestTodo`              | `list-todo`                    | —                                          | 圆形勾选框交互清单（`['options.disc']`）                                                                                                                                                                             |

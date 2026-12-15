@@ -59,6 +59,7 @@ On development runtimes with the unified builder override contract, structured b
 | Tabs                               | `jaml.tabs(items, options?, jamlOverride?)`                             |
 | Previewer                          | `jaml.previewer(resource, options?, jamlOverride?)`                     |
 | Git diff                           | `jaml.gitdiff(content, options?, jamlOverride?)`                        |
+| Mind map                           | `jaml.mindmap(data?, options?, jamlOverride?)`                          |
 | Confirmation content               | `jaml.yesNoDialog(prompt, yes?, no?, styles?, options?, jamlOverride?)` |
 | CC helpers                         | `jaml.cc.<helper>(options?, classOrStyles?, jamlOverride?)`             |
 | Markdown                           | `jaml.md(content, options?, jamlOverride?)`                             |
@@ -102,6 +103,29 @@ Generated structure stays with the builder: `type`, `element`, `buildFor`, `data
 No builder lifecycle is added. A caller hook with no builder counterpart passes through. When a builder already owns the hook, supply a function: its existing handler runs first with the same receiver and arguments, then the caller handler. Existing synchronous dispatch is preserved; returned promises do not introduce waiting. For native unmount/destroy hooks, caller notification is retained through `finally`; caller failure cannot skip the builder cleanup that ran first. Initialization failure does not run a caller success hook. Dialog keyboard behavior likewise runs before its appended caller handler. Native mount/unmount/destroy subscriptions installed by a builder remain attached.
 
 Use the named builder inputs to customize an existing internal region. The final override does not search descendants or infer a new region from an appended child. An empty `components` array keeps generated children; it is not a clearing operation. If the required structure is outside the builder's contract, choose another composition rather than bypassing a protection error. In particular, [sidebar overrides](#sidebar-builder-and-application-integration) target the sidebar root independently of the application's final root override.
+
+## Mind map builder
+
+`jaml.mindmap(data?, options?, jamlOverride?)` builds a theme-styled interactive mind map backed by `LycheeLine`, `PearPanNZoom`, and `DamsonDragNDrop`. It accepts structured trees (`{ id?, label, note?, collapsed?, color?, side?, children? }`), legacy nested `MindNode` objects (`{ Root: { Branch: { Leaf: 'note' } } }`), or raw outline/JSON strings.
+
+Options include `direction: 'right' | 'left' | 'balanced' | 'down'` (default `'right'`), `alignLevels` (default `true`, aligning same-depth columns/rows across branches), `path: 'smooth' | 'orthogonal' | 'polyline' | 'catmullRom'` (default `'smooth'`), `editable` (default `true`), `draggable` (default `true`), `panZoom` (default `true`), `toolbar` (default `true`), `hoverToolbar` (default `true`, revealing the control bar on hover, focus, or touch), `grid` (default `true`; pass `false` to hide the canvas dot grid), `fitOnMount` (default `true`), `height` (default `'var(--jam-mindmap-height, 26rem)'`), and callbacks `onReady(view)`, `onSelect(node)`, `onChange(data)`, and `onDirectionChange(direction)`.
+
+Folding or expanding a branch anchors the toggled node at its current screen position across zoom levels. Built-in keyboard shortcuts support directional arrow navigation, `Space` fold/expand, `Tab` add child, `Enter` add sibling, `F2` / double-click rename, `Delete`/`Backspace` remove, and `0`/`f` fit-to-view. Dragging a node moves its visible subtree with live connector redraw; dropping onto another node in editable mode reparents it.
+
+```javascript
+jaml.mindmap(
+    {
+        id: 'root',
+        label: 'Architecture',
+        children: [
+            { id: 'core', label: 'Core', children: [{ label: 'Bindings', note: 'Reactive vars' }] },
+            { id: 'ui', label: 'UI', children: [{ label: 'Themes', note: 'Light & dark tokens' }] }
+        ]
+    },
+    { direction: 'balanced', alignLevels: true, height: '24rem' },
+    { id: 'arch-map' }
+);
+```
 
 ## Read-only Git diff builder
 
@@ -900,17 +924,18 @@ jaml.registry.entry('userCard'); // → current registered option or factory
 
 JAM-UI ships a small built-in component registry. These names can be used directly as the JAML `type` value.
 
-| Type                        | Description                                                                                                         | Props                                                                                                                                  |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `notifycntr`                | Notification container that applies `NutmegNotify.config()` before build                                            | —                                                                                                                                      |
-| `themebutton`, `themepanel` | [Theme and color-scheme panel](#theme-panel-composition-and-readiness)                                              | —                                                                                                                                      |
-| `composablebuttons`         | Toolbar actions for composable dashboards                                                                           | `addPageModalPath`, `registerModalPath`                                                                                                |
-| `breadcrumb`                | Router breadcrumb built from the nearest installed router or `rambutan`                                             | `separator`, `subpath`, `scoped`, `items`, `onactivate`                                                                                |
-| `minimap`                   | [Ordered navigation rail with multiple visible items](#minimap-navigation)                                          | `items`, `orientation`, `tickAlign`, dimensions and callbacks                                                                          |
-| `dropdown`                  | Tags-based multi-select control that opens a checkbox menu with `jam.dropDown()`; supports optional live filtering  | `value`, `data`, `searchable`, `searchPlaceholder`, `optionTextPolicy`, `disabled`, `readOnly`, `ariaLabel`, `onchange`                |
-| `combobox`                  | Single-select searchable dropdown composed from an input-styled button trigger, `input-search`, and `radio` options | `value`, `data`, `placeholder`, `searchPlaceholder`, `searchable`, `optionTextPolicy`, `disabled`, `readOnly`, `ariaLabel`, `onchange` |
+| Type                        | Description                                                                                                         | Props                                                                                                                                                                                                                            |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `notifycntr`                | Notification container that applies `NutmegNotify.config()` before build                                            | —                                                                                                                                                                                                                                |
+| `themebutton`, `themepanel` | [Theme and color-scheme panel](#theme-panel-composition-and-readiness)                                              | —                                                                                                                                                                                                                                |
+| `composablebuttons`         | Toolbar actions for composable dashboards                                                                           | `addPageModalPath`, `registerModalPath`                                                                                                                                                                                          |
+| `breadcrumb`                | Router breadcrumb built from the nearest installed router or `rambutan`                                             | `separator`, `subpath`, `scoped`, `items`, `onactivate`                                                                                                                                                                          |
+| `minimap`                   | [Ordered navigation rail with multiple visible items](#minimap-navigation)                                          | `items`, `orientation`, `tickAlign`, dimensions and callbacks                                                                                                                                                                    |
+| `mindnode`                  | [Interactive mind map wrapper](#mind-map-builder) (also available via `jaml.mindmap(...)`)                          | Top-level options (not `props`): `data`/`value`, `direction`, `alignLevels`, `path`, `editable`, `draggable`, `panZoom`, `toolbar`, `hoverToolbar`, `grid`, `fitOnMount`, `onReady`, `onSelect`, `onChange`, `onDirectionChange` |
+| `dropdown`                  | Tags-based multi-select control that opens a checkbox menu with `jam.dropDown()`; supports optional live filtering  | `value`, `data`, `searchable`, `searchPlaceholder`, `optionTextPolicy`, `disabled`, `readOnly`, `ariaLabel`, `onchange`                                                                                                          |
+| `combobox`                  | Single-select searchable dropdown composed from an input-styled button trigger, `input-search`, and `radio` options | `value`, `data`, `placeholder`, `searchPlaceholder`, `searchable`, `optionTextPolicy`, `disabled`, `readOnly`, `ariaLabel`, `onchange`                                                                                           |
 
-Both `combobox` and `dropdown` accept either reactive `{{...}}` bindings (two-way for `value`) or plain literal values in `props` without colliding across sibling instances. `optionTextPolicy` defaults to `'trusted'`; pass `'literal'` when option text comes from untrusted or user-supplied data. On `combobox`, the outer `cap` names the trigger button via `aria-labelledby`; pass `props.ariaLabel` to override that accessible name when no visible `cap` is rendered.
+Unlike `props`-configured components above, `mindnode` reads its configuration from top-level option fields directly on `{ type: 'mindnode', data, direction, ... }` rather than nested inside `props`. Both `combobox` and `dropdown` accept either reactive `{{...}}` bindings (two-way for `value`) or plain literal values in `props` without colliding across sibling instances. `optionTextPolicy` defaults to `'trusted'`; pass `'literal'` when option text comes from untrusted or user-supplied data. On `combobox`, the outer `cap` names the trigger button via `aria-labelledby`; pass `props.ariaLabel` to override that accessible name when no visible `cap` is rendered.
 
 **Availability:** `combobox` and searchable `dropdown` require a runtime containing those CCs. Older bundles may not register `combobox` or the `searchable` dropdown props; the package version alone does not establish availability.
 
@@ -962,7 +987,7 @@ JAM-UI also registers 27 camelCase `zest*` L2 CCs in `jaml.registry` for compact
 | `zestChips`            | `tags`                        | —                                          | Count-free chip tag list (`showCount: false`, `['tags.chip']`); set native `slot: 'layer'` inside a metric tile for automatic sub-row placement. Displays only `tuple[0]` (`["Label","val"]` → `"Label"`), so key-value pairs belong in `zestKv` |
 | `zestForm`             | `container`                   | —                                          | Responsive narrow-safe single-column form (`stylize: 'form'`, `minmax(0,1fr)` grid, `gap:m`, top-aligned wrapping labels)                                                                                                                        |
 | `zestPills`            | `container`                   | —                                          | Left-aligned wrapping pill-button action row (`layout.flex(wrap:wrap)`, `childStyles: ['button.pill']`)                                                                                                                                          |
-| `zestTabs`             | `buttongroup-radio`           | —                                          | Underline tab switcher (`['check.underscore']`) for progressive JAMLL sibling panels; gate each panel with `showIf: '{{tab}} === "..."'`                                                                                                         |
+| `zestTabs`             | `buttongroup-ghostradio`      | —                                          | Recessed segmented tab switcher (`['check.accent(track:true)', 'hover.shade']`, hugging its tabs without forcing `width: '100%'`) for progressive JAMLL sibling panels; gate each panel with `showIf: '{{tab}} === "..."'`                       |
 | `zestFold`             | `wrapper-foldable`            | —                                          | Full-width collapsible disclosure (`folded: true` default); set native `folded: false` to start expanded                                                                                                                                         |
 | `zestChoices`          | `options-radio`               | `-checkbox`, `-radio`                      | Narrow-safe vertical wrapping choice group; `zestChoices-checkbox` switches to `options-checkbox`                                                                                                                                                |
 | `zestTodo`             | `list-todo`                   | —                                          | Round-disc interactive checklist (`['options.disc']`)                                                                                                                                                                                            |

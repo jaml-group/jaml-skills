@@ -2,7 +2,7 @@
 
 [English](conversational-ui.md)
 
-尊重用户请求的回复格式，包括纯文本叙述、表格和 Mermaid。默认使用 Markdown。仅在决定使用 JAML 之后，再应用下文的能力分层。当交互式选项、表单、可视化或可复用业务视图比纯文本更能帮助用户时，主动引入交互式 JAML。简短的事实性回答或简单对比通常只需文字或表格即可。让每个实用的交互片段保持自包含，并在其周围搭配正常的文字说明。根据目标宿主声明的渲染器契约，选择受支持的完整定义格式或渐进式 JAMLL 格式。普通 Markdown 及其他受支持的格式仍可与 JAML 执行标记并用。
+尊重用户请求的回复格式，包括纯文本叙述、表格、Mermaid 以及原生 `mindnode` 思维导图。默认使用 Markdown。仅在决定使用 JAML 之后，再应用下文的能力分层。当交互式选项、表单、可视化或可复用业务视图比纯文本更能帮助用户时，主动引入交互式 JAML。简短的事实性回答或简单对比通常只需文字或表格即可。让每个实用的交互片段保持自包含，并在其周围搭配正常的文字说明。根据目标宿主声明的渲染器契约，选择受支持的完整定义格式或渐进式 JAMLL 格式。普通 Markdown 及其他受支持的格式仍可与 JAML 执行标记并用。
 
 ## 检查任务输入
 
@@ -72,6 +72,22 @@
 
 它已经原生包含标题、数值和单位。有序操作指引和流程阶段请使用 [`steps`](../JAM-UI/steps.zh.md)，仅在需要汇报进度时添加 `status`。可勾选的待办任务请使用 [`list-todo`](../JAM-UI/list.zh.md#checklists)。两者都使用以 `id` 为键的记录。类型应取自元素目录和宿主已注册的 CC，并按用途选用：例如 `breadcrumb` 用于层级导航。
 
+在支持原生 `mindnode` 围栏的运行时上，当回复需要思维导图或层级概念总览时，优先使用缩进大纲语法的 `mindnode` 围栏，而非 Mermaid 或手写 JAML——它无需执行 JavaScript 即可流式渲染，原生支持主题令牌、同级对齐、平移缩放以及锚定式展开/折叠：
+
+````text
+```mindnode balanced
+# Release Plan
+- Architecture
+  - Layout Engine: Flat stage coordinates
+  - Connectors: Smooth Lychee curves
+- Rollout [collapsed]
+  - Verification
+  - Release Notes
+```
+````
+
+方向/连线参数与 JSON 输入详见 [MindNode 围栏](../Plugins/markdown.zh.md#mindnode-fences)；如需在 JAML 视图中嵌入可交互或可编辑的思维导图，请使用 [`jaml.mindmap`](component.zh.md#mind-map-builder)。
+
 ## 使用 JAMLL 实现渐进式回复
 
 <a id="progressive-replies-with-jamll"></a>
@@ -106,7 +122,7 @@
 ```
 ````
 
-各条记录独立求值；请通过原生模型状态和引用来共享值，而不要依赖前面行中的 JavaScript 变量声明。既有绑定可以正常更新先前的元素。每个代码块拥有各自独立的模型；跨代码块状态共享、持久化以及向助手提交结果都需要宿主契约支持。流式源码应保持仅追加语义：重复相同的 `id` 并不是补丁更新操作。当必须使用模块作用域初始化、异步初始化、跨记录词法依赖或无法拆分为独立记录的现成结果时，请使用完整定义的 `javascript jaml-content` 或 `javascript jaml-artifact`（单 `l`，**切勿**写成 `javascript jamll-*` 或 `json jamll-*`）。JavaScript 模块通过 `export default` 导出单个定义或扁平数组，且 `text jamll-patch` 仅适用于 `text jamll-*` 基线（修改 `javascript` 或 `json` 成品时需输出新的 `javascript jaml-artifact` 或 `json jaml-artifact` 基线）。相互独立的元素可以保持为各自的 JAMLL 记录，无需仅仅为了组合而套一层数组。普通的内联处理器和嵌套 `components` 依然属于原生 JAML。
+各条记录独立求值，不支持直接在前序行书写裸 `const`/`let`/`function` 语句。请通过原生模型 `vars` 和引用来共享响应式 UI 状态；若同一 JAMLL 围栏内的多条记录或事件处理器需要复用同步常量或辅助函数，请使用位于第 1 列的 `@declare const|let <name> = <expr>` 或 `@declare [async] function <name>(...) { ... }` 指令（支持通过 `text jamll-patch` 热更新，详见 [JAMLL 渲染](../Plugins/markdown.zh.md#record-grammar-and-composition)）。既有绑定可以正常更新先前的元素。每个代码块拥有各自独立的模型；跨代码块状态共享、持久化以及向助手提交结果都需要宿主契约支持。流式源码应保持仅追加语义：重复相同的 `id` 并不是补丁更新操作。当必须使用模块作用域初始化、异步初始化或无法通过 JAMLL 记录与 `@declare` 表达的现成结果时，请使用完整定义的 `javascript jaml-content` 或 `javascript jaml-artifact`（单 `l`，**切勿**写成 `javascript jamll-*` 或 `json jamll-*`）。JavaScript 模块通过 `export default` 导出单个定义或扁平数组，且 `text jamll-patch` 仅适用于 `text jamll-*` 基线（修改 `javascript` 或 `json` 成品时需输出新的 `javascript jaml-artifact` 或 `json jaml-artifact` 基线）。相互独立的元素可以保持为各自的 JAMLL 记录，无需仅仅为了组合而套一层数组。普通的内联处理器和嵌套 `components` 依然属于原生 JAML。
 
 内容型和成品面板型记录可以在到达时即刻渲染。渲染器负责节点插入和默认的子节点缩放进入动效，父级布局也会立即更新。宿主会在**整条消息成功完成**且所有渐进式 JAMLL 代码块均有效闭合后，启用渐进式控件的交互能力。中断或无效的回复可能会保留未激活的前缀视图。在 jam-dsh 中，可编辑的 JAMLL Playground 会在整条消息成功后打开。原生初始化、定时器和请求继续遵循各自的执行与清理契约。
 

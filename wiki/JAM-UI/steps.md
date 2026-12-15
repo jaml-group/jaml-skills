@@ -8,11 +8,11 @@ Use `steps` for instructions in order or for the stages of a process. Use a [che
 
 ## Records
 
-Supply a flat `data` array of records. Give each a stable `id` and a caption in `name` or `cap`. IDs compare as strings, so `7` and `"7"` collide. Omit `children` from the records.
+Supply a flat `data` array of records. Give each a stable `id` and a caption in `name` or `cap`, plus optional `prose` for supporting detail text rendered beneath the step caption (before any status label) across vertical, winding, and horizontal layouts. IDs compare as strings, so `7` and `"7"` collide. Omit `children` from the records.
 
 | Param        | Type                       | Default | Description                                                                                                                                                 |
 | ------------ | -------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `data`       | `ListRecord[]`             | `[]`    | Ordered records with optional `status`.                                                                                                                     |
+| `data`       | `ListRecord[]`             | `[]`    | Ordered records with optional `prose` and `status`.                                                                                                         |
 | `cap`        | `string`                   | —       | Caption above the sequence.                                                                                                                                 |
 | `current`    | `string \| number \| null` | `null`  | ID of the current stage, independent of status. Use `null` to clear it.                                                                                     |
 | `connect`    | `boolean`                  | `true`  | Include the default marker rails. Set `false` at initialization to omit them.                                                                               |

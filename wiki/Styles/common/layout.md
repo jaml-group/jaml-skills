@@ -159,12 +159,13 @@ Place gridpos or gridsize on child items. Use autogrid for size-driven wrapping 
 
 It arranges supplied children; it does not create application regions or assign data positions.
 
-Positional order: `rows` → `cols` → `gap` → `padding` → `size` → `withHeader`.
+Positional order: `rows` → `cols` → `columns` → `gap` → `padding` → `size` → `withHeader`.
 
 | Argument | Type | Default | Contract |
 | --- | --- | --- | --- |
 | `rows` | `numberOrString` | Not supplied | Row count |
 | `cols` | `numberOrString` | Not supplied | Column count |
+| `columns` | `numberOrString` | Not supplied | Column count (alias of cols) |
 | `gap` | `numberOrString` | Not supplied | Row/column spacing: CSS lengths or spacing tokens; numbers use rem. Two values set row then column gaps. Omission preserves existing spacing.<br>Unit: `rem` |
 | `padding` | `numberOrString` | Not supplied | Inner spacing: CSS lengths or spacing tokens; numbers use rem. Accepts one to four side values. Omission preserves existing padding.<br>Unit: `rem` |
 | `size` | `array` | Not supplied | Row/column counts<br>Row/column counts<br>Shorthand |

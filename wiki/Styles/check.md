@@ -266,6 +266,7 @@ Additions and overrides:
 | --- | --- | --- | --- |
 | `width` | `numberOrString` | `auto` | Border width |
 | `radius` | `numberOrString` | `auto` | Border radius<br>auto: fit the element automatically; a numeric value specifies the radius in px. |
+| `delay` | `number` | `0` | Delay |
 | `track` | `boolean` | `false` | Recessed track container with concentric inner radius |
 | `pill` | `boolean` | `false` | Capsule pill corner radius |
 
@@ -289,5 +290,6 @@ Additions and overrides:
 | --- | --- | --- | --- |
 | `width` | `numberOrString` | `auto` | Border width |
 | `radius` | `numberOrString` | `auto` | Border radius<br>auto: fit the element automatically; a numeric value specifies the radius in px. |
+| `delay` | `number` | `0` | Delay |
 | `track` | `boolean` | `true` | Recessed track container with concentric inner radius |
 | `pill` | `boolean` | `false` | Capsule pill corner radius |

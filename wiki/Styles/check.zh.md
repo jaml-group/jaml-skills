@@ -274,6 +274,7 @@ export default jaml.wrapper({ styles: ['wrapper.vertical', 'group.gridline', 'la
 | --- | --- | --- | --- |
 | `width` | `numberOrString` | `auto` | 边框宽度 |
 | `radius` | `numberOrString` | `auto` | 圆角半径<br>auto：自动适配元素；数值表示半径，单位为 px。 |
+| `delay` | `number` | `0` | 延迟 |
 | `track` | `boolean` | `false` | 带同心内圆角的凹槽容器 |
 | `pill` | `boolean` | `false` | 胶囊圆角 |
 
@@ -297,5 +298,6 @@ export default jaml.wrapper({ styles: ['wrapper.vertical', 'group.gridline', 'la
 | --- | --- | --- | --- |
 | `width` | `numberOrString` | `auto` | 边框宽度 |
 | `radius` | `numberOrString` | `auto` | 圆角半径<br>auto：自动适配元素；数值表示半径，单位为 px。 |
+| `delay` | `number` | `0` | 延迟 |
 | `track` | `boolean` | `true` | 带同心内圆角的凹槽容器 |
 | `pill` | `boolean` | `false` | 胶囊圆角 |

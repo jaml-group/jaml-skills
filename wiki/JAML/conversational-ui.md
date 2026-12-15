@@ -2,7 +2,7 @@
 
 [中文](conversational-ui.zh.md)
 
-Honor the user's requested response format, including prose, tables and Mermaid. Use Markdown by default. Apply the capability tiers below only after choosing JAML. Include interactive JAML on your own initiative when a choice, form, visualization or reusable business view helps the user more than prose. A short factual answer or simple comparison usually needs only text or a table. Keep each useful interactive chunk self-contained, with normal prose around it. Choose a supported complete-definition or progressive JAMLL format from the target host's advertised renderer contract. Ordinary Markdown and other supported formats stay available alongside JAML execution markers.
+Honor the user's requested response format, including prose, tables, Mermaid and native `mindnode` mind maps. Use Markdown by default. Apply the capability tiers below only after choosing JAML. Include interactive JAML on your own initiative when a choice, form, visualization or reusable business view helps the user more than prose. A short factual answer or simple comparison usually needs only text or a table. Keep each useful interactive chunk self-contained, with normal prose around it. Choose a supported complete-definition or progressive JAMLL format from the target host's advertised renderer contract. Ordinary Markdown and other supported formats stay available alongside JAML execution markers.
 
 ## Check the task's inputs
 
@@ -64,6 +64,22 @@ If no registered metric CC is available, a native indicator remains a suitable L
 
 It already owns caption, value and unit. Use [`steps`](../JAM-UI/steps.md) for ordered instructions and process stages. Add `status` only to report progress. Use [`list-todo`](../JAM-UI/list.md#checklists) for tasks to tick off. Both use records keyed by `id`. Take types from the element catalog and the host's registered CCs, and choose each by purpose: `breadcrumb`, for example, serves hierarchical navigation.
 
+For a mind map or hierarchical concept overview in a Markdown reply (on runtimes with native `mindnode` support), prefer a `mindnode` fence with indented outline syntax over Mermaid or custom JAML—it streams without JavaScript evaluation and renders natively with theme tokens, aligned levels, pan/zoom, and anchored fold/expand:
+
+````text
+```mindnode balanced
+# Release Plan
+- Architecture
+  - Layout Engine: Flat stage coordinates
+  - Connectors: Smooth Lychee curves
+- Rollout [collapsed]
+  - Verification
+  - Release Notes
+```
+````
+
+See [MindNode fences](../Plugins/markdown.md#mindnode-fences) for direction/path flags and JSON input, and [`jaml.mindmap`](component.md#mind-map-builder) when embedding an interactive or editable mind map inside a JAML view.
+
 ## Progressive replies with JAMLL
 
 Once interactive JAML is chosen, default to **JAMLL (JAML Lines)** when the host advertises it with whole-message-success integration. Markdown remains the ordinary reply default, and explicit user format requests take precedence. Choose the native owners first, then emit their definitions in useful reading order. JAMLL changes how a view is delivered; the L3/L2/L1 choice, element contracts, dependencies and data ownership remain the same.
@@ -96,7 +112,7 @@ For a shared-state interaction, emit the owner and its initial `vars` before the
 ```
 ````
 
-Records evaluate independently; share values through native model state and references, not JavaScript declarations on previous lines. Existing bindings can update earlier elements normally. Each fence has its own model; cross-fence state, persistence and assistant submission require the host's contract. Keep streamed source append-only: repeating an `id` is not a patch operation. Use complete-definition `javascript jaml-content` or `javascript jaml-artifact` (single `l`, **never** `javascript jamll-*` or `json jamll-*`) when necessary module-scope setup, asynchronous setup, cross-record lexical dependencies or a ready result cannot fit independent records. A JavaScript module uses `export default` with one definition or a flat array, and `text jamll-patch` applies only to `text jamll-*` bases (to revise a `javascript` or `json` artifact, emit a fresh `javascript jaml-artifact` or `json jaml-artifact` base). Independent elements can remain separate JAMLL records; an array is not required just to compose them. Ordinary inline handlers and nested `components` remain native JAML.
+Records evaluate independently; bare `const`/`let`/`function` statements on earlier lines are not allowed. Share reactive UI state through native model `vars` and references, and use column-1 `@declare const|let <name> = <expr>` or `@declare [async] function <name>(...) { ... }` directives when multiple records or handlers in the same JAMLL block need shared synchronous helpers or constants (hot-patchable via `text jamll-patch`; see [JAMLL rendering](../Plugins/markdown.md#record-grammar-and-composition)). Existing bindings can update earlier elements normally. Each fence has its own model; cross-fence state, persistence and assistant submission require the host's contract. Keep streamed source append-only: repeating an `id` is not a patch operation. Use complete-definition `javascript jaml-content` or `javascript jaml-artifact` (single `l`, **never** `javascript jamll-*` or `json jamll-*`) when necessary module-scope setup, asynchronous initialization or a ready result cannot fit JAMLL records and `@declare`. A JavaScript module uses `export default` with one definition or a flat array, and `text jamll-patch` applies only to `text jamll-*` bases (to revise a `javascript` or `json` artifact, emit a fresh `javascript jaml-artifact` or `json jaml-artifact` base). Independent elements can remain separate JAMLL records; an array is not required just to compose them. Ordinary inline handlers and nested `components` remain native JAML.
 
 Content and artifact records can render as they arrive. The renderer owns insertion and default child zoom entry. Parent layout updates immediately. The host enables progressive controls after the **whole message succeeds** and all progressive JAMLL blocks are valid and closed. An interrupted or invalid reply can retain an inactive prefix. In jam-dsh, the editable JAMLL playground opens after whole-message success. Native initialization, timers and requests retain their own execution and cleanup contracts.
 

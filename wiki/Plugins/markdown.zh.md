@@ -2,7 +2,7 @@
 
 [English](markdown.md)
 
-`MandarinMarkdown`（在全局作用域中暴露为 `jamd`）是一个 Markdown 解析器与 JAML 文档渲染器。它可将 Markdown 文本转换为 `ModelOption` 结构，并交由 `Model.render()` 进行渲染。支持的语法与能力包括标题、段落、列表、表格、代码块（带语法高亮）、演练场（可编辑 + 预览）、引用块、数学公式（KaTeX）、Mermaid 图表、脚注、复选框、行内格式以及目录生成。
+`MandarinMarkdown`（在全局作用域中暴露为 `jamd`）是一个 Markdown 解析器与 JAML 文档渲染器。它可将 Markdown 文本转换为 `ModelOption` 结构，并交由 `Model.render()` 进行渲染。支持的语法与能力包括标题、段落、列表、表格、代码块（带语法高亮）、演练场（可编辑 + 预览）、引用块、数学公式（KaTeX）、Mermaid 图表、原生 `mindnode` 思维导图、脚注、复选框、行内格式以及目录生成。
 
 生成的文档根节点使用运行时渲染器配置 `stylize: 'markdown'`，该配置会应用 `.jam-markdown-style`。调用方无需单独提供 `Styles.stylize.markdown` 条目。
 
@@ -177,9 +177,9 @@ await reply.finish();
 <a id="record-grammar-and-composition"></a>
 
 -   每条元素行会同步求值为一个产出元素对象的 JavaScript 表达式。支持单引号、行内事件处理器以及返回单个元素对象的公开构建器调用（包括将构建器调用作为首条记录）。每条记录都是可执行 JAML，而非 JSONL 或纯静态子集。
--   每条记录仅输出一个对象，不得包含 `export default`、`import`、独立声明语句、末尾记录逗号或分号。数组、原始值、`null`、纯注释行或多行对象/处理器均不构成元素记录。编辑器视觉自动换行不会引入新的记录边界。
+-   每条记录仅输出一个对象，不得包含 `export default`、`import`、裸 `const`/`let`/`function` 声明语句、末尾记录逗号或分号。数组、原始值、`null`、纯注释行或多行对象/处理器均不构成元素记录。编辑器视觉自动换行不会引入新的记录边界。
 -   首个非空记录从第 1 列开始。使用空格缩进：缩进更深即成为前一条记录的子元素，缩进相同即为兄弟元素，退回缩进则返回至已存在的祖先层级。不强制固定步长，但拒绝制表符（Tab）；支持空行与 CRLF 换行。
--   各条记录独立求值。请将共享的 `vars` 写在依赖它的子元素之前的父级上，并通过原生绑定器/引用而非跨行 JavaScript 词法变量来通信。缩进直接表达组件树结构。在可编辑演练场中，同时包含行内子元素与缩进子元素的父级应使用静态 `components` 数组。
+-   元素记录彼此独立求值，因此共享的响应式 UI 状态应放在依赖子元素之前的父级 `vars` 上并通过原生绑定器/引用通信，而非依赖裸 JavaScript 声明。当同一 JAMLL 块中的多条记录或事件处理器需要复用同步常量或辅助函数时，可在第 1 列使用 `@declare const <name> = <expr>`、`@declare let <name> = <expr>` 或 `@declare [async] function <name>(...) { ... }`（支持单行或括号配平的多行写法）。`@declare` 要求同步求值（`const`/`let` 拒绝 Promise 值，`function` 必须求值为函数），禁止声明保留/全局标识符（`agui`、`__jamll_scope`、`window`、`document`、`globalThis` 与 JS 关键字），并将绑定放入该块独立的词法作用域中，支持通过 `text jamll-patch` 热更新并触发响应式重算。缩进直接表达组件树结构。在可编辑演练场中，同时包含行内子元素与缩进子元素的父级应使用静态 `components` 数组。
 -   支持多个顶层记录。每个围栏块拥有独立的模型，并在销毁时释放它。原生元素仍自行管理数据获取与清理；记录格式本身既不提供持久化存储，也不提供跨围栏共享状态。
 
 下方示例中，首条记录是一个构建器调用。其返回的 wrapper 拥有供两个子元素共享的计数器，而缩进记录则成为它的原生子元素：
@@ -192,7 +192,7 @@ jaml.wrapper({ cap: 'Counter', vars: { count: 7 } })
 ```
 ````
 
-构建器必须同步返回单个元素对象，不能返回函数、数组或 Promise。带标记的围栏已经显式选定了 JAMLL 渲染器；该契约并不意味着未标注语言的演练场源码探测器会识别构建器调用。各记录保持各自独立的词法作用域，因此应通过模型状态而非前序行中的变量声明来共享数据。
+构建器必须同步返回单个元素对象，不能返回函数、数组或 Promise。带标记的围栏已经显式选定了 JAMLL 渲染器；该契约并不意味着未标注语言的演练场源码探测器会识别构建器调用。前序行中的裸变量声明依然不受支持；共享响应式状态请使用模型 `vars`，需要跨记录复用的同步常量或辅助函数则使用第 1 列 `@declare` 声明。
 
 对于内容块（content）和产物面板（artifact），完整到达的记录行会通过原生组件插入方式渐进挂载，保留先前已挂载的元素与状态。已被消费的源码不可回写；重复 ID 也不会更新早期记录。这种只追加的源码规则并不妨碍正常的模型写入或响应式更新。常规 JAML 能力均可正常使用；应在消费子元素到达前初始化所属模型的共享状态，数据获取逻辑也可保留在原生元素自身。遇到格式错误的记录时，该围栏块会停止解析并保留此前有效的前缀，不会猜测其他父节点来强行恢复。尚未结束的行会等待后续源码，闭合围栏则会在无末尾换行的情况下刷出最后一条记录。
 
@@ -254,14 +254,14 @@ JAMLL 依赖受信任的原生 Mandarin 渲染，或通过 `playground.openJamll
 
 请求对象包含 `container`、原生自有的 `mount`、`blockId`、`generation`、`presentation`、`source`、`rawSource`、`closed`、`replay`、应用 `context`、生命周期 `signal` 以及 `canInteract()`。`generation` 标识此次出现实例，而非每次源码追加。`source` 是经 Markdown 规范化后的求值文本；`rawSource` 则以解码文本形式保留原始主体字节，包括缩进与行尾符。校验精确源码身份时请使用 `rawSource`。`mount` 可附加自带清理机制的原生宿主控件，但不会转移共享结果容器的所有权。
 
-| 会话成员                                         | 契约                                                                                                                                                              |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `evaluate(expression, { line, depth })`          | 同步将每条元素表达式求值为单个原生元素对象。生成新结果时必填。返回数组、原始值、`null` 或 Promise 都会导致该条记录失败。                                          |
-| `retainedResult: true`                           | 用于带有 `resultMount` 的已闭合重放：该确切出现实例与原始源码已拥有存活结果视图，宿主直接提供保留视图。原生侧校验源码结构并完成该来源，不再重新求值或挂载行数据。 |
-| `maxSourceBytes`                                 | 可选非负整数，用于在每批求值前限制 UTF-8 原始主体字节数（包含空行增长）。                                                                                         |
-| `finalize({ source, rawSource, closed, valid })` | 可选，用于终结显式闭合且有效的围栏块，支持异步。整条消息成功流程会等待其完成。                                                                                    |
-| `complete()`                                     | 可选，在原生侧因整条消息成功而启用全部有效块之后收到通知。                                                                                                        |
-| `dispose()`                                      | 可选，用于清理会话资源；必须能容忍未完成即被回收的场景。                                                                                                          |
+| 会话成员                                                                  | 契约                                                                                                                                                                                                                                                             |
+| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `evaluate(expression, { line, depth, kind, scope, evaluateWithGlobals })` | 同步求值每条元素或 `@declare` 表达式（`kind` 为 `'element' \| 'set' \| 'vars' \| 'declare'`），并通过 `scope` / `evaluateWithGlobals` 接入当前块的 `@declare` 绑定。生成新结果时必填；对元素记录而言，返回数组、原始值、`null` 或 Promise 都会导致该条记录失败。 |
+| `retainedResult: true`                                                    | 用于带有 `resultMount` 的已闭合重放：该确切出现实例与原始源码已拥有存活结果视图，宿主直接提供保留视图。原生侧校验源码结构并完成该来源，不再重新求值或挂载行数据。                                                                                                |
+| `maxSourceBytes`                                                          | 可选非负整数，用于在每批求值前限制 UTF-8 原始主体字节数（包含空行增长）。                                                                                                                                                                                        |
+| `finalize({ source, rawSource, closed, valid })`                          | 可选，用于终结显式闭合且有效的围栏块，支持异步。整条消息成功流程会等待其完成。                                                                                                                                                                                   |
+| `complete()`                                                              | 可选，在原生侧因整条消息成功而启用全部有效块之后收到通知。                                                                                                                                                                                                       |
+| `dispose()`                                                               | 可选，用于清理会话资源；必须能容忍未完成即被回收的场景。                                                                                                                                                                                                         |
 
 宿主必须使用 `request.canInteract()` 守卫程序化的提议提交；仅靠 DOM inert 无法阻止所编写的代码直接调用词法 API。围栏闭合与 `finalize` 成功本身并不独立授予响应准入权限。宿主负责验证助手消息成功完成、数据持久化、审核以及任何外层发送操作。所编写的表达式始终属于受信任执行，即使是在配合此显式执行器启用的安全渲染器下亦然。
 
@@ -314,7 +314,7 @@ window.print();
 
 -   `commonmark` 使用标准 Markdown 规则，包括四空格缩进代码块以及列表与引用块内的上下文感知缩进。
 -   `gfm` 增加表格、任务列表、删除线以及扩展自动链接。
--   `mandarin` 增加徽章、表情符号、高亮/下标/上标、脚注、数学公式、Mermaid、目录导航以及显式样式/演练场指令。来自 Markdown 的代码块保留字面源码并呈只读状态。
+-   `mandarin` 增加徽章、表情符号、高亮/下标/上标、脚注、数学公式、Mermaid、原生 `mindnode` 思维导图、目录导航以及显式样式/演练场指令。来自 Markdown 的代码块保留字面源码并呈只读状态。
 
 语法配置仅选择解析文法，而非信任等级。默认的受信任策略会保留原始 HTML、求值 Mandarin 样式以及原生演练场执行。对于由应用传入的不受信任 Markdown，必须显式选择安全策略。
 
@@ -322,7 +322,7 @@ window.print();
 
 <a id="content-policy-and-playground-ownership"></a>
 
-`contentPolicy: 'safe'` 同时作用于静态字符串渲染与 `stream()`。它会转义原始 HTML；仅允许相对链接及 `http:`、`https:`、`mailto:` 协议链接，拒绝其他协议、协议相对链接以及包含控制字符或反斜杠的目标地址；并将图片替换为字面 alt 文本而不发起请求。它还会抑制动态求值的文档样式、行内自动替换、交互式徽章/脚注提示框以及数学公式/Mermaid 增强。常规文本格式、列表、表格与字面代码块仍正常可用。选项、预构建组件对象与回调函数属于受信任的应用输入，此策略不会清洗任意 JAML 对象。
+`contentPolicy: 'safe'` 同时作用于静态字符串渲染与 `stream()`。它会转义原始 HTML；仅允许相对链接及 `http:`、`https:`、`mailto:` 协议链接，拒绝其他协议、协议相对链接以及包含控制字符或反斜杠的目标地址；并将图片替换为字面 alt 文本而不发起请求。它还会抑制动态求值的文档样式、行内自动替换、交互式徽章/脚注提示框以及数学公式/Mermaid/`mindnode` 增强。常规文本格式、列表、表格与字面代码块仍正常可用。选项、预构建组件对象与回调函数属于受信任的应用输入，此策略不会清洗任意 JAML 对象。
 
 在安全模式 Markdown 中，除非宿主为符合条件的 [Mandarin 围栏配对](#playground-presentation)提供执行器，否则均按字面代码展示。`render` 钩子负责完整的 JSON 与 JavaScript 定义。[JAMLL 显式启用](#application-executor-opt-in)通过 `openJamll` 处理流式内容块与产物面板，并在整条消息成功后通过 `render` 准入可编辑 JAMLL。引用块内的围栏不进入这些钩子。工具输出与示例围栏应放在独立且不挂载执行钩子的安全渲染器中处理。
 
@@ -417,6 +417,35 @@ JAMLL 每条元素行使用单个同步表达式，配合缩进子元素以及�
 
 渲染器不提供面向已保存源码的“显示源码”切换按钮。可编辑预览保留其高度上限，请在已安装宿主中确认较长控件仍可触达。执行器可调整其所接收结果容器及后代的尺寸，但并不拥有同级的编辑器。既有的状态、取消、打印与信任契约同样适用于全部三种呈现形式。
 
+## MindNode 围栏
+
+<a id="mindnode-fences"></a>
+
+在受信任的 `mandarin` 模式下，语言标识为 `mindnode` 的围栏代码块会直接使用 Jam-UI 原生思维导图渲染器渲染（无需依赖外部 Mermaid）。流式输出期间自动防抖，并保留上一次成功渲染的视图直至新内容解析成功；块替换或卸载时会自动释放全部连接线、平移缩放监听与观察器。
+
+围栏头除 `mindnode` 外还可附带可选布局标识：
+
+-   **布局方向：** `right`（默认）、`left`、`balanced`、`down`，或 `direction=<dir>`。
+-   **连接线路径：** `path=smooth`（默认）、`path=orthogonal`、`path=polyline` 或 `path=catmullRom`。
+-   **同级对齐：** `aligned` / `alignLevels=true` / `align=true`（默认——同一深度的节点沿列/行边缘对齐），或 `unaligned` / `alignLevels=false` / `align=false`。
+-   **工具栏显隐：** `toolbar=hover` / `hoverToolbar=true`（默认——悬停、键盘聚焦或触控设备上显示控制栏），或 `toolbar=always` / `hoverToolbar=false`。
+-   **背景网格点：** `grid` / `grid=true`（默认）或 `nogrid` / `no-grid` / `grid=false`（隐藏画布网格点，适合外层宿主已自带点阵背景的场景；宿主也可设置 `--jam-mindmap-grid-image: none`）。
+-   **可编辑性：** 默认为只读交互查看器（`readonly` / `editable=false`；支持平移缩放、适配视图、锚定式展开/折叠、选区与拖拽复位）；传入 `editable` / `editable=true` 可开启行内编辑。
+
+围栏内容支持**缩进 Markdown 大纲**（`# 根节点`、`- `/`+`/`*` 项目符号或纯缩进、`标签: 备注` 或 `标签 :: 备注`、`[collapsed]` 折叠标记，以及可选顶部 `@direction`、`@path`、`@alignLevels`、`@hoverToolbar`、`@grid`、`@editable` 指令）与**严格 JSON**（旧版嵌套 `{ Root: { Branch: { Leaf: "note" } } }`、结构化 `{ id, label, note, collapsed, color, side, children }`，或带选项的包装对象 `{ direction, path, alignLevels, hoverToolbar, grid, editable, root }`）。围栏头标识优先于正文指令。
+
+````text
+```mindnode balanced path=smooth
+# Product Launch
+- Research
+  - Interviews: 12 sessions
+  - Benchmarks
+- Delivery [collapsed]
+  - Core Runtime
+  - Docs
+```
+````
+
 ## 实例构建器方法
 
 <a id="instance-builder-methods"></a>
@@ -428,7 +457,7 @@ JAMLL 每条元素行使用单个同步表达式，配合缩进子元素以及�
 | `doc(components)`                                                    | `(components: ComponentOption[]) => ComponentOption`                                                                                                                | 将一组组件包裹在文档容器中。                                                              |
 | `header(header, level?)`                                             | `(header: string, level?: number) => ComponentOption`                                                                                                               | 创建标题（`<h1>`–`<h6>`）。支持通过 `{#id}` 指定自定义 ID，通过 `(subtitle)` 指定副标题。 |
 | `quote(quotes, indent?)`                                             | `(quotes: string \| ComponentOption[], indent?: number) => ComponentOption`                                                                                         | 创建引用块容器。                                                                          |
-| `code(code, indent?, lang?)`                                         | `(code: string, indent?: number, lang?: string) => ComponentOption`                                                                                                 | 创建带语法高亮的代码块。支持 `'math'`（KaTeX）与 `'mermaid'`。                            |
+| `code(code, indent?, lang?)`                                         | `(code: string, indent?: number, lang?: string) => ComponentOption`                                                                                                 | 创建带语法高亮的代码块。支持 `'math'`（KaTeX）、`'mermaid'` 与 `'mindnode'`。             |
 | `playground(code, indent?, presentation?, lang?, blockId?, layout?)` | `(code: string, indent?: number, presentation?: boolean \| 'artifact' \| 'content', lang?: string, blockId?: string, layout?: 'wrap' \| 'grid') => ComponentOption` | 创建可编辑演练场、产物面板或轻量嵌入式内容块。                                            |
 | `para(content, indent?)`                                             | `(content: string, indent?: number) => ComponentOption`                                                                                                             | 创建段落。                                                                                |
 | `img(src, alt?, indent?)`                                            | `(src: string, alt?: string, indent?: number) => ComponentOption`                                                                                                   | 创建图片。                                                                                |

@@ -125,6 +125,25 @@ The returned root uses `stylize: 'json'`.
 const option = jam.parseJSONAsJAML(myData);
 ```
 
+### `jam.renderMindMap(container, data, options?)`
+
+Render an interactive mind map directly into a container and return a `MindMapView` controller (`element`, `getData`, `toMindNode`, `setData`, `getDirection`/`setDirection`, `getAlignLevels`/`setAlignLevels`, `getHoverToolbar`/`setHoverToolbar`, `getGrid`/`setGrid`, `getPath`/`setPath`, `getSelectedId`, `select`, `toggleCollapse`, `expandAll`, `collapseAll`, `addChild`, `addSibling`, `rename`, `beginEdit`, `removeNode`, `reparent`, `relayout`, `fit`, `zoom`, `focusNode`, `destroy`).
+
+Companion helpers exposed on `jam`: `jam.renderMindMapFromSource(container, source, fenceInfo?, options?)`, `jam.parseMindMapSource(source, fenceInfo?)`, `jam.normalizeMindMapData(input)`, `jam.layoutMindMap(root, options?, measuredSizes?, manualOffsets?)`, and `jam.toMindNodeJson(root)`. See [Mind map builder](JAML/component.md#mind-map-builder) and [MindNode fences](Plugins/markdown.md#mindnode-fences).
+
+```javascript
+const view = jam.renderMindMap(
+    '#mindmap',
+    {
+        'Release Plan': {
+            Build: { Types: 'Zero errors', Bundle: 'Fresh IIFE' },
+            Verify: { Unit: 'Pure layout checks', Live: 'Browser inspection' }
+        }
+    },
+    { direction: 'balanced', alignLevels: true }
+);
+```
+
 ### Dialog and popup ownership
 
 Choose the [interaction and presentation](JAML/purpose-and-composition.md#choose-interaction-and-presentation), then compare the exact construction and lifetime contracts. A definition, a reactive `Model` and its built element are different inputs.
@@ -613,8 +632,8 @@ Find the nearest scrollable ancestor.
 
 Bind or remove a key combination for one element. Modifier combinations use `+` (such as `'ctrl+k'`, `'shift+='`, `'meta+s'`), and comma-separated entries register multiple aliases (such as `'Enter,='`, `'Escape,c'`, `'*,x'`).
 
-- **Digits, punctuation, and symbols work directly:** `'0'`–`'9'` (matches both top-row and Numpad digits), standalone `'+'` (special-cased, matches Shift+`=` and Numpad `+`), `'-'`, `'*'` (matches Shift+`8` and Numpad `*`), `'/'`, `'.'`, `'='`, `'%'`, named keys (`'Enter'`, `'Escape'`, `'Backspace'`, `'Space'`), and physical `KeyboardEvent.code` names (`'Digit0'`, `'Equal'`, `'Minus'`, `'Period'`, `'Slash'`, `'Comma'`, `'NumpadAdd'`, `'NumpadEnter'`). Because `,` separates aliases, bind a literal comma via its code name `'comma'` (for example `'.,comma'`).
-- **Focus isolation:** When `el` is inside (or is) an [`interact.keyScope`](./Styles/interact.md#entry-interact-keyscope) host, the binding fires only while focus stays inside that scope and skips editable targets via `composedPath()`; outside any scope, it fires globally only while `document.body` has focus.
+-   **Digits, punctuation, and symbols work directly:** `'0'`–`'9'` (matches both top-row and Numpad digits), standalone `'+'` (special-cased, matches Shift+`=` and Numpad `+`), `'-'`, `'*'` (matches Shift+`8` and Numpad `*`), `'/'`, `'.'`, `'='`, `'%'`, named keys (`'Enter'`, `'Escape'`, `'Backspace'`, `'Space'`), and physical `KeyboardEvent.code` names (`'Digit0'`, `'Equal'`, `'Minus'`, `'Period'`, `'Slash'`, `'Comma'`, `'NumpadAdd'`, `'NumpadEnter'`). Because `,` separates aliases, bind a literal comma via its code name `'comma'` (for example `'.,comma'`).
+-   **Focus isolation:** When `el` is inside (or is) an [`interact.keyScope`](./Styles/interact.md#entry-interact-keyscope) host, the binding fires only while focus stays inside that scope and skips editable targets via `composedPath()`; outside any scope, it fires globally only while `document.body` has focus.
 
 ### `jam.bindKeySequence(el, sequence, callback)` / `jam.unbindKeySequence(el, sequence?)`
 

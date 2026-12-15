@@ -12,19 +12,20 @@ Describe purpose with native Jam-UI capabilities, then specialize their existing
 
 Honor the user's requested response format first; a non-JAML reply finishes without JAML reading. Before UI discovery, confirm the result's essential data is supplied or available from a declared ready source or module, and otherwise ask a focused question for what is missing. See [task inputs](references/JAML/conversational-ui.md#check-the-tasks-inputs).
 
-| Work                                               | Follow                                                                                            |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Small view in a reply, with its contracts known    | This file: the JAMLL format, local composition contract and final check                           |
-| Reply with an open module, format or native choice | [Reply](workflows/reply.md)                                                                       |
-| Host advertises the `agui` state and response API  | [AGUI](workflows/agui.md)                                                                         |
-| New app, substantial feature or migration          | [Design](workflows/design.md), [Compose](workflows/compose.md), [Validate](workflows/validate.md) |
-| Create a theme, add swatches or restyle a theme    | [Theme authoring](workflows/theme.md)                                                             |
-| Create or change executable JAML or extensions     | [Compose](workflows/compose.md)                                                                   |
-| Restructure a project or theme                     | [Refactor](workflows/refactor.md)                                                                 |
-| Review correctness and framework fit               | [Validate](workflows/validate.md)                                                                 |
-| Concepts, mechanisms, rationale or comparisons     | [Explain](workflows/explain.md)                                                                   |
-| Failure, incorrect behavior or performance         | [Debug](workflows/debug.md)                                                                       |
-| Setup, or authorized live testing and debugging    | [Runtime operations](workflows/runtime.md)                                                        |
+| Work                                                 | Follow                                                                                            |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Small view in a reply, with its contracts known      | This file: the JAMLL format, local composition contract and final check                           |
+| Reply with an open module, format or native choice   | [Reply](workflows/reply.md)                                                                       |
+| Host advertises the `agui` state and response API    | [AGUI](workflows/agui.md)                                                                         |
+| New app, substantial feature or migration            | [Design](workflows/design.md), [Compose](workflows/compose.md), [Validate](workflows/validate.md) |
+| Presentation, slide deck, keynote or visual briefing | [Presentation](workflows/presentation.md)                                                         |
+| Create a theme, add swatches or restyle a theme      | [Theme authoring](workflows/theme.md)                                                             |
+| Create or change executable JAML or extensions       | [Compose](workflows/compose.md)                                                                   |
+| Restructure a project or theme                       | [Refactor](workflows/refactor.md)                                                                 |
+| Review correctness and framework fit                 | [Validate](workflows/validate.md)                                                                 |
+| Concepts, mechanisms, rationale or comparisons       | [Explain](workflows/explain.md)                                                                   |
+| Failure, incorrect behavior or performance           | [Debug](workflows/debug.md)                                                                       |
+| Setup, or authorized live testing and debugging      | [Runtime operations](workflows/runtime.md)                                                        |
 
 For work beyond a small reply, read [LEARNED.md](LEARNED.md), identify the target runtime, version and project instructions, and separate application consumption, theme authoring and framework development. Framework work follows its owning source and tests; app scaffolding belongs to application setup. Native knowledge maintenance belongs to the private Jam-UI checkout's own skills.
 
@@ -36,11 +37,11 @@ For a small conversational view, use the local composition contract below and re
 
 Once interactive JAML is chosen, default to **JAMLL** when the host advertises it with whole-message-success integration: `text jamll-content` for content between paragraphs, `text jamll-artifact` for a distinct panel, or `text jamll-playground` for editable records. The first token names the source syntax; the second chooses the presentation. Keep the two tokens strictly paired:
 
-| Source syntax | Valid fence headers | Body contract |
-| --- | --- | --- |
-| `text` (JAMLL, **double `l`**) | `text jamll-content`, `text jamll-artifact`, `text jamll-patch`, `text jamll-spotlight`, `text jamll-playground` | One complete element expression per physical line; indent children with spaces. |
-| `javascript` (complete module, **single `l`**) | `javascript jaml-content`, `javascript jaml-artifact`, `javascript jaml-playground` | Complete JS module with `export default` yielding one definition or flat array. |
-| `json` (complete JSON, **single `l`**) | `json jaml-content`, `json jaml-artifact`, `json jaml-playground` | Strict JSON object or flat array. |
+| Source syntax                                  | Valid fence headers                                                                                              | Body contract                                                                   |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `text` (JAMLL, **double `l`**)                 | `text jamll-content`, `text jamll-artifact`, `text jamll-patch`, `text jamll-spotlight`, `text jamll-playground` | One complete element expression per physical line; indent children with spaces. |
+| `javascript` (complete module, **single `l`**) | `javascript jaml-content`, `javascript jaml-artifact`, `javascript jaml-playground`                              | Complete JS module with `export default` yielding one definition or flat array. |
+| `json` (complete JSON, **single `l`**)         | `json jaml-content`, `json jaml-artifact`, `json jaml-playground`                                                | Strict JSON object or flat array.                                               |
 
 Never write `javascript jamll-*` or `json jamll-*` (mismatched headers render as literal code blocks). `text jamll-patch` applies only to `text jamll-*` bases; to update a `javascript` or `json` artifact, emit a fresh `javascript jaml-artifact` or `json jaml-artifact` base. Use a complete JavaScript module when setup or its result needs module scope. See [JAMLL examples and format fallback](references/JAML/conversational-ui.md#progressive-replies-with-jamll) and [fence matrix](references/Plugins/markdown.md#playground-presentation). Choose a matching [reply demo](references/JAML/reply-demos.md) when you need a runnable pattern.
 
@@ -106,7 +107,7 @@ Before sending, compare every claim in prose, UI text and advice with the defini
 -   Promise only behavior the definition implements.
 -   Limit advice and comparisons to supplied or verified facts, and label a necessary assumption.
 -   Report actions within their observed scope, and support API limitations with contract evidence.
--   Write both tokens on each rendered JAML or JAMLL fence and verify their pairing (`text jamll-*` vs `javascript jaml-*` / `json jaml-*`); other code, math and Mermaid fences keep their own language syntax.
+-   Write both tokens on each rendered JAML or JAMLL fence and verify their pairing (`text jamll-*` vs `javascript jaml-*` / `json jaml-*`); other code, math, Mermaid and `mindnode` fences keep their own language syntax (for hierarchical mind maps in Markdown replies, prefer a native `mindnode` fence such as ` ```mindnode balanced ` with an indented outline over custom JAML or Mermaid).
 
 See [reply claim boundaries](references/JAML/conversational-ui.md#ground-the-complete-reply).
 

@@ -131,6 +131,25 @@ jam.renderJSON('#app', { name: 'Alice', scores: [88, 91, 76] });
 const option = jam.parseJSONAsJAML(myData);
 ```
 
+### `jam.renderMindMap(container, data, options?)`
+
+将交互式思维导图直接渲染到容器中，并返回 `MindMapView` 控制器（提供 `element`、`getData`、`toMindNode`、`setData`、`getDirection`/`setDirection`、`getAlignLevels`/`setAlignLevels`、`getHoverToolbar`/`setHoverToolbar`、`getGrid`/`setGrid`、`getPath`/`setPath`、`getSelectedId`、`select`、`toggleCollapse`、`expandAll`、`collapseAll`、`addChild`、`addSibling`、`rename`、`beginEdit`、`removeNode`、`reparent`、`relayout`、`fit`、`zoom`、`focusNode` 与 `destroy`）。
+
+`jam` 上同时暴露配套辅助函数：`jam.renderMindMapFromSource(container, source, fenceInfo?, options?)`、`jam.parseMindMapSource(source, fenceInfo?)`、`jam.normalizeMindMapData(input)`、`jam.layoutMindMap(root, options?, measuredSizes?, manualOffsets?)` 与 `jam.toMindNodeJson(root)`。另见[思维导图构建器](JAML/component.zh.md#mind-map-builder)与 [MindNode 围栏](Plugins/markdown.zh.md#mindnode-fences)。
+
+```javascript
+const view = jam.renderMindMap(
+    '#mindmap',
+    {
+        'Release Plan': {
+            Build: { Types: 'Zero errors', Bundle: 'Fresh IIFE' },
+            Verify: { Unit: 'Pure layout checks', Live: 'Browser inspection' }
+        }
+    },
+    { direction: 'balanced', alignLevels: true }
+);
+```
+
 ### 对话框与弹窗所有权
 
 <a id="dialog-and-popup-ownership"></a>
@@ -653,8 +672,8 @@ jam.applyStyle(el, 'display:none;opacity:0.5');
 
 为单个元素绑定或解除组合键。修饰键组合使用 `+` 连接（如 `'ctrl+k'`、`'shift+='`、`'meta+s'`）；逗号分隔的条目可一次注册多个别名（如 `'Enter,='`、`'Escape,c'`、`'*,x'`）。
 
-- **数字、标点与符号可直接绑定：** `'0'`–`'9'`（同时匹配主键盘与小键盘数字）、单独的 `'+'`（已做特例处理，同时匹配 Shift+`=` 与小键盘 `+`）、`'-'`、`'*'`（同时匹配 Shift+`8` 与小键盘 `*`）、`'/'`、`'.'`、`'='`、`'%`'，以及具名按键（`'Enter'`、`'Escape'`、`'Backspace'`、`'Space'`）与物理 `KeyboardEvent.code` 名称（`'Digit0'`、`'Equal'`、`'Minus'`、`'Period'`、`'Slash'`、`'Comma'`、`'NumpadAdd'`、`'NumpadEnter'`）。由于 `,` 用作别名分隔符，绑定字面逗号请使用其键码名 `'comma'`（例如 `'.,comma'`）。
-- **焦点隔离：** 当 `el` 位于（或本身就是）[`interact.keyScope`](./Styles/interact.zh.md#entry-interact-keyscope) 宿主内时，仅在焦点位于该作用域内且目标非可编辑控件（通过 `composedPath()` 判断）时触发；未处于任何作用域内时，仅在 `document.body` 获焦时全局触发。
+-   **数字、标点与符号可直接绑定：** `'0'`–`'9'`（同时匹配主键盘与小键盘数字）、单独的 `'+'`（已做特例处理，同时匹配 Shift+`=` 与小键盘 `+`）、`'-'`、`'*'`（同时匹配 Shift+`8` 与小键盘 `*`）、`'/'`、`'.'`、`'='`、`'%`'，以及具名按键（`'Enter'`、`'Escape'`、`'Backspace'`、`'Space'`）与物理 `KeyboardEvent.code` 名称（`'Digit0'`、`'Equal'`、`'Minus'`、`'Period'`、`'Slash'`、`'Comma'`、`'NumpadAdd'`、`'NumpadEnter'`）。由于 `,` 用作别名分隔符，绑定字面逗号请使用其键码名 `'comma'`（例如 `'.,comma'`）。
+-   **焦点隔离：** 当 `el` 位于（或本身就是）[`interact.keyScope`](./Styles/interact.zh.md#entry-interact-keyscope) 宿主内时，仅在焦点位于该作用域内且目标非可编辑控件（通过 `composedPath()` 判断）时触发；未处于任何作用域内时，仅在 `document.body` 获焦时全局触发。
 
 ### `jam.bindKeySequence(el, sequence, callback)` / `jam.unbindKeySequence(el, sequence?)`
 
