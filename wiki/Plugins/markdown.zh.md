@@ -425,17 +425,18 @@ JAMLL 每条元素行使用单个同步表达式，配合缩进子元素以及�
 
 围栏头除 `mindnode` 外还可附带可选布局标识：
 
--   **布局方向：** `right`（默认）、`left`、`balanced`、`down`，或 `direction=<dir>`。
+-   **布局方向：** `auto`（`mindnode` 围栏默认——依据实测节点尺寸与容器宽高预算在 `right` 与 `balanced` 之间自动择优，绝不自动选择 `left`）、`right`、`left`、`balanced`、`down`，或 `direction=<dir>`。
+-   **自适应高度：** `autoheight` / `auto-height` / `autoheight=true`（`mindnode` 围栏默认——在 `--jam-mindmap-min-height` 与 `--jam-mindmap-max-height` 区间内按图幅自适应高度，默认 `16rem` 至 `clamp(24rem, 80vh, 56rem)`），或 `fixedheight` / `fixed-height` / `autoheight=false`（回退至 `--jam-mindmap-height`，默认 `24rem`）。
 -   **连接线路径：** `path=smooth`（默认）、`path=orthogonal`、`path=polyline` 或 `path=catmullRom`。
 -   **同级对齐：** `aligned` / `alignLevels=true` / `align=true`（默认——同一深度的节点沿列/行边缘对齐），或 `unaligned` / `alignLevels=false` / `align=false`。
 -   **工具栏显隐：** `toolbar=hover` / `hoverToolbar=true`（默认——悬停、键盘聚焦或触控设备上显示控制栏），或 `toolbar=always` / `hoverToolbar=false`。
 -   **背景网格点：** `grid` / `grid=true`（默认）或 `nogrid` / `no-grid` / `grid=false`（隐藏画布网格点，适合外层宿主已自带点阵背景的场景；宿主也可设置 `--jam-mindmap-grid-image: none`）。
 -   **可编辑性：** 默认为只读交互查看器（`readonly` / `editable=false`；支持平移缩放、适配视图、锚定式展开/折叠、选区与拖拽复位）；传入 `editable` / `editable=true` 可开启行内编辑。
 
-围栏内容支持**缩进 Markdown 大纲**（`# 根节点`、`- `/`+`/`*` 项目符号或纯缩进、`标签: 备注` 或 `标签 :: 备注`、`[collapsed]` 折叠标记，以及可选顶部 `@direction`、`@path`、`@alignLevels`、`@hoverToolbar`、`@grid`、`@editable` 指令）与**严格 JSON**（旧版嵌套 `{ Root: { Branch: { Leaf: "note" } } }`、结构化 `{ id, label, note, collapsed, color, side, children }`，或带选项的包装对象 `{ direction, path, alignLevels, hoverToolbar, grid, editable, root }`）。围栏头标识优先于正文指令。
+围栏内容支持**缩进 Markdown 大纲**（`# 根节点`、`- `/`+`/`*` 项目符号或纯缩进、`标签: 备注` 或 `标签 :: 备注`、`[collapsed]` 折叠标记，以及可选顶部 `@direction`、`@path`、`@alignLevels`、`@hoverToolbar`、`@grid`、`@autoHeight`、`@editable` 指令）与**严格 JSON**（旧版嵌套 `{ Root: { Branch: { Leaf: "note" } } }`、结构化 `{ id, label, note, collapsed, color, side, children }`，或带选项的包装对象 `{ direction, path, alignLevels, hoverToolbar, grid, autoHeight, editable, root }`）。围栏头标识优先于正文指令。
 
 ````text
-```mindnode balanced path=smooth
+```mindnode path=smooth
 # Product Launch
 - Research
   - Interviews: 12 sessions

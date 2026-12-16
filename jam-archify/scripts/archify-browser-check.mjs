@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
-import { basename, dirname, extname, join, resolve } from 'node:path';
+import { basename, dirname, extname, join, resolve, sep } from 'node:path';
 import { findChromeExecutable } from './resolve-runtime.mjs';
 
 export { findChromeExecutable };
@@ -120,23 +120,7 @@ class CDPClient {
 }
 
 async function launchChrome(chromePath, userDataDir, timeoutMs) {
-    const _proc = spawn(
-        chromePath,
-        [
-            '--headless=new',
-            '--no-sandbox',
-            '--disable-gpu',
-            '--disable-dev-shm-usage',
-            '--disable-background-networking',
-            '--disable-default-apps',
-            '--disable-sync',
-            '--mute-audio',
-            '--remote-debugging-port=0',
-            `--user-data-dir=${userDataDir}`,
-            'about:blank'
-        ],
-        { stdio: ['ignore', 'pipe', 'pipe'] }
-    );
+    const _proc = spawn(chromePath, ['--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage', '--disable-background-networking', '--disable-default-apps', '--disable-sync', '--mute-audio', '--remote-debugging-port=0', `--user-data-dir=${userDataDir}`, 'about:blank'], { stdio: ['ignore', 'pipe', 'pipe'] });
     const _wsUrl = await new Promise((resolveUrl, rejectUrl) => {
         let _stderr = '';
         const _timer = setTimeout(() => rejectUrl(new Error(`Chrome startup timed out.\n${_stderr}`)), timeoutMs);
@@ -160,14 +144,7 @@ async function launchChrome(chromePath, userDataDir, timeoutMs) {
  * Run headless Chrome checks against a packaged standalone HTML artifact.
  * Returns console/page/network diagnostics, evaluation results, and screenshot paths.
  */
-export async function runBrowserCheck({
-    htmlPath,
-    viewports = [[1440, 900]],
-    themes = ['light'],
-    evaluate,
-    screenshotDir,
-    timeoutMs = 30000
-}) {
+export async function runBrowserCheck({ htmlPath, viewports = [[1440, 900]], themes = ['light'], evaluate, screenshotDir, timeoutMs = 30000 }) {
     const _chrome = findChromeExecutable();
     if (!_chrome) {
         throw new Error('No Chrome/Chromium executable found for browser verification.');
@@ -239,7 +216,13 @@ export async function runBrowserCheck({
                         'Runtime.evaluate',
                         {
                             expression: `(async () => {
+                                const _deadline = Date.now() + 8000;
+                                while (document.documentElement.dataset.artifactReady !== 'true' && Date.now() < _deadline) {
+                                    await new Promise((r) => setTimeout(r, 25));
+                                }
+                                window.__archifyThemeLocked = true;
                                 if (typeof jam !== 'undefined' && typeof jam.setDarkMode === 'function') {
+                                    if (jam.themeReady) { await jam.themeReady; }
                                     jam.setDarkMode(${theme === 'dark'});
                                 }
                                 await document.fonts.ready;
@@ -247,6 +230,7 @@ export async function runBrowserCheck({
                                 if (_viewer?.archifyViewer?.ready) {
                                     await _viewer.archifyViewer.ready;
                                 }
+                                _viewer?.archifyViewer?.renderToolbar?.();
                                 await new Promise(requestAnimationFrame);
                                 await new Promise(requestAnimationFrame);
                                 return true;
@@ -259,11 +243,7 @@ export async function runBrowserCheck({
 
                     let _result = null;
                     if (evaluate) {
-                        const _eval = await _cdp.send(
-                            'Runtime.evaluate',
-                            { expression: evaluate, awaitPromise: true, returnByValue: true },
-                            sessionId
-                        );
+                        const _eval = await _cdp.send('Runtime.evaluate', { expression: evaluate, awaitPromise: true, returnByValue: true }, sessionId);
                         if (_eval.exceptionDetails) {
                             throw new Error(_eval.exceptionDetails.exception?.description || _eval.exceptionDetails.text || 'Evaluation threw');
                         }
@@ -271,10 +251,59 @@ export async function runBrowserCheck({
                     }
 
                     let _screenshot = null;
+                    const _viewScreenshots = [];
                     if (screenshotDir) {
+                        const _dir = resolve(screenshotDir);
+                        const _stem = basename(_fileName, '.html');
+                        const _syncTheme = `(async () => {
+                            if (typeof jam !== 'undefined' && typeof jam.setDarkMode === 'function') {
+                                jam.setDarkMode(${theme === 'dark'});
+                            }
+                            const _viewer = document.querySelector('[data-archify-viewer]');
+                            _viewer?.archifyViewer?.renderToolbar?.();
+                            await new Promise(requestAnimationFrame);
+                            await new Promise(requestAnimationFrame);
+                            return _viewer?.archifyViewer?.options?.diagrams?.map((d) => d.id) || [];
+                        })()`;
+                        const _viewsEval = await _cdp.send('Runtime.evaluate', { expression: _syncTheme, awaitPromise: true, returnByValue: true }, sessionId);
+                        const _viewIds = Array.isArray(_viewsEval.result?.value) ? _viewsEval.result.value : [];
                         const _shot = await _cdp.send('Page.captureScreenshot', { format: 'png' }, sessionId);
-                        _screenshot = join(resolve(screenshotDir), `${basename(_fileName, '.html')}-${width}x${height}-${theme}.png`);
+                        _screenshot = join(_dir, `${_stem}-${width}x${height}-${theme}.png`);
                         await writeFile(_screenshot, Buffer.from(_shot.data, 'base64'));
+                        if (_viewIds.length > 1) {
+                            for (const viewId of _viewIds) {
+                                await _cdp.send(
+                                    'Runtime.evaluate',
+                                    {
+                                        expression: `(async () => {
+                                            const _viewer = document.querySelector('[data-archify-viewer]')?.archifyViewer;
+                                            if (_viewer) {
+                                                await _viewer.showDiagram(${JSON.stringify(viewId)});
+                                                await _viewer.fit();
+                                                _viewer.renderToolbar();
+                                            }
+                                            await new Promise(requestAnimationFrame);
+                                            await new Promise(requestAnimationFrame);
+                                            return true;
+                                        })()`,
+                                        awaitPromise: true,
+                                        returnByValue: true
+                                    },
+                                    sessionId
+                                );
+                                const _vShot = await _cdp.send('Page.captureScreenshot', { format: 'png' }, sessionId);
+                                const _safeViewId =
+                                    String(viewId)
+                                        .replace(/[^A-Za-z0-9._-]+/g, '_')
+                                        .replace(/^\.+/, '') || 'view';
+                                const _vPath = resolve(_dir, `${_stem}-${_safeViewId}-${width}x${height}-${theme}.png`);
+                                if (!_vPath.startsWith(`${_dir}${sep}`) && _vPath !== _dir) {
+                                    throw new Error(`Unsafe view screenshot path for viewId: ${viewId}`);
+                                }
+                                await writeFile(_vPath, Buffer.from(_vShot.data, 'base64'));
+                                _viewScreenshots.push({ view: viewId, path: _vPath });
+                            }
+                        }
                     }
 
                     _runs.push({
@@ -284,7 +313,7 @@ export async function runBrowserCheck({
                         pageErrors: _pageErrors,
                         failedRequests: _failedRequests,
                         result: _result,
-                        ...(screenshotDir ? { screenshot: _screenshot } : {})
+                        ...(screenshotDir ? { screenshot: _screenshot, ...(_viewScreenshots.length ? { viewScreenshots: _viewScreenshots } : {}) } : {})
                     });
                 } finally {
                     _offConsole();

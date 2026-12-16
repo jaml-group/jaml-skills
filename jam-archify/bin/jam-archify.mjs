@@ -111,21 +111,7 @@ async function runDoctor({ json = false, runtime = null } = {}) {
     const _chrome = findChromeExecutable();
     _checks.push({ id: 'chrome', ok: Boolean(_chrome), detail: _chrome || 'No headless Chrome/Chromium binary found (set ARCHIFY_CHROME or CHROME_PATH)' });
 
-    const _requiredAssets = [
-        'semantics.mjs',
-        'native-authoring.mjs',
-        'diagram-builders.mjs',
-        'viewer.jaml.mjs',
-        'viewer-controller.mjs',
-        'viewer-ui.mjs',
-        'viewer-export.mjs',
-        'explainer.jaml.mjs',
-        'story-stage.jaml.mjs',
-        'code-analysis.jaml.mjs',
-        'brands.mjs',
-        'compare-viewer.jaml.mjs',
-        'scenario-recipes.mjs'
-    ];
+    const _requiredAssets = ['semantics.mjs', 'native-authoring.mjs', 'diagram-builders.mjs', 'viewer.jaml.mjs', 'viewer-controller.mjs', 'viewer-ui.mjs', 'viewer-export.mjs', 'explainer.jaml.mjs', 'story-stage.jaml.mjs', 'code-analysis.jaml.mjs', 'brands.mjs', 'compare-viewer.jaml.mjs', 'scenario-recipes.mjs'];
     const _missingAssets = _requiredAssets.filter((file) => !existsSync(join(ASSETS_DIR, file)));
     _checks.push({
         id: 'assets',
@@ -133,21 +119,7 @@ async function runDoctor({ json = false, runtime = null } = {}) {
         detail: _missingAssets.length === 0 ? `${_requiredAssets.length} skill assets present` : `Missing assets: ${_missingAssets.join(', ')}`
     });
 
-    const _requiredScripts = [
-        'package-jaml-artifact.mjs',
-        'atomic-publication.mjs',
-        'resolve-runtime.mjs',
-        'archify-browser-check.mjs',
-        'archify-explainer.mjs',
-        'archify-story.mjs',
-        'archify-pr.mjs',
-        'archify-code-analysis.mjs',
-        'archify-watch.mjs',
-        'archify-workflow-import.mjs',
-        'archify-architecture-compare.mjs',
-        'archify-source-evidence.mjs',
-        'archify-native-facts.mjs'
-    ];
+    const _requiredScripts = ['package-jaml-artifact.mjs', 'atomic-publication.mjs', 'resolve-runtime.mjs', 'archify-browser-check.mjs', 'archify-explainer.mjs', 'archify-story.mjs', 'archify-pr.mjs', 'archify-code-analysis.mjs', 'archify-watch.mjs', 'archify-workflow-import.mjs', 'archify-architecture-compare.mjs', 'archify-source-evidence.mjs', 'archify-native-facts.mjs'];
     const _missingScripts = _requiredScripts.filter((file) => !existsSync(join(SCRIPTS_DIR, file)));
     _checks.push({
         id: 'scripts',
@@ -244,12 +216,27 @@ async function runCheck(positional, flags) {
     const _deployment = Boolean(flags.deployment);
     const _reports = [];
     let _allPassed = true;
+    const _expectedOrderFlag =
+        typeof flags['expected-order'] === 'string' && flags['expected-order'].trim()
+            ? flags['expected-order']
+                  .split(',')
+                  .map((s) => s.trim())
+                  .filter(Boolean)
+            : null;
     for (const diagram of _diagrams) {
-        const _options = _deployment && (diagram.type || 'architecture') === 'architecture'
-            ? { deployment: { enabled: true } }
-            : {};
+        const _type = diagram.type || 'architecture';
+        const _options = {};
+        if (_deployment && _type === 'architecture') {
+            _options.deployment = { enabled: true };
+        }
+        if (_type === 'sequence') {
+            const _order = _expectedOrderFlag || (Array.isArray(diagram.expectedOrder) ? diagram.expectedOrder : null) || (Array.isArray(diagram.connections) ? diagram.connections.map((c) => c?.id).filter(Boolean) : null);
+            if (_order?.length) {
+                _options.sequence = { expectedOrder: _order };
+            }
+        }
         const _report = await inspectNativeAuthoring(diagram, _options);
-        _reports.push({ id: diagram.id || 'diagram', type: diagram.type || 'architecture', ..._report });
+        _reports.push({ id: diagram.id || 'diagram', type: _type, ..._report });
         if (_report.status !== 'passed') {
             _allPassed = false;
         }
@@ -309,9 +296,7 @@ async function runPackage(positional, flags) {
                 }
             }
             const _firstViewer = _browserReport.runs.find((run) => run.result?.kind === 'viewer')?.result;
-            const _checks = [
-                { id: 'chrome-diagrams-light-dark', status: 'passed', views: _firstViewer?.diagrams?.diagrams?.length ?? 0 }
-            ];
+            const _checks = [{ id: 'chrome-diagrams-light-dark', status: 'passed', views: _firstViewer?.diagrams?.diagrams?.length ?? 0 }];
             if (_includeExports && _firstViewer?.exports) {
                 _checks.push({ id: 'chrome-viewer-exports', status: 'passed', formats: Object.keys(_firstViewer.exports.formats || {}) });
             }
@@ -359,15 +344,7 @@ async function runCompare(positional, flags) {
         const _compareViewerPath = join(ASSETS_DIR, 'compare-viewer.jaml.mjs');
         const _beforeAbs = resolve(_beforePath);
         const _afterAbs = resolve(_afterPath);
-        const _entryCode = [
-            `import { createComparisonViewer } from ${JSON.stringify(_compareViewerPath)};`,
-            `import * as beforeMod from ${JSON.stringify(_beforeAbs)};`,
-            `import * as afterMod from ${JSON.stringify(_afterAbs)};`,
-            `const pick = (m) => { const list = Array.isArray(m.diagrams) ? m.diagrams : Array.isArray(m.default?.__archifyDiagrams) ? m.default.__archifyDiagrams : m.default?.canvas ? [m.default] : []; return ${flags.diagram ? `list.find((d) => d.id === ${JSON.stringify(flags.diagram)})` : 'list[0]'}; };`,
-            `const report = ${JSON.stringify(_report)};`,
-            `export default createComparisonViewer({ title: ${JSON.stringify(flags.title || 'Architecture Comparison')}, before: pick(beforeMod), after: pick(afterMod), report, locale: ${JSON.stringify(flags.locale || 'en')} });`,
-            ``
-        ].join('\n');
+        const _entryCode = [`import { createComparisonViewer } from ${JSON.stringify(_compareViewerPath)};`, `import * as beforeMod from ${JSON.stringify(_beforeAbs)};`, `import * as afterMod from ${JSON.stringify(_afterAbs)};`, `const pick = (m) => { const list = Array.isArray(m.diagrams) ? m.diagrams : Array.isArray(m.default?.__archifyDiagrams) ? m.default.__archifyDiagrams : m.default?.canvas ? [m.default] : []; return ${flags.diagram ? `list.find((d) => d.id === ${JSON.stringify(flags.diagram)})` : 'list[0]'}; };`, `const report = ${JSON.stringify(_report)};`, `export default createComparisonViewer({ title: ${JSON.stringify(flags.title || 'Architecture Comparison')}, before: pick(beforeMod), after: pick(afterMod), report, locale: ${JSON.stringify(flags.locale || 'en')} });`, ``].join('\n');
         await mkdir(dirname(_outHtml), { recursive: true });
         await writeFile(_tmpEntry, _entryCode, 'utf8');
         try {
@@ -393,11 +370,7 @@ async function runCompare(positional, flags) {
     const _edgeAdded = _report.changes.edges.filter((c) => c.status === 'added').length;
     const _edgeRemoved = _report.changes.edges.filter((c) => c.status === 'removed').length;
     const _edgeChanged = _report.changes.edges.length - _edgeAdded - _edgeRemoved;
-    const _lines = [
-        `Architecture comparison (proof: ${_report.proofLevel}):`,
-        `  + Added nodes: ${_nodeAdded}, - Removed: ${_nodeRemoved}, ~ Changed: ${_nodeChanged}`,
-        `  + Added edges: ${_edgeAdded}, - Removed: ${_edgeRemoved}, ~ Changed: ${_edgeChanged}`
-    ];
+    const _lines = [`Architecture comparison (proof: ${_report.proofLevel}):`, `  + Added nodes: ${_nodeAdded}, - Removed: ${_nodeRemoved}, ~ Changed: ${_nodeChanged}`, `  + Added edges: ${_edgeAdded}, - Removed: ${_edgeRemoved}, ~ Changed: ${_edgeChanged}`];
     if (flags.out) {
         _lines.push(`  HTML compare viewer: ${resolve(String(flags.out))}`);
     }
@@ -496,7 +469,7 @@ function usageText() {
         '',
         'Usage:',
         '  jam-archify doctor [--runtime <path>] [--json]',
-        '  jam-archify check <source.mjs> [--deployment] [--json]',
+        '  jam-archify check <source.mjs> [--deployment] [--expected-order <ids>] [--json]',
         '  jam-archify package <source.mjs> <output.html> [--runtime <path>] [--root <dir>] [--browser-check] [--screenshots <dir>] [--json]',
         '  jam-archify compare <before.mjs> <after.mjs> [--diagram <id>] [--out <compare.html>] [--json]',
         '  jam-archify watch <source.mjs> <output.html> [--port <port>] [--browser-check]',

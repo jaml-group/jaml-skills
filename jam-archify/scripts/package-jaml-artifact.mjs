@@ -11,7 +11,10 @@ const safeScript = (value) => value.replace(/<\/script/gi, '<\\/script');
 const toPosix = (value) => value.split('\\').join('/');
 
 const identify = (value) => ({ sha256: createHash('sha256').update(value).digest('hex'), bytes: Buffer.byteLength(value) });
-const inside = (root, path) => { const _relative = relative(root, path); return _relative !== '..' && !_relative.startsWith('../') && !isAbsolute(_relative); };
+const inside = (root, path) => {
+    const _relative = relative(root, path);
+    return _relative !== '..' && !_relative.startsWith('../') && !isAbsolute(_relative);
+};
 const immutable = (value) => {
     if (value && typeof value === 'object') {
         Object.values(value).forEach(immutable);
@@ -40,16 +43,27 @@ function decodeJsString(raw) {
             continue;
         }
         const _next = raw[++i];
-        if (_next === 'n') { _out += '\n'; }
-        else if (_next === 'r') { _out += '\r'; }
-        else if (_next === 't') { _out += '\t'; }
-        else if (_next === 'b') { _out += '\b'; }
-        else if (_next === 'f') { _out += '\f'; }
-        else if (_next === 'v') { _out += '\v'; }
-        else if (_next === '0') { _out += '\0'; }
-        else if (_next === '\n') { /* line continuation */ }
-        else if (_next === '\r') { if (raw[i + 1] === '\n') { i++; } }
-        else if (_next === 'x' && /^[0-9a-fA-F]{2}$/.test(raw.slice(i + 1, i + 3))) {
+        if (_next === 'n') {
+            _out += '\n';
+        } else if (_next === 'r') {
+            _out += '\r';
+        } else if (_next === 't') {
+            _out += '\t';
+        } else if (_next === 'b') {
+            _out += '\b';
+        } else if (_next === 'f') {
+            _out += '\f';
+        } else if (_next === 'v') {
+            _out += '\v';
+        } else if (_next === '0') {
+            _out += '\0';
+        } else if (_next === '\n') {
+            /* line continuation */
+        } else if (_next === '\r') {
+            if (raw[i + 1] === '\n') {
+                i++;
+            }
+        } else if (_next === 'x' && /^[0-9a-fA-F]{2}$/.test(raw.slice(i + 1, i + 3))) {
             _out += String.fromCharCode(parseInt(raw.slice(i + 1, i + 3), 16));
             i += 2;
         } else if (_next === 'u') {
@@ -93,9 +107,15 @@ function scanJs(code) {
 
     const _canStartRegex = () => {
         const _prev = _lastSig();
-        if (!_prev) { return true; }
-        if (_prev.type === 'ident') { return REGEX_PRECEDING_KEYWORDS.has(_prev.value); }
-        if (_prev.type === 'punct') { return REGEX_PRECEDING_PUNCTS.has(_prev.value); }
+        if (!_prev) {
+            return true;
+        }
+        if (_prev.type === 'ident') {
+            return REGEX_PRECEDING_KEYWORDS.has(_prev.value);
+        }
+        if (_prev.type === 'punct') {
+            return REGEX_PRECEDING_PUNCTS.has(_prev.value);
+        }
         return false;
     };
 
@@ -149,7 +169,9 @@ function scanJs(code) {
         if (_ch === '/' && code[_i + 1] === '/') {
             const _start = _i;
             _i += 2;
-            while (_i < _len && code[_i] !== '\n' && code[_i] !== '\r') { _i += 1; }
+            while (_i < _len && code[_i] !== '\n' && code[_i] !== '\r') {
+                _i += 1;
+            }
             _tokens.push({ type: 'comment', start: _start, end: _i, raw: code.slice(_start, _i), braceDepth: _braceDepth, parenDepth: _parenDepth, bracketDepth: _bracketDepth });
             continue;
         }
@@ -166,24 +188,46 @@ function scanJs(code) {
             let _inClass = false;
             while (_i < _len) {
                 const _c = code[_i];
-                if (_c === '\\') { _i += 2; continue; }
-                if (_c === '[') { _inClass = true; _i += 1; continue; }
-                if (_c === ']') { _inClass = false; _i += 1; continue; }
-                if (_c === '/' && !_inClass) { _i += 1; break; }
+                if (_c === '\\') {
+                    _i += 2;
+                    continue;
+                }
+                if (_c === '[') {
+                    _inClass = true;
+                    _i += 1;
+                    continue;
+                }
+                if (_c === ']') {
+                    _inClass = false;
+                    _i += 1;
+                    continue;
+                }
+                if (_c === '/' && !_inClass) {
+                    _i += 1;
+                    break;
+                }
                 _i += 1;
             }
-            while (_i < _len && /[a-z]/i.test(code[_i])) { _i += 1; }
+            while (_i < _len && /[a-z]/i.test(code[_i])) {
+                _i += 1;
+            }
             _tokens.push({ type: 'regex', start: _start, end: _i, raw: code.slice(_start, _i), braceDepth: _braceDepth, parenDepth: _parenDepth, bracketDepth: _bracketDepth });
             continue;
         }
-        if (_ch === '\'' || _ch === '"') {
+        if (_ch === "'" || _ch === '"') {
             const _start = _i;
             const _quote = _ch;
             _i += 1;
             while (_i < _len) {
                 const _c = code[_i];
-                if (_c === '\\') { _i += 2; continue; }
-                if (_c === _quote) { _i += 1; break; }
+                if (_c === '\\') {
+                    _i += 2;
+                    continue;
+                }
+                if (_c === _quote) {
+                    _i += 1;
+                    break;
+                }
                 _i += 1;
             }
             const _raw = code.slice(_start, _i);
@@ -203,7 +247,9 @@ function scanJs(code) {
         if (/[A-Za-z_$]/.test(_ch)) {
             const _start = _i;
             _i += 1;
-            while (_i < _len && /[A-Za-z0-9_$]/.test(code[_i])) { _i += 1; }
+            while (_i < _len && /[A-Za-z0-9_$]/.test(code[_i])) {
+                _i += 1;
+            }
             const _raw = code.slice(_start, _i);
             _tokens.push({ type: 'ident', start: _start, end: _i, raw: _raw, value: _raw, braceDepth: _braceDepth, parenDepth: _parenDepth, bracketDepth: _bracketDepth });
             continue;
@@ -211,7 +257,9 @@ function scanJs(code) {
         if (/[0-9]/.test(_ch)) {
             const _start = _i;
             _i += 1;
-            while (_i < _len && /[0-9a-fA-FxXoObBn._]/.test(code[_i])) { _i += 1; }
+            while (_i < _len && /[0-9a-fA-FxXoObBn._]/.test(code[_i])) {
+                _i += 1;
+            }
             _tokens.push({ type: 'number', start: _start, end: _i, raw: code.slice(_start, _i), braceDepth: _braceDepth, parenDepth: _parenDepth, bracketDepth: _bracketDepth });
             continue;
         }
@@ -226,12 +274,19 @@ function scanJs(code) {
         }
         _i += _p.length;
         const _tok = { type: 'punct', start: _start, end: _i, raw: _p, value: _p, braceDepth: _braceDepth, parenDepth: _parenDepth, bracketDepth: _bracketDepth };
-        if (_p === '{') { _braceDepth += 1; }
-        else if (_p === '}') { _braceDepth = Math.max(0, _braceDepth - 1); }
-        else if (_p === '(') { _parenDepth += 1; }
-        else if (_p === ')') { _parenDepth = Math.max(0, _parenDepth - 1); }
-        else if (_p === '[') { _bracketDepth += 1; }
-        else if (_p === ']') { _bracketDepth = Math.max(0, _bracketDepth - 1); }
+        if (_p === '{') {
+            _braceDepth += 1;
+        } else if (_p === '}') {
+            _braceDepth = Math.max(0, _braceDepth - 1);
+        } else if (_p === '(') {
+            _parenDepth += 1;
+        } else if (_p === ')') {
+            _parenDepth = Math.max(0, _parenDepth - 1);
+        } else if (_p === '[') {
+            _bracketDepth += 1;
+        } else if (_p === ']') {
+            _bracketDepth = Math.max(0, _bracketDepth - 1);
+        }
         _tokens.push(_tok);
     }
     return _tokens;
@@ -241,7 +296,9 @@ function collectPatternBindings(tokens, startIdx, endIdx) {
     const _names = [];
     let _i = startIdx;
     const _readPattern = () => {
-        if (_i >= endIdx) { return; }
+        if (_i >= endIdx) {
+            return;
+        }
         const _t = tokens[_i];
         if (_t.type === 'punct' && _t.value === '...') {
             _i += 1;
@@ -262,7 +319,10 @@ function collectPatternBindings(tokens, startIdx, endIdx) {
                     _i += 1;
                     break;
                 }
-                if (_cur.type === 'punct' && _cur.value === ',') { _i += 1; continue; }
+                if (_cur.type === 'punct' && _cur.value === ',') {
+                    _i += 1;
+                    continue;
+                }
                 if (_cur.type === 'punct' && _cur.value === '...') {
                     _i += 1;
                     _readPattern();
@@ -272,7 +332,9 @@ function collectPatternBindings(tokens, startIdx, endIdx) {
                 if (_cur.type === 'punct' && _cur.value === '[') {
                     const _bd = _cur.bracketDepth;
                     _i += 1;
-                    while (_i < endIdx && !(tokens[_i].type === 'punct' && tokens[_i].value === ']' && tokens[_i].bracketDepth === _bd + 1)) { _i += 1; }
+                    while (_i < endIdx && !(tokens[_i].type === 'punct' && tokens[_i].value === ']' && tokens[_i].bracketDepth === _bd + 1)) {
+                        _i += 1;
+                    }
                     _i += 1;
                     if (_i < endIdx && tokens[_i].type === 'punct' && tokens[_i].value === ':') {
                         _i += 1;
@@ -310,7 +372,10 @@ function collectPatternBindings(tokens, startIdx, endIdx) {
                     _i += 1;
                     break;
                 }
-                if (_cur.type === 'punct' && _cur.value === ',') { _i += 1; continue; }
+                if (_cur.type === 'punct' && _cur.value === ',') {
+                    _i += 1;
+                    continue;
+                }
                 _readPattern();
                 if (_i < endIdx && tokens[_i].type === 'punct' && tokens[_i].value === '=') {
                     _i += 1;
@@ -331,8 +396,13 @@ function collectPatternBindings(tokens, startIdx, endIdx) {
         while (_i < endIdx) {
             const _cur = tokens[_i];
             if (_cur.braceDepth === 0 && _cur.parenDepth === 0 && _cur.bracketDepth === 0 && _cur.type === 'punct') {
-                if (_cur.value === ';') { return _names; }
-                if (_cur.value === ',') { _i += 1; break; }
+                if (_cur.value === ';') {
+                    return _names;
+                }
+                if (_cur.value === ',') {
+                    _i += 1;
+                    break;
+                }
             }
             _i += 1;
         }
@@ -367,7 +437,10 @@ function parseNamedList(tokens, openBraceIdx) {
     const _entries = [];
     let _i = openBraceIdx + 1;
     while (_i < tokens.length && !(tokens[_i].type === 'punct' && tokens[_i].value === '}')) {
-        if (tokens[_i].type === 'punct' && tokens[_i].value === ',') { _i += 1; continue; }
+        if (tokens[_i].type === 'punct' && tokens[_i].value === ',') {
+            _i += 1;
+            continue;
+        }
         const _local = tokens[_i];
         _i += 1;
         let _alias = _local;
@@ -387,7 +460,9 @@ function parseNamedList(tokens, openBraceIdx) {
 async function bundleLocalEsm({ entryPath, roots, embedAsset }) {
     const _realRoots = [];
     for (const r of roots) {
-        if (!r?.dir) { continue; }
+        if (!r?.dir) {
+            continue;
+        }
         try {
             _realRoots.push({ dir: await realpath(resolve(r.dir)), prefix: r.prefix || '' });
         } catch {
@@ -512,7 +587,9 @@ async function bundleLocalEsm({ entryPath, roots, embedAsset }) {
                 }
                 if (_tokens[_j]?.type === 'punct' && _tokens[_j].value === '*') {
                     _j += 1; // *
-                    if (_tokens[_j]?.type === 'ident' && _tokens[_j].value === 'as') { _j += 1; }
+                    if (_tokens[_j]?.type === 'ident' && _tokens[_j].value === 'as') {
+                        _j += 1;
+                    }
                     _nsName = _tokens[_j].value;
                     _j += 1;
                 } else if (_tokens[_j]?.type === 'punct' && _tokens[_j].value === '{') {
@@ -538,8 +615,12 @@ async function bundleLocalEsm({ entryPath, roots, embedAsset }) {
                     } else {
                         const _tmp = `__m${_tmpSeq++}`;
                         _parts.push(`const ${_tmp} = ${_reqExpr};`);
-                        if (_defaultName) { _parts.push(`const ${_defaultName} = ${_tmp}.default;`); }
-                        if (_nsName) { _parts.push(`const ${_nsName} = ${_tmp};`); }
+                        if (_defaultName) {
+                            _parts.push(`const ${_defaultName} = ${_tmp}.default;`);
+                        }
+                        if (_nsName) {
+                            _parts.push(`const ${_nsName} = ${_tmp};`);
+                        }
                         if (_named) {
                             const _bindings = _named.map((e) => (e.imported === e.local ? e.local : `${e.imported}: ${e.local}`)).join(', ');
                             _parts.push(`const { ${_bindings} } = ${_tmp};`);
@@ -554,7 +635,9 @@ async function bundleLocalEsm({ entryPath, roots, embedAsset }) {
             // Top-level export declarations
             if (_t.type === 'ident' && _t.value === 'export') {
                 const _next = _tokens[i + 1];
-                if (!_next) { continue; }
+                if (!_next) {
+                    continue;
+                }
 
                 // export default ...
                 if (_next.type === 'ident' && _next.value === 'default') {
@@ -594,9 +677,7 @@ async function bundleLocalEsm({ entryPath, roots, embedAsset }) {
                         const _semi = _tokens[_j + 2]?.type === 'punct' && _tokens[_j + 2].value === ';';
                         const _endPos = _semi ? _tokens[_j + 2].end : _specTok.end;
                         const _reqExpr = `__require(${JSON.stringify(_depId)})`;
-                        const _replacement = _nsName
-                            ? `__exports[${JSON.stringify(_nsName)}] = ${_reqExpr};`
-                            : `for (const [__k, __v] of Object.entries(${_reqExpr})) { if (__k !== 'default' && !Object.hasOwn(__exports, __k)) { __exports[__k] = __v; } }`;
+                        const _replacement = _nsName ? `__exports[${JSON.stringify(_nsName)}] = ${_reqExpr};` : `for (const [__k, __v] of Object.entries(${_reqExpr})) { if (__k !== 'default' && !Object.hasOwn(__exports, __k)) { __exports[__k] = __v; } }`;
                         _edits.push({ start: _t.start, end: _endPos, text: _replacement });
                         i = _semi ? _j + 2 : _j + 1;
                         continue;
@@ -732,7 +813,7 @@ async function candidateFiles(directory, prefix = '') {
         const _path = join(directory, entry.name);
         const _name = prefix + entry.name;
         if (entry.isDirectory()) {
-            _files.push(...await candidateFiles(_path, `${_name}/`));
+            _files.push(...(await candidateFiles(_path, `${_name}/`)));
         } else if (entry.isFile()) {
             _files.push(_name);
         } else {
@@ -759,7 +840,7 @@ function assetIdentity(name, value) {
     }
     const _base64 = /;base64$/i.test(_match[1]);
     const _parts = [];
-    for (let i = 0; i < _match[2].length;) {
+    for (let i = 0; i < _match[2].length; ) {
         if (_match[2][i] === '%') {
             if (!/^[0-9a-f]{2}$/i.test(_match[2].slice(i + 1, i + 3))) {
                 throw new Error(`Invalid percent-encoded embedded asset: ${name}`);
@@ -799,7 +880,7 @@ export async function packageJamlArtifact(options) {
     return withPublicationLock(_output, () => prepareArtifact({ ...options, output: _output }));
 }
 
-async function prepareArtifact({ source, runtime, output, title = 'JAML diagram', root = process.cwd(), extraRoots = [], assets = {}, darkMode = false, locale = 'en', verify }) {
+async function prepareArtifact({ source, runtime, output, title = 'JAML diagram', root = process.cwd(), extraRoots = [], assets = {}, darkMode = false, locale = 'en', accentColor = '#0284c7', verify }) {
     const _source = await realpath(resolve(source));
     const _root = await realpath(resolve(root));
     const _runtimePath = await realpath(resolve(runtime));
@@ -824,13 +905,14 @@ async function prepareArtifact({ source, runtime, output, title = 'JAML diagram'
         );
     };
 
-    const { code: _code, files: _files, loadedRealPaths: _loadedRealPaths, sourceName: _sourceName } = await bundleLocalEsm({
+    const {
+        code: _code,
+        files: _files,
+        loadedRealPaths: _loadedRealPaths,
+        sourceName: _sourceName
+    } = await bundleLocalEsm({
         entryPath: _source,
-        roots: [
-            { dir: _root, prefix: '' },
-            ...extraRoots.map((dir, index) => ({ dir, prefix: `.jam-archify-extra-${index}` })),
-            { dir: ASSETS_DIR, prefix: '.jam-archify-assets' }
-        ],
+        roots: [{ dir: _root, prefix: '' }, ...extraRoots.map((dir, index) => ({ dir, prefix: `.jam-archify-extra-${index}` })), { dir: ASSETS_DIR, prefix: '.jam-archify-assets' }],
         embedAsset: _embed
     });
 
@@ -841,7 +923,9 @@ async function prepareArtifact({ source, runtime, output, title = 'JAML diagram'
         runtime: { path: basename(_runtimePath), ...identify(_runtimeBytes) },
         assets: _assetIdentities
     };
-    const _manifest = { version: 2, source: _sourceName, sources: Object.fromEntries(_files), assets: Object.keys(_assets), darkMode, locale, closure: _closure };
+    const _safeAccent = typeof accentColor === 'string' && accentColor.trim() ? accentColor.trim() : undefined;
+    const _manifest = { version: 2, source: _sourceName, sources: Object.fromEntries(_files), assets: Object.keys(_assets), darkMode, locale, accentColor: _safeAccent, closure: _closure };
+    const _themeSeed = _safeAccent ? `window.jamDefaultAccentColor = ${JSON.stringify(_safeAccent)};` : '';
     const _bootstrap = `
 const artifactAssets = ${JSON.stringify(_assets)};
 const artifactFetch = window.fetch.bind(window);
@@ -857,14 +941,16 @@ window.addEventListener('DOMContentLoaded', async () => {
     const status = document.getElementById('artifact-status');
     try {
         await jam.themeReady;
-        jam.setDarkMode(${JSON.stringify(darkMode)});
+        if (!window.__archifyThemeLocked) {
+            jam.setDarkMode(${JSON.stringify(darkMode)});
+        }
         ${_code}
         jaml(document.getElementById('artifact-root'), JamlArtifactSource);
         status.remove();
         document.documentElement.dataset.artifactReady = 'true';
     } catch (error) { console.error(error); status.textContent = error.message; status.setAttribute('role', 'alert'); }
 });`;
-    const _html = `<!doctype html><html lang="${locale}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob: data:; style-src 'unsafe-inline' blob: data:; img-src data: blob:; font-src data: blob:; connect-src data: blob:; media-src data: blob:;"><title>${escapeHTML(title)}</title><style>html,body{margin:0;min-height:100%;}html body{width:100%;max-width:100%;box-sizing:border-box;}body{background:var(--jam-color-surface-default);}#artifact-root{min-height:100vh;}#artifact-status{padding:1rem;font-family:system-ui;}</style><script>${safeScript(_runtime)}</script><script>${safeScript(_bootstrap)}</script></head><body><p id="artifact-status">Loading diagram…</p><main id="artifact-root"></main><script type="application/json" id="jaml-artifact-manifest">${JSON.stringify(_manifest).replace(/</g, '\\u003c')}</script></body></html>`;
+    const _html = `<!doctype html><html lang="${locale}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob: data:; style-src 'unsafe-inline' blob: data:; img-src data: blob:; font-src data: blob:; connect-src data: blob:; media-src data: blob:;"><title>${escapeHTML(title)}</title><style>html,body{margin:0;min-height:100%;}html body{width:100%;max-width:100%;box-sizing:border-box;}body{background:var(--jam-color-surface-default);}#artifact-root{min-height:100vh;}#artifact-status{padding:1rem;font-family:system-ui;}</style><script>${safeScript(_themeSeed)}</script><script>${safeScript(_runtime)}</script><script>${safeScript(_bootstrap)}</script></head><body><p id="artifact-status">Loading diagram…</p><main id="artifact-root"></main><script type="application/json" id="jaml-artifact-manifest">${JSON.stringify(_manifest).replace(/</g, '\\u003c')}</script></body></html>`;
     const _name = basename(output);
     const _names = [_name, `${_name}.source.mjs`, `${_name}.assets.json`, `${_name}.sources`, `${_name}.runtime.js`, `${_name}.receipt.json`];
     for (const path of _loadedRealPaths.concat(_runtimePath, resolve(runtime), resolve(source))) {
@@ -932,9 +1018,17 @@ window.addEventListener('DOMContentLoaded', async () => {
         await writeFile(_paths.receipt, JSON.stringify(_receipt, null, 2));
         const _publication = await publishGeneration({ output, candidate: _candidate, names: _names });
         return {
-            output, source: `${output}.source.mjs`, sourceRoot: `${output}.sources`, assets: `${output}.assets.json`,
-            runtime: `${output}.runtime.js`, receipt: `${output}.receipt.json`, sourceFiles: _files.size,
-            ...identify(_html), verification: _receipt.verification, generation: _receipt.generation, ..._publication
+            output,
+            source: `${output}.source.mjs`,
+            sourceRoot: `${output}.sources`,
+            assets: `${output}.assets.json`,
+            runtime: `${output}.runtime.js`,
+            receipt: `${output}.receipt.json`,
+            sourceFiles: _files.size,
+            ...identify(_html),
+            verification: _receipt.verification,
+            generation: _receipt.generation,
+            ..._publication
         };
     } finally {
         await rm(_candidate, { recursive: true, force: true });

@@ -387,17 +387,18 @@ In trusted `mandarin` mode, fenced code blocks with the `mindnode` language toke
 
 Fence info tokens accept optional layout flags alongside `mindnode`:
 
--   **Direction:** `right` (default), `left`, `balanced`, `down`, or `direction=<dir>`.
+-   **Direction:** `auto` (default for `mindnode` fences — measures node bounds against container width and height cap to choose `right` or `balanced`, never `left`), `right`, `left`, `balanced`, `down`, or `direction=<dir>`.
+-   **Adaptive height:** `autoheight` / `auto-height` / `autoheight=true` (default for `mindnode` fences — sizes the canvas between `--jam-mindmap-min-height` and `--jam-mindmap-max-height`, default `16rem` to `clamp(24rem, 80vh, 56rem)`) or `fixedheight` / `fixed-height` / `autoheight=false` (falls back to `--jam-mindmap-height`, default `24rem`).
 -   **Connector path:** `path=smooth` (default), `path=orthogonal`, `path=polyline`, or `path=catmullRom`.
 -   **Level alignment:** `aligned` / `alignLevels=true` / `align=true` (default — aligns same-depth columns/rows across sibling branches) or `unaligned` / `alignLevels=false` / `align=false`.
 -   **Toolbar reveal:** `toolbar=hover` / `hoverToolbar=true` (default — reveals the control bar on hover, keyboard focus, or touch devices) or `toolbar=always` / `hoverToolbar=false`.
 -   **Background grid dots:** `grid` / `grid=true` (default) or `nogrid` / `no-grid` / `grid=false` (hides the canvas dot grid, useful inside hosts that already draw a dotted surface; hosts can also set `--jam-mindmap-grid-image: none`).
 -   **Editability:** read-only interactive viewer by default (`readonly` / `editable=false`; pan/zoom, fit, anchored fold/expand, selection, drag/reset); pass `editable` / `editable=true` to allow inline node editing.
 
-Fence bodies accept either **indented Markdown outlines** (`# Root`, `- `/`+`/`*` bullets or plain indentation, `Label: note` or `Label :: note`, `[collapsed]`, optional leading `@direction`, `@path`, `@alignLevels`, `@hoverToolbar`, `@grid`, `@editable` directives) or **strict JSON** (legacy nested `{ Root: { Branch: { Leaf: "note" } } }`, structured `{ id, label, note, collapsed, color, side, children }`, or a wrapper `{ direction, path, alignLevels, hoverToolbar, grid, editable, root }`). Fence info flags take precedence over body directives.
+Fence bodies accept either **indented Markdown outlines** (`# Root`, `- `/`+`/`*` bullets or plain indentation, `Label: note` or `Label :: note`, `[collapsed]`, optional leading `@direction`, `@path`, `@alignLevels`, `@hoverToolbar`, `@grid`, `@autoHeight`, `@editable` directives) or **strict JSON** (legacy nested `{ Root: { Branch: { Leaf: "note" } } }`, structured `{ id, label, note, collapsed, color, side, children }`, or a wrapper `{ direction, path, alignLevels, hoverToolbar, grid, autoHeight, editable, root }`). Fence info flags take precedence over body directives.
 
 ````text
-```mindnode balanced path=smooth
+```mindnode path=smooth
 # Product Launch
 - Research
   - Interviews: 12 sessions

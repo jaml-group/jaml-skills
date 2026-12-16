@@ -75,7 +75,7 @@
 在支持原生 `mindnode` 围栏的运行时上，当回复需要思维导图或层级概念总览时，优先使用缩进大纲语法的 `mindnode` 围栏，而非 Mermaid 或手写 JAML——它无需执行 JavaScript 即可流式渲染，原生支持主题令牌、同级对齐、平移缩放以及锚定式展开/折叠：
 
 ````text
-```mindnode balanced
+```mindnode
 # Release Plan
 - Architecture
   - Layout Engine: Flat stage coordinates

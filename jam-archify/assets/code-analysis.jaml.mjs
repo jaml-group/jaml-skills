@@ -36,7 +36,9 @@ function buildAtlasSvg(report, selectedPath = null) {
     const _edgesXml = _edges.map((edge) => {
         const _a = _pos.get(edge.from);
         const _b = _pos.get(edge.to);
-        if (!_a || !_b) { return ''; }
+        if (!_a || !_b) {
+            return '';
+        }
         const _isCycleEdge = _cycleNodes.has(edge.from) && _cycleNodes.has(edge.to);
         return `<line x1="${_a.cx}" y1="${_a.cy}" x2="${_b.cx}" y2="${_b.cy}" stroke="${_isCycleEdge ? 'var(--jam-color-quaternary-default)' : 'var(--jam-color-outline-subtle)'}" stroke-opacity="${_isCycleEdge ? '0.78' : '0.45'}" stroke-width="${_isCycleEdge ? '2' : '1.2'}"/>`;
     });
@@ -45,7 +47,7 @@ function buildAtlasSvg(report, selectedPath = null) {
 }
 
 function buildRadialSvg(report, selectedPath = null) {
-    const _modules = [...(report.modules || [])].sort((a, b) => (b.fanIn + b.fanOut) - (a.fanIn + a.fanOut)).slice(0, 32);
+    const _modules = [...(report.modules || [])].sort((a, b) => b.fanIn + b.fanOut - (a.fanIn + a.fanOut)).slice(0, 32);
     const _edges = report.edges || [];
     const _cycleNodes = new Set((report.cycles || []).flat());
     const _size = 640;
@@ -72,7 +74,9 @@ function buildRadialSvg(report, selectedPath = null) {
     const _chordsXml = _edges.map((edge) => {
         const _a = _pos.get(edge.from);
         const _b = _pos.get(edge.to);
-        if (!_a || !_b) { return ''; }
+        if (!_a || !_b) {
+            return '';
+        }
         const _isCycle = _cycleNodes.has(edge.from) && _cycleNodes.has(edge.to);
         return `<path d="M${_a.x.toFixed(1)},${_a.y.toFixed(1)} Q${_cx},${_cy} ${_b.x.toFixed(1)},${_b.y.toFixed(1)}" fill="none" stroke="${_isCycle ? 'var(--jam-color-quaternary-default)' : 'var(--jam-color-outline-subtle)'}" stroke-opacity="${_isCycle ? '0.72' : '0.4'}" stroke-width="${_isCycle ? '1.8' : '1'}"/>`;
     });
@@ -81,21 +85,7 @@ function buildRadialSvg(report, selectedPath = null) {
 }
 
 function buildMarkdownReview(report) {
-    const _lines = [
-        `# Code Analysis Report · ${report.repoName || 'Repository'}`,
-        '',
-        `- Analyzed files: **${report.summary.files}** (${(report.summary.languages || []).join(', ')})`,
-        `- Internal dependencies: **${report.summary.edges}**`,
-        `- Dependency cycles (SCC): **${report.summary.cycles}**`,
-        `- Coupling/complexity hotspots: **${report.summary.hotspots}**`,
-        `- Layer violations: **${report.summary.layerViolations}**`,
-        `- Preparation time: **${report.summary.durationMs} ms**`,
-        '',
-        '> Note: Static dependency and complexity findings guide investigation; they do not prove runtime failures on their own.',
-        '',
-        '## Prioritized Findings',
-        ''
-    ];
+    const _lines = [`# Code Analysis Report · ${report.repoName || 'Repository'}`, '', `- Analyzed files: **${report.summary.files}** (${(report.summary.languages || []).join(', ')})`, `- Internal dependencies: **${report.summary.edges}**`, `- Dependency cycles (SCC): **${report.summary.cycles}**`, `- Coupling/complexity hotspots: **${report.summary.hotspots}**`, `- Layer violations: **${report.summary.layerViolations}**`, `- Preparation time: **${report.summary.durationMs} ms**`, '', '> Note: Static dependency and complexity findings guide investigation; they do not prove runtime failures on their own.', '', '## Prioritized Findings', ''];
     for (const f of report.findings || []) {
         _lines.push(`### [${f.severity.toUpperCase()}] ${f.title}`, '', f.detail, '', `**Suggested scoped task:** ${f.aiTask}`, '');
     }
@@ -112,17 +102,15 @@ export function createCodeAnalysisWorkbench(report) {
     const _modules = report.modules || [];
     const _moduleMap = new Map(_modules.map((m) => [m.path, m]));
 
-    const _statPill = (k, v, accent = null) => box([
-        label(k, { fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--jam-color-fg-muted)' }),
-        label(String(v), { fontSize: '20px', fontWeight: 800, ...(accent ? { color: accent } : {}) })
-    ], {
-        padding: '10px 14px',
-        borderRadius: 'var(--jam-border-radius-m)',
-        border: '1px solid var(--jam-color-outline-subtle)',
-        background: 'var(--jam-color-surface-higher)',
-        minWidth: '112px',
-        gap: '2px'
-    });
+    const _statPill = (k, v, accent = null) =>
+        box([label(k, { fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--jam-color-fg-muted)' }), label(String(v), { fontSize: '20px', fontWeight: 800, ...(accent ? { color: accent } : {}) })], {
+            padding: '10px 14px',
+            borderRadius: 'var(--jam-border-radius-m)',
+            border: 'var(--jam-border-width-xs) solid var(--jam-color-outline-subtle)',
+            background: 'var(--jam-color-surface-higher)',
+            minWidth: '112px',
+            gap: '2px'
+        });
 
     return {
         type: 'container',
@@ -141,32 +129,46 @@ export function createCodeAnalysisWorkbench(report) {
             margin: '0 auto'
         },
         components: [
-            row([
-                box([
-                    label(`${_isZh ? '代码架构诊断工作台' : 'Code Analysis Workbench'} · ${report.repoName || 'Repository'}`, { fontSize: '22px', fontWeight: 800 }),
-                    label(
-                        report.diff
-                            ? `${_isZh ? '差异模式' : 'Diff mode'}: ${report.diff.baseRef}..${report.diff.headRef} (+${report.diff.added.length} / ~${report.diff.modified.length} / -${report.diff.removed.length})`
-                            : `${_isZh ? '静态依赖与耦合分析' : 'Static dependency, cycle, and coupling diagnosis'} · ${report.summary.durationMs}ms`,
-                        { fontSize: '12.5px', color: 'var(--jam-color-fg-muted)' }
+            row(
+                [
+                    box([label(`${_isZh ? '代码架构诊断工作台' : 'Code Analysis Workbench'} · ${report.repoName || 'Repository'}`, { fontSize: '22px', fontWeight: 800 }), label(report.diff ? `${_isZh ? '差异模式' : 'Diff mode'}: ${report.diff.baseRef}..${report.diff.headRef} (+${report.diff.added.length} / ~${report.diff.modified.length} / -${report.diff.removed.length})` : `${_isZh ? '静态依赖与耦合分析' : 'Static dependency, cycle, and coupling diagnosis'} · ${report.summary.durationMs}ms`, { fontSize: '12.5px', color: 'var(--jam-color-fg-muted)' })], { gap: '2px' }),
+                    row(
+                        [
+                            button(
+                                _isZh ? '依赖图谱 (Atlas)' : 'Atlas',
+                                function () {
+                                    this.closest('[data-archify-code-analysis]')?.setView?.('atlas');
+                                },
+                                { 'data-ca-view-btn': 'atlas', 'aria-pressed': 'true' }
+                            ),
+                            button(
+                                _isZh ? '星环耦合图' : 'Radial Map',
+                                function () {
+                                    this.closest('[data-archify-code-analysis]')?.setView?.('radial');
+                                },
+                                { 'data-ca-view-btn': 'radial', 'aria-pressed': 'false' }
+                            ),
+                            button(
+                                _isZh ? '文件浏览器' : 'Files',
+                                function () {
+                                    this.closest('[data-archify-code-analysis]')?.setView?.('files');
+                                },
+                                { 'data-ca-view-btn': 'files', 'aria-pressed': 'false' }
+                            ),
+                            button(_isZh ? '主题' : 'Theme', function () {
+                                jam.setDarkMode(!jam.isDarkMode());
+                            }),
+                            button(_isZh ? '导出 .md 报告' : 'Export .md', function () {
+                                this.closest('[data-archify-code-analysis]')?.downloadMarkdown?.();
+                            })
+                        ],
+                        { gap: '6px' }
                     )
-                ], { gap: '2px' }),
-                row([
-                    button(_isZh ? '依赖图谱 (Atlas)' : 'Atlas', function () { this.closest('[data-archify-code-analysis]')?.setView?.('atlas'); }, { 'data-ca-view-btn': 'atlas', 'aria-pressed': 'true' }),
-                    button(_isZh ? '星环耦合图' : 'Radial Map', function () { this.closest('[data-archify-code-analysis]')?.setView?.('radial'); }, { 'data-ca-view-btn': 'radial', 'aria-pressed': 'false' }),
-                    button(_isZh ? '文件浏览器' : 'Files', function () { this.closest('[data-archify-code-analysis]')?.setView?.('files'); }, { 'data-ca-view-btn': 'files', 'aria-pressed': 'false' }),
-                    button(_isZh ? '主题' : 'Theme', function () { jam.setDarkMode(!jam.isDarkMode()); }),
-                    button(_isZh ? '导出 .md 报告' : 'Export .md', function () { this.closest('[data-archify-code-analysis]')?.downloadMarkdown?.(); })
-                ], { gap: '6px' })
-            ], { justifyContent: 'space-between', alignItems: 'center' }),
+                ],
+                { justifyContent: 'space-between', alignItems: 'center' }
+            ),
 
-            row([
-                _statPill(_isZh ? '模块文件' : 'Modules', report.summary.files),
-                _statPill(_isZh ? '依赖边' : 'Dependencies', report.summary.edges),
-                _statPill(_isZh ? '循环依赖' : 'Cycles (SCC)', report.summary.cycles, report.summary.cycles > 0 ? 'var(--jam-color-fg-quaternary)' : 'var(--jam-color-fg-secondary)'),
-                _statPill(_isZh ? '高耦合热点' : 'Hotspots', report.summary.hotspots, report.summary.hotspots > 0 ? 'var(--jam-color-fg-tertiary)' : 'var(--jam-color-fg-secondary)'),
-                _statPill(_isZh ? '层级越界' : 'Layer Breaks', report.summary.layerViolations, report.summary.layerViolations > 0 ? 'var(--jam-color-fg-quaternary)' : 'var(--jam-color-fg-secondary)')
-            ], { gap: '10px' }),
+            row([_statPill(_isZh ? '模块文件' : 'Modules', report.summary.files), _statPill(_isZh ? '依赖边' : 'Dependencies', report.summary.edges), _statPill(_isZh ? '循环依赖' : 'Cycles (SCC)', report.summary.cycles, report.summary.cycles > 0 ? 'var(--jam-color-fg-quaternary)' : 'var(--jam-color-fg-secondary)'), _statPill(_isZh ? '高耦合热点' : 'Hotspots', report.summary.hotspots, report.summary.hotspots > 0 ? 'var(--jam-color-fg-tertiary)' : 'var(--jam-color-fg-secondary)'), _statPill(_isZh ? '层级越界' : 'Layer Breaks', report.summary.layerViolations, report.summary.layerViolations > 0 ? 'var(--jam-color-fg-quaternary)' : 'var(--jam-color-fg-secondary)')], { gap: '10px' }),
 
             {
                 type: 'container',
@@ -178,67 +180,84 @@ export function createCodeAnalysisWorkbench(report) {
                     flex: '1'
                 },
                 components: [
-                    box([
-                        label(_isZh ? `诊断发现 (${_findings.length})` : `Prioritized Findings (${_findings.length})`, { fontSize: '14px', fontWeight: 700 }),
-                        ...(_findings.length
-                            ? _findings.slice(0, 12).map((finding, idx) =>
-                                box([
-                                    row([
-                                        label(finding.severity.toUpperCase(), {
-                                            fontSize: '10px',
-                                            fontWeight: 800,
-                                            padding: '2px 7px',
-                                            borderRadius: '999px',
-                                            color: finding.severity === 'high' ? 'var(--jam-color-fg-quaternary)' : 'var(--jam-color-fg-tertiary)',
-                                            background: finding.severity === 'high'
-                                                ? 'color-mix(in srgb, var(--jam-color-quaternary-default) 14%, transparent)'
-                                                : 'color-mix(in srgb, var(--jam-color-tertiary-default) 14%, transparent)'
-                                        }),
-                                        label(finding.title, { fontSize: '13px', fontWeight: 700, flex: '1' })
-                                    ], { gap: '6px' }),
-                                    label(finding.detail.length > 220 ? `${finding.detail.slice(0, 217)}…` : finding.detail, { fontSize: '12px', color: 'var(--jam-color-fg-subtle)', lineHeight: 1.45 }),
-                                    row([
-                                        ...(finding.modules?.[0]
-                                            ? [button(_isZh ? '定位模块' : 'Inspect', function () {
-                                                this.closest('[data-archify-code-analysis]')?.selectModule?.(finding.modules[0]);
-                                            })]
-                                            : []),
-                                        button(_isZh ? '复制 AI 任务' : 'Copy AI Task', function () {
-                                            navigator.clipboard?.writeText(finding.aiTask).catch(() => {});
-                                            const _st = this.closest('[data-archify-code-analysis]')?.querySelector('[data-ca-part="status"]');
-                                            if (_st) { _st.textContent = _isZh ? '已复制重构任务提示' : `Copied task #${idx + 1}`; }
-                                        })
-                                    ], { gap: '6px' })
-                                ], {
-                                    padding: '10px 12px',
-                                    borderRadius: 'var(--jam-border-radius-m)',
-                                    border: '1px solid var(--jam-color-outline-subtle)',
-                                    background: 'var(--jam-color-surface-default)',
-                                    gap: '6px'
-                                })
-                            )
-                            : [label(_isZh ? '未检测到循环依赖或高危热点。' : 'No cycles or high-severity hotspots detected in analyzed scope.', { fontSize: '13px', color: 'var(--jam-color-fg-muted)' })]),
-                        box([], { padding: '10px 12px', borderRadius: 'var(--jam-border-radius-m)', border: '1px solid var(--jam-color-outline-subtle)', gap: '6px' }, { 'data-ca-part': 'module-inspector' })
-                    ], {
-                        padding: '14px 16px',
-                        borderRadius: 'var(--jam-border-radius-l)',
-                        border: '1px solid var(--jam-color-outline-subtle)',
-                        background: 'var(--jam-color-surface-higher)',
-                        gap: '10px'
-                    }),
-
-                    box([
+                    box(
+                        [
+                            label(_isZh ? `诊断发现 (${_findings.length})` : `Prioritized Findings (${_findings.length})`, { fontSize: '14px', fontWeight: 700 }),
+                            ...(_findings.length
+                                ? _findings.slice(0, 12).map((finding, idx) =>
+                                      box(
+                                          [
+                                              row(
+                                                  [
+                                                      label(finding.severity.toUpperCase(), {
+                                                          fontSize: '10px',
+                                                          fontWeight: 800,
+                                                          padding: '2px 7px',
+                                                          borderRadius: '999px',
+                                                          color: finding.severity === 'high' ? 'var(--jam-color-fg-quaternary)' : 'var(--jam-color-fg-tertiary)',
+                                                          background: finding.severity === 'high' ? 'color-mix(in srgb, var(--jam-color-quaternary-default) 14%, transparent)' : 'color-mix(in srgb, var(--jam-color-tertiary-default) 14%, transparent)'
+                                                      }),
+                                                      label(finding.title, { fontSize: '13px', fontWeight: 700, flex: '1' })
+                                                  ],
+                                                  { gap: '6px' }
+                                              ),
+                                              label(finding.detail.length > 220 ? `${finding.detail.slice(0, 217)}…` : finding.detail, { fontSize: '12px', color: 'var(--jam-color-fg-subtle)', lineHeight: 1.45 }),
+                                              row(
+                                                  [
+                                                      ...(finding.modules?.[0]
+                                                          ? [
+                                                                button(_isZh ? '定位模块' : 'Inspect', function () {
+                                                                    this.closest('[data-archify-code-analysis]')?.selectModule?.(finding.modules[0]);
+                                                                })
+                                                            ]
+                                                          : []),
+                                                      button(_isZh ? '复制 AI 任务' : 'Copy AI Task', function () {
+                                                          navigator.clipboard?.writeText(finding.aiTask).catch(() => {});
+                                                          const _st = this.closest('[data-archify-code-analysis]')?.querySelector('[data-ca-part="status"]');
+                                                          if (_st) {
+                                                              _st.textContent = _isZh ? '已复制重构任务提示' : `Copied task #${idx + 1}`;
+                                                          }
+                                                      })
+                                                  ],
+                                                  { gap: '6px' }
+                                              )
+                                          ],
+                                          {
+                                              padding: '10px 12px',
+                                              borderRadius: 'var(--jam-border-radius-m)',
+                                              border: 'var(--jam-border-width-xs) solid var(--jam-color-outline-subtle)',
+                                              background: 'var(--jam-color-surface-default)',
+                                              gap: '6px'
+                                          }
+                                      )
+                                  )
+                                : [label(_isZh ? '未检测到循环依赖或高危热点。' : 'No cycles or high-severity hotspots detected in analyzed scope.', { fontSize: '13px', color: 'var(--jam-color-fg-muted)' })]),
+                            box([], { padding: '10px 12px', borderRadius: 'var(--jam-border-radius-m)', border: 'var(--jam-border-width-xs) solid var(--jam-color-outline-subtle)', gap: '6px' }, { 'data-ca-part': 'module-inspector' })
+                        ],
                         {
-                            type: 'container',
-                            attrs: { 'data-ca-part': 'stage' },
-                            style: { width: '100%', minHeight: '420px', overflow: 'auto' }
+                            padding: '14px 16px',
+                            borderRadius: 'var(--jam-border-radius-l)',
+                            border: 'var(--jam-border-width-xs) solid var(--jam-color-outline-subtle)',
+                            background: 'var(--jam-color-surface-higher)',
+                            gap: '10px'
                         }
-                    ], {
-                        padding: '14px 16px',
-                        borderRadius: 'var(--jam-border-radius-l)',
-                        border: '1px solid var(--jam-color-outline-subtle)',
-                        background: 'var(--jam-color-surface-higher)'
-                    })
+                    ),
+
+                    box(
+                        [
+                            {
+                                type: 'container',
+                                attrs: { 'data-ca-part': 'stage' },
+                                style: { width: '100%', minHeight: '420px', overflow: 'auto' }
+                            }
+                        ],
+                        {
+                            padding: '14px 16px',
+                            borderRadius: 'var(--jam-border-radius-l)',
+                            border: 'var(--jam-border-width-xs) solid var(--jam-color-outline-subtle)',
+                            background: 'var(--jam-color-surface-higher)'
+                        }
+                    )
                 ]
             },
 
@@ -259,7 +278,9 @@ export function createCodeAnalysisWorkbench(report) {
             },
             renderStage() {
                 const _stage = this.querySelector('[data-ca-part="stage"]');
-                if (!_stage) { return; }
+                if (!_stage) {
+                    return;
+                }
                 const _view = this._caView || 'atlas';
                 if (_view === 'atlas') {
                     _stage.innerHTML = buildAtlasSvg(report, this._caSelected);
@@ -270,17 +291,14 @@ export function createCodeAnalysisWorkbench(report) {
                     return;
                 }
                 // File browser table
-                const _rows = _modules.map((mod) =>
-                    row([
-                        button(mod.path, () => this.selectModule(mod.path), { style: 'text-align:left;' }),
-                        label(`${mod.language} · ${mod.loc}L · C${mod.complexity} · in:${mod.fanIn} out:${mod.fanOut}`, { fontSize: '12px', opacity: 0.75, fontFamily: 'ui-monospace, monospace' })
-                    ], { justifyContent: 'space-between', padding: '6px 8px', borderBottom: '1px solid var(--jam-color-outline-subtle)' })
-                );
+                const _rows = _modules.map((mod) => row([button(mod.path, () => this.selectModule(mod.path), { style: 'text-align:left;' }), label(`${mod.language} · ${mod.loc}L · C${mod.complexity} · in:${mod.fanIn} out:${mod.fanOut}`, { fontSize: '12px', opacity: 0.75, fontFamily: 'ui-monospace, monospace' })], { justifyContent: 'space-between', padding: '6px 8px', borderBottom: 'var(--jam-border-width-xs) solid var(--jam-color-outline-subtle)' }));
                 _stage.replaceChildren(jame(box(_rows, { gap: '2px' })));
             },
             renderInspector() {
                 const _host = this.querySelector('[data-ca-part="module-inspector"]');
-                if (!_host) { return; }
+                if (!_host) {
+                    return;
+                }
                 const _mod = _moduleMap.get(this._caSelected);
                 if (!_mod) {
                     _host.replaceChildren(jame(label(_isZh ? '点击图谱中的模块以查看指标与依赖列表。' : 'Click any module in the Atlas or File list to inspect metrics and dependencies.', { fontSize: '12.5px', opacity: 0.7 })));
@@ -288,13 +306,7 @@ export function createCodeAnalysisWorkbench(report) {
                 }
                 const _deps = (report.edges || []).filter((e) => e.from === _mod.path).map((e) => e.to);
                 const _importers = (report.edges || []).filter((e) => e.to === _mod.path).map((e) => e.from);
-                _host.replaceChildren(jame(box([
-                    label(_mod.path, { fontSize: '13px', fontWeight: 700, fontFamily: 'ui-monospace, monospace' }),
-                    label(`LOC: ${_mod.loc} · Complexity: ${_mod.complexity} · Fan-in: ${_mod.fanIn} · Fan-out: ${_mod.fanOut} · Instability: ${_mod.instability.toFixed(2)}`, { fontSize: '12px', opacity: 0.8 }),
-                    ...(_mod.architectureNode ? [label(`Architecture node: ${_mod.architectureNode}`, { fontSize: '12px', fontWeight: 600 })] : []),
-                    label(`Imports (${_deps.length}): ${_deps.slice(0, 6).join(', ') || 'none'}`, { fontSize: '11.5px', opacity: 0.75 }),
-                    label(`Imported by (${_importers.length}): ${_importers.slice(0, 6).join(', ') || 'none'}`, { fontSize: '11.5px', opacity: 0.75 })
-                ], { gap: '4px' })));
+                _host.replaceChildren(jame(box([label(_mod.path, { fontSize: '13px', fontWeight: 700, fontFamily: 'ui-monospace, monospace' }), label(`LOC: ${_mod.loc} · Complexity: ${_mod.complexity} · Fan-in: ${_mod.fanIn} · Fan-out: ${_mod.fanOut} · Instability: ${_mod.instability.toFixed(2)}`, { fontSize: '12px', opacity: 0.8 }), ...(_mod.architectureNode ? [label(`Architecture node: ${_mod.architectureNode}`, { fontSize: '12px', fontWeight: 600 })] : []), label(`Imports (${_deps.length}): ${_deps.slice(0, 6).join(', ') || 'none'}`, { fontSize: '11.5px', opacity: 0.75 }), label(`Imported by (${_importers.length}): ${_importers.slice(0, 6).join(', ') || 'none'}`, { fontSize: '11.5px', opacity: 0.75 })], { gap: '4px' })));
             },
             downloadMarkdown() {
                 const _md = buildMarkdownReview(report);

@@ -124,38 +124,38 @@
 
 列通过 `theads` 参数定义；未提供 `theads` 时，根据数据键名自动检测。
 
-| 字段          | 类型                   | 默认值                         | 说明                                                                                                                                   |
-| ------------- | ---------------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `cap`         | `string`               | —                              | 列头显示文本。                                                                                                                         |
-| `key`         | `string`               | —                              | 当数据为对象数组时，从每个行对象中读取的数据键名。                                                                                     |
-| `width`       | `string`               | —                              | 列宽（CSS 值，例如 `'120px'`、`'2fr'`、`'minmax(80px, auto)'`）。                                                                      |
-| `align`       | `string`               | 未设置（`number`/`percent`：`'right'`；`zestTable` 文本：`'left'`；原生 `table` 文本：`'center'`） | 列头与单元格的水平对齐方式：`'left'`、`'center'`、`'right'`。列头自动跟随所属列的对齐方式（分组跨列表头保持居中）。详见[列对齐规范](#column-alignment)。 |
-| `type`        | `string`               | `'text'`                       | 单元格内容类型：`'text'`、`'number'`、`'datetime'`，或用于自定义单元格渲染的 JAM-UI 元素类型。                                         |
-| `sortable`    | `boolean`              | `true`                         | 在列头显示排序按钮。                                                                                                                   |
-| `sort`        | `string`               | `'none'`                       | 初始排序方向：`'none'`、`'ascend'`、`'descend'`。                                                                                      |
-| `sortMethod`  | `Function`             | —                              | 自定义排序比较函数。                                                                                                                   |
-| `filterable`  | `boolean`              | `false`                        | 在列头启用筛选下拉菜单。存在 `menu` 时选项为 `menu` 标签，否则为该列去重后的单元格值。                                                 |
-| `mergable`    | `boolean \| 'noLimit'` | `false`                        | 合并该列中相邻且值相同的单元格。                                                                                                       |
-| `isKey`       | `boolean`              | `false`                        | 将该列标记为主键（用于追踪行标识）。                                                                                                   |
-| `showAtWidth` | `number`               | —                              | 当表格宽度小于该值（单位 px）时隐藏此列。                                                                                              |
-| `formatter`   | `Function`             | —                              | 转换用于显示的单元格值。可返回字符串，或通过 `jame()` 返回 JAML 元素配置对象以渲染交互组件（例如 `jame({ type: 'checkbox', ... })`）。 |
-| `menu`        | `Dictionary`           | —                              | 将原始值映射为显示标签（值到标签的映射表）。                                                                                           |
-| `hidden`      | `boolean`              | `false`                        | 完全隐藏该列。                                                                                                                         |
-| `hide`        | `boolean`              | `false`                        | `hidden` 的别名。                                                                                                                      |
-| `order`       | `number`               | —                              | 列显示顺序索引。                                                                                                                       |
+| 字段          | 类型                   | 默认值                                                                                             | 说明                                                                                                                                   |
+| ------------- | ---------------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `cap`         | `string`               | —                                                                                                  | 列头显示文本。                                                                                                                         |
+| `key`         | `string`               | —                                                                                                  | 当数据为对象数组时，从每个行对象中读取的数据键名。                                                                                     |
+| `width`       | `string`               | —                                                                                                  | 列宽（CSS 值，例如 `'120px'`、`'2fr'`、`'minmax(80px, auto)'`）。                                                                      |
+| `align`       | `string`               | 未设置（`number`/`percent`：`'right'`；`zestTable` 文本：`'left'`；原生 `table` 文本：`'center'`） | 单元格的水平对齐方式：`'left'`、`'center'`、`'right'`。列头始终保持居中。详见[列对齐规范](#column-alignment)。                         |
+| `type`        | `string`               | `'text'`                                                                                           | 单元格内容类型：`'text'`、`'number'`、`'datetime'`，或用于自定义单元格渲染的 JAM-UI 元素类型。                                         |
+| `sortable`    | `boolean`              | `true`                                                                                             | 在列头显示排序按钮。                                                                                                                   |
+| `sort`        | `string`               | `'none'`                                                                                           | 初始排序方向：`'none'`、`'ascend'`、`'descend'`。                                                                                      |
+| `sortMethod`  | `Function`             | —                                                                                                  | 自定义排序比较函数。                                                                                                                   |
+| `filterable`  | `boolean`              | `false`                                                                                            | 在列头启用筛选下拉菜单。存在 `menu` 时选项为 `menu` 标签，否则为该列去重后的单元格值。                                                 |
+| `mergable`    | `boolean \| 'noLimit'` | `false`                                                                                            | 合并该列中相邻且值相同的单元格。                                                                                                       |
+| `isKey`       | `boolean`              | `false`                                                                                            | 将该列标记为主键（用于追踪行标识）。                                                                                                   |
+| `showAtWidth` | `number`               | —                                                                                                  | 当表格宽度小于该值（单位 px）时隐藏此列。                                                                                              |
+| `formatter`   | `Function`             | —                                                                                                  | 转换用于显示的单元格值。可返回字符串，或通过 `jame()` 返回 JAML 元素配置对象以渲染交互组件（例如 `jame({ type: 'checkbox', ... })`）。 |
+| `menu`        | `Dictionary`           | —                                                                                                  | 将原始值映射为显示标签（值到标签的映射表）。                                                                                           |
+| `hidden`      | `boolean`              | `false`                                                                                            | 完全隐藏该列。                                                                                                                         |
+| `hide`        | `boolean`              | `false`                                                                                            | `hidden` 的别名。                                                                                                                      |
+| `order`       | `number`               | —                                                                                                  | 列显示顺序索引。                                                                                                                       |
 
 ### 列对齐规范
 
 <a id="column-alignment"></a>
 
-按数据语义对齐每一列，并在每个 `dataDef` 列上显式声明 `align`（列头与单元格会自动保持一致）：
+按数据语义对齐各列单元格，并在每个 `dataDef` 列上显式声明 `align`（列头始终保持居中）：
 
-| 列数据语义 | `align` | 示例与说明 |
-| --- | --- | --- |
-| 文本、名称、标识符、路径、CLI 命令、代码、说明与正文 | `'left'` | `Script`、`Command`、`Purpose`、`Store`、`Owner`、`Endpoint`。切勿将多词或可换行单元格居中。 |
-| 数值、金额、百分比、计数、耗时、增减量 | `'right'` | `Revenue`、`Orders`、`Share`、`Latency`、`Δ`。`number`、`indicator-number`、`percent` 与 `indicator-percent` 默认 `'right'`；字符串格式化指标（如 `"$42k"`、`"184 ms"`、`"98.4%"`）须显式设置 `align: 'right'`。 |
-| 短且等宽的编码、状态徽章、图标、布尔开关、单字符等级 | `'center'` | `Status`、`Tier`、`Active` 开关、`US`/`EU`、`✓`/`—`。仅当单元格内容简短且宽度接近时使用 `'center'`。 |
-| 日期与时间戳 | `'left'`（等宽 ISO/时间也可用 `'right'`） | 自然语言日期（`Oct 19, 2026`）用 `'left'`；等宽 ISO 日期（`2026-12-14`）用 `'left'` 或 `'right'`，长度不一时切勿居中。 |
+| 列数据语义                                           | `align`                                   | 示例与说明                                                                                                                                                                                                       |
+| ---------------------------------------------------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 文本、名称、标识符、路径、CLI 命令、代码、说明与正文 | `'left'`                                  | `Script`、`Command`、`Purpose`、`Store`、`Owner`、`Endpoint`。切勿将多词或可换行单元格居中。                                                                                                                     |
+| 数值、金额、百分比、计数、耗时、增减量               | `'right'`                                 | `Revenue`、`Orders`、`Share`、`Latency`、`Δ`。`number`、`indicator-number`、`percent` 与 `indicator-percent` 默认 `'right'`；字符串格式化指标（如 `"$42k"`、`"184 ms"`、`"98.4%"`）须显式设置 `align: 'right'`。 |
+| 短且等宽的编码、状态徽章、图标、布尔开关、单字符等级 | `'center'`                                | `Status`、`Tier`、`Active` 开关、`US`/`EU`、`✓`/`—`。仅当单元格内容简短且宽度接近时使用 `'center'`。                                                                                                             |
+| 日期与时间戳                                         | `'left'`（等宽 ISO/时间也可用 `'right'`） | 自然语言日期（`Oct 19, 2026`）用 `'left'`；等宽 ISO 日期（`2026-12-14`）用 `'left'` 或 `'right'`，长度不一时切勿居中。                                                                                           |
 
 `zestTable` 对未设置 `align` 的文本列默认左对齐，使对话中的表格天然易于扫读；原生 `table` 仍保留原有的默认居中行为以兼容既有应用。树形首列保留其缩进左对齐呈现。
 

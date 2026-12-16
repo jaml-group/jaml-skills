@@ -67,7 +67,7 @@ It already owns caption, value and unit. Use [`steps`](../JAM-UI/steps.md) for o
 For a mind map or hierarchical concept overview in a Markdown reply (on runtimes with native `mindnode` support), prefer a `mindnode` fence with indented outline syntax over Mermaid or custom JAML—it streams without JavaScript evaluation and renders natively with theme tokens, aligned levels, pan/zoom, and anchored fold/expand:
 
 ````text
-```mindnode balanced
+```mindnode
 # Release Plan
 - Architecture
   - Layout Engine: Flat stage coordinates

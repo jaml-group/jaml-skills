@@ -133,9 +133,9 @@ const option = jam.parseJSONAsJAML(myData);
 
 ### `jam.renderMindMap(container, data, options?)`
 
-将交互式思维导图直接渲染到容器中，并返回 `MindMapView` 控制器（提供 `element`、`getData`、`toMindNode`、`setData`、`getDirection`/`setDirection`、`getAlignLevels`/`setAlignLevels`、`getHoverToolbar`/`setHoverToolbar`、`getGrid`/`setGrid`、`getPath`/`setPath`、`getSelectedId`、`select`、`toggleCollapse`、`expandAll`、`collapseAll`、`addChild`、`addSibling`、`rename`、`beginEdit`、`removeNode`、`reparent`、`relayout`、`fit`、`zoom`、`focusNode` 与 `destroy`）。
+将交互式思维导图直接渲染到容器中，并返回 `MindMapView` 控制器（提供 `element`、`getData`、`toMindNode`、`setData`、`getDirection`/`setDirection`、`getAlignLevels`/`setAlignLevels`、`getHoverToolbar`/`setHoverToolbar`、`getGrid`/`setGrid`、`getAutoHeight`/`setAutoHeight`、`getPath`/`setPath`、`getSelectedId`、`select`、`toggleCollapse`、`expandAll`、`collapseAll`、`addChild`、`addSibling`、`rename`、`beginEdit`、`removeNode`、`reparent`、`relayout`、`fit`、`zoom`、`focusNode` 与 `destroy`）。
 
-`jam` 上同时暴露配套辅助函数：`jam.renderMindMapFromSource(container, source, fenceInfo?, options?)`、`jam.parseMindMapSource(source, fenceInfo?)`、`jam.normalizeMindMapData(input)`、`jam.layoutMindMap(root, options?, measuredSizes?, manualOffsets?)` 与 `jam.toMindNodeJson(root)`。另见[思维导图构建器](JAML/component.zh.md#mind-map-builder)与 [MindNode 围栏](Plugins/markdown.zh.md#mindnode-fences)。
+`jam` 上同时暴露配套辅助函数：`jam.renderMindMapFromSource(container, source, fenceInfo?, options?)`、`jam.parseMindMapSource(source, fenceInfo?)`、`jam.normalizeMindMapData(input)`、`jam.layoutMindMap(root, options?, measuredSizes?, manualOffsets?)`、`jam.chooseAutoMindMapLayout(root, options?, sizing?, measuredSizes?, manualOffsets?)`、`jam.computeMindMapAutoHeight(bounds, sizing)` 与 `jam.toMindNodeJson(root)`。另见[思维导图构建器](JAML/component.zh.md#mind-map-builder)与 [MindNode 围栏](Plugins/markdown.zh.md#mindnode-fences)。
 
 ```javascript
 const view = jam.renderMindMap(

@@ -16,9 +16,12 @@ function staticCopy(value, idMap, key = '') {
                 return `#${idMap.get(value.slice(1))}`;
             }
             if (['for', 'aria-labelledby', 'aria-describedby', 'aria-controls', 'aria-owns'].includes(key)) {
-                return value.split(/\s+/).map((id) => idMap.get(id) ?? id).join(' ');
+                return value
+                    .split(/\s+/)
+                    .map((id) => idMap.get(id) ?? id)
+                    .join(' ');
             }
-            return value.replace(/url\(\s*(['"]?)#([^\s)'";]+)\1\s*\)/g, (match, quote, id) => idMap.has(id) ? `url(#${idMap.get(id)})` : match);
+            return value.replace(/url\(\s*(['"]?)#([^\s)'";]+)\1\s*\)/g, (match, quote, id) => (idMap.has(id) ? `url(#${idMap.get(id)})` : match));
         }
         return value;
     }
@@ -31,7 +34,11 @@ function staticCopy(value, idMap, key = '') {
     if (!plain(value)) {
         throw new TypeError(`Export cannot privately reconstruct ${key || 'a non-static value'}.`);
     }
-    return Object.fromEntries(Object.entries(value).filter(([property]) => !isBehavior(property)).map(([property, item]) => [property, staticCopy(item, idMap, property)]));
+    return Object.fromEntries(
+        Object.entries(value)
+            .filter(([property]) => !isBehavior(property))
+            .map(([property, item]) => [property, staticCopy(item, idMap, property)])
+    );
 }
 
 function remapSelector(selector, idMap, subject, exact = true) {
@@ -44,7 +51,7 @@ function remapSelector(selector, idMap, subject, exact = true) {
         }
         return `#${idMap.get(selector.slice(1))}`;
     }
-    return selector.replace(/#([A-Za-z_][A-Za-z0-9_-]*)/g, (match, id) => idMap.has(id) ? `#${idMap.get(id)}` : match);
+    return selector.replace(/#([A-Za-z_][A-Za-z0-9_-]*)/g, (match, id) => (idMap.has(id) ? `#${idMap.get(id)}` : match));
 }
 
 /** Validate a resolved selection against the current authored native source. */
@@ -176,9 +183,7 @@ export function createExportJaml(diagram, { prefix, darkMode = false, preset = '
             if (key === 'styles') {
                 _copy.styles = _copyStyles(value);
             } else if (key === 'components') {
-                _copy.components = value
-                    .filter((child) => child?.attrs?.['jam-artifact-exclude'] === undefined && child?.attrs?.['data-artifact-exclude'] === undefined && child?.attrs?.['data-archify-drilldown-mark'] === undefined)
-                    .map((child) => _copyComponent(child, isLegend));
+                _copy.components = value.filter((child) => child?.attrs?.['jam-artifact-exclude'] === undefined && child?.attrs?.['data-artifact-exclude'] === undefined && child?.attrs?.['data-archify-drilldown-mark'] === undefined).map((child) => _copyComponent(child, isLegend));
             } else if (key === 'id') {
                 _copy.id = _idMap.get(value);
             } else {
@@ -200,13 +205,21 @@ export function createExportJaml(diagram, { prefix, darkMode = false, preset = '
             const _change = definition.archify.change;
             if (_change && changePalette[_change]) {
                 const _p = changePalette[_change];
+                if (_p.color) {
+                    _copy.color = _p.color;
+                }
                 _extraStyle.borderColor = _p.border;
-                if (_p.tint) { _extraStyle.background = _p.tint; }
-                if (_change === 'removed') { _extraStyle.borderStyle = 'dashed'; _extraStyle.opacity = 0.7; }
+                if (_p.tint) {
+                    _extraStyle.background = _p.tint;
+                }
+                if (_change === 'removed') {
+                    _extraStyle.borderStyle = 'dashed';
+                    _extraStyle.opacity = 0.7;
+                }
             }
             if (definition.archify.emphasis) {
-                _extraStyle.outline = '2px solid var(--jam-color-fg-default)';
-                _extraStyle.outlineOffset = '2px';
+                _extraStyle.outline = 'var(--jam-border-width-s) solid var(--jam-color-fg-default)';
+                _extraStyle.outlineOffset = 'var(--jam-border-width-s)';
             }
             if (Object.keys(_extraStyle).length) {
                 _copy.style = { ..._copy.style, ..._extraStyle };
@@ -216,16 +229,22 @@ export function createExportJaml(diagram, { prefix, darkMode = false, preset = '
                 _copy.components = [
                     ...(_copy.components ?? []),
                     {
-                        type: 'img',
-                        attrs: { src: _brand.dataUri, alt: _brand.label, 'data-archify-brand': _brand.key },
-                        style: { position: 'absolute', right: '10px', top: '10px', width: '20px', height: '20px', borderRadius: '4px', pointerEvents: 'none' }
+                        type: 'vanilla-img',
+                        attrs: {
+                            src: _brand.dataUri,
+                            alt: _brand.label,
+                            'data-archify-brand': _brand.key,
+                            width: '20',
+                            height: '20',
+                            style: 'position:absolute;right:10px;top:10px;width:20px;height:20px;border-radius:var(--jam-border-radius-xs);pointer-events:none'
+                        }
                     }
                 ];
             }
         }
         if (_selection && definition.archify?.id) {
             const _selected = _selection.nativeIds.includes(definition.id);
-            _copy.style = { ..._copy.style, ...(_selected ? { outline: '3px solid var(--jam-color-fg-default)', outlineOffset: '3px' } : { opacity: .35 }) };
+            _copy.style = { ..._copy.style, ...(_selected ? { outline: 'var(--jam-border-width-m) solid var(--jam-color-fg-default)', outlineOffset: 'var(--jam-border-width-m)' } : { opacity: 0.35 }) };
         }
         return _copy;
     };
@@ -237,12 +256,16 @@ export function createExportJaml(diagram, { prefix, darkMode = false, preset = '
     _canvas.id ??= `${prefix}-canvas`;
     _canvas.noBinder = true;
     _canvas.darkMode = darkMode;
-    _canvas.style = { ..._canvas.style, display: 'block', position: 'relative', margin: '0', flex: 'none', ...presetStyle(preset) };
+    _canvas.style = { ..._canvas.style, display: 'block', position: 'relative', margin: '0', flex: 'none', backgroundColor: 'var(--jam-color-surface-higher)', ...presetStyle(preset) };
     if (_selection) {
-        if (!/^\d+(?:\.\d+)?px$/.test(_canvas.style.height)) { throw new TypeError('Semantic cards require a fixed native canvas height in CSS pixels.'); }
+        if (!/^\d+(?:\.\d+)?px$/.test(_canvas.style.height)) {
+            throw new TypeError('Semantic cards require a fixed native canvas height in CSS pixels.');
+        }
         const _height = parseFloat(_canvas.style.height);
         _canvas.style.height = `${_height + 90}px`;
-        for (const entry of _legend) { entry.style.bottom = `${parseFloat(entry.style.bottom || '0') + 90}px`; }
+        for (const entry of _legend) {
+            entry.style.bottom = `${parseFloat(entry.style.bottom || '0') + 90}px`;
+        }
         const _title = _selection.type === 'route' ? 'Route' : `Reach · ${_selection.direction}`;
         _legend.push({ type: 'label', cap: `${_title} · noncanonical semantic card\n${_selection.type === 'route' ? _selection.labels.join(' → ') : _selection.labels.join(', ')} · ${_selection.edgeIds.length} authored relationships`, style: { position: 'absolute', left: '28px', right: '28px', top: `${_height + 12}px`, height: '66px', whiteSpace: 'pre-line', fontSize: '15px', lineHeight: 1.45, padding: '0', overflow: 'hidden' } });
     }
@@ -273,12 +296,13 @@ function xmlRoot(snapshot, prefix) {
             _ids.set(_id, `${prefix}-${_id}`);
         }
     }
-    const _reference = (value) => value.replace(/url\(\s*(['"]?)#([^\s)'";]+)\1\s*\)/g, (match, quote, id) => {
-        if (!_ids.has(id)) {
-            throw new TypeError(`Native SVG has an unresolved internal reference: ${id}.`);
-        }
-        return `url(#${_ids.get(id)})`;
-    });
+    const _reference = (value) =>
+        value.replace(/url\(\s*(['"]?)#([^\s)'";]+)\1\s*\)/g, (match, quote, id) => {
+            if (!_ids.has(id)) {
+                throw new TypeError(`Native SVG has an unresolved internal reference: ${id}.`);
+            }
+            return `url(#${_ids.get(id)})`;
+        });
     for (const element of _elements) {
         for (const attribute of Array.from(element.attributes)) {
             if (/^on/i.test(attribute.name)) {
@@ -295,12 +319,15 @@ function xmlRoot(snapshot, prefix) {
                 }
                 _value = `#${_ids.get(_id)}`;
             } else if (['for', 'aria-labelledby', 'aria-describedby', 'aria-controls', 'aria-owns'].includes(attribute.name)) {
-                _value = attribute.value.split(/\s+/).map((id) => _ids.get(id) ?? id).join(' ');
+                _value = attribute.value
+                    .split(/\s+/)
+                    .map((id) => _ids.get(id) ?? id)
+                    .join(' ');
             }
             element.setAttributeNS(attribute.namespaceURI, attribute.name, _value);
         }
         if (element.localName === 'style') {
-            element.textContent = _reference(element.textContent).replace(/(^|[{}])([^{}]*)(?=\{)/g, (match, boundary, selector) => boundary + selector.replace(/#([A-Za-z_][A-Za-z0-9_-]*)/g, (identity, id) => _ids.has(id) ? `#${_ids.get(id)}` : identity));
+            element.textContent = _reference(element.textContent).replace(/(^|[{}])([^{}]*)(?=\{)/g, (match, boundary, selector) => boundary + selector.replace(/#([A-Za-z_][A-Za-z0-9_-]*)/g, (identity, id) => (_ids.has(id) ? `#${_ids.get(id)}` : identity)));
         }
     }
     return _root;
@@ -318,7 +345,10 @@ export function composeDualThemeSVG(light, dark, prefix = 'archify-dual') {
     const _style = _document.createElementNS(svgNamespace, 'style');
     _style.textContent = `.${prefix}-light{display:inline}.${prefix}-dark{display:none}@media(prefers-color-scheme:dark){.${prefix}-light{display:none}.${prefix}-dark{display:inline}}`;
     _root.appendChild(_style);
-    for (const [theme, source] of [['light', _light], ['dark', _dark]]) {
+    for (const [theme, source] of [
+        ['light', _light],
+        ['dark', _dark]
+    ]) {
         const _group = _document.createElementNS(svgNamespace, 'g');
         _group.setAttribute('class', `${prefix}-${theme}`);
         _group.appendChild(_document.importNode(source, true));
@@ -330,9 +360,21 @@ export function composeDualThemeSVG(light, dark, prefix = 'archify-dual') {
 function abortable(promise, signal) {
     signal.throwIfAborted();
     return new Promise((resolve, reject) => {
-        const _abort = () => { signal.removeEventListener('abort', _abort); reject(signal.reason); };
+        const _abort = () => {
+            signal.removeEventListener('abort', _abort);
+            reject(signal.reason);
+        };
         signal.addEventListener('abort', _abort, { once: true });
-        promise.then((value) => { signal.removeEventListener('abort', _abort); resolve(value); }, (error) => { signal.removeEventListener('abort', _abort); reject(error); });
+        promise.then(
+            (value) => {
+                signal.removeEventListener('abort', _abort);
+                resolve(value);
+            },
+            (error) => {
+                signal.removeEventListener('abort', _abort);
+                reject(error);
+            }
+        );
     });
 }
 
@@ -346,7 +388,11 @@ async function ready(root, connections, signal) {
             cancelAnimationFrame(_frame);
             clearTimeout(_timer);
             signal.removeEventListener('abort', _abort);
-            if (error) { reject(error); } else { resolve(); }
+            if (error) {
+                reject(error);
+            } else {
+                resolve();
+            }
         };
         const _abort = () => _finish(signal.reason);
         const _timer = setTimeout(() => _finish(new Error('Private native export geometry did not settle.')), 10000);
@@ -400,7 +446,9 @@ export async function exportDiagram(diagram, { format = 'png', card = false, dar
     if (!['png', 'jpeg', 'webp', 'svg', 'svg-current', 'webm'].includes(format) || (card && format !== 'png')) {
         throw new TypeError('Unsupported native diagram export format.');
     }
-    if (selection && (!card || format !== 'png')) { throw new TypeError('Semantic cards are download-only PNG cards.'); }
+    if (selection && (!card || format !== 'png')) {
+        throw new TypeError('Semantic cards are download-only PNG cards.');
+    }
     signal?.throwIfAborted();
     if (typeof globalThis.jame !== 'function' || typeof globalThis.jam?.captureArtifact !== 'function' || typeof globalThis.jam?.exportArtifact !== 'function' || !globalThis.Styles?.layout?.connections) {
         throw new Error('Native diagram export runtime is unavailable.');
@@ -443,13 +491,25 @@ export async function exportDiagram(diagram, { format = 'png', card = false, dar
             if (document.hidden || _reduced.matches || typeof globalThis.jam.recordArtifact !== 'function') {
                 throw new Error('Finite WebM requires a visible document, enabled motion and native recording support.');
             }
-            const _stopHidden = () => { if (document.hidden) { _controller.abort(new Error('WebM interrupted by document hiding.')); } };
-            const _stopReduced = () => { if (_reduced.matches) { _controller.abort(new Error('WebM interrupted by reduced motion.')); } };
+            const _stopHidden = () => {
+                if (document.hidden) {
+                    _controller.abort(new Error('WebM interrupted by document hiding.'));
+                }
+            };
+            const _stopReduced = () => {
+                if (_reduced.matches) {
+                    _controller.abort(new Error('WebM interrupted by reduced motion.'));
+                }
+            };
             const _stopPrint = () => _controller.abort(new Error('WebM interrupted by print.'));
             document.addEventListener('visibilitychange', _stopHidden);
             _reduced.addEventListener('change', _stopReduced);
             window.addEventListener('beforeprint', _stopPrint);
-            _cleanups.push(() => document.removeEventListener('visibilitychange', _stopHidden), () => _reduced.removeEventListener('change', _stopReduced), () => window.removeEventListener('beforeprint', _stopPrint));
+            _cleanups.push(
+                () => document.removeEventListener('visibilitychange', _stopHidden),
+                () => _reduced.removeEventListener('change', _stopReduced),
+                () => window.removeEventListener('beforeprint', _stopPrint)
+            );
         }
         if (format === 'svg') {
             const _light = await _mount(false, 'light');
@@ -470,32 +530,60 @@ export async function exportDiagram(diagram, { format = 'png', card = false, dar
                     _signal.throwIfAborted();
                     if (!group.length) {
                         let _dwell;
-                        try { await abortable(new Promise((resolve) => { _dwell = setTimeout(resolve, 900); }), _signal); }
-                        finally { clearTimeout(_dwell); }
+                        try {
+                            await abortable(
+                                new Promise((resolve) => {
+                                    _dwell = setTimeout(resolve, 900);
+                                }),
+                                _signal
+                            );
+                        } finally {
+                            clearTimeout(_dwell);
+                        }
                         continue;
                     }
                     const _handles = group.map(({ id, direction }) => {
                         const _line = globalThis.lychee.get(_private.root, _private.edgeIdMap.get(id));
-                        if (!_line) { throw new Error(`Private recording relationship disappeared: ${id}.`); }
+                        if (!_line) {
+                            throw new Error(`Private recording relationship disappeared: ${id}.`);
+                        }
                         return _line.play({ effect: 'token', direction, duration: 900, signal: _signal });
                     });
                     const _results = await Promise.all(_handles.map((handle) => handle.finished));
-                    if (_results.some((result) => result !== 'finished')) { throw new Error('A private recording relationship did not finish.'); }
+                    if (_results.some((result) => result !== 'finished')) {
+                        throw new Error('A private recording relationship did not finish.');
+                    }
                 }
                 _finished = true;
             };
             const _blob = await globalThis.jam.recordArtifact(_private.root, {
-                duration: _duration, fps: 15, signal: _signal, background: _background,
+                duration: _duration,
+                fps: 15,
+                signal: _signal,
+                background: _background,
                 onstart() {
                     if (_started) {
                         throw new Error('Native recording start was delivered more than once.');
                     }
                     _started = true;
-                    return _play().then(async () => {
-                        let _hold;
-                        try { await abortable(new Promise((resolve) => { _hold = setTimeout(resolve, 1200); }), _signal); }
-                        finally { clearTimeout(_hold); }
-                    }).catch((error) => { _playError = error; throw error; });
+                    return _play()
+                        .then(async () => {
+                            let _hold;
+                            try {
+                                await abortable(
+                                    new Promise((resolve) => {
+                                        _hold = setTimeout(resolve, 1200);
+                                    }),
+                                    _signal
+                                );
+                            } finally {
+                                clearTimeout(_hold);
+                            }
+                        })
+                        .catch((error) => {
+                            _playError = error;
+                            throw error;
+                        });
                 }
             });
             if (!_started) {
@@ -523,7 +611,9 @@ export async function exportDiagram(diagram, { format = 'png', card = false, dar
                 if (root) {
                     for (const element of [...root.querySelectorAll('*')].reverse().concat(root)) {
                         try {
-                            if (typeof element.destroy === 'function') { element.destroy(); }
+                            if (typeof element.destroy === 'function') {
+                                element.destroy();
+                            }
                         } catch (error) {
                             _disposeError ??= error;
                         }

@@ -3,16 +3,36 @@ import { buildSemanticIndex } from './semantics.mjs';
 const sourcePin = '3383334';
 const own = (value, key) => Object.prototype.hasOwnProperty.call(value, key);
 const dictionary = (value) => value && Object.getPrototypeOf(value) === Object.prototype;
-const pixels = (value) => typeof value === 'string' && /^-?(?:\d+\.?\d*|\.\d+)px$/.test(value) ? Number.parseFloat(value) : value === 0 ? 0 : undefined;
+const pixels = (value) => {
+    if (value === 0) {
+        return 0;
+    }
+    if (typeof value !== 'string') {
+        return undefined;
+    }
+    if (/^-?(?:\d+\.?\d*|\.\d+)px$/.test(value)) {
+        return Number.parseFloat(value);
+    }
+    if (/^-?(?:\d+\.?\d*|\.\d+)rem$/.test(value)) {
+        return Number.parseFloat(value) * 16;
+    }
+    return undefined;
+};
 const hasTransform = (style) => ['transform', 'translate', 'rotate', 'scale', 'zoom'].some((key) => style?.[key] !== undefined && !['none', '1', 1].includes(style[key]));
-const plainText = (definition) => typeof definition.cap === 'string' ? definition.cap.trim() : '';
+const plainText = (definition) => (typeof definition.cap === 'string' ? definition.cap.trim() : '');
 
 // Work limits are validation limits, never permission to omit authored facts.
 export const nativeAuthoringLimits = Object.freeze({
-    components: 4096, connections: 2048, nesting: 48,
-    staticValues: 50000, staticTextCharacters: 1048576, labelWork: 250000,
-    relationAssertions: 512, pathWork: 250000,
-    rowComparisons: 100000, spacingExamples: 100
+    components: 4096,
+    connections: 2048,
+    nesting: 48,
+    staticValues: 50000,
+    staticTextCharacters: 1048576,
+    labelWork: 250000,
+    relationAssertions: 512,
+    pathWork: 250000,
+    rowComparisons: 100000,
+    spacingExamples: 100
 });
 
 function boundedSource(diagram, options) {
@@ -38,7 +58,10 @@ function boundedSource(diagram, options) {
     _read(diagram, 'type');
     const _canvas = _read(diagram, 'canvas');
     const _connections = _read(diagram, 'connections');
-    const _facts = [{ value: options, depth: 0 }, { value: _read(diagram, 'chapters'), depth: 0 }];
+    const _facts = [
+        { value: options, depth: 0 },
+        { value: _read(diagram, 'chapters'), depth: 0 }
+    ];
     const _pending = [{ definition: _canvas, ancestors: [] }];
     const _components = [];
     const _seen = new Set();
@@ -129,15 +152,15 @@ export function inspectNativeAuthoring(diagram, options = {}) {
         }
     };
     const _finish = () => ({
-        scope: 'native-authoring-only', upstream: sourcePin,
+        scope: 'native-authoring-only',
+        upstream: sourcePin,
         status: _checks.some((check) => check.status === 'failed') ? 'failed' : _checks.some((check) => check.status === 'incomplete') ? 'incomplete' : 'passed',
         complete: !_checks.some((check) => ['failed', 'incomplete'].includes(check.status)),
-        checks: _checks, diagnostics: _diagnostics, derived: _derived, sourceLimits: nativeAuthoringLimits,
-        limits: [
-            'This receipt does not certify browser geometry, text fit, route clearance, canonical exports or perceptual quality.',
-            'Repository evidence, deployment ownership, brand provenance and domain completeness require their owning validation or source review.',
-            'Native source-coordinate checks accept direct-child absolute pixel boxes only; CSS layout and transformed or nested coordinates require rendered measurements.'
-        ]
+        checks: _checks,
+        diagnostics: _diagnostics,
+        derived: _derived,
+        sourceLimits: nativeAuthoringLimits,
+        limits: ['This receipt does not certify browser geometry, text fit, route clearance, canonical exports or perceptual quality.', 'Repository evidence, deployment ownership, brand provenance and domain completeness require their owning validation or source review.', 'Native source-coordinate checks accept direct-child absolute pixel/rem boxes only; CSS layout and transformed or nested coordinates require rendered measurements.']
     });
     let _index;
     let _source;
@@ -240,7 +263,10 @@ export function inspectNativeAuthoring(diagram, options = {}) {
             _degree.get(edge.to).incoming++;
             _directed.add(`${edge.from}:${edge.to}`);
         }
-        for (const [key, direction] of [['allowedRoots', 'incoming'], ['allowedTerminals', 'outgoing']]) {
+        for (const [key, direction] of [
+            ['allowedRoots', 'incoming'],
+            ['allowedTerminals', 'outgoing']
+        ]) {
             const _subject = `workflow/${key}`;
             if (!own(_policy, key)) {
                 _add(_subject, 'not-requested', 'No domain allow-list was supplied.');
@@ -255,13 +281,17 @@ export function inspectNativeAuthoring(diagram, options = {}) {
             if (!own(_policy, key)) {
                 _add(`workflow/${key}`, 'not-requested', 'No mandatory domain relationships were supplied.');
             } else {
-                _checkRelations(_policy[key], `workflow/${key}`, ({ from, to }) => key === 'requiredEdges' ? _directed.has(`${from}:${to}`) : _index.route(from, to) !== null, key === 'requiredPaths');
+                _checkRelations(_policy[key], `workflow/${key}`, ({ from, to }) => (key === 'requiredEdges' ? _directed.has(`${from}:${to}`) : _index.route(from, to) !== null), key === 'requiredPaths');
             }
         }
         if (!own(_policy, 'mainPath')) {
             _add('workflow/main-path', 'not-requested', 'No main-path assertion was supplied.');
         } else if (_knownNodes(_policy.mainPath, 'workflow/main-path', 2)) {
-            _checkRelations(_policy.mainPath.slice(1).map((to, i) => ({ from: _policy.mainPath[i], to })), 'workflow/main-path', ({ from, to }) => _directed.has(`${from}:${to}`));
+            _checkRelations(
+                _policy.mainPath.slice(1).map((to, i) => ({ from: _policy.mainPath[i], to })),
+                'workflow/main-path',
+                ({ from, to }) => _directed.has(`${from}:${to}`)
+            );
         }
         const _lanes = _components.filter((component) => component.attrs?.['data-archify-lane'] !== undefined);
         if (!_lanes.length) {
@@ -315,7 +345,7 @@ export function inspectNativeAuthoring(diagram, options = {}) {
         const _missingRows = [..._portFailures, ..._unresolved];
         _add('sequence/source-coordinates', _missingRows.length ? 'incomplete' : 'passed', _missingRows.length ? 'Some native port positions or identities are unresolved; no coordinates were guessed.' : 'Message coordinates derive from direct native absolute pixel ports.', { unresolved: _missingRows });
         _derived.messageRows = [..._rows].sort((left, right) => left.y - right.y);
-        const _wrongRows = _rows.filter((row) => row.from === row.to ? row.endY < row.y : Math.abs(row.endY - row.y) > 0.01);
+        const _wrongRows = _rows.filter((row) => (row.from === row.to ? row.endY < row.y : Math.abs(row.endY - row.y) > 0.01));
         _add('sequence/message-rows', _wrongRows.length ? 'failed' : _missingRows.length ? 'incomplete' : 'passed', 'Cross-participant message endpoints share a time row; a self-call cannot end earlier than it starts.', { invalid: _wrongRows });
         const _tight = [];
         let _comparisons = 0;
@@ -365,13 +395,16 @@ export function inspectNativeAuthoring(diagram, options = {}) {
                 if (_missing.length) {
                     _add('sequence/expected-order', 'incomplete', 'Temporal order needs a derived native row for every expected message.', { missingRows: _missing });
                 } else {
-                    const _backward = _expected.slice(1).flatMap((id, i) => _byId.get(id).y < _byId.get(_expected[i]).y ? [{ before: _expected[i], after: id }] : []);
-                    const _ties = _expected.slice(1).flatMap((id, i) => _byId.get(id).y === _byId.get(_expected[i]).y ? [{ first: _expected[i], second: id }] : []);
+                    const _backward = _expected.slice(1).flatMap((id, i) => (_byId.get(id).y < _byId.get(_expected[i]).y ? [{ before: _expected[i], after: id }] : []));
+                    const _ties = _expected.slice(1).flatMap((id, i) => (_byId.get(id).y === _byId.get(_expected[i]).y ? [{ first: _expected[i], second: id }] : []));
                     _add('sequence/expected-order', _backward.length ? 'failed' : _ties.length ? 'incomplete' : 'passed', _ties.length ? 'Same-row messages do not establish a strict before/after order.' : 'Native rows preserve the supplied temporal order.', { backward: _backward, sameRow: _ties });
                 }
             }
         }
-        for (const [attribute, subject] of [['data-archify-activation-for', 'sequence/activation-ranges'], ['data-archify-segment', 'sequence/segment-ranges']]) {
+        for (const [attribute, subject] of [
+            ['data-archify-activation-for', 'sequence/activation-ranges'],
+            ['data-archify-segment', 'sequence/segment-ranges']
+        ]) {
             const _marked = _components.filter((component) => own(component.attrs ?? {}, attribute));
             if (!_marked.length) {
                 _add(subject, 'not-requested', 'No explicit native frames of this kind are annotated.');
@@ -409,7 +442,10 @@ export function inspectNativeAuthoring(diagram, options = {}) {
         const _nodeBoundaries = new Map();
         for (const node of _index.nodes) {
             const _ancestors = (_parents.get(node.nativeId) ?? []).filter((parent) => _boundarySet.has(parent));
-            _nodeBoundaries.set(node.id, _ancestors.map((b) => ({ id: b.id, kind: b.attrs['data-archify-boundary'] })));
+            _nodeBoundaries.set(
+                node.id,
+                _ancestors.map((b) => ({ id: b.id, kind: b.attrs['data-archify-boundary'] }))
+            );
         }
         const _requireOwned = _policy.requireOwned !== false;
         const _unowned = _index.nodes.filter((node) => node.kind !== 'external' && !_nodeBoundaries.get(node.id).length).map((node) => node.id);
@@ -421,14 +457,18 @@ export function inspectNativeAuthoring(diagram, options = {}) {
             _add('deployment/region', _noRegion.length ? 'failed' : 'passed', 'Every non-external component must belong to an explicit region boundary.', { missingRegion: _noRegion });
         }
         if (_policy.requireSecurityCrossing) {
-            const _unsafeCrossings = _index.edges.filter((edge) => {
-                const _from = _index.nodeById.get(edge.from);
-                const _to = _index.nodeById.get(edge.to);
-                const _fromTop = _nodeBoundaries.get(edge.from)[0]?.id ?? 'external';
-                const _toTop = _nodeBoundaries.get(edge.to)[0]?.id ?? 'external';
-                if (_fromTop === _toTop) { return false; }
-                return _from.kind !== 'security' && _to.kind !== 'security' && edge.variant !== 'security';
-            }).map((edge) => edge.id);
+            const _unsafeCrossings = _index.edges
+                .filter((edge) => {
+                    const _from = _index.nodeById.get(edge.from);
+                    const _to = _index.nodeById.get(edge.to);
+                    const _fromTop = _nodeBoundaries.get(edge.from)[0]?.id ?? 'external';
+                    const _toTop = _nodeBoundaries.get(edge.to)[0]?.id ?? 'external';
+                    if (_fromTop === _toTop) {
+                        return false;
+                    }
+                    return _from.kind !== 'security' && _to.kind !== 'security' && edge.variant !== 'security';
+                })
+                .map((edge) => edge.id);
             _add('deployment/crossings', _unsafeCrossings.length ? 'failed' : 'passed', 'Cross-boundary relationships must pass through a security component or carry the security variant.', { unguardedCrossings: _unsafeCrossings });
         }
         _derived.deploymentBoundaries = Object.fromEntries(_nodeBoundaries);
@@ -454,7 +494,9 @@ export function inspectNativeAuthoring(diagram, options = {}) {
         for (const node of _index.nodes) {
             const _tag = node.domain ?? node.tag;
             if (typeof _tag === 'string' && _tag.trim()) {
-                if (!_domains.has(_tag)) { _domains.set(_tag, []); }
+                if (!_domains.has(_tag)) {
+                    _domains.set(_tag, []);
+                }
                 _domains.get(_tag).push(node);
             }
         }
@@ -495,12 +537,19 @@ export function inspectNativeAuthoring(diagram, options = {}) {
         const _dfs = (u) => {
             _color.set(u, 1);
             for (const v of _adj.get(u) ?? []) {
-                if (_color.get(v) === 1) { _hasCycle = true; }
-                else if (!_color.has(v)) { _dfs(v); }
+                if (_color.get(v) === 1) {
+                    _hasCycle = true;
+                } else if (!_color.has(v)) {
+                    _dfs(v);
+                }
             }
             _color.set(u, 2);
         };
-        for (const node of _index.nodes) { if (!_color.has(node.id)) { _dfs(node.id); } }
+        for (const node of _index.nodes) {
+            if (!_color.has(node.id)) {
+                _dfs(node.id);
+            }
+        }
         _add('tree/acyclic', _hasCycle ? 'failed' : 'passed', 'Tree hierarchies must be acyclic.', { hasCycle: _hasCycle });
     }
     if (diagram.type === 'timeline') {

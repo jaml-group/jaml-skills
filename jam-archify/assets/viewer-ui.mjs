@@ -4,12 +4,158 @@ import { validateSameDirHref } from './semantics.mjs';
 // Native JAML composition helpers; controllers supply all behavior.
 export const words = {
     en: {
-        theme: 'Theme', preset: 'Preset', motion: 'Motion', present: 'Present', export: 'Export', path: 'Path', map: 'Map', lens: 'Lens', find: 'Find', guide: 'Guide', close: 'Close', clear: 'Clear selection', play: 'Play', pause: 'Pause', resume: 'Resume', replay: 'Replay', all: 'Play all', previous: 'Previous', next: 'Next', fit: 'Fit', search: 'Find a node…', empty: 'No matching nodes', source: 'From', target: 'To', route: 'Shortest directed route', noRoute: 'No directed route connects these nodes.', upstream: 'Upstream', downstream: 'Downstream', relationships: 'Direct relationships', copy: 'Copy link', ready: 'Select a node to explore its connections.', still: 'Still', live: 'Live', light: 'Light', dark: 'Dark', grouped: 'Grouped stops · no direct relationship', forward: 'Forward relationship', reverse: 'Reverse traversal · arrow retains its authored direction', multiple: 'Multiple direct relationships', finished: 'Finished', reading: 'Reading depth', follow: 'Follow', legend: 'Legend', views: 'Diagrams', chapters: 'Chapters', selection: 'Selection', saved: 'Downloaded', unsupported: 'Unavailable in this browser', intent: 'Preview', locale: '中文', routePick: 'Choose two endpoints. Only directly authored arrows determine connectivity.', card: 'Share Card', pngCopy: 'Copy PNG', evidence: 'Evidence', context: 'Context', tag: 'Tag', brand: 'Brand', reach: 'Authored reachability', selected: 'selected', kinds: 'Types', viewport: 'Visible area', original: 'Original diagram', details: 'Details',
-        explain: 'Explanation', drilldown: 'Drill down', back: 'Back', openSource: 'Open source', localOnly: 'Local reference only', payload: 'Payload', before: 'Before', after: 'After', sample: 'Sample', change: 'Change', attributes: 'Columns / Attributes', methods: 'Methods'
+        theme: 'Theme',
+        preset: 'Preset',
+        motion: 'Motion',
+        present: 'Present',
+        export: 'Export',
+        path: 'Path',
+        map: 'Map',
+        lens: 'Lens',
+        find: 'Find',
+        guide: 'Guide',
+        close: 'Close',
+        clear: 'Clear selection',
+        play: 'Play',
+        pause: 'Pause',
+        resume: 'Resume',
+        replay: 'Replay',
+        all: 'Play all',
+        previous: 'Previous',
+        next: 'Next',
+        fit: 'Fit',
+        search: 'Find a node…',
+        empty: 'No matching nodes',
+        source: 'From',
+        target: 'To',
+        route: 'Shortest directed route',
+        noRoute: 'No directed route connects these nodes.',
+        upstream: 'Upstream',
+        downstream: 'Downstream',
+        relationships: 'Direct relationships',
+        copy: 'Copy link',
+        ready: 'Select a node to explore its connections.',
+        still: 'Still',
+        live: 'Live',
+        light: 'Light',
+        dark: 'Dark',
+        grouped: 'Grouped stops · no direct relationship',
+        forward: 'Forward relationship',
+        reverse: 'Reverse traversal · arrow retains its authored direction',
+        multiple: 'Multiple direct relationships',
+        finished: 'Finished',
+        reading: 'Reading depth',
+        follow: 'Follow',
+        legend: 'Legend',
+        views: 'Diagrams',
+        chapters: 'Chapters',
+        selection: 'Selection',
+        saved: 'Downloaded',
+        unsupported: 'Unavailable in this browser',
+        intent: 'Preview',
+        locale: '中文',
+        routePick: 'Choose two endpoints. Only directly authored arrows determine connectivity.',
+        card: 'Share Card',
+        pngCopy: 'Copy PNG',
+        evidence: 'Evidence',
+        context: 'Context',
+        tag: 'Tag',
+        brand: 'Brand',
+        reach: 'Authored reachability',
+        selected: 'selected',
+        kinds: 'Types',
+        viewport: 'Visible area',
+        original: 'Original diagram',
+        details: 'Details',
+        explain: 'Explanation',
+        drilldown: 'Drill down',
+        back: 'Back',
+        openSource: 'Open source',
+        localOnly: 'Local reference only',
+        payload: 'Payload',
+        before: 'Before',
+        after: 'After',
+        sample: 'Sample',
+        change: 'Change',
+        attributes: 'Columns / Attributes',
+        methods: 'Methods'
     },
     'zh-CN': {
-        theme: '主题', preset: '风格', motion: '动态', present: '演示', export: '导出', path: '路径', map: '地图', lens: '类型筛选', find: '查找', guide: '指南', close: '关闭', clear: '清除选择', play: '播放', pause: '暂停', resume: '继续', replay: '重播', all: '播放全部', previous: '上一章', next: '下一章', fit: '适应窗口', search: '查找节点…', empty: '没有匹配节点', source: '起点', target: '终点', route: '最短有向路径', noRoute: '这两个节点之间没有有向路径。', upstream: '上游', downstream: '下游', relationships: '直接关系', copy: '复制链接', ready: '选择节点，查看它的连接关系。', still: '静态', live: '动态', light: '浅色', dark: '深色', grouped: '同组步骤 · 没有直接连接', forward: '正向关系', reverse: '反向遍历 · 箭头保留原始方向', multiple: '多条直接关系', finished: '播放完成', reading: '阅读层级', follow: '跟随', legend: '图例', views: '图谱', chapters: '章节', selection: '选择', saved: '已下载', unsupported: '当前浏览器不支持', intent: '预览', locale: 'English', routePick: '选择两个端点。连通性仅由已绘制的有向关系决定。', card: '分享卡片', pngCopy: '复制 PNG', evidence: '证据', context: '上下文', tag: '标签', brand: '品牌', reach: '图中可达关系', selected: '已选择', kinds: '类型', viewport: '可见区域', original: '原始图谱', details: '详情',
-        explain: '详细说明', drilldown: '下钻视图', back: '返回上级', openSource: '打开源码', localOnly: '仅本地路径参考', payload: '载荷结构', before: '变更前', after: '变更后', sample: '示例', change: '变更状态', attributes: '字段 / 属性', methods: '方法'
+        theme: '主题',
+        preset: '风格',
+        motion: '动态',
+        present: '演示',
+        export: '导出',
+        path: '路径',
+        map: '地图',
+        lens: '类型筛选',
+        find: '查找',
+        guide: '指南',
+        close: '关闭',
+        clear: '清除选择',
+        play: '播放',
+        pause: '暂停',
+        resume: '继续',
+        replay: '重播',
+        all: '播放全部',
+        previous: '上一章',
+        next: '下一章',
+        fit: '适应窗口',
+        search: '查找节点…',
+        empty: '没有匹配节点',
+        source: '起点',
+        target: '终点',
+        route: '最短有向路径',
+        noRoute: '这两个节点之间没有有向路径。',
+        upstream: '上游',
+        downstream: '下游',
+        relationships: '直接关系',
+        copy: '复制链接',
+        ready: '选择节点，查看它的连接关系。',
+        still: '静态',
+        live: '动态',
+        light: '浅色',
+        dark: '深色',
+        grouped: '同组步骤 · 没有直接连接',
+        forward: '正向关系',
+        reverse: '反向遍历 · 箭头保留原始方向',
+        multiple: '多条直接关系',
+        finished: '播放完成',
+        reading: '阅读层级',
+        follow: '跟随',
+        legend: '图例',
+        views: '图谱',
+        chapters: '章节',
+        selection: '选择',
+        saved: '已下载',
+        unsupported: '当前浏览器不支持',
+        intent: '预览',
+        locale: 'English',
+        routePick: '选择两个端点。连通性仅由已绘制的有向关系决定。',
+        card: '分享卡片',
+        pngCopy: '复制 PNG',
+        evidence: '证据',
+        context: '上下文',
+        tag: '标签',
+        brand: '品牌',
+        reach: '图中可达关系',
+        selected: '已选择',
+        kinds: '类型',
+        viewport: '可见区域',
+        original: '原始图谱',
+        details: '详情',
+        explain: '详细说明',
+        drilldown: '下钻视图',
+        back: '返回上级',
+        openSource: '打开源码',
+        localOnly: '仅本地路径参考',
+        payload: '载荷结构',
+        before: '变更前',
+        after: '变更后',
+        sample: '示例',
+        change: '变更状态',
+        attributes: '字段 / 属性',
+        methods: '方法'
     }
 };
 
@@ -63,9 +209,9 @@ export const roles = {
 };
 
 export const changePalette = Object.freeze({
-    added: { border: 'var(--jam-color-secondary-default)', tint: 'color-mix(in srgb, var(--jam-color-secondary-default) 12%, var(--jam-color-surface-higher))', badge: '+ ADDED' },
-    modified: { border: 'var(--jam-color-tertiary-default)', tint: 'color-mix(in srgb, var(--jam-color-tertiary-default) 12%, var(--jam-color-surface-higher))', badge: '◇ MODIFIED' },
-    removed: { border: 'var(--jam-color-quaternary-default)', tint: 'color-mix(in srgb, var(--jam-color-quaternary-default) 10%, var(--jam-color-surface-higher))', badge: '− REMOVED' },
+    added: { color: 'success', border: 'var(--jam-color-fg-primary)', tint: 'color-mix(in srgb, var(--jam-color-fg-primary) 12%, var(--jam-color-surface-higher))', badge: '+ ADDED' },
+    modified: { color: 'warn', border: 'var(--jam-color-fg-primary)', tint: 'color-mix(in srgb, var(--jam-color-fg-primary) 12%, var(--jam-color-surface-higher))', badge: '◇ MODIFIED' },
+    removed: { color: 'error', border: 'var(--jam-color-fg-primary)', tint: 'color-mix(in srgb, var(--jam-color-fg-primary) 10%, var(--jam-color-surface-higher))', badge: '− REMOVED' },
     unchanged: { border: 'var(--jam-color-outline-subtle)', tint: '', badge: '' }
 });
 
@@ -97,7 +243,9 @@ export function formatProviderSourceUrl(repository, source) {
     if (!repository || repository.linkMode !== 'web' || !source?.path) {
         return null;
     }
-    const _url = String(repository.url || '').replace(/\.git$/i, '').replace(/\/$/, '');
+    const _url = String(repository.url || '')
+        .replace(/\.git$/i, '')
+        .replace(/\/$/, '');
     const _rev = String(repository.revision || '');
     if (!/^[a-f0-9]{40}$/i.test(_rev)) {
         return null;
@@ -154,11 +302,11 @@ export function readValidatedFromParam(search = globalThis.location?.search || '
 export const label = (cap, style = {}, attrs = {}) => ({ type: 'label', cap, attrs, style: { padding: '0', whiteSpace: 'pre-line', lineHeight: 1.5, ...style } });
 export const box = (components = [], style = {}, attrs = {}) => ({ type: 'container', attrs, style: { display: 'flex', flexDirection: 'column', gap: '10px', minWidth: '0', ...style }, components });
 export const row = (components = [], style = {}, attrs = {}) => box(components, { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: '6px', ...style }, attrs);
-export const button = (cap, action, attrs = {}) => ({
+export const button = (cap, action, attrs = {}, extraStyle = {}) => ({
     type: 'button-ghost',
     cap,
     attrs: { role: 'button', tabindex: '0', 'aria-label': cap, ...attrs },
-    style: { fontSize: '12px', minHeight: '30px', padding: '5px 10px', flex: 'none' },
+    style: { fontSize: '0.75rem', minHeight: '1.875rem', padding: '0.3125rem 0.6875rem', flex: 'none', borderRadius: 'var(--jam-border-radius-m)', ...extraStyle },
     onclick: action,
     onkeydown(event) {
         if (event.key === 'Enter' || event.key === ' ') {
@@ -211,6 +359,9 @@ export function nativeDefinition(source) {
         const _extraStyle = {};
         if (archify.change && changePalette[archify.change]) {
             const _p = changePalette[archify.change];
+            if (_p.color) {
+                definition.color = _p.color;
+            }
             _extraStyle.borderColor = _p.border;
             if (_p.tint) {
                 _extraStyle.background = _p.tint;
@@ -221,8 +372,8 @@ export function nativeDefinition(source) {
             }
         }
         if (archify.emphasis) {
-            _extraStyle.outline = '2px solid var(--jam-color-fg-default)';
-            _extraStyle.outlineOffset = '2px';
+            _extraStyle.outline = 'var(--jam-border-width-s) solid var(--jam-color-fg-default)';
+            _extraStyle.outlineOffset = 'var(--jam-border-width-s)';
         }
         if (Object.keys(_extraStyle).length) {
             definition.style = { ...definition.style, ..._extraStyle };
@@ -232,15 +383,20 @@ export function nativeDefinition(source) {
         const _brand = resolveBrandMark(archify.brand);
         if (_brand) {
             _badges.push({
-                type: 'img',
-                attrs: { src: _brand.dataUri, alt: _brand.label, title: `${_brand.label} (${_brand.license})`, 'data-archify-brand': _brand.key },
-                style: { position: 'absolute', right: '10px', top: '10px', width: '20px', height: '20px', borderRadius: '4px', pointerEvents: 'none' }
+                type: 'vanilla-img',
+                attrs: {
+                    src: _brand.dataUri,
+                    alt: _brand.label,
+                    title: `${_brand.label} (${_brand.license})`,
+                    'data-archify-brand': _brand.key,
+                    width: '20',
+                    height: '20',
+                    style: 'position:absolute;right:10px;top:10px;width:20px;height:20px;border-radius:var(--jam-border-radius-xs);pointer-events:none'
+                }
             });
         }
         if (_drill?.length) {
-            _badges.push(
-                label(_drill.length === 1 ? '↗' : `↗${_drill.length}`, { position: 'absolute', right: '10px', bottom: '8px', fontSize: '11px', fontWeight: 700, opacity: 0.72, pointerEvents: 'none' }, { 'jam-artifact-exclude': '', 'data-archify-drilldown-mark': '' })
-            );
+            _badges.push(label(_drill.length === 1 ? '↗' : `↗${_drill.length}`, { position: 'absolute', right: '10px', bottom: '8px', fontSize: '11px', fontWeight: 700, opacity: 0.72, pointerEvents: 'none' }, { 'jam-artifact-exclude': '', 'data-archify-drilldown-mark': '' }));
         }
         if (_badges.length) {
             definition.components = [...(definition.components ?? []), ..._badges];
@@ -250,9 +406,26 @@ export function nativeDefinition(source) {
 }
 
 export function presetStyle(preset) {
+    const _dot = 'color-mix(in srgb, var(--jam-color-fg-default) 14%, transparent)';
     const _line = 'color-mix(in srgb, var(--jam-color-fg-default) 8%, transparent)';
+    const _signal = 'color-mix(in srgb, var(--jam-color-fg-primary) 18%, transparent)';
+    if (preset === 'editorial') {
+        return { backgroundImage: 'none', backgroundSize: 'auto' };
+    }
+    if (preset === 'blueprint') {
+        return {
+            backgroundImage: `linear-gradient(${_line} 1px, transparent 1px), linear-gradient(90deg, ${_line} 1px, transparent 1px)`,
+            backgroundSize: '20px 20px'
+        };
+    }
+    if (preset === 'signal-flow') {
+        return {
+            backgroundImage: `radial-gradient(circle, ${_signal} 1.25px, transparent 1.25px)`,
+            backgroundSize: '24px 24px'
+        };
+    }
     return {
-        backgroundImage: preset === 'editorial' ? 'none' : preset === 'signal-flow' ? `radial-gradient(circle, ${_line} 1px, transparent 1px)` : `linear-gradient(${_line} 1px, transparent 1px), linear-gradient(90deg, ${_line} 1px, transparent 1px)`,
-        backgroundSize: preset === 'classic' ? '48px 48px' : preset === 'blueprint' ? '20px 20px' : '28px 28px'
+        backgroundImage: `radial-gradient(circle, ${_dot} 1px, transparent 1px)`,
+        backgroundSize: '22px 22px'
     };
 }

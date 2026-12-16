@@ -127,9 +127,9 @@ const option = jam.parseJSONAsJAML(myData);
 
 ### `jam.renderMindMap(container, data, options?)`
 
-Render an interactive mind map directly into a container and return a `MindMapView` controller (`element`, `getData`, `toMindNode`, `setData`, `getDirection`/`setDirection`, `getAlignLevels`/`setAlignLevels`, `getHoverToolbar`/`setHoverToolbar`, `getGrid`/`setGrid`, `getPath`/`setPath`, `getSelectedId`, `select`, `toggleCollapse`, `expandAll`, `collapseAll`, `addChild`, `addSibling`, `rename`, `beginEdit`, `removeNode`, `reparent`, `relayout`, `fit`, `zoom`, `focusNode`, `destroy`).
+Render an interactive mind map directly into a container and return a `MindMapView` controller (`element`, `getData`, `toMindNode`, `setData`, `getDirection`/`setDirection`, `getAlignLevels`/`setAlignLevels`, `getHoverToolbar`/`setHoverToolbar`, `getGrid`/`setGrid`, `getAutoHeight`/`setAutoHeight`, `getPath`/`setPath`, `getSelectedId`, `select`, `toggleCollapse`, `expandAll`, `collapseAll`, `addChild`, `addSibling`, `rename`, `beginEdit`, `removeNode`, `reparent`, `relayout`, `fit`, `zoom`, `focusNode`, `destroy`).
 
-Companion helpers exposed on `jam`: `jam.renderMindMapFromSource(container, source, fenceInfo?, options?)`, `jam.parseMindMapSource(source, fenceInfo?)`, `jam.normalizeMindMapData(input)`, `jam.layoutMindMap(root, options?, measuredSizes?, manualOffsets?)`, and `jam.toMindNodeJson(root)`. See [Mind map builder](JAML/component.md#mind-map-builder) and [MindNode fences](Plugins/markdown.md#mindnode-fences).
+Companion helpers exposed on `jam`: `jam.renderMindMapFromSource(container, source, fenceInfo?, options?)`, `jam.parseMindMapSource(source, fenceInfo?)`, `jam.normalizeMindMapData(input)`, `jam.layoutMindMap(root, options?, measuredSizes?, manualOffsets?)`, `jam.chooseAutoMindMapLayout(root, options?, sizing?, measuredSizes?, manualOffsets?)`, `jam.computeMindMapAutoHeight(bounds, sizing)`, and `jam.toMindNodeJson(root)`. See [Mind map builder](JAML/component.md#mind-map-builder) and [MindNode fences](Plugins/markdown.md#mindnode-fences).
 
 ```javascript
 const view = jam.renderMindMap(

@@ -57,9 +57,27 @@ function toBase64Utf8(text) {
     return btoa(_bin);
 }
 
-function buildEmblemSvg({ short, color, shape }) {
+const vectorGlyphs = Object.freeze({
+    react: (c) => `<circle cx="16" cy="16" r="2.4" fill="${c}"/><ellipse cx="16" cy="16" rx="10.5" ry="4.2" fill="none" stroke="${c}" stroke-width="1.7"/><ellipse cx="16" cy="16" rx="10.5" ry="4.2" transform="rotate(60 16 16)" fill="none" stroke="${c}" stroke-width="1.7"/><ellipse cx="16" cy="16" rx="10.5" ry="4.2" transform="rotate(120 16 16)" fill="none" stroke="${c}" stroke-width="1.7"/>`,
+    cloudflare: (c) => `<path d="M9.5 21.5h13.5a3.5 3.5 0 0 0 .4-6.98 5.2 5.2 0 0 0-9.95-1.52 3.8 3.8 0 0 0-3.95 8.5Z" fill="${c}"/><path d="M21 15.2h4.2a2.2 2.2 0 0 1 0 4.4H21" fill="none" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round"/>`,
+    redis: (c) => `<polygon points="16,6.5 26,11.5 16,16.5 6,11.5" fill="${c}"/><polyline points="6,16 16,21 26,16" fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round"/><polyline points="6,20.5 16,25.5 26,20.5" fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="16" cy="11.5" r="1.6" fill="#ffffff"/>`,
+    postgresql: (c) => `<ellipse cx="16" cy="9.5" rx="8.5" ry="3.4" fill="${c}"/><path d="M7.5 9.5v13c0 1.9 3.8 3.4 8.5 3.4s8.5-1.5 8.5-3.4v-13" fill="none" stroke="${c}" stroke-width="2.1"/><path d="M7.5 15.8c0 1.9 3.8 3.4 8.5 3.4s8.5-1.5 8.5-3.4" fill="none" stroke="${c}" stroke-width="1.8"/>`,
+    postgres: (c) => `<ellipse cx="16" cy="9.5" rx="8.5" ry="3.4" fill="${c}"/><path d="M7.5 9.5v13c0 1.9 3.8 3.4 8.5 3.4s8.5-1.5 8.5-3.4v-13" fill="none" stroke="${c}" stroke-width="2.1"/><path d="M7.5 15.8c0 1.9 3.8 3.4 8.5 3.4s8.5-1.5 8.5-3.4" fill="none" stroke="${c}" stroke-width="1.8"/>`,
+    kafka: (c) => `<line x1="12" y1="8.5" x2="12" y2="23.5" stroke="${c}" stroke-width="2.1"/><line x1="12" y1="16" x2="21.5" y2="10.5" stroke="${c}" stroke-width="1.9"/><line x1="12" y1="16" x2="21.5" y2="21.5" stroke="${c}" stroke-width="1.9"/><circle cx="12" cy="8.5" r="2.4" fill="#ffffff" stroke="${c}" stroke-width="1.9"/><circle cx="12" cy="16" r="2.8" fill="${c}"/><circle cx="12" cy="23.5" r="2.4" fill="#ffffff" stroke="${c}" stroke-width="1.9"/><circle cx="21.5" cy="10.5" r="2.4" fill="#ffffff" stroke="${c}" stroke-width="1.9"/><circle cx="21.5" cy="21.5" r="2.4" fill="#ffffff" stroke="${c}" stroke-width="1.9"/>`,
+    stripe: (c) => `<rect x="5.5" y="5.5" width="21" height="21" rx="5" fill="${c}"/><path d="M19.8 12.2c0-1.5-1.3-2.3-3.5-2.3-2.3 0-4.1 1-4.1 2.9 0 3.7 5.3 2.5 5.3 4.8 0 .8-.8 1.2-2.1 1.2-1.5 0-3-.6-4-1.3v2.9c1.2.6 2.6 1 4.1 1 2.7 0 4.6-1.1 4.6-3.2 0-3.9-5.3-2.7-5.3-4.9 0-.7.6-1.1 1.7-1.1 1.3 0 2.5.4 3.3 1v-1Z" fill="#ffffff"/>`,
+    docker: (c) => `<rect x="8.5" y="13.5" width="3.5" height="3.2" rx="0.5" fill="${c}"/><rect x="13" y="13.5" width="3.5" height="3.2" rx="0.5" fill="${c}"/><rect x="17.5" y="13.5" width="3.5" height="3.2" rx="0.5" fill="${c}"/><rect x="13" y="9.5" width="3.5" height="3.2" rx="0.5" fill="${c}"/><path d="M6.5 18h18.5c-.7 4.4-4 6.8-9.2 6.8-5.4 0-9-2.4-9.3-6.8Z" fill="${c}"/>`,
+    kubernetes: (c) => `<polygon points="16,5.5 25.5,11 25.5,21 16,26.5 6.5,21 6.5,11" fill="none" stroke="${c}" stroke-width="2"/><circle cx="16" cy="16" r="3" fill="${c}"/><line x1="16" y1="6.5" x2="16" y2="12.5" stroke="${c}" stroke-width="1.6"/><line x1="24" y1="19.5" x2="18.6" y2="17" stroke="${c}" stroke-width="1.6"/><line x1="8" y1="19.5" x2="13.4" y2="17" stroke="${c}" stroke-width="1.6"/>`,
+    github: (c) => `<circle cx="16" cy="16" r="9.5" fill="${c}"/><circle cx="12.6" cy="14.5" r="1.4" fill="#ffffff"/><circle cx="19.4" cy="14.5" r="1.4" fill="#ffffff"/><path d="M12.5 20.5c1.5 1.3 5.5 1.3 7 0" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round"/>`,
+    graphql: (c) => `<polygon points="16,6.5 24.5,11.5 24.5,20.5 16,25.5 7.5,20.5 7.5,11.5" fill="none" stroke="${c}" stroke-width="1.6"/><polygon points="16,6.5 24.5,20.5 7.5,20.5" fill="none" stroke="${c}" stroke-width="1.4"/><circle cx="16" cy="6.5" r="2" fill="${c}"/><circle cx="24.5" cy="11.5" r="2" fill="${c}"/><circle cx="24.5" cy="20.5" r="2" fill="${c}"/><circle cx="16" cy="25.5" r="2" fill="${c}"/><circle cx="7.5" cy="20.5" r="2" fill="${c}"/><circle cx="7.5" cy="11.5" r="2" fill="${c}"/>`
+});
+
+function buildEmblemSvg({ short, color, shape }, key = '') {
     const _bg = escapeXml(color);
     const _label = escapeXml(short);
+    const _glyph = Object.hasOwn(vectorGlyphs, key) ? vectorGlyphs[key] : undefined;
+    if (_glyph) {
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32"><rect x="1" y="1" width="30" height="30" rx="7" fill="#ffffff" fill-opacity="0.96" stroke="#0f172a" stroke-opacity="0.1" stroke-width="1"/>${_glyph(_bg)}</svg>`;
+    }
     const _frame =
         shape === 'circle'
             ? `<circle cx="16" cy="16" r="14" fill="${_bg}"/>`
@@ -131,11 +149,11 @@ export function resolveBrandMark(brand) {
         return null;
     }
     const _key = normalizeBrandKey(brand);
-    const _entry = builtInCatalog[_key];
+    const _entry = Object.hasOwn(builtInCatalog, _key) ? builtInCatalog[_key] : undefined;
     if (!_entry) {
         return null;
     }
-    const _svg = buildEmblemSvg(_entry);
+    const _svg = buildEmblemSvg(_entry, _key);
     return Object.freeze({
         key: _key,
         label: _entry.label,

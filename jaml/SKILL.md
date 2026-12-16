@@ -107,7 +107,7 @@ Before sending, compare every claim in prose, UI text and advice with the defini
 -   Promise only behavior the definition implements.
 -   Limit advice and comparisons to supplied or verified facts, and label a necessary assumption.
 -   Report actions within their observed scope, and support API limitations with contract evidence.
--   Write both tokens on each rendered JAML or JAMLL fence and verify their pairing (`text jamll-*` vs `javascript jaml-*` / `json jaml-*`); other code, math, Mermaid and `mindnode` fences keep their own language syntax (for hierarchical mind maps in Markdown replies, prefer a native `mindnode` fence such as ` ```mindnode balanced ` with an indented outline over custom JAML or Mermaid).
+-   Write both tokens on each rendered JAML or JAMLL fence and verify their pairing (`text jamll-*` vs `javascript jaml-*` / `json jaml-*`); other code, math, Mermaid and `mindnode` fences keep their own language syntax (for hierarchical mind maps in Markdown replies, prefer a native `mindnode` fence such as ` ```mindnode ` with an indented outline over custom JAML or Mermaid so the runtime auto-selects `right` or `balanced` layout and adapts height up to the container cap).
 
 See [reply claim boundaries](references/JAML/conversational-ui.md#ground-the-complete-reply).
 

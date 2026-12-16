@@ -30,6 +30,9 @@ test('brands catalog resolves offline SVG data URIs and supports pinned user mar
     assert.ok(_pg.dataUri.startsWith('data:image/svg+xml'));
     assert.equal(_pg.license, 'MIT');
     assert.equal(resolveBrandMark('nonexistent-brand-xyz'), null);
+    assert.equal(resolveBrandMark('constructor'), null);
+    assert.equal(resolveBrandMark('toString'), null);
+    assert.equal(resolveBrandMark('__proto__'), null);
 
     const _pinned = createPinnedBrandMark({
         name: 'Acme',
@@ -104,7 +107,9 @@ test('nativeDefinition and createExportJaml preserve static brand/change styling
 
     const _exported = createExportJaml(_diagram, { prefix: 'exp-pr' });
     assert.equal(_exported.canvas.components[0].attrs?.['data-archify-drilldown'], undefined);
-    assert.equal(_exported.canvas.components[0].style.borderColor, 'var(--jam-color-secondary-default)');
+    assert.equal(_exported.canvas.components[0].color, 'success');
+    assert.equal(_exported.canvas.components[0].style.borderColor, 'var(--jam-color-fg-primary)');
+    assert.equal(_exported.canvas.components[1].color, 'error');
     assert.equal(_exported.canvas.components[1].style.borderStyle, 'dashed');
     assert.ok(_exported.canvas.components[0].components.some((c) => c.attrs?.['data-archify-brand'] === 'nodejs'));
     assert.ok(!_exported.canvas.components[0].components.some((c) => c.attrs?.['data-archify-drilldown-mark'] !== undefined));
@@ -129,7 +134,10 @@ test('workflow and Mermaid compatibility importer emits valid editable native JA
     const _jsonSpec = {
         id: 'order-flow',
         title: 'Order Pipeline',
-        lanes: [{ id: 'intake', label: 'Intake' }, { id: 'fulfill', label: 'Fulfillment' }],
+        lanes: [
+            { id: 'intake', label: 'Intake' },
+            { id: 'fulfill', label: 'Fulfillment' }
+        ],
         nodes: [
             { id: 'receive', label: 'Receive Order', lane: 'intake', kind: 'frontend' },
             { id: 'charge', label: 'Charge Card', lane: 'fulfill', kind: 'backend' },
@@ -182,10 +190,7 @@ test('archify-watch enforces loopback, builds initial HTML, serves health/raw/li
         await writeFile(_rt, 'window.jam = {};', 'utf8');
         await writeFile(_src, `export default { type: 'container', id: 'demo-root', style: { width: '400px', height: '200px' }, components: [{ type: 'label', cap: 'Watch OK' }] };\n`, 'utf8');
 
-        await assert.rejects(
-            () => watchJamlArtifact({ source: _src, runtime: _rt, output: _out, root: _tmp, host: '0.0.0.0' }),
-            /loopback/i
-        );
+        await assert.rejects(() => watchJamlArtifact({ source: _src, runtime: _rt, output: _out, root: _tmp, host: '0.0.0.0' }), /loopback/i);
 
         const _watcher = await watchJamlArtifact({
             source: _src,
@@ -251,15 +256,65 @@ test('jam-archify CLI doctor, check, compare, and update notice work end-to-end'
     assert.equal(checkUpdateNotice({ latestVersion: '9.9.9', env: {} }).updateAvailable, true);
 });
 
-test('skill assets and builders use only real Jam-UI theme tokens without hardcoded hex colors', async () => {
+test('skill assets and builders use only real Jam-UI theme tokens without hardcoded color, radius, or border-width literals', async () => {
     const { readdir } = await import('node:fs/promises');
     const _assetsDir = join(REPO_ROOT, 'jam-archify/assets');
     const _files = (await readdir(_assetsDir)).filter((f) => f.endsWith('.mjs') && f !== 'brands.mjs');
     const _hexRe = /#[0-9a-fA-F]{3,8}\b/;
+    const _colorFnRe = /\b(?:hsla?|rgba?|oklch|oklab)\s*\(/i;
     const _invalidTokenRe = /--jam-color-(?:surface-elevated|outline-default|success|danger|warning|info)/;
+    const _rawRadiusRe = /border-?radius['"]?\s*:\s*['"]?(?!999px)(?:[1-9]\d*(?:\.\d+)?(?:px|rem)|0\.\d+rem)/i;
+    const _rawBorderWidthRe = /border(?:Top|Bottom|Left|Right)?['"]?\s*:\s*['"`]\d+(?:\.\d+)?(?:px|rem)\s/i;
     for (const file of _files) {
         const _content = await readFile(join(_assetsDir, file), 'utf8');
         assert.doesNotMatch(_content, _hexRe, `${file} must not hardcode hex colors; use Jam-UI theme tokens`);
+        assert.doesNotMatch(_content, _colorFnRe, `${file} must not hardcode hsl/rgb/oklch/oklab colors; use Jam-UI theme and ColorSet tokens`);
         assert.doesNotMatch(_content, _invalidTokenRe, `${file} references a nonexistent --jam-color-* token`);
+        assert.doesNotMatch(_content, _rawRadiusRe, `${file} must use --jam-border-radius-* tokens instead of hardcoded px/rem radii`);
+        assert.doesNotMatch(_content, _rawBorderWidthRe, `${file} must use --jam-border-width-* tokens instead of hardcoded px/rem border widths`);
+    }
+});
+
+test('archNode forwards semantic metadata, viewer-controller enforces director row layout, and package-jaml-artifact escapes accentColor scripts', async () => {
+    const { archNode } = await import('../../jam-archify/assets/diagram-builders.mjs');
+    const _node = archNode({
+        id: 'api',
+        label: 'API Gateway',
+        explanation: 'Routes requests',
+        change: 'modified',
+        emphasis: 'primary',
+        drilldown: { diagram: 'detail' },
+        left: 20,
+        top: 20
+    });
+    assert.equal(_node.archify.explanation, 'Routes requests');
+    assert.equal(_node.archify.change, 'modified');
+    assert.equal(_node.archify.emphasis, 'primary');
+    assert.deepEqual(_node.archify.drilldown, { diagram: 'detail' });
+
+    const _controllerSrc = await readFile(join(REPO_ROOT, 'jam-archify/assets/viewer-controller.mjs'), 'utf8');
+    assert.match(_controllerSrc, /\[data-viewer-part="director"\]\s*\{[^}]*flex-direction:\s*row;[^}]*flex-wrap:\s*wrap;/);
+    assert.doesNotMatch(_controllerSrc, /_map\.addEventListener\(/);
+
+    const { packageJamlArtifact } = await import('../../jam-archify/scripts/package-jaml-artifact.mjs');
+    const _tmp = await mkdtemp(join(tmpdir(), 'jam-archify-accent-'));
+    try {
+        const _src = join(_tmp, 'sample.mjs');
+        const _rt = join(_tmp, 'jam-ui.js');
+        const _out = join(_tmp, 'out.html');
+        await writeFile(_src, 'export default { type: "container", components: [{ type: "label", cap: "ok" }] };\n', 'utf8');
+        await writeFile(_rt, 'window.jam = { themeReady: Promise.resolve(), setDarkMode() {} }; window.jaml = () => {};', 'utf8');
+        await packageJamlArtifact({
+            source: _src,
+            output: _out,
+            runtime: _rt,
+            root: _tmp,
+            accentColor: '</script><script>alert(1)</script>'
+        });
+        const _html = await readFile(_out, 'utf8');
+        assert.doesNotMatch(_html, /<script>alert\(1\)<\/script>/);
+        assert.match(_html, /<\\\/script>/i);
+    } finally {
+        await rm(_tmp, { recursive: true, force: true });
     }
 });
