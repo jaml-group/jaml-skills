@@ -1,0 +1,4 @@
+interface:
+  display_name: "Jam Archify PR"
+  short_description: "Visualize pull requests and git diffs as change-marked native JAML diagrams"
+  default_prompt: "Use $jam-archify-pr to build a change-marked PR walkthrough pack for this branch."
