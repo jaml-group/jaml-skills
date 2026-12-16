@@ -1,9 +1,11 @@
 import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { basename, dirname, extname, join, resolve } from 'node:path';
+import { findChromeExecutable } from './resolve-runtime.mjs';
+
+export { findChromeExecutable };
 
 const mimeTypes = Object.freeze({
     '.html': 'text/html; charset=utf-8',
@@ -17,18 +19,6 @@ const mimeTypes = Object.freeze({
     '.webp': 'image/webp',
     '.json': 'application/json; charset=utf-8'
 });
-
-export function findChromeExecutable() {
-    const _candidates = [
-        process.env.ARCHIFY_CHROME,
-        process.env.CHROME_PATH,
-        '/usr/bin/google-chrome',
-        '/usr/bin/chromium',
-        '/usr/bin/chromium-browser',
-        '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
-    ].filter(Boolean);
-    return _candidates.find((candidate) => existsSync(candidate)) ?? null;
-}
 
 async function startStaticServer(rootDir) {
     const _root = resolve(rootDir);

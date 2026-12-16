@@ -1,9 +1,10 @@
-import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
-import { dirname, resolve, join, extname } from 'node:path';
+import { readFile, writeFile, mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { dirname, resolve, relative, isAbsolute, join, extname } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { packageJamlArtifact } from './package-jaml-artifact.mjs';
 import { runBrowserCheck } from './archify-browser-check.mjs';
-import { SKILL_DIR, resolveDefaultRuntime } from './resolve-runtime.mjs';
+import { ASSETS_DIR, resolveDefaultRuntime } from './resolve-runtime.mjs';
 
 const SAFE_ID = /^[A-Za-z][A-Za-z0-9_-]*$/;
 const EXPLAINER_STYLES = new Set(['clean', 'editorial', 'product', 'swiss']);
@@ -15,7 +16,16 @@ function parseArgs(raw) {
     let _m;
     while ((_m = _re.exec(raw)) !== null) {
         const _key = _m[1];
-        const _val = _m[2] !== undefined ? JSON.parse(`"${_m[2]}"`) : _m[3];
+        let _val;
+        if (_m[2] !== undefined) {
+            try {
+                _val = JSON.parse(`"${_m[2]}"`);
+            } catch {
+                _val = _m[2].replace(/\\(.)/g, '$1');
+            }
+        } else {
+            _val = _m[3];
+        }
         _args[_key] = _val;
     }
     return _args;
@@ -712,7 +722,12 @@ export async function parseExplainerMarkdown(markdown, { baseDir = process.cwd()
                     continue;
                 }
                 try {
-                    const _dataPath = resolve(baseDir, _args.data);
+                    const _base = resolve(baseDir);
+                    const _dataPath = resolve(_base, _args.data);
+                    const _relData = relative(_base, _dataPath);
+                    if (_relData === '..' || _relData.startsWith('../') || isAbsolute(_relData)) {
+                        throw new Error(`@chart data path leaves base directory: ${_args.data}`);
+                    }
                     const _rawData = await readFile(_dataPath, 'utf8');
                     const _records = extname(_dataPath).toLowerCase() === '.json' ? JSON.parse(_rawData) : parseCsvStrict(_rawData, _args.data);
                     const _yCols = _args.y.split(',').map((c) => c.trim()).filter(Boolean);
@@ -886,9 +901,11 @@ export async function finalizeExplainer({
         return { ok: false, stage: 'validate', diagnostics: _parsed.diagnostics };
     }
 
-    const _entryPath = join(SKILL_DIR, `.jam-archify-explainer-${process.pid}-${Date.now()}.mjs`);
+    const _tmpDir = await mkdtemp(join(tmpdir(), 'jam-archify-explainer-'));
+    const _entryPath = join(_tmpDir, 'entry.mjs');
+    const _explainerAsset = join(ASSETS_DIR, 'explainer.jaml.mjs');
     const _entrySource = [
-        `import { createExplainerPage } from './assets/explainer.jaml.mjs';`,
+        `import { createExplainerPage } from ${JSON.stringify(_explainerAsset)};`,
         `const model = ${JSON.stringify(_parsed.model)};`,
         `export default createExplainerPage(model);`,
         ``
@@ -927,13 +944,13 @@ export async function finalizeExplainer({
             runtime: resolve(runtime),
             output: _outputPath,
             title: _parsed.model.title,
-            root: SKILL_DIR,
+            root: _tmpDir,
             locale: _parsed.model.meta?.locale === 'zh-CN' ? 'zh-CN' : 'en',
             verify: _verify
         });
         return { ok: true, output: _outputPath, receipt: _receipt, diagnostics: _parsed.diagnostics, model: _parsed.model, browserCheck: _browserReport };
     } finally {
-        await rm(_entryPath, { force: true });
+        await rm(_tmpDir, { recursive: true, force: true });
     }
 }
 

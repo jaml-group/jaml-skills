@@ -14,7 +14,8 @@
         "catalog:check": "node scripts/catalog-reference.mjs --check",
         "skill-map:generate": "node scripts/skill-doc-map.mjs",
         "skill-map:check": "node scripts/skill-doc-map.mjs --check",
-        "test": "node --test test/*.test.mjs",
+        "test": "node --test test/*.test.mjs test/archify/*.test.mjs",
+        "test:archify": "node --test test/archify/*.test.mjs",
         "check": "node scripts/check-resources.mjs",
         "export:public": "node scripts/export-public.mjs"
     },

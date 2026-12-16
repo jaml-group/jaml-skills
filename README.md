@@ -42,6 +42,8 @@ The [jam-archify skill](jam-archify/SKILL.md) creates editable native JAML diagr
 npx skills add jaml-group/jaml-skills --skill jaml jam-archify jam-archify-pr
 ```
 
+Both skills are self-contained with zero npm runtime dependencies (only Node.js `>= 18`, a Jam-UI 2.0+ IIFE bundle via `--runtime` / `JAM_UI_RUNTIME` / `@jam/jam-ui`, and optional headless Chrome for `--browser-check`). As with `figma2jaml`, the versioned offline archive below currently includes only `jaml`.
+
 ## Knowledge maintenance
 
 Framework knowledge maintenance lives with the private Jam-UI source in its repository-local `jamldoc` and `jaml-knowledge` skills. This public repository distributes the consuming `jaml` skill. Reading and using its references requires no private source access or maintenance-skill installation.

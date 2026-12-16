@@ -239,7 +239,7 @@ export function nativeDefinition(source) {
         }
         if (_drill?.length) {
             _badges.push(
-                label(_drill.length === 1 ? '↗' : `↗${_drill.length}`, { position: 'absolute', right: '10px', bottom: '8px', fontSize: '11px', fontWeight: 700, opacity: 0.72, pointerEvents: 'none' }, { 'data-artifact-exclude': '', 'data-archify-drilldown-mark': '' })
+                label(_drill.length === 1 ? '↗' : `↗${_drill.length}`, { position: 'absolute', right: '10px', bottom: '8px', fontSize: '11px', fontWeight: 700, opacity: 0.72, pointerEvents: 'none' }, { 'jam-artifact-exclude': '', 'data-archify-drilldown-mark': '' })
             );
         }
         if (_badges.length) {

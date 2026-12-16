@@ -1,9 +1,11 @@
 import { readFile, writeFile, mkdir, access } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve, join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { validateStoryChoreography, renderStorySvg } from './archify-story.mjs';
+
+const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 
 const RISK_VERDICT_PATTERNS = [
     /\bSAFE\b/,
@@ -27,7 +29,7 @@ function readRepoPolicy(repoRoot) {
         const _p = join(repoRoot, file);
         if (!existsSync(_p)) { continue; }
         try {
-            const _text = execFileSync('cat', [_p], { encoding: 'utf8' });
+            const _text = readFileSync(_p, 'utf8');
             const _m = /\[archify\s+pr:\s*([^\]]+)\]/i.exec(_text);
             if (_m) {
                 const _parts = _m[1].split(',').map((s) => s.trim());
@@ -276,7 +278,7 @@ export async function buildPrPack(manifestPath, { outDir, repoRoot = null, platf
                 '<picture>',
                 '  <source media="(prefers-color-scheme: dark)" srcset="{{asset:hero-story-dark}}">',
                 '  <source media="(prefers-color-scheme: light)" srcset="{{asset:hero-story-light}}">',
-                `  <img alt="${_manifest.title || 'PR Walkthrough'}" src="{{asset:hero-story-light}}">`,
+                `  <img alt="${escapeHtml(_manifest.title || 'PR Walkthrough')}" src="{{asset:hero-story-light}}">`,
                 '</picture>'
             );
         } else {
@@ -305,13 +307,13 @@ export async function buildPrPack(manifestPath, { outDir, repoRoot = null, platf
                 '<picture>',
                 `  <source media="(prefers-color-scheme: dark)" srcset="{{asset:${view.id}-dark}}">`,
                 `  <source media="(prefers-color-scheme: light)" srcset="{{asset:${view.id}-light}}">`,
-                `  <img alt="${view.title || view.id}" src="{{asset:${view.id}-light}}">`,
+                `  <img alt="${escapeHtml(view.title || view.id)}" src="{{asset:${view.id}-light}}">`,
                 '</picture>'
             ].join('\n')
             : `![${view.title || view.id}]({{asset:${view.id}-light}})`;
 
         if (view.collapsed) {
-            _mdSections.push('', '<details>', `<summary><strong>${view.title || view.id}</strong> (${view.type || 'diagram'})</summary>`, '', _imgBlock, ...(view.caption ? ['', view.caption] : []), '</details>');
+            _mdSections.push('', '<details>', `<summary><strong>${escapeHtml(view.title || view.id)}</strong> (${escapeHtml(view.type || 'diagram')})</summary>`, '', _imgBlock, ...(view.caption ? ['', view.caption] : []), '</details>');
         } else {
             _mdSections.push('', `### ${view.title || view.id}`, '', _imgBlock, ...(view.caption ? ['', view.caption] : []));
         }
@@ -347,12 +349,32 @@ export async function buildPrPack(manifestPath, { outDir, repoRoot = null, platf
     return { ok: true, outDir: _out, markdownPath: _mdPath, receiptPath: _receiptPath, receipt: _receipt };
 }
 
+function resolvePrMarkdownAssets(markdown, assets, { assetBaseUrl = null, assetMap = null } = {}) {
+    const _byId = new Map((assets || []).map((asset) => [asset.id, asset]));
+    const _unresolved = [];
+    const _rendered = markdown.replace(/\{\{asset:([^}]+)\}\}/g, (match, id) => {
+        if (assetMap && Object.hasOwn(assetMap, id)) {
+            return String(assetMap[id]);
+        }
+        const _asset = _byId.get(id);
+        if (assetBaseUrl && _asset) {
+            const _base = String(assetBaseUrl).replace(/\/+$/, '');
+            return `${_base}/${_asset.path.replace(/^\/+/, '')}`;
+        }
+        _unresolved.push(id);
+        return match;
+    });
+    return { markdown: _rendered, unresolved: [...new Set(_unresolved)] };
+}
+
 /**
  * Preview (`--dry-run`) or attach a built PR pack to a GitHub PR via `gh`.
  */
-export async function attachPrPack({ prRef, receiptPath, target = 'body', dryRun = true } = {}) {
+export async function attachPrPack({ prRef, receiptPath, target = 'body', dryRun = true, assetBaseUrl = null, assetMap = null, allowPlaceholders = false } = {}) {
     const _receipt = JSON.parse(await readFile(resolve(receiptPath), 'utf8'));
-    const _markdown = await readFile(_receipt.markdownPath, 'utf8');
+    const _rawMarkdown = await readFile(_receipt.markdownPath, 'utf8');
+    const _resolved = resolvePrMarkdownAssets(_rawMarkdown, _receipt.assets, { assetBaseUrl, assetMap });
+    const _markdown = _resolved.markdown;
     if (dryRun) {
         return {
             ok: true,
@@ -361,9 +383,13 @@ export async function attachPrPack({ prRef, receiptPath, target = 'body', dryRun
             target,
             headSha: _receipt.headSha,
             assetCount: _receipt.assets.length,
+            unresolvedAssets: _resolved.unresolved,
             markerBlockPresent: _markdown.includes('<!-- archify-pr-pack:start -->') && _markdown.includes('<!-- archify-pr-pack:end -->'),
             markdownPreview: _markdown
         };
+    }
+    if (_resolved.unresolved.length && !allowPlaceholders) {
+        throw new Error(`Refusing to attach PR pack with unresolved {{asset:...}} placeholders (${_resolved.unresolved.join(', ')}). Host the SVG assets and pass --asset-base-url <url> or --asset-map <json> (or --allow-placeholders).`);
     }
     // Live attach uses `gh pr comment` or `gh pr edit` while preserving surrounding description
     if (target === 'comment') {
@@ -374,7 +400,7 @@ export async function attachPrPack({ prRef, receiptPath, target = 'body', dryRun
         const _nextBody = _markerRe.test(_existing) ? _existing.replace(_markerRe, _markdown.trim()) : `${_existing.trim()}\n\n${_markdown.trim()}\n`;
         execFileSync('gh', ['pr', 'edit', String(prRef), '--body', _nextBody], { encoding: 'utf8' });
     }
-    return { ok: true, dryRun: false, prRef, target, headSha: _receipt.headSha };
+    return { ok: true, dryRun: false, prRef, target, headSha: _receipt.headSha, unresolvedAssets: _resolved.unresolved };
 }
 
 export async function runCliSubcommand(positional, flags) {
@@ -401,8 +427,17 @@ export async function runCliSubcommand(positional, flags) {
         return { code: _res.ok ? 0 : 1, stdout: flags.json ? JSON.stringify(_res, null, 2) : (_res.ok ? `Built PR pack in ${_res.outDir} (${_res.receipt.assets.length} SVG assets)` : JSON.stringify(_res.diagnostics)) };
     }
     if (sub === 'attach') {
-        if (!rest[0] || !flags.manifest) { return { code: 2, stderr: 'Usage: jam-archify pr attach <pr-number-or-url> --manifest <pr-pack.receipt.json> [--target body|comment] [--dry-run] [--json]' }; }
-        const _res = await attachPrPack({ prRef: rest[0], receiptPath: String(flags.manifest), target: flags.target ? String(flags.target) : 'body', dryRun: Boolean(flags['dry-run']) });
+        if (!rest[0] || !flags.manifest) { return { code: 2, stderr: 'Usage: jam-archify pr attach <pr-number-or-url> --manifest <pr-pack.receipt.json> [--target body|comment] [--asset-base-url <url>|--asset-map <json>] [--dry-run] [--json]' }; }
+        const _assetMap = flags['asset-map'] ? JSON.parse(await readFile(resolve(String(flags['asset-map'])), 'utf8')) : null;
+        const _res = await attachPrPack({
+            prRef: rest[0],
+            receiptPath: String(flags.manifest),
+            target: flags.target ? String(flags.target) : 'body',
+            dryRun: Boolean(flags['dry-run']),
+            assetBaseUrl: flags['asset-base-url'] ? String(flags['asset-base-url']) : null,
+            assetMap: _assetMap,
+            allowPlaceholders: Boolean(flags['allow-placeholders'])
+        });
         return { code: 0, stdout: flags.json ? JSON.stringify(_res, null, 2) : (_res.dryRun ? `Dry-run attach preview for PR ${rest[0]} (${_res.assetCount} assets)` : `Attached PR pack to ${rest[0]} (${_res.target})`) };
     }
     return { code: 2, stderr: 'Usage: jam-archify pr <preflight|validate|build|attach> ...' };

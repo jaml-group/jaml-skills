@@ -2,7 +2,7 @@
 
 ## Runtime prerequisite
 
-This skill requires a Jam-UI 2.0+ runtime build containing `Styles.layout.connections`, Lychee orthogonal routing (`path: 'orthogonal'`), `Styles.interact.panNZoom`, and `ArtifactExport`. Check `typeof Styles.layout.connections === 'function'` in the target host rather than relying on a version number alone; `assets/architecture.jaml.mjs` and `assets/viewer.jaml.mjs` enforce an explicit capability guard.
+This skill requires a Jam-UI 2.0+ runtime build containing `Styles.layout.connections`, Lychee orthogonal routing (`path: 'orthogonal'`), `Styles.interact.panNZoom`, and `ArtifactExport`. Check `typeof Styles.layout.connections === 'function'` in the target host rather than relying on a version number alone; `assets/architecture.jaml.mjs` enforces an explicit capability guard.
 
 ## Container and coordinates
 

@@ -14,7 +14,9 @@ Choose the authored language from the user's explicit choice, otherwise the conv
 
 Use stable, selector-safe, diagram-prefixed node IDs and distinct relationship IDs. Preserve identities through edits and reordering. Native JAML owns component geometry and labels; semantic annotations describe those same components. Do not author a second node/edge schema to feed another renderer. Derived indexes are disposable runtime views of the original facts.
 
-## Five type contracts
+## Core type contracts
+
+In addition to the five core flow/system types below, `assets/diagram-builders.mjs` and `assets/semantics.mjs` support five structural and temporal types: `erd`, `class`, `tree`, `timeline`, and `waterfall`.
 
 | Type | Required meaning and placement | Conditional content |
 |---|---|---|
@@ -47,7 +49,7 @@ A real brand identifies a product; a semantic kind explains its role. Use a cano
 
 ## Business scenarios
 
-These are upstream's eleven scenario recipes, adapted to native authoring. They guide the question and required facts, not a template for inventing systems.
+These eleven core scenario recipes (part of the 17 bilingual recipes in `assets/scenario-recipes.mjs`) guide the question and required facts, not a template for inventing systems.
 
 | Scenario | Type | Question and facts to preserve |
 |---|---|---|

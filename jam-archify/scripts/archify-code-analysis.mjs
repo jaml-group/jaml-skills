@@ -1,10 +1,12 @@
-import { readdir, readFile, writeFile, mkdir, rm } from 'node:fs/promises';
+import { readdir, readFile, writeFile, mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
 import { dirname, resolve, join, relative, extname, basename, posix } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import ts from 'typescript';
 import { packageJamlArtifact } from './package-jaml-artifact.mjs';
 import { runBrowserCheck } from './archify-browser-check.mjs';
-import { SKILL_DIR, resolveDefaultRuntime } from './resolve-runtime.mjs';
+import { ASSETS_DIR, resolveDefaultRuntime } from './resolve-runtime.mjs';
 
 const IGNORED_DIRS = new Set(['node_modules', '.git', 'dist', 'build', 'coverage', '.next', 'target', 'vendor', '__pycache__', '.venv']);
 
@@ -23,7 +25,56 @@ function toPosix(p) {
     return p.split('\\').join('/');
 }
 
-function extractTsJsInfo(relPath, content) {
+let _cachedTs;
+async function loadTypeScript(repoRoot) {
+    if (_cachedTs !== undefined) {
+        return _cachedTs;
+    }
+    if (repoRoot) {
+        try {
+            const _req = createRequire(join(resolve(repoRoot), 'package.json'));
+            const _mod = _req('typescript');
+            _cachedTs = _mod?.default || _mod;
+            return _cachedTs;
+        } catch {
+            // Target repository may not install typescript.
+        }
+    }
+    try {
+        const _mod = await import('typescript');
+        _cachedTs = _mod?.default || _mod;
+        return _cachedTs;
+    } catch {
+        _cachedTs = null;
+        return null;
+    }
+}
+
+function stripJsComments(content) {
+    return content.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/[^\n]*/g, '$1');
+}
+
+function extractTsJsFallback(content) {
+    const _clean = stripJsComments(content);
+    const _imports = [];
+    const _symbols = [];
+    for (const m of _clean.matchAll(/(?:import|export)\s+(?:[^'"]*?\s+from\s+)?['"]([^'"\n]+)['"]/g)) {
+        _imports.push(m[1]);
+    }
+    for (const m of _clean.matchAll(/(?:\bimport|\brequire)\s*\(\s*['"]([^'"\n]+)['"]\s*\)/g)) {
+        _imports.push(m[1]);
+    }
+    for (const m of _clean.matchAll(/\b(?:function|class|interface|type)\s+([A-Za-z_$][A-Za-z0-9_$]*)/g)) {
+        _symbols.push(m[1]);
+    }
+    const _branches = (_clean.match(/\b(if|else\s+if|for|while|case|catch)\b|\?\?|&&|\|\||\?(?![.?:])/g) || []).length;
+    return { imports: [...new Set(_imports)], symbols: _symbols.slice(0, 30), complexity: 1 + _branches };
+}
+
+function extractTsJsInfo(relPath, content, ts) {
+    if (!ts) {
+        return extractTsJsFallback(content);
+    }
     const _sf = ts.createSourceFile(relPath, content, ts.ScriptTarget.Latest, true);
     const _imports = [];
     const _symbols = [];
@@ -68,8 +119,13 @@ function extractGenericLangInfo(lang, content) {
         }
         for (const m of content.matchAll(/^\s*(?:def|class)\s+([A-Za-z_][A-Za-z0-9_]*)/gm)) { _symbols.push(m[1]); }
     } else if (lang === 'go') {
-        for (const m of content.matchAll(/"([^"\n]+)"/g)) {
-            if (m[1].includes('/') || !m[1].includes(' ')) { _imports.push(m[1]); }
+        for (const m of content.matchAll(/^\s*import\s+(?:[A-Za-z_.]+\s+)?"([^"\n]+)"/gm)) {
+            _imports.push(m[1]);
+        }
+        for (const block of content.matchAll(/^\s*import\s*\(([\s\S]*?)\)/gm)) {
+            for (const m of block[1].matchAll(/^\s*(?:[A-Za-z_.]+\s+)?"([^"\n]+)"/gm)) {
+                _imports.push(m[1]);
+            }
         }
         for (const m of content.matchAll(/^\s*(?:func|type)\s+(?:\([^)]+\)\s*)?([A-Za-z_][A-Za-z0-9_]*)/gm)) { _symbols.push(m[1]); }
     } else if (lang === 'rust') {
@@ -113,7 +169,11 @@ async function collectWorkspaceFiles(rootDir, includeSubdir = null, languageFilt
 }
 
 function collectGitBlobFiles(repoRoot, ref, includeSubdir = null, languageFilter = null, maxFiles = 400) {
-    const _args = ['ls-tree', '-r', '--name-only', ref, ...(includeSubdir ? [includeSubdir] : [])];
+    const _ref = String(ref);
+    if (!_ref || _ref.startsWith('-')) {
+        throw new Error(`Invalid git ref: ${_ref}`);
+    }
+    const _args = ['ls-tree', '-r', '--name-only', _ref, ...(includeSubdir ? ['--', includeSubdir] : [])];
     const _rawList = execFileSync('git', _args, { cwd: repoRoot, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024 });
     const _files = [];
     for (const rel of _rawList.split(/\r?\n/).filter(Boolean)) {
@@ -122,17 +182,24 @@ function collectGitBlobFiles(repoRoot, ref, includeSubdir = null, languageFilter
         const _lang = EXT_TO_LANG[extname(rel).toLowerCase()];
         if (!_lang) { continue; }
         if (languageFilter && _lang !== languageFilter && !(languageFilter === 'ts' && _lang === 'js')) { continue; }
-        const _content = execFileSync('git', ['show', `${ref}:${rel}`], { cwd: repoRoot, encoding: 'utf8', maxBuffer: 2 * 1024 * 1024 });
+        const _content = execFileSync('git', ['show', `${_ref}:${rel}`], { cwd: repoRoot, encoding: 'utf8', maxBuffer: 2 * 1024 * 1024 });
         _files.push({ path: rel, language: _lang, content: _content });
     }
     return _files;
 }
 
-function resolveLocalImport(fromPath, specifier, fileSet) {
+function resolveLocalImport(fromPath, specifier, fileSet, lang = null) {
     if (!specifier) { return null; }
+    const _dir = posix.dirname(fromPath);
     if (specifier.startsWith('.')) {
-        const _dir = posix.dirname(fromPath);
-        const _base = posix.normalize(posix.join(_dir, specifier));
+        let _relSpec = specifier;
+        if (lang === 'py' && /^\.+[A-Za-z0-9_.]*$/.test(specifier) && !specifier.includes('/')) {
+            const _dots = specifier.match(/^\.+/)[0].length;
+            const _rest = specifier.slice(_dots).split('.').filter(Boolean).join('/');
+            const _up = _dots > 1 ? '../'.repeat(_dots - 1) : './';
+            _relSpec = `${_up}${_rest}`;
+        }
+        const _base = posix.normalize(posix.join(_dir, _relSpec));
         const _candidates = [
             _base,
             ...['.ts', '.tsx', '.mts', '.js', '.mjs', '.jsx', '.py', '.go', '.rs', '.java', '.h', '.hpp'].map((e) => `${_base}${e}`),
@@ -145,6 +212,72 @@ function resolveLocalImport(fromPath, specifier, fileSet) {
         for (const cand of _candidates) {
             if (fileSet.has(cand)) { return cand; }
         }
+        return null;
+    }
+    if (lang === 'py') {
+        const _asPath = specifier.split('.').join('/');
+        for (const cand of [`${_asPath}.py`, `${_asPath}/__init__.py`, posix.join(_dir, `${_asPath}.py`), posix.join(_dir, `${_asPath}/__init__.py`)]) {
+            if (fileSet.has(cand)) { return cand; }
+        }
+        for (const file of fileSet) {
+            if (file.endsWith(`/${_asPath}.py`) || file.endsWith(`/${_asPath}/__init__.py`)) { return file; }
+        }
+        return null;
+    }
+    if (lang === 'c' || lang === 'cpp') {
+        const _rel = posix.normalize(posix.join(_dir, specifier));
+        if (fileSet.has(_rel)) { return _rel; }
+        if (fileSet.has(specifier)) { return specifier; }
+        for (const file of fileSet) {
+            if (file.endsWith(`/${specifier}`)) { return file; }
+        }
+        return null;
+    }
+    if (lang === 'java') {
+        const _asPath = `${specifier.replace(/\.\*$/, '').split('.').join('/')}.java`;
+        if (fileSet.has(_asPath)) { return _asPath; }
+        for (const file of fileSet) {
+            if (file.endsWith(`/${_asPath}`)) { return file; }
+        }
+        return null;
+    }
+    if (lang === 'rust') {
+        const _parts = specifier.split('::').filter(Boolean);
+        let _target = null;
+        if (_parts[0] === 'crate') {
+            _target = _parts.slice(1).join('/');
+        } else if (_parts[0] === 'self') {
+            _target = posix.normalize(posix.join(_dir, _parts.slice(1).join('/')));
+        } else if (_parts[0] === 'super') {
+            _target = posix.normalize(posix.join(_dir, '..', _parts.slice(1).join('/')));
+        } else {
+            _target = posix.normalize(posix.join(_dir, _parts.join('/')));
+        }
+        if (_target) {
+            const _cands = [`${_target}.rs`, `${_target}/mod.rs`, `src/${_target}.rs`, `src/${_target}/mod.rs`];
+            for (const cand of _cands) {
+                if (fileSet.has(cand)) { return cand; }
+            }
+            const _parentTarget = _target.includes('/') ? _target.slice(0, _target.lastIndexOf('/')) : '';
+            if (_parentTarget) {
+                for (const cand of [`${_parentTarget}.rs`, `${_parentTarget}/mod.rs`, `src/${_parentTarget}.rs`, `src/${_parentTarget}/mod.rs`]) {
+                    if (fileSet.has(cand)) { return cand; }
+                }
+            }
+        }
+        return null;
+    }
+    if (lang === 'go') {
+        const _segs = specifier.split('/').filter(Boolean);
+        for (let start = 0; start < _segs.length; start++) {
+            const _suffix = _segs.slice(start).join('/');
+            for (const file of fileSet) {
+                if (file.endsWith('.go') && (posix.dirname(file) === _suffix || posix.dirname(file).endsWith(`/${_suffix}`))) {
+                    return file;
+                }
+            }
+        }
+        return null;
     }
     return null;
 }
@@ -219,6 +352,7 @@ export async function analyzeRepository({
         ? collectGitBlobFiles(_repo, gitRef, include, language, maxFiles)
         : await collectWorkspaceFiles(_repo, include, language, maxFiles);
 
+    const _ts = await loadTypeScript(_repo);
     const _fileSet = new Set(_rawFiles.map((f) => f.path));
     const _modules = [];
     const _edges = [];
@@ -226,13 +360,15 @@ export async function analyzeRepository({
 
     for (const file of _rawFiles) {
         const _info = file.language === 'ts' || file.language === 'js'
-            ? extractTsJsInfo(file.path, file.content)
+            ? extractTsJsInfo(file.path, file.content, _ts)
             : extractGenericLangInfo(file.language, file.content);
         const _loc = file.content.split(/\r?\n/).length;
+        const _sha256 = createHash('sha256').update(file.content).digest('hex');
         _modules.push({
             path: file.path,
             language: file.language,
             loc: _loc,
+            sha256: _sha256,
             complexity: _info.complexity,
             symbols: _info.symbols,
             rawImports: _info.imports,
@@ -242,7 +378,7 @@ export async function analyzeRepository({
             hotspotScore: 0
         });
         for (const spec of _info.imports) {
-            const _target = resolveLocalImport(file.path, spec, _fileSet);
+            const _target = resolveLocalImport(file.path, spec, _fileSet, file.language);
             if (_target && _target !== file.path) {
                 const _key = `${file.path}->${_target}`;
                 if (!_edgeDedup.has(_key)) {
@@ -316,7 +452,7 @@ export async function analyzeRepository({
         const _removed = [..._basePaths].filter((p) => !_headPaths.has(p));
         const _modified = _modules.filter((m) => {
             const _bm = _baseReport.modules.find((b) => b.path === m.path);
-            return _bm && (_bm.loc !== m.loc || _bm.complexity !== m.complexity);
+            return _bm && (_bm.sha256 !== m.sha256 || _bm.loc !== m.loc || _bm.complexity !== m.complexity);
         }).map((m) => m.path);
         _diff = { baseRef, headRef, added: _added, removed: _removed, modified: _modified };
     }
@@ -373,10 +509,12 @@ export async function prepareCodeAnalysis({
     await writeFile(_reportPath, JSON.stringify(_report, null, 2), 'utf8');
 
     const _htmlPath = join(_out, 'repo.analysis.html');
-    const _entryPath = join(SKILL_DIR, `.jam-archify-ca-${process.pid}-${Date.now()}.mjs`);
+    const _tmpDir = await mkdtemp(join(tmpdir(), 'jam-archify-ca-'));
+    const _entryPath = join(_tmpDir, 'entry.mjs');
+    const _wbAsset = join(ASSETS_DIR, 'code-analysis.jaml.mjs');
     await writeFile(
         _entryPath,
-        `import { createCodeAnalysisWorkbench } from './assets/code-analysis.jaml.mjs';\nconst report = ${JSON.stringify(_report)};\nexport default createCodeAnalysisWorkbench(report);\n`,
+        `import { createCodeAnalysisWorkbench } from ${JSON.stringify(_wbAsset)};\nconst report = ${JSON.stringify(_report)};\nexport default createCodeAnalysisWorkbench(report);\n`,
         'utf8'
     );
 
@@ -410,13 +548,13 @@ export async function prepareCodeAnalysis({
             runtime: resolve(runtime),
             output: _htmlPath,
             title: `Code Analysis · ${_report.repoName}`,
-            root: SKILL_DIR,
+            root: _tmpDir,
             locale: locale === 'zh-CN' ? 'zh-CN' : 'en',
             verify: _verify
         });
         return { ok: true, outDir: _out, htmlPath: _htmlPath, reportPath: _reportPath, report: _report, receipt: _receipt, browserCheck: _browserReport };
     } finally {
-        await rm(_entryPath, { force: true });
+        await rm(_tmpDir, { recursive: true, force: true });
     }
 }
 

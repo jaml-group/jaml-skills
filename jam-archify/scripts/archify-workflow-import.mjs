@@ -27,7 +27,7 @@ function uniqueId(base, used) {
 /**
  * Convert legacy Archify workflow JSON (schema v1 or v2) to editable native JAML source + descriptor.
  */
-export function importWorkflowJsonToJaml(spec, { id = 'imported-workflow', title } = {}) {
+export function importWorkflowJsonToJaml(spec, { id = 'imported-workflow', title, viewerImport = './viewer.jaml.mjs' } = {}) {
     if (!spec || typeof spec !== 'object' || !Array.isArray(spec.nodes) || !spec.nodes.length) {
         throw new TypeError('Workflow import requires a JSON object with a non-empty nodes array.');
     }
@@ -172,7 +172,7 @@ export function importWorkflowJsonToJaml(spec, { id = 'imported-workflow', title
     };
 
     const _source = [
-        `import { createDiagramViewer } from './viewer.jaml.mjs';`,
+        `import { createDiagramViewer } from ${quote(viewerImport)};`,
         ``,
         `const connections = ${JSON.stringify(_connections, null, 4)};`,
         ``,
@@ -215,7 +215,7 @@ export function importWorkflowJsonToJaml(spec, { id = 'imported-workflow', title
  * Parse a safe Mermaid diagram (flowchart/graph, sequenceDiagram, stateDiagram, erDiagram, classDiagram)
  * into structured native topology + editable JAML .mjs source. Never executes click/href directives.
  */
-export function importMermaidToJaml(mermaidText, { id = 'mermaid-import', title } = {}) {
+export function importMermaidToJaml(mermaidText, { id = 'mermaid-import', title, viewerImport = './viewer.jaml.mjs' } = {}) {
     if (typeof mermaidText !== 'string' || !mermaidText.trim()) {
         throw new TypeError('Mermaid input must be non-empty text.');
     }
@@ -247,7 +247,7 @@ export function importMermaidToJaml(mermaidText, { id = 'mermaid-import', title 
                 _edges.push({ from: _from, to: _to, label: _label, variant: _arrow.includes('-.->') ? 'dashed' : _arrow.includes('==>') ? 'emphasis' : 'default' });
             }
         }
-        return importWorkflowJsonToJaml({ title: title || 'Imported Mermaid workflow', nodes: [..._nodes.values()], edges: _edges }, { id, title });
+        return importWorkflowJsonToJaml({ title: title || 'Imported Mermaid workflow', nodes: [..._nodes.values()], edges: _edges }, { id, title, viewerImport });
     }
 
     if (/^sequenceDiagram\b/i.test(_header)) {
@@ -375,7 +375,7 @@ export function importMermaidToJaml(mermaidText, { id = 'mermaid-import', title 
  * Unified auto-detecting importer: accepts legacy Archify JSON or Mermaid text
  * and returns normalized metadata plus editable native JAML `.mjs` source code.
  */
-export function importToNativeJaml(rawText, { filename = '', id, title } = {}) {
+export function importToNativeJaml(rawText, { filename = '', id, title, viewerImport = './viewer.jaml.mjs' } = {}) {
     const _trimmed = String(rawText || '').trim();
     if (!_trimmed) {
         throw new TypeError('Import input must not be empty.');
@@ -383,7 +383,7 @@ export function importToNativeJaml(rawText, { filename = '', id, title } = {}) {
     const _isJson = filename.toLowerCase().endsWith('.json') || _trimmed.startsWith('{');
     if (_isJson) {
         const _spec = JSON.parse(_trimmed);
-        const _result = importWorkflowJsonToJaml(_spec, { id: id || _spec.id || 'imported-workflow', title });
+        const _result = importWorkflowJsonToJaml(_spec, { id: id || _spec.id || 'imported-workflow', title, viewerImport });
         return {
             format: 'archify-json',
             type: _result.type,
@@ -393,7 +393,7 @@ export function importToNativeJaml(rawText, { filename = '', id, title } = {}) {
             result: _result
         };
     }
-    const _parsed = importMermaidToJaml(_trimmed, { id: id || 'mermaid-import', title });
+    const _parsed = importMermaidToJaml(_trimmed, { id: id || 'mermaid-import', title, viewerImport });
     if (_parsed.source) {
         return {
             format: 'mermaid',
@@ -404,8 +404,8 @@ export function importToNativeJaml(rawText, { filename = '', id, title } = {}) {
             result: _parsed
         };
     }
-    const _items = _parsed.entities || _parsed.types || _parsed.participants || _parsed.nodes || [];
-    const _rels = _parsed.relationships || _parsed.messages || _parsed.edges || [];
+    const _items = _parsed.entities || _parsed.types || _parsed.participants || _parsed.states || _parsed.nodes || [];
+    const _rels = _parsed.relationships || _parsed.messages || _parsed.transitions || _parsed.edges || [];
     const _wfSpec = {
         id: _parsed.id,
         title: _parsed.title,
@@ -425,7 +425,7 @@ export function importToNativeJaml(rawText, { filename = '', id, title } = {}) {
             label: rel.label || rel.cardinality || rel.symbol || ''
         }))
     };
-    const _emitted = importWorkflowJsonToJaml(_wfSpec, { id: _parsed.id, title: _parsed.title });
+    const _emitted = importWorkflowJsonToJaml(_wfSpec, { id: _parsed.id, title: _parsed.title, viewerImport });
     return {
         format: 'mermaid',
         type: _parsed.type,

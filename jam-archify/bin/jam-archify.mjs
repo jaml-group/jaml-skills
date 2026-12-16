@@ -1,17 +1,29 @@
 #!/usr/bin/env node
-import { access, readFile, writeFile, mkdir } from 'node:fs/promises';
+import { access, readFile, writeFile, mkdir, mkdtemp, realpath, rm } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { dirname, resolve, join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { dirname, resolve, relative, isAbsolute, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
-import { resolveDefaultRuntime } from '../scripts/resolve-runtime.mjs';
+import { resolveDefaultRuntime, findChromeExecutable } from '../scripts/resolve-runtime.mjs';
 
 const BIN_DIR = dirname(fileURLToPath(import.meta.url));
 const SKILL_DIR = resolve(BIN_DIR, '..');
-const REPO_ROOT = resolve(SKILL_DIR, '../../..');
 const ASSETS_DIR = join(SKILL_DIR, 'assets');
 const SCRIPTS_DIR = join(SKILL_DIR, 'scripts');
+
+const BOOLEAN_FLAGS = new Set(['json', 'deployment', 'browser-check', 'no-exports', 'dark', 'dry-run', 'still', 'allow-placeholders', 'help', 'h']);
+
+function defaultRootFor(sourcePath) {
+    const _cwd = resolve(process.cwd());
+    const _src = resolve(sourcePath);
+    const _rel = relative(_cwd, _src);
+    if (_rel !== '..' && !_rel.startsWith('../') && !isAbsolute(_rel)) {
+        return _cwd;
+    }
+    return dirname(_src);
+}
 
 export const JAM_ARCHIFY_VERSION = '2.0.0-archify-3.3.5';
 export const UPSTREAM_ARCHIFY_BASELINE = { version: '3.3.5', commit: '3383334' };
@@ -28,15 +40,21 @@ function parseFlags(args) {
         if (_arg.startsWith('--')) {
             const _eq = _arg.indexOf('=');
             if (_eq !== -1) {
-                _flags[_arg.slice(2, _eq)] = _arg.slice(_eq + 1);
+                const _key = _arg.slice(2, _eq);
+                const _val = _arg.slice(_eq + 1);
+                _flags[_key] = BOOLEAN_FLAGS.has(_key) ? _val !== 'false' && _val !== '0' : _val;
             } else {
                 const _key = _arg.slice(2);
-                const _next = args[i + 1];
-                if (_next !== undefined && !_next.startsWith('--')) {
-                    _flags[_key] = _next;
-                    i += 1;
-                } else {
+                if (BOOLEAN_FLAGS.has(_key)) {
                     _flags[_key] = true;
+                } else {
+                    const _next = args[i + 1];
+                    if (_next !== undefined && !_next.startsWith('--')) {
+                        _flags[_key] = _next;
+                        i += 1;
+                    } else {
+                        _flags[_key] = true;
+                    }
                 }
             }
         } else {
@@ -48,23 +66,6 @@ function parseFlags(args) {
 
 function defaultRuntimePath() {
     return resolveDefaultRuntime({ skillDir: SKILL_DIR });
-}
-
-function findChromeBinary() {
-    const _candidates = [
-        process.env.CHROME_PATH,
-        process.env.GOOGLE_CHROME_BIN,
-        '/usr/bin/google-chrome',
-        '/usr/bin/google-chrome-stable',
-        '/usr/bin/chromium',
-        '/usr/bin/chromium-browser'
-    ].filter(Boolean);
-    for (const candidate of _candidates) {
-        if (existsSync(candidate)) {
-            return candidate;
-        }
-    }
-    return null;
 }
 
 /**
@@ -88,12 +89,12 @@ export function checkUpdateNotice({ currentVersion = JAM_ARCHIFY_VERSION, latest
     };
 }
 
-async function runDoctor({ json = false } = {}) {
+async function runDoctor({ json = false, runtime = null } = {}) {
     const _checks = [];
     const _nodeMajor = Number(process.versions.node.split('.')[0]);
     _checks.push({ id: 'node', ok: _nodeMajor >= 18, detail: `Node ${process.versions.node} (requires >= 18)` });
 
-    const _runtime = defaultRuntimePath();
+    const _runtime = runtime ? resolve(String(runtime)) : defaultRuntimePath();
     let _runtimeOk = false;
     try {
         await access(_runtime);
@@ -101,10 +102,14 @@ async function runDoctor({ json = false } = {}) {
     } catch {
         _runtimeOk = false;
     }
-    _checks.push({ id: 'runtime', ok: _runtimeOk, detail: _runtimeOk ? _runtime : `Missing ${_runtime} (run npm run build:iife)` });
+    _checks.push({
+        id: 'runtime',
+        ok: _runtimeOk,
+        detail: _runtimeOk ? _runtime : `Missing ${_runtime} (pass --runtime /path/to/jam-ui.js, set JAM_UI_RUNTIME, or install @jam/jam-ui)`
+    });
 
-    const _chrome = findChromeBinary();
-    _checks.push({ id: 'chrome', ok: Boolean(_chrome), detail: _chrome || 'No headless Chrome/Chromium binary found' });
+    const _chrome = findChromeExecutable();
+    _checks.push({ id: 'chrome', ok: Boolean(_chrome), detail: _chrome || 'No headless Chrome/Chromium binary found (set ARCHIFY_CHROME or CHROME_PATH)' });
 
     const _requiredAssets = [
         'semantics.mjs',
@@ -196,11 +201,20 @@ async function loadDiagramsFromModule(sourcePath) {
             return _mod.getDiagrams();
         }
         const _def = _mod.default;
+        if (Array.isArray(_def?.__archifyDiagrams)) {
+            return _def.__archifyDiagrams;
+        }
         if (_def?.canvas && Array.isArray(_def.connections)) {
             return [_def];
         }
         if (Array.isArray(_def?.diagrams)) {
             return _def.diagrams;
+        }
+        if (_def?.type === 'container' && Array.isArray(_def.styles)) {
+            const _connStyle = _def.styles.find((s) => s?.path?.[0] === 'layout' && s?.path?.[1] === 'connections' && Array.isArray(s?.args?.connections));
+            if (_connStyle) {
+                return [{ id: _def.id || 'diagram', type: 'architecture', canvas: _def, connections: _connStyle.args.connections }];
+            }
         }
         for (const value of Object.values(_mod)) {
             if (Array.isArray(value) && value.length && value.every((item) => item?.canvas && Array.isArray(item.connections))) {
@@ -309,7 +323,7 @@ async function runPackage(positional, flags) {
         runtime: _runtime,
         output: resolve(_output),
         title: flags.title ? String(flags.title) : 'JAML diagram',
-        root: flags.root ? resolve(String(flags.root)) : REPO_ROOT,
+        root: flags.root ? resolve(String(flags.root)) : defaultRootFor(_source),
         locale: flags.locale ? String(flags.locale) : 'en',
         darkMode: Boolean(flags.dark),
         verify: _verify
@@ -340,7 +354,8 @@ async function runCompare(positional, flags) {
     const _report = compareNativeArchitectures(_beforeSnap, _afterSnap);
     if (flags.out) {
         const _outHtml = resolve(String(flags.out));
-        const _tmpEntry = join(dirname(_outHtml), `.jam-archify-compare-${Date.now()}.mjs`);
+        const _tmpDir = await mkdtemp(join(tmpdir(), 'jam-archify-compare-'));
+        const _tmpEntry = join(_tmpDir, 'compare-entry.mjs');
         const _compareViewerPath = join(ASSETS_DIR, 'compare-viewer.jaml.mjs');
         const _beforeAbs = resolve(_beforePath);
         const _afterAbs = resolve(_afterPath);
@@ -348,7 +363,7 @@ async function runCompare(positional, flags) {
             `import { createComparisonViewer } from ${JSON.stringify(_compareViewerPath)};`,
             `import * as beforeMod from ${JSON.stringify(_beforeAbs)};`,
             `import * as afterMod from ${JSON.stringify(_afterAbs)};`,
-            `const pick = (m) => { const list = Array.isArray(m.diagrams) ? m.diagrams : m.default?.canvas ? [m.default] : []; return ${flags.diagram ? `list.find((d) => d.id === ${JSON.stringify(flags.diagram)})` : 'list[0]'}; };`,
+            `const pick = (m) => { const list = Array.isArray(m.diagrams) ? m.diagrams : Array.isArray(m.default?.__archifyDiagrams) ? m.default.__archifyDiagrams : m.default?.canvas ? [m.default] : []; return ${flags.diagram ? `list.find((d) => d.id === ${JSON.stringify(flags.diagram)})` : 'list[0]'}; };`,
             `const report = ${JSON.stringify(_report)};`,
             `export default createComparisonViewer({ title: ${JSON.stringify(flags.title || 'Architecture Comparison')}, before: pick(beforeMod), after: pick(afterMod), report, locale: ${JSON.stringify(flags.locale || 'en')} });`,
             ``
@@ -362,11 +377,11 @@ async function runCompare(positional, flags) {
                 runtime: flags.runtime ? resolve(String(flags.runtime)) : defaultRuntimePath(),
                 output: _outHtml,
                 title: flags.title ? String(flags.title) : 'Architecture Comparison',
-                root: REPO_ROOT
+                root: _tmpDir,
+                extraRoots: [flags.root ? resolve(String(flags.root)) : process.cwd(), dirname(_beforeAbs), dirname(_afterAbs)]
             });
         } finally {
-            const { rm } = await import('node:fs/promises');
-            await rm(_tmpEntry, { force: true });
+            await rm(_tmpDir, { recursive: true, force: true });
         }
     }
     if (flags.json) {
@@ -392,21 +407,30 @@ async function runCompare(positional, flags) {
 async function runImport(positional, flags) {
     const [_inputPath, _outputPath] = positional;
     if (!_inputPath || !_outputPath) {
-        return { code: 2, stderr: 'Usage: jam-archify import <input.json|input.mmd> <output.mjs> [--id <id>] [--title <title>]' };
+        return { code: 2, stderr: 'Usage: jam-archify import <input.json|input.mmd> <output.mjs> [--id <id>] [--title <title>] [--viewer-import <specifier>]' };
     }
     const { importToNativeJaml } = await import(pathToFileURL(join(SCRIPTS_DIR, 'archify-workflow-import.mjs')).href);
     const _raw = await readFile(resolve(_inputPath), 'utf8');
+    const _outAbs = resolve(_outputPath);
+    await mkdir(dirname(_outAbs), { recursive: true });
+    let _viewerImport = flags['viewer-import'] ? String(flags['viewer-import']) : null;
+    if (!_viewerImport) {
+        const _realOutDir = await realpath(dirname(_outAbs));
+        const _realViewer = await realpath(join(ASSETS_DIR, 'viewer.jaml.mjs'));
+        const _rel = relative(_realOutDir, _realViewer).split('\\').join('/');
+        _viewerImport = _rel.startsWith('.') ? _rel : `./${_rel}`;
+    }
     const _converted = importToNativeJaml(_raw, {
         filename: _inputPath,
         id: flags.id ? String(flags.id) : undefined,
-        title: flags.title ? String(flags.title) : undefined
+        title: flags.title ? String(flags.title) : undefined,
+        viewerImport: _viewerImport
     });
-    await mkdir(dirname(resolve(_outputPath)), { recursive: true });
-    await writeFile(resolve(_outputPath), _converted.code, 'utf8');
+    await writeFile(_outAbs, _converted.code, 'utf8');
     if (flags.json) {
-        return { code: 0, stdout: JSON.stringify({ ok: true, format: _converted.format, type: _converted.type, output: resolve(_outputPath), nodes: _converted.nodeCount, edges: _converted.edgeCount }, null, 2) };
+        return { code: 0, stdout: JSON.stringify({ ok: true, format: _converted.format, type: _converted.type, output: _outAbs, nodes: _converted.nodeCount, edges: _converted.edgeCount }, null, 2) };
     }
-    return { code: 0, stdout: `Imported ${_converted.format} (${_converted.type}, ${_converted.nodeCount} nodes, ${_converted.edgeCount} edges) -> ${resolve(_outputPath)}` };
+    return { code: 0, stdout: `Imported ${_converted.format} (${_converted.type}, ${_converted.nodeCount} nodes, ${_converted.edgeCount} edges) -> ${_outAbs}` };
 }
 
 async function runWatch(positional, flags) {
@@ -420,10 +444,10 @@ async function runWatch(positional, flags) {
         runtime: flags.runtime ? resolve(String(flags.runtime)) : defaultRuntimePath(),
         output: resolve(_output),
         title: flags.title ? String(flags.title) : 'JAML diagram',
-        root: flags.root ? resolve(String(flags.root)) : REPO_ROOT,
+        root: flags.root ? resolve(String(flags.root)) : defaultRootFor(_source),
         port: flags.port ? Number(flags.port) : 4177,
         browserCheck: Boolean(flags['browser-check']),
-        onBuild: (receipt) => console.log(`[watch] rebuilt ${receipt.output} (${receipt.artifact.bytes} bytes)`),
+        onBuild: (receipt) => console.log(`[watch] rebuilt ${receipt.output} (${receipt.bytes} bytes)`),
         onError: (error) => console.error(`[watch] build error (last valid output preserved): ${error.message}`)
     });
     console.log(`[watch] serving ${_watcher.url} (Ctrl+C to stop)`);
@@ -459,7 +483,7 @@ async function runDeferredModule(moduleName, positional, flags) {
         return { code: 2, stderr: `Module ${_modulePath} does not export runCliSubcommand.` };
     }
     return _mod.runCliSubcommand(positional, flags, {
-        repoRoot: REPO_ROOT,
+        repoRoot: flags['repo-root'] ? resolve(String(flags['repo-root'])) : process.cwd(),
         skillDir: SKILL_DIR,
         assetsDir: ASSETS_DIR,
         runtime: flags.runtime ? resolve(String(flags.runtime)) : defaultRuntimePath()
@@ -471,15 +495,15 @@ function usageText() {
         `jam-archify ${JAM_ARCHIFY_VERSION} (baseline: Archify v${UPSTREAM_ARCHIFY_BASELINE.version} @ ${UPSTREAM_ARCHIFY_BASELINE.commit})`,
         '',
         'Usage:',
-        '  jam-archify doctor [--json]',
-        '  jam-archify check <source.mjs> [--repo-root <dir>] [--deployment] [--json]',
-        '  jam-archify package <source.mjs> <output.html> [--browser-check] [--screenshots <dir>] [--json]',
+        '  jam-archify doctor [--runtime <path>] [--json]',
+        '  jam-archify check <source.mjs> [--deployment] [--json]',
+        '  jam-archify package <source.mjs> <output.html> [--runtime <path>] [--root <dir>] [--browser-check] [--screenshots <dir>] [--json]',
         '  jam-archify compare <before.mjs> <after.mjs> [--diagram <id>] [--out <compare.html>] [--json]',
         '  jam-archify watch <source.mjs> <output.html> [--port <port>] [--browser-check]',
         '  jam-archify import <input.json|input.mmd> <output.mjs> [--id <id>] [--title <title>]',
-        '  jam-archify demo [out-dir] [--browser-check]',
+        '  jam-archify demo [out-dir] [--runtime <path>] [--browser-check]',
         '  jam-archify explainer <compile|validate|patch|finalize> ...',
-        '  jam-archify story <scan|draft|attach|validate|svg|stage|video> ...',
+        '  jam-archify story <scan|draft|attach|validate|svg|stage> ...',
         '  jam-archify pr <preflight|validate|build|attach> ...',
         '  jam-archify code-analysis <prepare|package> ...'
     ].join('\n');
@@ -493,7 +517,7 @@ export async function runCli(argv = process.argv.slice(2)) {
     const { positional, flags } = parseFlags(rest);
     switch (command) {
         case 'doctor':
-            return runDoctor({ json: Boolean(flags.json) });
+            return runDoctor({ json: Boolean(flags.json), runtime: flags.runtime ? String(flags.runtime) : null });
         case 'check':
             return runCheck(positional, flags);
         case 'package':

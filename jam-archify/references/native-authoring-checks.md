@@ -1,10 +1,10 @@
 # Native scenarios and source checks
 
-Use this reference when selecting a business scenario or validating workflow and sequence facts before browser inspection. The native helpers adapt the pinned upstream recipe catalog, schemas and renderer contracts at `72c750bb070d95171dbb2244e5b62b1b7da69c12`; they do not consume upstream graph JSON.
+Use this reference when selecting a business scenario or validating workflow and sequence facts before browser inspection. The native helpers adapt the Archify v3.3.5 recipe catalog, schemas and renderer contracts; they do not consume upstream graph JSON.
 
 ## Select the question
 
-`assets/scenario-recipes.mjs` packages all eleven upstream scenario IDs with English and Chinese questions, required facts, suitable uses, mode boundaries and native JAML prompts. Its `listScenarioRecipes(locale)`, `getScenarioRecipe(id, locale)` and `recommendScenario(query, { locale })` are pure helpers. A recommendation is keyword guidance; confirm its question against the user's intent.
+`assets/scenario-recipes.mjs` packages all 17 bilingual scenario recipes across all 10 diagram types (including the 11 core flow/system recipes below plus ERD, class, tree, timeline, and waterfall recipes) with English and Chinese questions, required facts, suitable uses, mode boundaries and native JAML prompts. Its `listScenarioRecipes(locale)`, `getScenarioRecipe(id, locale)` and `recommendScenario(query, { locale })` are pure helpers. A recommendation is keyword guidance; confirm its question against the user's intent.
 
 | Scenario ID | Type | Distinguishing question |
 |---|---|---|

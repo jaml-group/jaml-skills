@@ -71,9 +71,10 @@ export async function watchJamlArtifact({
 
     const _verify = browserCheck
         ? async ({ output }) => {
-            const _report = await runBrowserCheck({ htmlPath: output, includeExports: false });
+            const _report = await runBrowserCheck({ htmlPath: output });
             if (!_report.passed) {
-                throw new Error(`Browser verification failed: ${JSON.stringify(_report.errors)}`);
+                const _failures = (_report.runs || []).filter((r) => !r.passed).map((r) => ({ theme: r.theme, errors: r.consoleErrors, pageErrors: r.pageErrors }));
+                throw new Error(`Browser verification failed: ${JSON.stringify(_failures)}`);
             }
             return { status: 'passed', scope: 'headless-chrome-cdp', checks: [{ id: 'chrome-diagrams', status: 'passed' }] };
         }

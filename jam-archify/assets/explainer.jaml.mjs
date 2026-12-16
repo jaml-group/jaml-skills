@@ -273,7 +273,7 @@ function buildBlockJaml(block, ctx) {
                         label(block.title || block.language || 'Code', { fontSize: '11.5px', fontWeight: 700, opacity: 0.72 }),
                         button(ctx.isZh ? '复制' : 'Copy', function () {
                             navigator.clipboard?.writeText(block.code).catch(() => {});
-                        }, { 'data-artifact-exclude': '' })
+                        }, { 'jam-artifact-exclude': '' })
                     ], { justifyContent: 'space-between', padding: '6px 10px', borderBottom: '1px solid var(--jam-color-outline-subtle)' })]
                     : []),
                 {
@@ -331,7 +331,7 @@ function buildBlockJaml(block, ctx) {
                     label(_diagram.label || _diagram.id, { fontSize: '13px', fontWeight: 700 }),
                     button(ctx.isZh ? '全屏探索' : 'Explore', function () {
                         ctx.openDiagramModal?.(_modalDiagram);
-                    }, { 'data-explainer-explore': _diagram.id, 'data-artifact-exclude': '' })
+                    }, { 'data-explainer-explore': _diagram.id, 'jam-artifact-exclude': '' })
                 ], { justifyContent: 'space-between' }),
                 {
                     type: 'container',
@@ -510,7 +510,7 @@ export function createExplainerPage(model) {
                         window.print();
                     })
                 ], { gap: '6px' })
-            ], { justifyContent: 'space-between', alignItems: 'center' }, { 'data-explainer-toolbar': '', 'data-artifact-exclude': '' }),
+            ], { justifyContent: 'space-between', alignItems: 'center' }, { 'data-explainer-toolbar': '', 'jam-artifact-exclude': '' }),
 
             box([
                 label(model.title, { fontSize: '28px', fontWeight: 800, lineHeight: 1.2, letterSpacing: '-0.02em' }),
@@ -543,7 +543,7 @@ export function createExplainerPage(model) {
             ..._sourcesFooter,
             {
                 type: 'container',
-                attrs: { 'data-explainer-modal': '', hidden: 'true', 'data-artifact-exclude': '' },
+                attrs: { 'data-explainer-modal': '', hidden: 'true', 'jam-artifact-exclude': '' },
                 style: {
                     position: 'fixed',
                     inset: '0',
@@ -578,7 +578,7 @@ export function createExplainerPage(model) {
                 if (typeof jam?.captureArtifact !== 'function' || typeof jam?.exportArtifact !== 'function') {
                     return null;
                 }
-                const _snap = await jam.captureArtifact(this, { exclude: '[data-artifact-exclude]' });
+                const _snap = await jam.captureArtifact(this, { exclude: '[jam-artifact-exclude], [data-artifact-exclude]' });
                 const _blob = await jam.exportArtifact(_snap, { format, background: getComputedStyle(this).backgroundColor });
                 const _url = URL.createObjectURL(_blob);
                 const _a = document.createElement('a');

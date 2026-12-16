@@ -1,10 +1,11 @@
-import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { dirname, resolve, join, basename, extname } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { packageJamlArtifact } from './package-jaml-artifact.mjs';
 import { runBrowserCheck } from './archify-browser-check.mjs';
-import { SKILL_DIR, resolveDefaultRuntime } from './resolve-runtime.mjs';
+import { ASSETS_DIR, resolveDefaultRuntime } from './resolve-runtime.mjs';
 import { buildSemanticIndex } from '../assets/semantics.mjs';
 
 const STATIC_STRUCTURAL_TYPES = new Set(['erd', 'class', 'tree']);
@@ -356,7 +357,9 @@ export async function buildStoryStage(spec, { outHtml, baseDir = process.cwd(), 
         return { ok: false, diagnostics: _val.diagnostics };
     }
     const _outAbs = resolve(outHtml);
-    const _entryPath = join(SKILL_DIR, `.jam-archify-story-stage-${process.pid}-${Date.now()}.mjs`);
+    const _tmpDir = await mkdtemp(join(tmpdir(), 'jam-archify-story-'));
+    const _entryPath = join(_tmpDir, 'entry.mjs');
+    const _stageAsset = join(ASSETS_DIR, 'story-stage.jaml.mjs');
     const _stagePayload = {
         id: _val.resolved.id,
         title: _val.resolved.title,
@@ -365,7 +368,7 @@ export async function buildStoryStage(spec, { outHtml, baseDir = process.cwd(), 
         steps: _val.resolved.steps
     };
     await mkdir(dirname(_outAbs), { recursive: true });
-    await writeFile(_entryPath, `import { createStoryStage } from './assets/story-stage.jaml.mjs';\nconst stageModel = ${JSON.stringify(_stagePayload)};\nexport default createStoryStage(stageModel);\n`, 'utf8');
+    await writeFile(_entryPath, `import { createStoryStage } from ${JSON.stringify(_stageAsset)};\nconst stageModel = ${JSON.stringify(_stagePayload)};\nexport default createStoryStage(stageModel);\n`, 'utf8');
 
     let _browserReport = null;
     try {
@@ -395,13 +398,13 @@ export async function buildStoryStage(spec, { outHtml, baseDir = process.cwd(), 
             runtime: resolve(runtime),
             output: _outAbs,
             title: _val.resolved.title,
-            root: SKILL_DIR,
+            root: _tmpDir,
             locale: _val.resolved.locale === 'zh-CN' ? 'zh-CN' : 'en',
             verify: _verify
         });
         return { ok: true, output: _outAbs, receipt: _receipt, browserCheck: _browserReport };
     } finally {
-        await rm(_entryPath, { force: true });
+        await rm(_tmpDir, { recursive: true, force: true });
     }
 }
 
@@ -458,7 +461,8 @@ export async function runCliSubcommand(positional, flags, ctx) {
                 title: pt.title || sc.title,
                 body: pt.text || '',
                 caption: pt.caption || pt.text || '',
-                focus: pt.anchor ? [pt.anchor] : []
+                focus: pt.anchor ? [pt.anchor] : [],
+                ...(pt.via ? { trace: [{ edge: pt.via, effect: pt.action === 'pulse' ? 'pulse' : 'token' }] } : {})
             })));
             _spec = { schema_version: 1, title: _brief.title || 'Story', views: [{ id: 'main', input: resolve(rest[0]) }], steps: _steps };
         } else {

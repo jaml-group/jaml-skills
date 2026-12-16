@@ -154,7 +154,7 @@ export class ViewerController {
         const _start = performance.now();
         while (!this.abort.signal.aborted) {
             const _canvas = this.canvas;
-            if (_canvas?.clientWidth > 0 && this.part('viewport').clientWidth > 0 && this.diagram.connections.every((edge) => lychee.get(_canvas, edge.id)?.path?.getAttribute('d') || _canvas.querySelector(`[data-lychee-connection="${CSS.escape(edge.id)}"][d]`))) {
+            if (_canvas?.clientWidth > 0 && this.part('viewport').clientWidth > 0 && this.diagram.connections.every((edge) => lychee.get(_canvas, edge.id)?.path?.getAttribute('d') || _canvas.querySelector(`[jam-lychee-connection="${CSS.escape(edge.id)}"][d], [data-lychee-connection="${CSS.escape(edge.id)}"][d]`))) {
                 return;
             }
             if (performance.now() - _start > 5000) { throw new Error('Native diagram geometry did not become ready.'); }

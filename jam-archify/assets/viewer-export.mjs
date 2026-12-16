@@ -177,7 +177,7 @@ export function createExportJaml(diagram, { prefix, darkMode = false, preset = '
                 _copy.styles = _copyStyles(value);
             } else if (key === 'components') {
                 _copy.components = value
-                    .filter((child) => child?.attrs?.['data-artifact-exclude'] === undefined && child?.attrs?.['data-archify-drilldown-mark'] === undefined)
+                    .filter((child) => child?.attrs?.['jam-artifact-exclude'] === undefined && child?.attrs?.['data-artifact-exclude'] === undefined && child?.attrs?.['data-archify-drilldown-mark'] === undefined)
                     .map((child) => _copyComponent(child, isLegend));
             } else if (key === 'id') {
                 _copy.id = _idMap.get(value);

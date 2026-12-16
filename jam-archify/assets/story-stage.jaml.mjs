@@ -81,10 +81,10 @@ export function createStoryStage(stageModel) {
                     button(_isZh ? '下一步' : 'Next', function () { this.closest('[data-archify-story-stage]')?.stepBy?.(1); }),
                     button(_isZh ? '音效 · 关' : 'Sound · Off', function () { this.closest('[data-archify-story-stage]')?.toggleSound?.(); }, { 'data-story-part': 'sound-btn' }),
                     button(_isZh ? '主题' : 'Theme', function () { jam.setDarkMode(!jam.isDarkMode()); }),
-                    button('WebM', function () { this.closest('[data-archify-story-stage]')?.exportVideo?.('webm'); }, { 'data-story-part': 'export-webm', 'data-artifact-exclude': '' }),
-                    button('MP4', function () { this.closest('[data-archify-story-stage]')?.exportVideo?.('mp4'); }, { 'data-story-part': 'export-mp4', 'data-artifact-exclude': '' })
+                    button('WebM', function () { this.closest('[data-archify-story-stage]')?.exportVideo?.('webm'); }, { 'data-story-part': 'export-webm', 'jam-artifact-exclude': '' }),
+                    button('MP4', function () { this.closest('[data-archify-story-stage]')?.exportVideo?.('mp4'); }, { 'data-story-part': 'export-mp4', 'jam-artifact-exclude': '' })
                 ], { gap: '6px' })
-            ], { justifyContent: 'space-between', alignItems: 'center' }, { 'data-artifact-exclude': '' }),
+            ], { justifyContent: 'space-between', alignItems: 'center' }, { 'jam-artifact-exclude': '' }),
 
             {
                 type: 'container',
@@ -121,7 +121,7 @@ export function createStoryStage(stageModel) {
                                 }, { 'data-story-step-btn': String(idx), style: 'text-align:left;width:100%;justify-content:flex-start;' })
                             ),
                             { gap: '4px', paddingTop: '8px', borderTop: '1px solid var(--jam-color-outline-subtle)' },
-                            { 'data-artifact-exclude': '' }
+                            { 'jam-artifact-exclude': '' }
                         )
                     ], { padding: '14px 16px', border: '1px solid var(--jam-color-outline-subtle)', borderRadius: 'var(--jam-border-radius-l)', gap: '10px', background: 'var(--jam-color-surface-higher)' })
                 ]
