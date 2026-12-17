@@ -51,6 +51,7 @@ For a control, input or metric, select its [native element](../JAM-UI/JAM-UI.md)
 - [datepicker-style](datepicker-style.md) — Presentation for native datepicker; select the element and behavior first.
 - [disabled](disabled.md) — Style a disabled target; disabling remains with the control owner.
 - [echarts](echarts.md) — Chart options and data presentation; start with the native chart contract.
+- [effect](effect.md)
 - [element-style](element-style.md) — Presentation for native element; select the element and behavior first.
 - [extra](extra.md) — Styles on child or slotted content; establish the target first.
 - [extraslot](extraslot.md) — Style the extra slot wrapper; use extra for its assigned additions.

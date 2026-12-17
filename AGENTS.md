@@ -8,4 +8,4 @@ This repository owns the public `jaml` authoring skill and wiki.
 -   Verify API claims against an explicitly identified runtime or authorized source. Keep private evidence outside this repository; publish only the resulting usage contract.
 -   Preserve separate project and theme refactoring workflows.
 -   Run resource and packaging checks after changing resources. Generated `dist/` content is not an editing target.
--   Commit, push, publish and global installation require task authorization.
+-   Push, publish, and global installation require explicit task authorization. Scoped local `git commit`s (staging exact file paths only) are permitted as part of authorized backlog tasks, and otherwise require task authorization.

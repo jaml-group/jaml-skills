@@ -944,13 +944,14 @@ window.addEventListener('DOMContentLoaded', async () => {
         if (!window.__archifyThemeLocked) {
             jam.setDarkMode(${JSON.stringify(darkMode)});
         }
+        document.documentElement.dataset.archifyStandalone = 'true';
         ${_code}
         jaml(document.getElementById('artifact-root'), JamlArtifactSource);
         status.remove();
         document.documentElement.dataset.artifactReady = 'true';
     } catch (error) { console.error(error); status.textContent = error.message; status.setAttribute('role', 'alert'); }
 });`;
-    const _html = `<!doctype html><html lang="${locale}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob: data:; style-src 'unsafe-inline' blob: data:; img-src data: blob:; font-src data: blob:; connect-src data: blob:; media-src data: blob:;"><title>${escapeHTML(title)}</title><style>html,body{margin:0;min-height:100%;}html body{width:100%;max-width:100%;box-sizing:border-box;}body{background:var(--jam-color-surface-default);}#artifact-root{min-height:100vh;}#artifact-status{padding:1rem;font-family:system-ui;}</style><script>${safeScript(_themeSeed)}</script><script>${safeScript(_runtime)}</script><script>${safeScript(_bootstrap)}</script></head><body><p id="artifact-status">Loading diagram…</p><main id="artifact-root"></main><script type="application/json" id="jaml-artifact-manifest">${JSON.stringify(_manifest).replace(/</g, '\\u003c')}</script></body></html>`;
+    const _html = `<!doctype html><html lang="${locale}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob: data:; style-src 'unsafe-inline' blob: data:; img-src data: blob:; font-src data: blob:; connect-src data: blob:; media-src data: blob:;"><title>${escapeHTML(title)}</title><style>html,body{margin:0;min-height:100%;}html body{width:100%;max-width:100%;box-sizing:border-box;}body{background:var(--jam-color-surface-default);}#artifact-root{min-height:100vh;}#artifact-status{padding:1rem;font-family:system-ui;}</style><script>${safeScript(_themeSeed)}</script><script>${safeScript(_runtime)}</script><script>${safeScript(_bootstrap)}</script></head><body><p id="artifact-status">Loading diagram…</p><main id="artifact-root" data-archify-standalone="true"></main><script type="application/json" id="jaml-artifact-manifest">${JSON.stringify(_manifest).replace(/</g, '\\u003c')}</script></body></html>`;
     const _name = basename(output);
     const _names = [_name, `${_name}.source.mjs`, `${_name}.assets.json`, `${_name}.sources`, `${_name}.runtime.js`, `${_name}.receipt.json`];
     for (const path of _loadedRealPaths.concat(_runtimePath, resolve(runtime), resolve(source))) {

@@ -3,7 +3,7 @@ import { ViewerController } from './viewer-controller.mjs';
 import { box, row, label, nativeDefinition } from './viewer-ui.mjs';
 
 /** Wrap authored native canvases; this function does not lay out nodes or route edges. */
-export function createDiagramViewer({ id = 'archify-viewer', title, diagrams, locale = 'en', supporting = [], parentHref, repository }) {
+export function createDiagramViewer({ id = 'archify-viewer', title, diagrams, locale = 'en', supporting = [], parentHref, repository, showThemeToggle }) {
     if (!title || !Array.isArray(diagrams) || !diagrams.length) {
         throw new Error('A viewer needs a title and at least one native diagram.');
     }
@@ -23,8 +23,8 @@ export function createDiagramViewer({ id = 'archify-viewer', title, diagrams, lo
     const _viewer = {
         ...box(
             [
-                row([row([], { gap: '0.375rem' }, { 'data-viewer-part': 'back', 'jam-artifact-exclude': '' }), label(title, { fontSize: '1.1875rem', fontWeight: 700, letterSpacing: '-.025em', flex: '1', minWidth: '12rem' }), row([], { gap: '0.375rem' }, { 'data-viewer-part': 'toolbar' })], { justifyContent: 'space-between', gap: '0.75rem', paddingBottom: '0.125rem' }),
-                row([row([], { gap: '0.25rem' }, { 'data-viewer-part': 'diagrams', 'jam-artifact-exclude': '' }), row([], { gap: '0.375rem', flex: '1', minWidth: '0', justifyContent: 'flex-end' }, { 'data-viewer-part': 'director', 'jam-artifact-exclude': '' })], { justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }),
+                row([row([], { gap: '0.375rem', flex: 'none' }, { 'data-viewer-part': 'back', 'jam-artifact-exclude': '' }), row([box([], { width: '0.5rem', height: '0.5rem', borderRadius: '50%', background: 'var(--jam-color-fg-primary)', flex: 'none' }, { 'aria-hidden': 'true' }), label(title, { fontSize: '1.125rem', fontWeight: 700, letterSpacing: '-.025em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' })], { gap: '0.5rem', flexWrap: 'nowrap', flex: '1', minWidth: '10rem' }), row([], { gap: '0.375rem', flex: 'none', flexWrap: 'nowrap' }, { 'data-viewer-part': 'toolbar' })], { justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', flexWrap: 'nowrap', paddingBottom: '0.125rem' }),
+                row([row([], { gap: '0.1875rem', flex: 'none', flexWrap: 'nowrap' }, { 'data-viewer-part': 'diagrams', 'jam-artifact-exclude': '' }), row([], { gap: '0.25rem', flex: '0 1 auto', marginLeft: 'auto', flexWrap: 'nowrap', justifyContent: 'flex-end', maxWidth: '100%' }, { 'data-viewer-part': 'director', 'jam-artifact-exclude': '' })], { justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem 0.75rem', flexWrap: 'wrap', minHeight: '2.25rem' }),
                 box(
                     [
                         box(
@@ -35,12 +35,37 @@ export function createDiagramViewer({ id = 'archify-viewer', title, diagrams, lo
                             { display: 'block', position: 'absolute', inset: '0', overflow: 'hidden' },
                             { 'data-viewer-part': 'viewport' }
                         ),
-                        box([], { position: 'absolute', inset: '0', pointerEvents: 'none', overflow: 'hidden', zIndex: 4 }, { 'data-viewer-part': 'ambient', 'jam-artifact-exclude': '', 'aria-hidden': 'true' }),
-                        box([], { position: 'absolute', inset: '0', pointerEvents: 'none', overflow: 'hidden', zIndex: 5 }, { 'data-viewer-part': 'highlights', 'jam-artifact-exclude': '', 'aria-hidden': 'true' }),
-                        box([], { display: 'none', position: 'absolute', right: '1rem', top: '1rem', width: 'min(22.5rem, calc(100% - 2rem))', maxHeight: 'calc(100% - 5.5rem)', overflow: 'auto', padding: '1.125rem', borderRadius: 'var(--jam-border-radius-l)', zIndex: 8, boxShadow: 'var(--jam-shadow-l)', background: 'var(--jam-color-surface-higher)', border: 'var(--jam-border-width-xs) solid var(--jam-color-outline-subtle)' }, { 'data-viewer-part': 'panel', 'jam-artifact-exclude': '', role: 'region' }),
-                        row([], { position: 'absolute', right: '0.875rem', bottom: '0.875rem', padding: '0.25rem 0.375rem', gap: '0.1875rem', borderRadius: 'var(--jam-border-radius-l)', zIndex: 9, boxShadow: 'var(--jam-shadow-m)', background: 'color-mix(in srgb, var(--jam-color-surface-higher) 94%, transparent)', backdropFilter: 'blur(10px)', border: 'var(--jam-border-width-xs) solid var(--jam-color-outline-subtle)', maxWidth: 'calc(100% - 1.75rem)' }, { 'data-viewer-part': 'navigation', 'jam-artifact-exclude': '' })
+                        row(
+                            [],
+                            {
+                                position: 'absolute',
+                                right: '0.875rem',
+                                bottom: '0.875rem',
+                                padding: '0.25rem 0.375rem',
+                                gap: '0.1875rem',
+                                flexWrap: 'nowrap',
+                                borderRadius: 'var(--jam-border-radius-l)',
+                                zIndex: 9,
+                                boxShadow: 'var(--jam-shadow-m)',
+                                background: 'color-mix(in srgb, var(--jam-color-surface-higher) 94%, transparent)',
+                                backdropFilter: 'blur(0.625rem)',
+                                border: 'var(--jam-border-width-xs) solid var(--jam-color-outline-subtle)',
+                                maxWidth: 'calc(100% - 1.75rem)'
+                            },
+                            { 'data-viewer-part': 'navigation', 'jam-artifact-exclude': '' }
+                        )
                     ],
-                    { display: 'block', position: 'relative', height: 'max(36rem, calc(100vh - 12.5rem))', minHeight: '36rem', borderRadius: 'var(--jam-border-radius-l)', border: 'var(--jam-border-width-xs) solid var(--jam-color-outline-subtle)', background: 'var(--jam-color-surface-higher)', boxShadow: 'var(--jam-shadow-s)', overflow: 'hidden' },
+                    {
+                        display: 'block',
+                        position: 'relative',
+                        height: 'max(36rem, calc(100vh - 11.75rem))',
+                        minHeight: '36rem',
+                        borderRadius: 'var(--jam-border-radius-l)',
+                        border: 'var(--jam-border-width-xs) solid var(--jam-color-outline-subtle)',
+                        background: 'var(--jam-color-surface-higher)',
+                        boxShadow: 'var(--jam-shadow-s)',
+                        overflow: 'hidden'
+                    },
                     { 'data-viewer-part': 'stage' }
                 ),
                 label('', { fontSize: '0.75rem', opacity: 0.72, minHeight: '1.125rem' }, { 'data-viewer-part': 'status', role: 'status', 'aria-live': 'polite', 'jam-artifact-exclude': '' }),
@@ -67,7 +92,7 @@ export function createDiagramViewer({ id = 'archify-viewer', title, diagrams, lo
                 return;
             }
             this.archifyViewer?.dispose();
-            this.archifyViewer = new ViewerController(this, { title, diagrams: _diagrams, locale, supporting });
+            this.archifyViewer = new ViewerController(this, { title, diagrams: _diagrams, locale, supporting, showThemeToggle });
             this.archifyViewer.mount();
         },
         onunmount() {

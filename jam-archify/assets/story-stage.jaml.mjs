@@ -1,4 +1,4 @@
-import { nativeDefinition, label, box, row, button } from './viewer-ui.mjs';
+import { nativeDefinition, label, box, row, button, isStandaloneHost } from './viewer-ui.mjs';
 
 function hydrateCanvasStyles(canvas) {
     const _styles = (Array.isArray(canvas?.styles) ? canvas.styles : []).map((entry) => {
@@ -101,9 +101,13 @@ export function createStoryStage(stageModel) {
                                 },
                                 { 'data-story-part': 'sound-btn' }
                             ),
-                            button(_isZh ? '主题' : 'Theme', function () {
-                                jam.setDarkMode(!jam.isDarkMode());
-                            }),
+                            ...(isStandaloneHost()
+                                ? [
+                                      button(_isZh ? '主题' : 'Theme', function () {
+                                          jam.setDarkMode(!jam.isDarkMode());
+                                      })
+                                  ]
+                                : []),
                             button(
                                 'WebM',
                                 function () {

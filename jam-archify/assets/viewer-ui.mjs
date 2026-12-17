@@ -78,7 +78,12 @@ export const words = {
         sample: 'Sample',
         change: 'Change',
         attributes: 'Columns / Attributes',
-        methods: 'Methods'
+        methods: 'Methods',
+        share: 'Share',
+        image: 'Image',
+        vectorMotion: 'Vector & Motion',
+        quickActions: 'Quick actions',
+        shortcuts: 'Shortcuts'
     },
     'zh-CN': {
         theme: '主题',
@@ -155,7 +160,31 @@ export const words = {
         sample: '示例',
         change: '变更状态',
         attributes: '字段 / 属性',
-        methods: '方法'
+        methods: '方法',
+        share: '分享',
+        image: '图片',
+        vectorMotion: '矢量与动态',
+        quickActions: '快捷操作',
+        shortcuts: '快捷键'
+    }
+};
+
+export const presetMeta = {
+    classic: {
+        en: ['Classic', 'Subtle dot matrix canvas'],
+        'zh-CN': ['经典', '细腻点阵背景画布']
+    },
+    'signal-flow': {
+        en: ['Signal Flow', 'Accent-tinted telemetry dots'],
+        'zh-CN': ['信号流', '主题强调色点阵画布']
+    },
+    blueprint: {
+        en: ['Blueprint', 'Engineering orthogonal grid'],
+        'zh-CN': ['蓝图', '工程正交网格画布']
+    },
+    editorial: {
+        en: ['Editorial', 'Clean solid surface canvas'],
+        'zh-CN': ['刊物', '纯净无网格画布']
     }
 };
 
@@ -314,6 +343,110 @@ export const button = (cap, action, attrs = {}, extraStyle = {}) => ({
             action.call(this, event);
         }
     }
+});
+
+export function isStandaloneHost() {
+    try {
+        return document.documentElement?.dataset?.archifyStandalone === 'true' || Boolean(document.querySelector?.('[data-archify-standalone="true"]'));
+    } catch {
+        return false;
+    }
+}
+
+export const kbdBadge = (text) =>
+    label(text, {
+        fontSize: '0.65rem',
+        fontFamily: 'var(--jam-typography-font-family-mono)',
+        fontWeight: 600,
+        padding: '0.0625rem 0.375rem',
+        borderRadius: 'var(--jam-border-radius-xs)',
+        border: 'var(--jam-border-width-xs) solid var(--jam-color-outline-subtle)',
+        background: 'var(--jam-color-surface-lower)',
+        color: 'var(--jam-color-fg-muted)',
+        lineHeight: 1.4,
+        flex: 'none'
+    });
+
+export const menuSection = (heading, items = []) =>
+    box(
+        [
+            label(heading, {
+                fontSize: '0.65rem',
+                fontWeight: 700,
+                letterSpacing: '0.08em',
+                textTransform: 'uppercase',
+                color: 'var(--jam-color-fg-muted)',
+                padding: '0.125rem 0.5rem 0'
+            }),
+            box(items, { gap: '0.125rem' })
+        ],
+        { gap: '0.25rem' }
+    );
+
+export const menuItem = ({ title, hint = '', badge = '', active = false, disabled = false, action, attrs = {} }) => ({
+    type: 'container',
+    attrs: {
+        role: 'menuitem',
+        tabindex: disabled ? '-1' : '0',
+        'aria-disabled': String(!!disabled),
+        'aria-checked': String(!!active),
+        'data-viewer-menu-item': '',
+        ...(active ? { 'data-viewer-menu-active': 'true' } : {}),
+        ...attrs
+    },
+    style: {
+        display: 'flex',
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: '0.625rem',
+        padding: '0.4375rem 0.5625rem',
+        borderRadius: 'var(--jam-border-radius-s)',
+        cursor: disabled ? 'not-allowed' : 'pointer',
+        opacity: disabled ? 0.45 : 1,
+        userSelect: 'none',
+        boxSizing: 'border-box',
+        width: '100%'
+    },
+    onclick(event) {
+        if (disabled) {
+            return;
+        }
+        action?.call(this, event);
+    },
+    onkeydown(event) {
+        if (disabled) {
+            return;
+        }
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            action?.call(this, event);
+        }
+    },
+    components: [
+        box(
+            [
+                label(title, {
+                    fontSize: '0.78rem',
+                    fontWeight: active ? 650 : 550,
+                    color: active ? 'var(--jam-color-fg-primary)' : 'var(--jam-color-fg-default)',
+                    lineHeight: 1.3
+                }),
+                ...(hint
+                    ? [
+                          label(hint, {
+                              fontSize: '0.68rem',
+                              color: 'var(--jam-color-fg-muted)',
+                              lineHeight: 1.3
+                          })
+                      ]
+                    : [])
+            ],
+            { gap: '0.0625rem', flex: '1', minWidth: '0' }
+        ),
+        ...(active ? [label('✓', { fontSize: '0.75rem', fontWeight: 700, color: 'var(--jam-color-fg-primary)', flex: 'none' })] : []),
+        ...(badge ? [kbdBadge(badge)] : [])
+    ]
 });
 
 export function replace(host, components) {

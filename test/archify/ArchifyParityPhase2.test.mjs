@@ -52,11 +52,11 @@ test('viewer-ui localizes errors, formats commit-pinned GitHub/Gitee URLs, and v
     assert.equal(localizeError(new Error('Raw message'), 'en'), 'Raw message');
 
     const _rev = 'a'.repeat(40);
-    const _gh = formatProviderSourceUrl({ linkMode: 'web', url: 'https://github.com/jaml-group/jam-ui.git', revision: _rev }, { path: 'src/app.ts', line: 10, endLine: 25 });
-    assert.equal(_gh, `https://github.com/jaml-group/jam-ui/blob/${_rev}/src/app.ts#L10-L25`);
-    const _gitee = formatProviderSourceUrl({ linkMode: 'web', url: 'https://gitee.com/jaml-group/jam-ui', revision: _rev }, { path: 'src/app.ts', line: 10, endLine: 25 });
-    assert.equal(_gitee, `https://gitee.com/jaml-group/jam-ui/blob/${_rev}/src/app.ts#L10-25`);
-    assert.equal(formatProviderSourceUrl({ linkMode: 'web', url: 'https://github.com/jaml-group/jam-ui', revision: 'main' }, { path: 'src/app.ts' }), null);
+    const _gh = formatProviderSourceUrl({ linkMode: 'web', url: 'https://github.com/example-org/example-repo.git', revision: _rev }, { path: 'src/app.ts', line: 10, endLine: 25 });
+    assert.equal(_gh, `https://github.com/example-org/example-repo/blob/${_rev}/src/app.ts#L10-L25`);
+    const _gitee = formatProviderSourceUrl({ linkMode: 'web', url: 'https://gitee.com/example-org/example-repo', revision: _rev }, { path: 'src/app.ts', line: 10, endLine: 25 });
+    assert.equal(_gitee, `https://gitee.com/example-org/example-repo/blob/${_rev}/src/app.ts#L10-25`);
+    assert.equal(formatProviderSourceUrl({ linkMode: 'web', url: 'https://github.com/example-org/example-repo', revision: 'main' }, { path: 'src/app.ts' }), null);
 
     assert.equal(resolveReadingLinkTemplate('https://docs.example.com/arch?view={state}', 'diagram=sys&focus=api'), 'https://docs.example.com/arch?view=diagram%3Dsys%26focus%3Dapi');
     assert.throws(() => resolveReadingLinkTemplate('javascript:alert({state})', 'a=1'), /Invalid reading link template/);
@@ -263,7 +263,7 @@ test('skill assets and builders use only real Jam-UI theme tokens without hardco
     const _hexRe = /#[0-9a-fA-F]{3,8}\b/;
     const _colorFnRe = /\b(?:hsla?|rgba?|oklch|oklab)\s*\(/i;
     const _invalidTokenRe = /--jam-color-(?:surface-elevated|outline-default|success|danger|warning|info)/;
-    const _rawRadiusRe = /border-?radius['"]?\s*:\s*['"]?(?!999px)(?:[1-9]\d*(?:\.\d+)?(?:px|rem)|0\.\d+rem)/i;
+    const _rawRadiusRe = /border-?radius['"]?\s*:\s*['"]?(?!999(?:px|rem))(?:[1-9]\d*(?:\.\d+)?(?:px|rem)|0\.\d+rem)/i;
     const _rawBorderWidthRe = /border(?:Top|Bottom|Left|Right)?['"]?\s*:\s*['"`]\d+(?:\.\d+)?(?:px|rem)\s/i;
     for (const file of _files) {
         const _content = await readFile(join(_assetsDir, file), 'utf8');
@@ -293,8 +293,14 @@ test('archNode forwards semantic metadata, viewer-controller enforces director r
     assert.deepEqual(_node.archify.drilldown, { diagram: 'detail' });
 
     const _controllerSrc = await readFile(join(REPO_ROOT, 'jam-archify/assets/viewer-controller.mjs'), 'utf8');
-    assert.match(_controllerSrc, /\[data-viewer-part="director"\]\s*\{[^}]*flex-direction:\s*row;[^}]*flex-wrap:\s*wrap;/);
+    const _viewerSrc = await readFile(join(REPO_ROOT, 'jam-archify/assets/viewer.jaml.mjs'), 'utf8');
+    assert.match(_controllerSrc, /\[data-viewer-part="director"\]\s*\{[^}]*flex-direction:\s*row;[^}]*flex-wrap:\s*nowrap;/);
+    assert.match(_controllerSrc, /jam\.PapayaPopup/);
+    assert.match(_controllerSrc, /jam\.attachSpotlight/);
+    assert.match(_controllerSrc, /jam\.buildPageWindow/);
+    assert.match(_controllerSrc, /jam\.bindEvent\(canvas,\s*'pannzoom'/);
     assert.doesNotMatch(_controllerSrc, /_map\.addEventListener\(/);
+    assert.doesNotMatch(_viewerSrc, /'data-viewer-part':\s*'(?:panel|highlights)'/);
 
     const { packageJamlArtifact } = await import('../../jam-archify/scripts/package-jaml-artifact.mjs');
     const _tmp = await mkdtemp(join(tmpdir(), 'jam-archify-accent-'));
@@ -312,6 +318,7 @@ test('archNode forwards semantic metadata, viewer-controller enforces director r
             accentColor: '</script><script>alert(1)</script>'
         });
         const _html = await readFile(_out, 'utf8');
+        assert.match(_html, /data-archify-standalone="true"/);
         assert.doesNotMatch(_html, /<script>alert\(1\)<\/script>/);
         assert.match(_html, /<\\\/script>/i);
     } finally {

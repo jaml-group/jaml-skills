@@ -1,15 +1,40 @@
-import { words, presets, presetStyle, label, box, row, button, replace, roleLabel, localizeError, formatProviderSourceUrl, resolveReadingLinkTemplate, readValidatedFromParam } from './viewer-ui.mjs';
+import { words, presets, presetMeta, presetStyle, label, box, row, button, replace, roleLabel, localizeError, formatProviderSourceUrl, resolveReadingLinkTemplate, readValidatedFromParam, isStandaloneHost, menuSection, menuItem, kbdBadge } from './viewer-ui.mjs';
 import { exportDiagram } from './viewer-export.mjs';
 import { validateSameDirHref } from './semantics.mjs';
 
 const MOTION_PREF_KEY = 'jam-archify:motion';
 
-// One controller per mounted viewer. Pear owns coordinates; Lychee owns every moving path.
+function fallbackPageWindow(current, total, maxSlots = 5) {
+    const _total = Math.max(0, Math.floor(total));
+    if (_total === 0) {
+        return [];
+    }
+    const _cur = Math.max(0, Math.min(_total - 1, Math.floor(current)));
+    const _slots = Math.max(5, Math.floor(maxSlots));
+    if (_total <= _slots) {
+        return Array.from({ length: _total }, (_, index) => ({ type: 'page', index, active: index === _cur }));
+    }
+    const _last = _total - 1;
+    if (_cur <= _slots - 3) {
+        return [...Array.from({ length: _slots - 2 }, (_, index) => ({ type: 'page', index, active: index === _cur })), { type: 'ellipsis', targetIndex: Math.min(_last, _slots - 2) }, { type: 'page', index: _last, active: false }];
+    }
+    if (_cur >= _total - (_slots - 2)) {
+        const _start = _total - (_slots - 2);
+        return [{ type: 'page', index: 0, active: false }, { type: 'ellipsis', targetIndex: Math.max(0, _start - 1) }, ...Array.from({ length: _last - _start + 1 }, (_, offset) => ({ type: 'page', index: _start + offset, active: _start + offset === _cur }))];
+    }
+    const _midCount = Math.max(1, _slots - 4);
+    const _midStart = Math.max(1, Math.min(_last - _midCount, _cur - Math.floor(_midCount / 2)));
+    return [{ type: 'page', index: 0, active: false }, { type: 'ellipsis', targetIndex: Math.max(0, _midStart - 1) }, ...Array.from({ length: _midCount }, (_, offset) => ({ type: 'page', index: _midStart + offset, active: _midStart + offset === _cur })), { type: 'ellipsis', targetIndex: Math.min(_last, _midStart + _midCount) }, { type: 'page', index: _last, active: false }];
+}
+
+// One controller per mounted viewer. Pear owns coordinates; Lychee owns every moving path;
+// Jam-UI SpotlightEffect + LoganLocator own hover/selection emphasis; PapayaPopup owns menus & overlays.
 export class ViewerController {
     constructor(root, options) {
         this.root = root;
         this.options = options;
         this.locale = options.locale === 'zh-CN' ? 'zh-CN' : 'en';
+        this.showThemeToggle = options.showThemeToggle ?? isStandaloneHost();
         this.diagram = options.diagrams[0];
         this.abort = new AbortController();
         this.embedStatic = this.detectStaticEmbed();
@@ -29,6 +54,20 @@ export class ViewerController {
         this.exports = new Set();
         this.restoreInput = [];
         this.cameras = new Set();
+        this.spotlights = new Map();
+        this.labelTargets = new Map();
+        for (const diagram of options.diagrams) {
+            const _map = new Map();
+            for (const conn of diagram.connections || []) {
+                if (conn?.id && conn?.labelTarget) {
+                    _map.set(conn.id, String(conn.labelTarget));
+                }
+            }
+            this.labelTargets.set(diagram.id, _map);
+        }
+        this.popup = null;
+        this.popupContent = null;
+        this.popupAnchor = null;
         this.follow = true;
         this.routeSource = null;
         this.query = '';
@@ -77,10 +116,35 @@ export class ViewerController {
         return this.root.querySelector(`[data-viewer-part="${name}"]`);
     }
     node(id) {
-        return this.canvas.querySelector(`[data-archify-node="${CSS.escape(id)}"]`);
+        return this.canvas?.querySelector(`[data-archify-node="${CSS.escape(id)}"]`) ?? null;
+    }
+    edgeLabelEl(canvas, edge, diagram = this.diagram) {
+        if (!canvas || !edge) {
+            return null;
+        }
+        const _id = typeof edge === 'string' ? edge : edge.id;
+        if (!_id) {
+            return null;
+        }
+        const _target = (typeof edge === 'object' && edge.labelTarget) || this.labelTargets.get(diagram?.id)?.get(_id);
+        if (_target) {
+            const _trimmed = String(_target).trim();
+            const _found = canvas.querySelector(_trimmed.startsWith('#') ? _trimmed : `#${CSS.escape(_trimmed)}`);
+            if (_found) {
+                return _found;
+            }
+        }
+        const _lineLabel = typeof lychee !== 'undefined' ? lychee.get(canvas, _id)?.label : null;
+        if (_lineLabel && _lineLabel instanceof HTMLElement) {
+            return _lineLabel;
+        }
+        return canvas.querySelector(`#lbl-${CSS.escape(_id)}`);
     }
     status(message) {
-        this.part('status').cap = message;
+        const _status = this.part('status');
+        if (_status) {
+            _status.cap = message;
+        }
     }
     listen(target, name, handler, options = {}) {
         target.addEventListener(name, handler, { ...options, signal: this.abort.signal });
@@ -105,44 +169,174 @@ export class ViewerController {
             '[data-archify-viewer] [data-viewer-part="toolbar"] jam-button { border: var(--jam-border-width-xs) solid var(--jam-color-outline-subtle) !important; background: var(--jam-color-surface-higher) !important; font-weight: 500; transition: background var(--jam-motion-fast) ease, border-color var(--jam-motion-fast) ease; }',
             '[data-archify-viewer] [data-viewer-part="toolbar"] jam-button[aria-pressed="true"] { border-color: var(--jam-color-fg-primary) !important; background: color-mix(in srgb, var(--jam-color-fg-primary) 14%, var(--jam-color-surface-higher)) !important; color: var(--jam-color-fg-primary) !important; font-weight: 650; }',
             '[data-archify-viewer] [data-viewer-part="toolbar"] jam-button[data-viewer-trigger="export"] { background: var(--jam-color-fg-strong, var(--jam-color-fg-default)) !important; color: var(--jam-color-surface-default) !important; border-color: transparent !important; font-weight: 650; padding-inline: 0.875rem !important; }',
-            '[data-archify-viewer] [data-viewer-part="director"] { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0.25rem; }',
-            '[data-archify-viewer] [data-viewer-part="director"] jam-button { border: var(--jam-border-width-xs) solid transparent !important; background: transparent; font-weight: 500; opacity: 0.82; }',
+            '[data-archify-viewer] [data-viewer-part="director"] { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 0.25rem; }',
+            '[data-archify-viewer] [data-viewer-part="director"] jam-button { border: var(--jam-border-width-xs) solid transparent !important; background: transparent; font-weight: 500; opacity: 0.84; white-space: nowrap; }',
             '[data-archify-viewer] [data-viewer-part="director"] jam-button:hover { opacity: 1; background: var(--jam-color-surface-lower) !important; }',
             '[data-archify-viewer] [data-viewer-part="director"] jam-button[aria-pressed="true"] { opacity: 1; font-weight: 650; border-color: color-mix(in srgb, var(--jam-color-fg-primary) 55%, var(--jam-color-outline-subtle)) !important; background: color-mix(in srgb, var(--jam-color-fg-primary) 14%, var(--jam-color-surface-higher)) !important; color: var(--jam-color-fg-primary) !important; }',
-            '[data-archify-viewer] [data-viewer-part="navigation"] jam-button { font-weight: 550; border-radius: var(--jam-border-radius-s) !important; }',
+            '[data-archify-viewer] [data-viewer-part="navigation"] jam-button { font-weight: 550; border-radius: var(--jam-border-radius-s) !important; white-space: nowrap; }',
             '[data-archify-viewer] [data-viewer-part="navigation"] jam-button[aria-expanded="true"] { background: color-mix(in srgb, var(--jam-color-fg-primary) 16%, var(--jam-color-surface-higher)) !important; color: var(--jam-color-fg-primary) !important; font-weight: 650; }',
-            '[data-archify-viewer] [data-viewer-legend] jam-button { border: var(--jam-border-width-xs) solid var(--jam-color-outline-faint) !important; background: color-mix(in srgb, var(--jam-color-surface-higher) 82%, transparent) !important; border-radius: 999px !important; padding: 0.1875rem 0.625rem !important; min-height: 1.5rem !important; font-size: 0.7rem !important; }',
-            '[data-archify-viewer] [data-viewer-legend] jam-button[aria-pressed="true"] { border-color: var(--jam-color-fg-primary) !important; background: color-mix(in srgb, var(--jam-color-fg-primary) 15%, var(--jam-color-surface-higher)) !important; color: var(--jam-color-fg-primary) !important; font-weight: 650; }'
+            '[data-archify-viewer] [data-viewer-legend] jam-button { border: var(--jam-border-width-xs) solid var(--jam-color-outline-faint) !important; background: color-mix(in srgb, var(--jam-color-surface-higher) 82%, transparent) !important; border-radius: 999rem !important; padding: 0.1875rem 0.625rem !important; min-height: 1.5rem !important; font-size: 0.7rem !important; }',
+            '[data-archify-viewer] [data-viewer-legend] jam-button[aria-pressed="true"] { border-color: var(--jam-color-fg-primary) !important; background: color-mix(in srgb, var(--jam-color-fg-primary) 15%, var(--jam-color-surface-higher)) !important; color: var(--jam-color-fg-primary) !important; font-weight: 650; }',
+            '[data-viewer-menu-item] { transition: background var(--jam-motion-fast) ease; }',
+            '[data-viewer-menu-item]:not([aria-disabled="true"]):hover, [data-viewer-menu-item]:not([aria-disabled="true"]):focus-visible { background: color-mix(in srgb, var(--jam-color-fg-primary) 10%, var(--jam-color-surface-lower)); outline: none; }',
+            '[data-viewer-menu-item][data-viewer-menu-active="true"] { background: color-mix(in srgb, var(--jam-color-fg-primary) 14%, var(--jam-color-surface-lower)); }',
+            '[data-viewer-part="popup-body"] jam-button[aria-pressed="true"] { border-color: var(--jam-color-fg-primary) !important; background: color-mix(in srgb, var(--jam-color-fg-primary) 15%, var(--jam-color-surface-higher)) !important; color: var(--jam-color-fg-primary) !important; font-weight: 650; }'
         ].join('\n');
         this.root.appendChild(_style);
         this.depthStyle = _style;
     }
+    ensurePopup() {
+        if (this.popup && !this.popup.disposed) {
+            return this.popup;
+        }
+        if (typeof globalThis.jam?.PapayaPopup !== 'function') {
+            return null;
+        }
+        const _popup = new globalThis.jam.PapayaPopup({ removeOnHiding: false });
+        _popup.setAttribute('jam-artifact-exclude', '');
+        const _onHideStart = () => {
+            if (this.syncingPopup) {
+                return;
+            }
+            if (this.panelMode) {
+                this.panelMode = null;
+                this.popupAnchor = null;
+                this.syncExpandedTriggers();
+            }
+        };
+        globalThis.jam.bindEvent(_popup, 'hidestart', _onHideStart);
+        this.restoreInput.push(() => globalThis.jam.unbindEvent(_popup, 'hidestart', _onHideStart));
+        this.popup = _popup;
+        this.popupContent = jame({
+            type: 'container',
+            styles: ['color.default', 'background.higher', 'border.subtle', 'border(radius:l)', 'shadow.l'],
+            attrs: { 'data-viewer-part': 'popup-body', 'jam-artifact-exclude': '', role: 'region' },
+            style: {
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '0.5rem',
+                padding: '0.75rem',
+                boxSizing: 'border-box',
+                maxHeight: 'min(32rem, calc(100vh - 6rem))',
+                overflowY: 'auto',
+                overflowX: 'hidden',
+                minWidth: '14rem'
+            },
+            components: []
+        });
+        return _popup;
+    }
+    preservePopupDuring(fn) {
+        const _mode = this.panelMode;
+        const _hadAnchor = this.popupAnchor;
+        const _wasSyncing = this.syncingPopup;
+        this.syncingPopup = true;
+        try {
+            fn();
+        } finally {
+            this.syncingPopup = _wasSyncing;
+        }
+        if (_mode && this.panelMode === _mode && !_wasSyncing && !this.disposed) {
+            const _anchorReplaced = Boolean(_hadAnchor && !_hadAnchor.isConnected);
+            if (_anchorReplaced || !this.popup?.showing) {
+                this.popupAnchor = null;
+                this.renderPanel();
+            }
+        }
+    }
+    installSpotlights() {
+        if (typeof globalThis.jam?.attachSpotlight !== 'function') {
+            return;
+        }
+        for (const diagram of this.options.diagrams) {
+            if (this.spotlights.has(diagram.id)) {
+                continue;
+            }
+            const _canvas = this.root.querySelector(`[data-viewer-canvas="${CSS.escape(diagram.id)}"]`);
+            if (!_canvas) {
+                continue;
+            }
+            const _controller = globalThis.jam.attachSpotlight(_canvas, {
+                selector: '[data-archify-node]',
+                items: (host) => {
+                    const _nodes = [...host.querySelectorAll('[data-archify-node]')];
+                    const _labels = diagram.index.edges.map((edge) => this.edgeLabelEl(host, edge, diagram)).filter(Boolean);
+                    return [..._nodes, ..._labels];
+                },
+                related: (focal, host) => {
+                    const _elements = new Set();
+                    const _lines = new Set();
+                    for (const el of focal) {
+                        const _id = el.dataset.archifyNode;
+                        if (!_id) {
+                            continue;
+                        }
+                        const _facts = diagram.index.direct(_id);
+                        for (const peer of _facts.peers) {
+                            const _peerEl = host.querySelector(`[data-archify-node="${CSS.escape(peer.id)}"]`);
+                            if (_peerEl) {
+                                _elements.add(_peerEl);
+                            }
+                        }
+                        for (const edge of _facts.edges) {
+                            const _line = lychee.get(host, edge.id);
+                            if (_line) {
+                                _lines.add(_line);
+                            }
+                            const _lbl = this.edgeLabelEl(host, edge, diagram);
+                            if (_lbl) {
+                                _elements.add(_lbl);
+                            }
+                        }
+                    }
+                    return { elements: _elements, lines: _lines };
+                },
+                dim: 0.14,
+                locator: 'frame',
+                locatorOptions: { width: 2, bias: 3, glow: 12, duration: 140 },
+                canHover: () => !this.selection && !this.panelMode && this.playState === 'idle',
+                onChange: ({ mode, focal }) => {
+                    if (diagram !== this.diagram || this.disposed) {
+                        return;
+                    }
+                    if (mode === 'hover' && focal.length === 1) {
+                        const _id = focal[0].dataset.archifyNode;
+                        const _meta = diagram.index.nodeById.get(_id);
+                        if (_meta) {
+                            const _facts = diagram.index.direct(_id);
+                            this.status(`${this.w.intent} · ${_meta.label} · ${_facts.incoming.length} ← / ${_facts.outgoing.length} → / ${_facts.loops.length} ↺`);
+                        }
+                    }
+                }
+            });
+            this.spotlights.set(diagram.id, _controller);
+        }
+    }
     mount() {
         this.installDepthStyles();
+        this.ensurePopup();
         this.renderChrome();
         this.renderLegends();
+        this.installSpotlights();
+        if (this.showThemeToggle && typeof globalThis.jam?.bindEvent === 'function') {
+            const _onDarkMode = () => {
+                if (!this.disposed) {
+                    this.renderToolbar();
+                }
+            };
+            globalThis.jam.bindEvent(this.root, 'darkmodechange', _onDarkMode);
+            this.restoreInput.push(() => globalThis.jam.unbindEvent(this.root, 'darkmodechange', _onDarkMode));
+        }
         this.listen(document, 'keydown', (event) => {
-            if (this.root.contains(event.target) || (event.target === document.body && document.querySelector('[data-archify-viewer]') === this.root)) {
+            const _inPopup = this.popup?.contains(event.target);
+            if (_inPopup || this.root.contains(event.target) || (event.target === document.body && document.querySelector('[data-archify-viewer]') === this.root)) {
                 this.keydown(event);
             }
         });
         this.listen(this.root, 'click', (event) => this.click(event));
         this.listen(this.root, 'dblclick', (event) => this.dblclick(event));
-        this.listen(document, 'pointerdown', (event) => {
-            if (this.panelMode && !this.part('panel').contains(event.target) && (!this.root.contains(event.target) || !event.target.closest('jam-button, [data-archify-node]'))) {
-                this.close();
-            }
-        });
-        this.listen(this.root, 'focusout', (event) => {
-            if (['preset', 'export'].includes(this.panelMode) && this.part('panel').contains(event.target) && event.relatedTarget && !this.part('panel').contains(event.relatedTarget)) {
-                this.close();
-            }
-        });
-        this.listen(this.root, 'pointerover', (event) => this.intent(event));
-        this.listen(this.root, 'focusin', (event) => this.intent(event));
-        this.listen(this.root, 'pointerout', (event) => this.leaveIntent(event));
-        this.listen(this.root, 'focusout', (event) => this.leaveIntent(event));
-        this.listen(this.root, 'pannzoom', () => this.scheduleGeometry());
+        this.listen(this.root, 'pointerover', (event) => this.intentLegend(event));
+        this.listen(this.root, 'pointerout', (event) => this.leaveLegendIntent(event));
         this.listen(document, 'visibilitychange', () => {
             if (document.hidden) {
                 this.pause();
@@ -174,7 +368,9 @@ export class ViewerController {
         this.observer.observe(this.part('viewport'));
         for (const diagram of this.options.diagrams) {
             const _canvas = this.root.querySelector(`[data-viewer-canvas="${CSS.escape(diagram.id)}"]`);
-            this.observer.observe(_canvas);
+            if (_canvas) {
+                this.observer.observe(_canvas);
+            }
         }
         this.applyPreset();
         this.ready = this.awaitLayout()
@@ -201,6 +397,11 @@ export class ViewerController {
             }
             this.cameras.add(_camera);
             _camera.fitOnResize = true;
+            const _onPanZoom = () => this.scheduleGeometry();
+            if (typeof globalThis.jam?.bindEvent === 'function') {
+                globalThis.jam.bindEvent(canvas, 'pannzoom', _onPanZoom);
+                this.restoreInput.push(() => globalThis.jam.unbindEvent(canvas, 'pannzoom', _onPanZoom));
+            }
             const _previous = _camera.start;
             const _start = (event) => {
                 try {
@@ -246,7 +447,21 @@ export class ViewerController {
         cancelAnimationFrame(this.frame);
         this.depthStyle?.remove();
         this.depthStyle = null;
+        for (const spotlight of this.spotlights.values()) {
+            spotlight.destroy();
+        }
+        this.spotlights.clear();
         this.restoreInput.forEach((restore) => restore());
+        this.restoreInput = [];
+        if (this.popup) {
+            try {
+                this.popup.hide(0);
+                this.popup.destroy();
+            } catch {}
+            this.popup = null;
+        }
+        this.popupContent = null;
+        this.popupAnchor = null;
         for (const url of this.urls) {
             URL.revokeObjectURL(url);
         }
@@ -275,31 +490,33 @@ export class ViewerController {
         return null;
     }
     renderChrome() {
-        const _backHost = this.part('back');
-        if (_backHost) {
-            const _back = this.backTarget();
+        this.preservePopupDuring(() => {
+            const _backHost = this.part('back');
+            if (_backHost) {
+                const _back = this.backTarget();
+                replace(
+                    _backHost,
+                    _back
+                        ? [
+                              button(
+                                  `← ${this.w.back}`,
+                                  () => {
+                                      location.href = _back;
+                                  },
+                                  { 'data-viewer-back': _back }
+                              )
+                          ]
+                        : []
+                );
+            }
+            this.renderToolbar();
             replace(
-                _backHost,
-                _back
-                    ? [
-                          button(
-                              `← ${this.w.back}`,
-                              () => {
-                                  location.href = _back;
-                              },
-                              { 'data-viewer-back': _back }
-                          )
-                      ]
-                    : []
+                this.part('diagrams'),
+                this.options.diagrams.map((diagram) => button(diagram.label, () => this.showDiagram(diagram.id), { 'aria-pressed': String(this.diagram.id === diagram.id) }))
             );
-        }
-        this.renderToolbar();
-        replace(
-            this.part('diagrams'),
-            this.options.diagrams.map((diagram) => button(diagram.label, () => this.showDiagram(diagram.id), { 'aria-pressed': String(this.diagram.id === diagram.id) }))
-        );
-        this.renderDirector();
-        this.renderNavigation();
+            this.renderDirector();
+            this.renderNavigation();
+        });
     }
     toggleMotion() {
         if (this.embedStatic || this.reduced?.matches) {
@@ -320,38 +537,64 @@ export class ViewerController {
         this.renderToolbar();
     }
     renderToolbar() {
-        const _dark = jam.isDarkMode();
-        replace(this.part('toolbar'), [
-            button(
-                `${_dark ? '☾' : '☀'} ${_dark ? this.w.dark : this.w.light}`,
-                () => {
-                    jam.setDarkMode(!jam.isDarkMode());
-                    this.renderToolbar();
-                },
-                { 'aria-label': `${this.w.theme} · ${_dark ? this.w.dark : this.w.light}`, 'aria-pressed': String(_dark) }
-            ),
-            button(`⊞ ${this.preset}`, () => this.open('preset'), { 'aria-label': `${this.w.preset} · ${this.preset}`, 'data-viewer-trigger': 'preset' }),
-            { ...button(`${this.motion ? '◉' : '○'} ${this.motion ? this.w.live : this.w.still}`, () => this.toggleMotion(), { 'aria-label': `${this.w.motion} · ${this.motion ? this.w.live : this.w.still}`, 'aria-pressed': String(this.motion), 'data-viewer-motion': '' }), disabled: this.embedStatic || !!this.reduced?.matches },
-            button(`⛶ ${this.w.present}`, () => this.presentation(), { 'aria-label': this.w.present, 'aria-pressed': String(!!this.presenting) }),
-            button(this.w.locale, () => {
-                this.locale = this.locale === 'en' ? 'zh-CN' : 'en';
-                this.root.lang = this.locale;
-                this.renderChrome();
-                this.renderLegends();
-                this.renderPanel();
-            }),
-            button(`${this.w.export} ▾`, () => this.open('export'), { 'aria-label': this.w.export, 'data-viewer-trigger': 'export' })
-        ]);
+        this.preservePopupDuring(() => {
+            const _dark = jam.isDarkMode();
+            const _presetLabel = presetMeta[this.preset]?.[this.locale]?.[0] || this.preset;
+            replace(this.part('toolbar'), [
+                ...(this.showThemeToggle
+                    ? [
+                          button(
+                              `${_dark ? '☾' : '☀'} ${_dark ? this.w.dark : this.w.light}`,
+                              () => {
+                                  jam.setDarkMode(!jam.isDarkMode());
+                                  this.renderToolbar();
+                              },
+                              { 'aria-label': `${this.w.theme} · ${_dark ? this.w.dark : this.w.light}`, 'aria-pressed': String(_dark), 'data-viewer-theme': '' }
+                          )
+                      ]
+                    : []),
+                button(`⊞ ${_presetLabel} ▾`, () => this.open('preset'), { 'aria-label': `${this.w.preset} · ${_presetLabel}`, 'aria-expanded': String(this.panelMode === 'preset'), 'data-viewer-trigger': 'preset' }),
+                { ...button(`${this.motion ? '◉' : '○'} ${this.motion ? this.w.live : this.w.still}`, () => this.toggleMotion(), { 'aria-label': `${this.w.motion} · ${this.motion ? this.w.live : this.w.still}`, 'aria-pressed': String(this.motion), 'data-viewer-motion': '' }), disabled: this.embedStatic || !!this.reduced?.matches },
+                button(`⛶ ${this.w.present}`, () => this.presentation(), { 'aria-label': this.w.present, 'aria-pressed': String(!!this.presenting) }),
+                button(this.w.locale, () => {
+                    this.locale = this.locale === 'en' ? 'zh-CN' : 'en';
+                    this.root.lang = this.locale;
+                    this.renderChrome();
+                    this.renderLegends();
+                    if (this.panelMode) {
+                        this.renderPanel();
+                    }
+                }),
+                button(`${this.w.export} ▾`, () => this.open('export'), { 'aria-label': this.w.export, 'aria-expanded': String(this.panelMode === 'export'), 'data-viewer-trigger': 'export' })
+            ]);
+        });
+    }
+    syncExpandedTriggers() {
+        for (const name of ['path', 'map', 'lens', 'find', 'guide']) {
+            this.part('navigation')
+                ?.querySelector(`[data-viewer-tool="${name}"]`)
+                ?.setAttribute('aria-expanded', String(this.panelMode === name));
+        }
+        for (const name of ['preset', 'export']) {
+            this.part('toolbar')
+                ?.querySelector(`[data-viewer-trigger="${name}"]`)
+                ?.setAttribute('aria-expanded', String(this.panelMode === name));
+        }
+        this.part('director')
+            ?.querySelector('[data-viewer-trigger="chapters"]')
+            ?.setAttribute('aria-expanded', String(this.panelMode === 'chapters'));
     }
     depthForPercent(percent) {
         return percent >= 175 ? 'full' : percent < 45 ? 'map' : 'read';
     }
     renderNavigation() {
-        const _snapshot = pear.getViewport(this.canvas);
-        const _percent = Math.round((_snapshot?.scale ?? 1) * 100);
-        const _depth = this.depthForPercent(_percent);
-        const _icons = { path: '⤭', map: '◫', lens: '◎', find: '⌕', guide: '?' };
-        replace(this.part('navigation'), [...['path', 'map', 'lens', 'find', 'guide'].map((name) => button(`${_icons[name]} ${this.w[name]}`, () => this.open(name), { 'aria-label': this.w[name], 'aria-expanded': String(this.panelMode === name), 'data-viewer-tool': name })), label('|', { opacity: 0.25, padding: '0 0.125rem', userSelect: 'none', pointerEvents: 'none' }), button('−', () => this.zoom(0.8), { 'aria-label': this.locale === 'zh-CN' ? '缩小' : 'Zoom out' }), button(`${_percent}% · ${_depth.toUpperCase()}`, () => this.fit(), { 'aria-label': this.w.fit, 'data-viewer-zoom': '' }), button('+', () => this.zoom(1.25), { 'aria-label': this.locale === 'zh-CN' ? '放大' : 'Zoom in' })]);
+        this.preservePopupDuring(() => {
+            const _snapshot = pear.getViewport(this.canvas);
+            const _percent = Math.round((_snapshot?.scale ?? 1) * 100);
+            const _depth = this.depthForPercent(_percent);
+            const _icons = { path: '⤭', map: '◫', lens: '◎', find: '⌕', guide: '?' };
+            replace(this.part('navigation'), [...['path', 'map', 'lens', 'find', 'guide'].map((name) => button(`${_icons[name]} ${this.w[name]}`, () => this.open(name), { 'aria-label': this.w[name], 'aria-expanded': String(this.panelMode === name), 'data-viewer-tool': name })), label('|', { opacity: 0.25, padding: '0 0.125rem', userSelect: 'none', pointerEvents: 'none' }), button('−', () => this.zoom(0.8), { 'aria-label': this.locale === 'zh-CN' ? '缩小' : 'Zoom out' }), button(`${_percent}% · ${_depth.toUpperCase()}`, () => this.fit(), { 'aria-label': this.w.fit, 'data-viewer-zoom': '' }), button('+', () => this.zoom(1.25), { 'aria-label': this.locale === 'zh-CN' ? '放大' : 'Zoom in' })]);
+        });
     }
     legendEntries(diagram = this.diagram) {
         return diagram.index.legend(diagram.legend?.mode || 'auto', diagram.legend?.overrides || {});
@@ -362,11 +605,11 @@ export class ViewerController {
         return `${_override || (entry.category === 'node' ? roleLabel(entry.key, this.locale) : _variants[entry.key]?.[this.locale === 'zh-CN' ? 1 : 0] || entry.label)} · ${entry.count}`;
     }
     legendStyle() {
-        return { position: 'absolute', left: '28px', bottom: '18px', gap: '8px', maxWidth: 'calc(100% - 56px)', fontSize: '13px', zIndex: 3 };
+        return { position: 'absolute', left: '1.75rem', bottom: '1.125rem', gap: '0.5rem', maxWidth: 'calc(100% - 3.5rem)', fontSize: '0.8125rem', zIndex: 3 };
     }
     exportLegend() {
         const _entries = this.legendEntries();
-        return _entries.length ? [row([label(this.w.legend, { fontSize: '11px', textTransform: 'uppercase', opacity: 0.65 }), ..._entries.map((entry) => label(this.legendCaption(entry), { fontSize: '12px', padding: '5px 10px' }))], this.legendStyle())] : [];
+        return _entries.length ? [row([label(this.w.legend, { fontSize: '0.6875rem', textTransform: 'uppercase', opacity: 0.65 }), ..._entries.map((entry) => label(this.legendCaption(entry), { fontSize: '0.75rem', padding: '0.3125rem 0.625rem' }))], this.legendStyle())] : [];
     }
     renderLegends() {
         for (const diagram of this.options.diagrams) {
@@ -377,7 +620,7 @@ export class ViewerController {
                 _canvas.append(_legend);
             }
             const _entries = this.legendEntries(diagram);
-            replace(_legend, _entries.length ? [label(this.w.legend, { fontSize: '11px', textTransform: 'uppercase', letterSpacing: '.08em', opacity: 0.65 }), ..._entries.map((entry) => (entry.interactive ? button(this.legendCaption(entry, diagram), () => this.toggleLens(entry.key), { 'data-legend-kind': entry.key, 'aria-pressed': String(this.lensKinds.includes(entry.key)) }) : label(this.legendCaption(entry, diagram), { fontSize: '12px' })))] : []);
+            replace(_legend, _entries.length ? [label(this.w.legend, { fontSize: '0.6875rem', textTransform: 'uppercase', letterSpacing: '.08em', opacity: 0.65 }), ..._entries.map((entry) => (entry.interactive ? button(this.legendCaption(entry, diagram), () => this.toggleLens(entry.key), { 'data-legend-kind': entry.key, 'aria-pressed': String(this.lensKinds.includes(entry.key)) }) : label(this.legendCaption(entry, diagram), { fontSize: '0.75rem' })))] : []);
         }
     }
     async showDiagram(id) {
@@ -388,21 +631,22 @@ export class ViewerController {
         this.stop();
         this.stopAmbient();
         this.cancelExports();
+        this.spotlights.get(this.diagram.id)?.unlock();
         pear.cancel(this.canvas);
         this.diagram = _diagram;
         this.selection = this.preview = null;
         this.lensKinds = [];
         this.routeSource = null;
         this.chapter = this.beat = 0;
-        this.panelMode = null;
+        this.close();
         for (const canvas of this.root.querySelectorAll('[data-viewer-canvas]')) {
             canvas.style.display = canvas.dataset.viewerCanvas === id ? 'block' : 'none';
         }
         this.renderChrome();
         replace(this.part('supporting'), [...this.options.supporting, ...(this.diagram.supporting || [])]);
-        this.renderPanel();
         await this.awaitLayout();
         this.installCameras();
+        this.installSpotlights();
         if (this.diagram === _diagram && !this.abort.signal.aborted) {
             await this.fit();
             this.writeLink();
@@ -435,6 +679,93 @@ export class ViewerController {
         }
         this.ambientHandles = [];
     }
+    planAmbientRelay() {
+        const _edges = this.index.edges;
+        const _records = [];
+        for (let i = 0; i < _edges.length; i++) {
+            const _edge = _edges[i];
+            const _line = lychee.get(this.canvas, _edge.id);
+            if (!_line || typeof _line.play !== 'function') {
+                continue;
+            }
+            let _len = 240;
+            try {
+                const _measured = _line.path?.getTotalLength?.();
+                if (Number.isFinite(_measured) && _measured > 0) {
+                    _len = _measured;
+                }
+            } catch {}
+            const _travel = Math.min(1050, Math.max(460, Math.round((_len / 340) * 1000)));
+            _records.push({ index: i, edge: _edge, line: _line, from: _edge.from, to: _edge.to, travel: _travel, depart: 0 });
+        }
+        if (!_records.length) {
+            return { records: [], cycle: 5400 };
+        }
+        const _handoff = 120;
+        if (this.diagram.type === 'sequence') {
+            let _clock = 0;
+            for (const rec of _records) {
+                rec.depart = _clock;
+                _clock += rec.travel + _handoff;
+            }
+        } else {
+            const _arrive = new Map();
+            const _seeded = new Set();
+            const _targets = new Set(_records.filter((r) => r.from !== r.to).map((r) => r.to));
+            const _seed = (id) => {
+                if (!_arrive.has(id)) {
+                    _arrive.set(id, 0);
+                    _seeded.add(id);
+                }
+            };
+            const _relax = () => {
+                for (let pass = 0; pass < _records.length; pass++) {
+                    let _changed = false;
+                    for (const rec of _records) {
+                        if (!_arrive.has(rec.from)) {
+                            continue;
+                        }
+                        const _depart = _arrive.get(rec.from) + (_seeded.has(rec.from) ? 0 : _handoff);
+                        const _land = _depart + rec.travel;
+                        if (!_arrive.has(rec.to) || _land < _arrive.get(rec.to)) {
+                            _arrive.set(rec.to, _land);
+                            _changed = true;
+                        }
+                    }
+                    if (!_changed) {
+                        break;
+                    }
+                }
+            };
+            for (const rec of _records) {
+                if (!_targets.has(rec.from)) {
+                    _seed(rec.from);
+                }
+            }
+            _relax();
+            for (const rec of _records) {
+                if (!_arrive.has(rec.from)) {
+                    _seed(rec.from);
+                    _relax();
+                }
+            }
+            for (const rec of _records) {
+                rec.depart = (_arrive.get(rec.from) ?? 0) + (_seeded.has(rec.from) ? 0 : _handoff);
+            }
+        }
+        let _span = _records.reduce((max, rec) => Math.max(max, rec.depart + rec.travel), 0);
+        const _maxSpan = 5200;
+        if (_span > _maxSpan) {
+            const _scale = _maxSpan / _span;
+            for (const rec of _records) {
+                rec.depart = Math.round(rec.depart * _scale);
+                rec.travel = Math.max(320, Math.round(rec.travel * _scale));
+            }
+            _span = _maxSpan;
+        }
+        const _cycle = Math.max(5400, Math.round(_span + 1200));
+        return { records: _records, cycle: _cycle };
+    }
     syncAmbient() {
         const _eligible = this.motion && !this.embedStatic && !this.reduced?.matches && !document.hidden && this.playState === 'idle' && !this.selection && !this.disposed && this.index.edges.length > 0;
         if (!_eligible) {
@@ -445,25 +776,22 @@ export class ViewerController {
         if (this.ambientHandles.length) {
             return;
         }
-        const _edges = this.index.edges;
-        const _count = Math.max(1, _edges.length);
-        _edges.forEach((edge, idx) => {
-            const _line = lychee.get(this.canvas, edge.id);
-            if (!_line || typeof _line.play !== 'function') {
-                return;
-            }
-            const _isDashed = edge.variant === 'dashed' || edge.variant === 'return';
+        const { records: _records, cycle: _cycle } = this.planAmbientRelay();
+        for (const rec of _records) {
             try {
-                const _handle = _line.play({
-                    effect: _isDashed ? 'flow' : 'packet',
+                const _handle = rec.line.play({
+                    effect: 'comet',
                     loop: true,
-                    duration: _isDashed ? 2800 : 2400,
-                    phase: (idx / _count) % 1,
-                    glow: !_isDashed
+                    duration: rec.travel,
+                    delay: rec.depart,
+                    cycleDuration: _cycle,
+                    glow: true,
+                    arrivalPulse: true,
+                    targetImpact: true
                 });
                 this.ambientHandles.push(_handle);
             } catch {}
-        });
+        }
     }
     scheduleGeometry() {
         if (this.frame) {
@@ -476,13 +804,15 @@ export class ViewerController {
             }
             const _percent = Math.round((pear.getViewport(this.canvas)?.scale ?? 1) * 100);
             const _depth = this.updateReadingDepth(_percent);
-            const _zoom = this.part('navigation').querySelector('[data-viewer-zoom]');
+            const _zoom = this.part('navigation')?.querySelector('[data-viewer-zoom]');
             if (_zoom) {
                 _zoom.cap = `${_percent}% · ${_depth.toUpperCase()}`;
             }
-            this.paintSelection();
             if (this.panelMode === 'map') {
                 this.renderMap();
+            }
+            if ((this.panelMode === 'passport' || this.panelMode === 'relation') && this.popup?.showing) {
+                this.popup.moveToTarget();
             }
         });
     }
@@ -499,7 +829,7 @@ export class ViewerController {
         this.presenting = !this.presenting;
         this.part('supporting').style.display = this.presenting ? 'none' : 'flex';
         this.part('diagrams').style.display = this.presenting ? 'none' : 'flex';
-        this.part('stage').style.height = this.presenting ? 'calc(100vh - 8.5rem)' : 'max(36rem, calc(100vh - 12.5rem))';
+        this.part('stage').style.height = this.presenting ? 'calc(100vh - 8.5rem)' : 'max(36rem, calc(100vh - 11.75rem))';
         this.renderToolbar();
         this.fit();
     }
@@ -514,7 +844,7 @@ export class ViewerController {
     }
     click(event) {
         const _nodeEl = event.target.closest('[data-archify-node]');
-        if (_nodeEl && this.canvas.contains(_nodeEl)) {
+        if (_nodeEl && this.canvas?.contains(_nodeEl)) {
             const _id = _nodeEl.dataset.archifyNode;
             const _node = this.index.nodeById.get(_id);
             const _drills = _node?.drilldowns;
@@ -534,33 +864,25 @@ export class ViewerController {
     }
     dblclick(event) {
         const _nodeEl = event.target.closest('[data-archify-node]');
-        if (_nodeEl && this.canvas.contains(_nodeEl)) {
+        if (_nodeEl && this.canvas?.contains(_nodeEl)) {
             const _drills = this.index.nodeById.get(_nodeEl.dataset.archifyNode)?.drilldowns;
             if (_drills?.length > 1) {
                 this.navigateDrilldown(_drills[0].href);
             }
         }
     }
-    intent(event) {
+    intentLegend(event) {
         if (this.selection || this.panelMode || this.playState !== 'idle' || event.buttons || (event.pointerType && event.pointerType !== 'mouse')) {
             return;
         }
-        const _node = event.target.closest('[data-archify-node]');
         const _kind = event.target.closest('[data-legend-kind]');
-        if (_node && this.canvas.contains(_node)) {
-            const _id = _node.dataset.archifyNode;
-            const _facts = this.index.direct(_id);
-            this.preview = { type: 'node', nodeIds: [_id, ..._facts.peers.map((node) => node.id)], edgeIds: _facts.edges.map((edge) => edge.id) };
-            this.status(`${this.w.intent} · ${this.index.nodeById.get(_id).label} · ${_facts.incoming.length} ← / ${_facts.outgoing.length} → / ${_facts.loops.length} ↺`);
-        } else if (_kind) {
+        if (_kind) {
             this.preview = { type: 'lens', ...this.index.lens([_kind.dataset.legendKind]) };
-        } else {
-            return;
+            this.paintSelection();
         }
-        this.paintSelection();
     }
-    leaveIntent(event) {
-        const _host = event.target.closest('[data-archify-node], [data-legend-kind]');
+    leaveLegendIntent(event) {
+        const _host = event.target.closest('[data-legend-kind]');
         if (_host && !_host.contains(event.relatedTarget)) {
             this.preview = null;
             this.paintSelection();
@@ -571,8 +893,7 @@ export class ViewerController {
         if (!_node) {
             return;
         }
-        const _panel = this.part('panel');
-        if (!_panel?.contains(document.activeElement)) {
+        if (!this.popup?.contains(document.activeElement)) {
             this.trigger = this.node(id) || document.activeElement;
             this.triggerMode = null;
         }
@@ -580,8 +901,8 @@ export class ViewerController {
         this.preview = null;
         this.selection = { type: 'focus', id, nodeIds: [id], edgeIds: [] };
         this.panelMode = 'passport';
-        this.renderPanel();
         this.paintSelection();
+        this.renderPanel();
         if (locate) {
             pear.locate(this.node(id), Math.max(1, pear.getViewport(this.canvas)?.scale ?? 1), 180);
         }
@@ -592,8 +913,7 @@ export class ViewerController {
         if (!_edge) {
             return;
         }
-        const _panel = this.part('panel');
-        if (!_panel?.contains(document.activeElement)) {
+        if (!this.popup?.contains(document.activeElement)) {
             this.trigger = document.activeElement;
             this.triggerMode = null;
         } else if (!this.trigger?.isConnected) {
@@ -603,8 +923,8 @@ export class ViewerController {
         this.stop();
         this.selection = { type: 'relation', id, nodeIds: [_edge.from, _edge.to], edgeIds: [id] };
         this.panelMode = 'relation';
-        this.renderPanel();
         this.paintSelection();
+        this.renderPanel();
         this.writeLink();
     }
     clear() {
@@ -623,37 +943,131 @@ export class ViewerController {
         this.preview = null;
         this.panelMode = this.panelMode === mode ? null : mode;
         this.renderPanel();
-        this.renderNavigation();
+        this.syncExpandedTriggers();
         if (this.panelMode === 'find') {
-            this.part('panel').querySelector('jam-input')?.focus();
+            setTimeout(() => this.popupContent?.querySelector('jam-input')?.focus(), 20);
         } else if (['preset', 'export', 'guide'].includes(this.panelMode)) {
-            this.part('panel').querySelector('jam-button')?.focus();
+            setTimeout(() => this.popupContent?.querySelector('[data-viewer-menu-item], jam-button')?.focus(), 20);
         }
     }
     close(restoreFocus = false) {
         this.panelMode = null;
-        this.renderPanel();
-        this.renderNavigation();
+        this.popupAnchor = null;
+        this.syncingPopup = true;
+        try {
+            if (this.popup?.showing) {
+                this.popup.hide(0);
+            }
+        } finally {
+            this.syncingPopup = false;
+        }
+        this.syncExpandedTriggers();
         if (restoreFocus) {
             const _trigger = this.trigger?.isConnected ? this.trigger : this.root.querySelector(`[data-viewer-tool="${CSS.escape(this.triggerMode || '')}"], [data-viewer-trigger="${CSS.escape(this.triggerMode || '')}"]`) || (this.triggerLabel ? this.root.querySelector(`jam-button[aria-label="${CSS.escape(this.triggerLabel)}"]`) : null);
             _trigger?.focus();
         }
     }
-    panel(title, components) {
-        const _panel = this.part('panel');
-        _panel.style.display = 'flex';
-        _panel.setAttribute('aria-label', title);
-        replace(_panel, [row([label(title, { fontSize: '16px', fontWeight: 650, flex: '1' }), button('×', () => this.close(true), { 'aria-label': this.w.close })], { flexWrap: 'nowrap' }), ...components]);
+    popupAnchorFor(mode) {
+        if (mode === 'export' || mode === 'preset') {
+            return this.part('toolbar')?.querySelector(`[data-viewer-trigger="${mode}"]`) || this.part('toolbar');
+        }
+        if (mode === 'chapters') {
+            return this.part('director')?.querySelector('[data-viewer-trigger="chapters"]') || this.part('director');
+        }
+        if (['path', 'map', 'lens', 'find', 'guide'].includes(mode)) {
+            return this.part('navigation')?.querySelector(`[data-viewer-tool="${mode}"]`) || this.part('navigation');
+        }
+        if (mode === 'passport' && this.selection?.id) {
+            return this.node(this.selection.id) || this.part('stage');
+        }
+        if (mode === 'relation' && this.selection?.id) {
+            const _edge = this.index.edgeById.get(this.selection.id);
+            return (_edge ? this.node(_edge.from) : null) || this.part('stage');
+        }
+        return this.part('stage');
+    }
+    popupOptionFor(mode) {
+        if (mode === 'export' || mode === 'preset' || mode === 'chapters') {
+            return {
+                type: 'dropDown',
+                position: 'bottom',
+                align: mode === 'chapters' ? ['left'] : ['right'],
+                alignWithCursor: false,
+                arrowAlignWithCursor: false,
+                showArrow: false,
+                bias: 6,
+                edgePadding: 10,
+                autoFlip: true,
+                clickElsewhere2Hide: true,
+                stay: true,
+                showDelay: 0
+            };
+        }
+        if (mode === 'passport' || mode === 'relation') {
+            return {
+                type: 'default',
+                position: 'right',
+                align: ['top'],
+                alignWithCursor: false,
+                arrowAlignWithCursor: false,
+                showArrow: true,
+                bias: 10,
+                edgePadding: 12,
+                moreSteady: true,
+                autoFlip: true,
+                clickElsewhere2Hide: true,
+                stay: true,
+                showDelay: 0
+            };
+        }
+        return {
+            type: 'default',
+            position: 'top',
+            align: ['right'],
+            alignWithCursor: false,
+            arrowAlignWithCursor: false,
+            showArrow: false,
+            bias: 10,
+            edgePadding: 12,
+            moreSteady: true,
+            autoFlip: true,
+            clickElsewhere2Hide: true,
+            stay: true,
+            showDelay: 0
+        };
+    }
+    panel(title, components, { width = 'min(22rem, calc(100vw - 2rem))', compact = false } = {}) {
+        const _popup = this.ensurePopup();
+        const _body = this.popupContent;
+        if (!_popup || !_body) {
+            return;
+        }
+        _body.style.width = width;
+        _body.style.padding = compact ? '0.5rem' : '0.875rem';
+        _body.setAttribute('aria-label', title);
+        const _header = compact ? [] : [row([label(title, { fontSize: '0.9375rem', fontWeight: 650, flex: '1', minWidth: '0' }), button('×', () => this.close(true), { 'aria-label': this.w.close }, { minHeight: '1.625rem', padding: '0.125rem 0.5rem' })], { flexWrap: 'nowrap', justifyContent: 'space-between', paddingBottom: '0.125rem' })];
+        replace(_body, [..._header, ...components]);
+        const _anchor = this.popupAnchorFor(this.panelMode);
+        if (!_anchor) {
+            return;
+        }
+        const _sameAnchor = _popup.showing && this.popupAnchor === _anchor;
+        this.popupAnchor = _anchor;
+        if (_sameAnchor) {
+            _popup.moveToTarget();
+            return;
+        }
+        this.syncingPopup = true;
+        try {
+            _popup.show(_anchor, _body, { ...this.popupOptionFor(this.panelMode), noFlash: _popup.showing });
+        } finally {
+            this.syncingPopup = false;
+        }
     }
     renderPanel() {
-        for (const name of ['path', 'map', 'lens', 'find', 'guide']) {
-            this.part('navigation')
-                .querySelector(`[data-viewer-tool="${name}"]`)
-                ?.setAttribute('aria-expanded', String(this.panelMode === name));
-        }
+        this.syncExpandedTriggers();
         if (!this.panelMode) {
-            this.part('panel').style.display = 'none';
-            replace(this.part('panel'), []);
+            this.close();
             return;
         }
         switch (this.panelMode) {
@@ -673,34 +1087,100 @@ export class ViewerController {
                 this.renderLens();
                 break;
             case 'map':
-                this.panel(this.w.map, [box([], { position: 'relative', display: 'block', height: '180px', border: 'var(--jam-border-width-xs) solid var(--jam-color-outline-subtle)', borderRadius: 'var(--jam-border-radius-s)', overflow: 'hidden' }, { 'data-viewer-radar': '', tabindex: '0', 'aria-label': this.w.map })]);
+                this.panel(this.w.map, [box([], { position: 'relative', display: 'block', height: '11.25rem', border: 'var(--jam-border-width-xs) solid var(--jam-color-outline-subtle)', borderRadius: 'var(--jam-border-radius-s)', overflow: 'hidden', background: 'var(--jam-color-surface-lower)' }, { 'data-viewer-radar': '', tabindex: '0', 'aria-label': this.w.map })]);
                 this.setupMap();
                 this.renderMap();
                 break;
             case 'preset':
-                this.panel(
-                    this.w.preset,
-                    presets.map((preset) =>
-                        button(
-                            preset,
-                            () => {
-                                this.preset = preset;
-                                this.applyPreset();
-                                this.renderPanel();
-                                this.part('panel').querySelector('[aria-pressed="true"]')?.focus();
-                            },
-                            { 'aria-pressed': String(this.preset === preset) }
-                        )
-                    )
-                );
+                this.renderPresetMenu();
+                break;
+            case 'chapters':
+                this.renderChaptersMenu();
                 break;
             case 'guide':
-                this.panel(this.w.guide, [label(this.locale === 'zh-CN' ? '触控板滚动平移、捏合缩放。鼠标拖动平移、滚轮缩放。' : 'Touchpad: scroll to pan, pinch to zoom. Mouse: drag to pan, wheel to zoom.', { fontSize: '13px' }), label(this.locale === 'zh-CN' ? '/ 查找 · R 路径 · L 类型 · M 地图\nP 播放 / 暂停 · [ / ] 章节\nF 演示 · S 风格 · T 主题 · E 导出\n+ / − 缩放 · 0 适应窗口 · Escape 关闭' : '/ Find · R Path · L Lens · M Map\nP Play / pause · [ / ] Chapters\nF Present · S Preset · T Theme · E Export\n+ / − Zoom · 0 Fit · Escape Close', { fontSize: '13px', lineHeight: 1.8 }), label(this.w.routePick, { fontSize: '12px', opacity: 0.7 })]);
+                this.renderGuide();
                 break;
             case 'export':
                 this.renderExport();
                 break;
         }
+    }
+    renderPresetMenu() {
+        this.panel(
+            this.w.preset,
+            [
+                menuSection(
+                    this.w.preset,
+                    presets.map((preset) => {
+                        const [_name, _hint] = presetMeta[preset]?.[this.locale] || [preset, ''];
+                        return menuItem({
+                            title: _name,
+                            hint: _hint,
+                            active: this.preset === preset,
+                            action: () => {
+                                this.preset = preset;
+                                this.applyPreset();
+                                this.renderPanel();
+                            },
+                            attrs: { 'data-preset-option': preset }
+                        });
+                    })
+                )
+            ],
+            { width: '16.5rem', compact: true }
+        );
+    }
+    renderChaptersMenu() {
+        const _chapters = this.index.chapters;
+        this.panel(
+            this.w.chapters,
+            [
+                menuSection(
+                    this.w.chapters,
+                    _chapters.map((chapter, i) =>
+                        menuItem({
+                            title: `${String(i + 1).padStart(2, '0')} ${chapter.label}`,
+                            hint: chapter.note || `${chapter.stops.length} stops`,
+                            active: i === this.chapter,
+                            action: () => this.chooseChapter(i),
+                            attrs: { 'data-chapter-option': chapter.id }
+                        })
+                    )
+                )
+            ],
+            { width: '21rem', compact: true }
+        );
+    }
+    renderGuide() {
+        const _zh = this.locale === 'zh-CN';
+        const _quick = [
+            ['01', this.w.find, '/', () => this.open('find')],
+            ['02', this.w.path, 'R', () => this.open('path')],
+            ['03', this.w.lens, 'L', () => this.open('lens')],
+            ['04', this.w.map, 'M', () => this.open('map')],
+            [
+                '05',
+                this.w.fit,
+                '0',
+                () => {
+                    this.close();
+                    this.fit();
+                }
+            ]
+        ];
+        const _shortcutRows = [['P', _zh ? '播放 / 暂停导览' : 'Play / pause walkthrough'], ['[ / ]', _zh ? '切换上一章 / 下一章' : 'Previous / next chapter'], ['F', _zh ? '演示模式' : 'Presentation mode'], ['S', _zh ? '切换画布风格' : 'Canvas preset menu'], ...(this.showThemeToggle ? [['T', _zh ? '切换深浅主题' : 'Toggle light / dark']] : []), ['E', _zh ? '导出菜单' : 'Export menu'], ['+ / −', _zh ? '放大 / 缩小' : 'Zoom in / out'], ['Esc', _zh ? '关闭弹窗 / 清除选择' : 'Close popup / clear selection']];
+        this.panel(this.w.guide, [
+            label(_zh ? '触控板滚动平移、捏合缩放；鼠标拖动平移、滚轮缩放。' : 'Touchpad: scroll to pan, pinch to zoom. Mouse: drag to pan, wheel to zoom.', { fontSize: '0.72rem', opacity: 0.78 }),
+            menuSection(
+                this.w.quickActions,
+                _quick.map(([num, title, key, action]) => {
+                    const _item = menuItem({ title: `${num}  ${title}`, badge: key, action });
+                    _item.style.padding = '0.28rem 0.5rem';
+                    return _item;
+                })
+            ),
+            box([label(this.w.shortcuts, { fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--jam-color-fg-muted)', padding: '0.125rem 0.25rem 0' }), ..._shortcutRows.map(([key, desc]) => row([label(desc, { fontSize: '0.72rem', flex: '1', opacity: 0.85 }), kbdBadge(key)], { justifyContent: 'space-between', flexWrap: 'nowrap', padding: '0.0625rem 0.25rem' }))], { gap: '0.125rem', borderTop: 'var(--jam-border-width-xs) solid var(--jam-color-outline-faint)', paddingTop: '0.3125rem' })
+        ]);
     }
     renderFinder() {
         const _controller = this;
@@ -719,20 +1199,36 @@ export class ViewerController {
                     _controller.renderResults();
                 }
             },
-            box([], {}, { 'data-viewer-results': '' })
+            box([], { gap: '0.1875rem' }, { 'data-viewer-results': '' })
         ]);
         this.renderResults();
     }
     renderResults() {
-        const _results = this.part('panel').querySelector('[data-viewer-results]');
+        const _results = this.popupContent?.querySelector('[data-viewer-results]');
         if (!_results) {
             return;
         }
         const _nodes = this.index.search(this.query);
-        replace(_results, _nodes.length ? _nodes.map((node) => button(`${node.label} · ${roleLabel(node.kind, this.locale)}`, () => this.focus(node.id), { 'data-search-result': node.id })) : [label(this.w.empty, { fontSize: '13px' })]);
+        replace(
+            _results,
+            _nodes.length
+                ? _nodes.map((node) =>
+                      menuItem({
+                          title: node.label,
+                          hint: roleLabel(node.kind, this.locale),
+                          action: () => this.focus(node.id),
+                          attrs: { 'data-search-result': node.id }
+                      })
+                  )
+                : [label(this.w.empty, { fontSize: '0.8125rem', opacity: 0.7, padding: '0.25rem 0.5rem' })]
+        );
     }
     edgeButton(edge) {
-        return button(`${this.index.nodeById.get(edge.from).label} → ${this.index.nodeById.get(edge.to).label}\n${edge.label || edge.id}`, () => this.relationship(edge.id));
+        return menuItem({
+            title: `${this.index.nodeById.get(edge.from).label} → ${this.index.nodeById.get(edge.to).label}`,
+            hint: edge.label || edge.id,
+            action: () => this.relationship(edge.id)
+        });
     }
     renderPassport() {
         const _id = this.selection?.id;
@@ -747,23 +1243,23 @@ export class ViewerController {
             const _text = `${source.label ? source.label + ' · ' : ''}${source.path}${source.line ? ':' + source.line + (source.endLine ? '–' + source.endLine : '') : ''}`;
             const _href = formatProviderSourceUrl(_repo, source);
             if (_href) {
-                return row([label('SRC', { fontSize: '10px', fontWeight: 700, padding: '1px 5px', borderRadius: 'var(--jam-border-radius-xs)', border: 'var(--jam-border-width-xs) solid var(--jam-color-outline-subtle)' }), button(`${_text} ↗`, () => window.open(_href, '_blank', 'noopener,noreferrer'), { 'data-source-link': _href })], { gap: '6px' });
+                return row([kbdBadge('SRC'), button(`${_text} ↗`, () => window.open(_href, '_blank', 'noopener,noreferrer'), { 'data-source-link': _href })], { gap: '0.375rem', flexWrap: 'nowrap' });
             }
-            return row([label('SRC', { fontSize: '10px', fontWeight: 700, padding: '1px 5px', borderRadius: 'var(--jam-border-radius-xs)', border: 'var(--jam-border-width-xs) solid var(--jam-color-outline-subtle)', opacity: 0.8 }), label(_text, { fontSize: '12px', overflowWrap: 'anywhere', flex: '1' })], { gap: '6px' });
+            return row([kbdBadge('SRC'), label(_text, { fontSize: '0.75rem', overflowWrap: 'anywhere', flex: '1' })], { gap: '0.375rem', flexWrap: 'nowrap' });
         };
         this.panel(_node.label, [
-            label(`${roleLabel(_node.kind, this.locale)} · ${_node.id}${_node.change ? ` · ${roleLabel(_node.change, this.locale)}` : ''}`, { fontSize: '12px', opacity: 0.7 }),
-            label(_node.detail || '', { fontSize: '13px' }),
-            ...(_node.explanation ? [box([label(this.w.explain, { fontSize: '12px', fontWeight: 650 }), label(_node.explanation, { fontSize: '13px', lineHeight: 1.55 })], { padding: '10px 12px', borderRadius: 'var(--jam-border-radius-m)', border: 'var(--jam-border-width-xs) solid var(--jam-color-outline-subtle)', gap: '4px' }, { 'data-viewer-explanation': '' })] : []),
-            ...(Array.isArray(_node.attributes) && _node.attributes.length ? [label(this.w.attributes, { fontSize: '12px', fontWeight: 650 }), ..._node.attributes.map((attr) => label(typeof attr === 'string' ? attr : `${attr.name}: ${attr.type || ''}${attr.key ? ` [${Array.isArray(attr.key) ? attr.key.join(',') : attr.key}]` : ''}${attr.references ? ` → ${attr.references}` : ''}${attr.previousType ? ` (was ${attr.previousType})` : ''}`, { fontSize: '12px', fontFamily: 'ui-monospace,monospace' }))] : []),
-            ...(Array.isArray(_node.methods) && _node.methods.length ? [label(this.w.methods, { fontSize: '12px', fontWeight: 650 }), ..._node.methods.map((m) => label(typeof m === 'string' ? m : `${m.visibility || ''} ${m.name}(${m.params || ''})${m.returns ? ': ' + m.returns : ''}`.trim(), { fontSize: '12px', fontFamily: 'ui-monospace,monospace' }))] : []),
-            ...['context', 'tag', 'brand'].filter((key) => _node[key]).map((key) => label(`${this.w[key]} · ${typeof _node[key] === 'string' ? _node[key] : _node[key].label || _node[key].name || JSON.stringify(_node[key])}`, { fontSize: '12px', overflowWrap: 'anywhere' })),
-            ...(_node.drilldowns?.length ? [label(this.w.drilldown, { fontSize: '12px', fontWeight: 650 }), ..._node.drilldowns.map((target) => button(`${target.label} ↗`, () => this.navigateDrilldown(target.href), { 'data-drilldown-href': target.href }))] : []),
-            ...(Array.isArray(_node.evidence) && _node.evidence.length ? [label(`${this.w.evidence}${_repo?.linkMode === 'local-only' ? ` · ${this.w.localOnly}` : ''}`, { fontSize: '12px', fontWeight: 650 }), ..._node.evidence.map(_renderSource)] : []),
+            label(`${roleLabel(_node.kind, this.locale)} · ${_node.id}${_node.change ? ` · ${roleLabel(_node.change, this.locale)}` : ''}`, { fontSize: '0.75rem', opacity: 0.7 }),
+            ...(_node.detail ? [label(_node.detail, { fontSize: '0.8125rem' })] : []),
+            ...(_node.explanation ? [box([label(this.w.explain, { fontSize: '0.75rem', fontWeight: 650 }), label(_node.explanation, { fontSize: '0.8125rem', lineHeight: 1.55 })], { padding: '0.625rem 0.75rem', borderRadius: 'var(--jam-border-radius-m)', border: 'var(--jam-border-width-xs) solid var(--jam-color-outline-subtle)', background: 'var(--jam-color-surface-lower)', gap: '0.25rem' }, { 'data-viewer-explanation': '' })] : []),
+            ...(Array.isArray(_node.attributes) && _node.attributes.length ? [label(this.w.attributes, { fontSize: '0.75rem', fontWeight: 650 }), ..._node.attributes.map((attr) => label(typeof attr === 'string' ? attr : `${attr.name}: ${attr.type || ''}${attr.key ? ` [${Array.isArray(attr.key) ? attr.key.join(',') : attr.key}]` : ''}${attr.references ? ` → ${attr.references}` : ''}${attr.previousType ? ` (was ${attr.previousType})` : ''}`, { fontSize: '0.75rem', fontFamily: 'var(--jam-typography-font-family-mono)' }))] : []),
+            ...(Array.isArray(_node.methods) && _node.methods.length ? [label(this.w.methods, { fontSize: '0.75rem', fontWeight: 650 }), ..._node.methods.map((m) => label(typeof m === 'string' ? m : `${m.visibility || ''} ${m.name}(${m.params || ''})${m.returns ? ': ' + m.returns : ''}`.trim(), { fontSize: '0.75rem', fontFamily: 'var(--jam-typography-font-family-mono)' }))] : []),
+            ...['context', 'tag', 'brand'].filter((key) => _node[key]).map((key) => label(`${this.w[key]} · ${typeof _node[key] === 'string' ? _node[key] : _node[key].label || _node[key].name || JSON.stringify(_node[key])}`, { fontSize: '0.75rem', overflowWrap: 'anywhere' })),
+            ...(_node.drilldowns?.length ? [label(this.w.drilldown, { fontSize: '0.75rem', fontWeight: 650 }), ..._node.drilldowns.map((target) => button(`${target.label} ↗`, () => this.navigateDrilldown(target.href), { 'data-drilldown-href': target.href }))] : []),
+            ...(Array.isArray(_node.evidence) && _node.evidence.length ? [label(`${this.w.evidence}${_repo?.linkMode === 'local-only' ? ` · ${this.w.localOnly}` : ''}`, { fontSize: '0.75rem', fontWeight: 650 }), ..._node.evidence.map(_renderSource)] : []),
             row([button(this.w.upstream, () => this.reach('upstream')), button(this.w.downstream, () => this.reach('downstream')), button(this.w.copy, () => this.copyLink())]),
-            label(`${this.w.relationships} · ${_direct.incoming.length} ← / ${_direct.outgoing.length} → / ${_direct.loops.length} ↺`, { fontSize: '12px', fontWeight: 650 }),
+            label(`${this.w.relationships} · ${_direct.incoming.length} ← / ${_direct.outgoing.length} → / ${_direct.loops.length} ↺`, { fontSize: '0.75rem', fontWeight: 650 }),
             ..._direct.edges.map((edge) => this.edgeButton(edge)),
-            ...(this.selection.type === 'reach' ? [label(`${this.w.reach} · ${this.selection.nodeIds.length} ${this.w.selected}`, { fontSize: '12px' }), ...this.selection.nodeIds.map((id) => button(this.index.nodeById.get(id).label, () => this.focus(id)))] : [])
+            ...(this.selection.type === 'reach' ? [label(`${this.w.reach} · ${this.selection.nodeIds.length} ${this.w.selected}`, { fontSize: '0.75rem', fontWeight: 650 }), row(this.selection.nodeIds.map((id) => button(this.index.nodeById.get(id).label, () => this.focus(id))))] : [])
         ]);
     }
     reach(direction) {
@@ -771,8 +1267,8 @@ export class ViewerController {
             return;
         }
         this.selection = { type: 'reach', id: this.selection.id, ...this.index.reach(this.selection.id, direction) };
-        this.renderPassport();
         this.paintSelection();
+        this.renderPassport();
         this.writeLink();
     }
     renderRelationship() {
@@ -784,43 +1280,43 @@ export class ViewerController {
         const _payload = _edge.payload;
         const _payloadBlocks = [];
         if (_payload) {
-            _payloadBlocks.push(label(`${this.w.payload}${_payload.contentType ? ` · ${_payload.contentType}` : ''}`, { fontSize: '12px', fontWeight: 650 }));
+            _payloadBlocks.push(label(`${this.w.payload}${_payload.contentType ? ` · ${_payload.contentType}` : ''}`, { fontSize: '0.75rem', fontWeight: 650 }));
             if (_payload.summary) {
-                _payloadBlocks.push(label(_payload.summary, { fontSize: '12px', opacity: 0.82 }));
+                _payloadBlocks.push(label(_payload.summary, { fontSize: '0.75rem', opacity: 0.82 }));
             }
             if (_payload.before !== undefined) {
-                _payloadBlocks.push(label(`${this.w.before}:\n${typeof _payload.before === 'string' ? _payload.before : JSON.stringify(_payload.before, null, 2)}`, { fontSize: '11px', fontFamily: 'var(--jam-typography-font-family-mono)', padding: '8px', borderRadius: 'var(--jam-border-radius-s)', border: 'var(--jam-border-width-xs) solid var(--jam-color-outline-subtle)' }));
+                _payloadBlocks.push(label(`${this.w.before}:\n${typeof _payload.before === 'string' ? _payload.before : JSON.stringify(_payload.before, null, 2)}`, { fontSize: '0.6875rem', fontFamily: 'var(--jam-typography-font-family-mono)', padding: '0.5rem', borderRadius: 'var(--jam-border-radius-s)', border: 'var(--jam-border-width-xs) solid var(--jam-color-outline-subtle)' }));
             }
             if (_payload.after !== undefined) {
-                _payloadBlocks.push(label(`${this.w.after}:\n${typeof _payload.after === 'string' ? _payload.after : JSON.stringify(_payload.after, null, 2)}`, { fontSize: '11px', fontFamily: 'var(--jam-typography-font-family-mono)', padding: '8px', borderRadius: 'var(--jam-border-radius-s)', border: 'var(--jam-border-width-xs) solid var(--jam-color-outline-subtle)' }));
+                _payloadBlocks.push(label(`${this.w.after}:\n${typeof _payload.after === 'string' ? _payload.after : JSON.stringify(_payload.after, null, 2)}`, { fontSize: '0.6875rem', fontFamily: 'var(--jam-typography-font-family-mono)', padding: '0.5rem', borderRadius: 'var(--jam-border-radius-s)', border: 'var(--jam-border-width-xs) solid var(--jam-color-outline-subtle)' }));
             }
             if (_payload.sample !== undefined) {
-                _payloadBlocks.push(label(`${this.w.sample}:\n${typeof _payload.sample === 'string' ? _payload.sample : JSON.stringify(_payload.sample, null, 2)}`, { fontSize: '11px', fontFamily: 'var(--jam-typography-font-family-mono)', padding: '8px', borderRadius: 'var(--jam-border-radius-s)', border: 'var(--jam-border-width-xs) solid var(--jam-color-outline-subtle)' }));
+                _payloadBlocks.push(label(`${this.w.sample}:\n${typeof _payload.sample === 'string' ? _payload.sample : JSON.stringify(_payload.sample, null, 2)}`, { fontSize: '0.6875rem', fontFamily: 'var(--jam-typography-font-family-mono)', padding: '0.5rem', borderRadius: 'var(--jam-border-radius-s)', border: 'var(--jam-border-width-xs) solid var(--jam-color-outline-subtle)' }));
             }
         }
-        this.panel(_edge.label || _edge.id, [label(`${_edge.id}${_edge.change ? ` · ${roleLabel(_edge.change, this.locale)}` : ''}${_edge.cardinality ? ` · ${_edge.cardinality}` : ''}`, { fontSize: '12px', opacity: 0.7 }), button(this.index.nodeById.get(_edge.from).label, () => this.focus(_edge.from)), label('↓'), button(this.index.nodeById.get(_edge.to).label, () => this.focus(_edge.to)), ..._payloadBlocks, button(this.w.copy, () => this.copyLink()), button(this.w.play, () => this.playRelationship(_edge))]);
+        this.panel(_edge.label || _edge.id, [label(`${_edge.id}${_edge.change ? ` · ${roleLabel(_edge.change, this.locale)}` : ''}${_edge.cardinality ? ` · ${_edge.cardinality}` : ''}`, { fontSize: '0.75rem', opacity: 0.7 }), row([button(this.index.nodeById.get(_edge.from).label, () => this.focus(_edge.from)), label('→', { opacity: 0.6 }), button(this.index.nodeById.get(_edge.to).label, () => this.focus(_edge.to))]), ..._payloadBlocks, row([button(`▶ ${this.w.play}`, () => this.playRelationship(_edge)), button(this.w.copy, () => this.copyLink())])]);
     }
     toggleLens(kind) {
         this.stop();
         this.lensKinds = this.lensKinds.includes(kind) ? this.lensKinds.filter((entry) => entry !== kind) : [...this.lensKinds.slice(-1), kind];
         this.selection = this.lensKinds.length ? { type: 'lens', ...this.index.lens(this.lensKinds) } : null;
         this.panelMode = 'lens';
-        this.renderPanel();
         this.renderLegends();
         this.paintSelection();
+        this.renderPanel();
         this.writeLink();
     }
     renderLens() {
         if (this.diagram.type === 'sequence') {
-            this.panel(this.w.lens, [label(this.locale === 'zh-CN' ? '时序图的图例描述消息类型，不提供参与者角色筛选。' : 'Sequence legends describe message variants; participant role filtering is not available.', { fontSize: '13px' })]);
+            this.panel(this.w.lens, [label(this.locale === 'zh-CN' ? '时序图的图例描述消息类型，不提供参与者角色筛选。' : 'Sequence legends describe message variants; participant role filtering is not available.', { fontSize: '0.8125rem' })]);
             return;
         }
         const _kinds = [...new Set(this.index.nodes.map((node) => node.kind).filter(Boolean))];
         const _selection = this.selection?.type === 'lens' ? this.selection : null;
         this.panel(this.w.lens, [
-            label(this.locale === 'zh-CN' ? '选择一类查看相邻关系；选择两类只查看它们之间的直接连接。' : 'Choose one type for touching relationships, or two types for direct connections between them.', { fontSize: '13px' }),
+            label(this.locale === 'zh-CN' ? '选择一类查看相邻关系；选择两类只查看它们之间的直接连接。' : 'Choose one type for touching relationships, or two types for direct connections between them.', { fontSize: '0.75rem', opacity: 0.78 }),
             row(_kinds.map((kind) => button(roleLabel(kind, this.locale), () => this.toggleLens(kind), { 'aria-pressed': String(this.lensKinds.includes(kind)) }))),
-            ...(_selection ? [label(this.locale === 'zh-CN' ? `${_selection.nodes.length} 个节点 · ${_selection.edges.length} 条关系` : `${_selection.nodes.length} nodes · ${_selection.edges.length} relationships`, { fontSize: '12px' }), ..._selection.directions.map((direction) => label(`${roleLabel(direction.from, this.locale)} → ${roleLabel(direction.to, this.locale)} · ${direction.count}`, { fontSize: '12px' })), ..._selection.edges.map((edge) => this.edgeButton(edge)), button(this.w.copy, () => this.copyLink())] : []),
+            ...(_selection ? [label(this.locale === 'zh-CN' ? `${_selection.nodes.length} 个节点 · ${_selection.edges.length} 条关系` : `${_selection.nodes.length} nodes · ${_selection.edges.length} relationships`, { fontSize: '0.75rem', fontWeight: 650 }), ..._selection.directions.map((direction) => label(`${roleLabel(direction.from, this.locale)} → ${roleLabel(direction.to, this.locale)} · ${direction.count}`, { fontSize: '0.75rem', opacity: 0.8 })), ..._selection.edges.map((edge) => this.edgeButton(edge)), button(this.w.copy, () => this.copyLink())] : []),
             button(this.w.clear, () => {
                 this.clear();
                 this.renderLens();
@@ -831,8 +1327,8 @@ export class ViewerController {
         const _route = this.selection?.type === 'route' ? this.selection : null;
         const _reachable = this.routeSource ? this.index.reach(this.routeSource, 'downstream').nodeIds : [];
         this.panel(this.w.route, [
-            label(this.w.routePick, { fontSize: '13px' }),
-            label(`${this.w.source} · ${this.routeSource ? this.index.nodeById.get(this.routeSource).label : '—'}`, { fontSize: '12px', fontWeight: 650 }),
+            label(this.w.routePick, { fontSize: '0.75rem', opacity: 0.78 }),
+            label(`${this.w.source} · ${this.routeSource ? this.index.nodeById.get(this.routeSource).label : '—'}`, { fontSize: '0.75rem', fontWeight: 650 }),
             row(
                 this.index.nodes.map((node) =>
                     button(
@@ -841,17 +1337,17 @@ export class ViewerController {
                             this.routeSource = node.id;
                             this.selection = null;
                             this.stop();
-                            this.renderRoute();
                             this.paintSelection();
+                            this.renderRoute();
                         },
                         { 'aria-pressed': String(this.routeSource === node.id) }
                     )
                 )
             ),
-            ...(this.routeSource ? [label(this.w.target, { fontSize: '12px', fontWeight: 650 }), row(_reachable.filter((id) => id !== this.routeSource).map((id) => button(this.index.nodeById.get(id).label, () => this.chooseRoute(this.routeSource, id))))] : []),
+            ...(this.routeSource ? [label(this.w.target, { fontSize: '0.75rem', fontWeight: 650 }), row(_reachable.filter((id) => id !== this.routeSource).map((id) => button(this.index.nodeById.get(id).label, () => this.chooseRoute(this.routeSource, id))))] : []),
             ...(_route
                 ? [
-                      label(`${_route.nodeIds.map((id) => this.index.nodeById.get(id).label).join(' → ')}`, { fontSize: '13px' }),
+                      label(`${_route.nodeIds.map((id) => this.index.nodeById.get(id).label).join(' → ')}`, { fontSize: '0.8125rem', fontWeight: 600 }),
                       ..._route.edges.map((edge) => this.edgeButton(edge)),
                       row([
                           button(this.playState === 'paused' ? this.w.resume : this.w.play, () => this.playRoute()),
@@ -864,7 +1360,7 @@ export class ViewerController {
                       ])
                   ]
                 : this.routeSource && _reachable.length <= 1
-                  ? [label(this.w.noRoute, { fontSize: '13px' })]
+                  ? [label(this.w.noRoute, { fontSize: '0.8125rem' })]
                   : []),
             button(this.w.clear, () => {
                 this.clear();
@@ -878,18 +1374,21 @@ export class ViewerController {
         this.selection = _route ? { type: 'route', ..._route } : null;
         this.routeSource = source;
         this.panelMode = 'path';
-        this.renderPanel();
         this.paintSelection();
+        this.renderPanel();
         this.status(_route ? _route.edgeIds.join(' → ') : this.w.noRoute);
         this.writeLink();
     }
     paintSelection() {
-        const _selection = this.selection || this.preview;
-        const _stage = this.part('stage').getBoundingClientRect();
-        const _ids = [...new Set([...(_selection?.nodeIds || []), ...(_selection?.peerIds || [])])];
-        const _selectedSet = new Set(_ids);
-        if (this.canvas) {
-            for (const el of this.canvas.querySelectorAll('[data-archify-node]')) {
+        const _canvas = this.canvas;
+        const _active = this.selection || this.preview;
+        const _spotlight = this.spotlights.get(this.diagram.id);
+        const _focalIds = [...new Set(_active?.nodeIds || [])];
+        const _peerIds = [...new Set(_active?.peerIds || [])];
+        const _selectedSet = new Set([..._focalIds, ..._peerIds]);
+
+        if (_canvas) {
+            for (const el of _canvas.querySelectorAll('[data-archify-node]')) {
                 if (_selectedSet.has(el.dataset.archifyNode)) {
                     el.dataset.archifySelected = 'true';
                 } else {
@@ -897,23 +1396,74 @@ export class ViewerController {
                 }
             }
         }
-        replace(
-            this.part('highlights'),
-            _ids
-                .map((id) => {
-                    const _node = this.node(id);
-                    if (!_node) {
-                        return null;
+
+        if (_spotlight) {
+            if (!_active || !_focalIds.length) {
+                _spotlight.unlock();
+            } else {
+                const _focalEls = _focalIds.map((id) => this.node(id)).filter(Boolean);
+                const _relatedEls = new Set(_peerIds.map((id) => this.node(id)).filter(Boolean));
+                const _relatedLines = new Set();
+
+                if (_active.type === 'focus' && _active.id) {
+                    const _facts = this.index.direct(_active.id);
+                    for (const peer of _facts.peers) {
+                        const _el = this.node(peer.id);
+                        if (_el) {
+                            _relatedEls.add(_el);
+                        }
                     }
-                    const _rect = _node.getBoundingClientRect();
-                    return box([], { position: 'absolute', left: `${_rect.left - _stage.left - 4}px`, top: `${_rect.top - _stage.top - 4}px`, width: `${_rect.width + 8}px`, height: `${_rect.height + 8}px`, border: `${this.preview && !this.selection ? 'var(--jam-border-width-xs)' : 'var(--jam-border-width-s)'} solid var(--jam-color-fg-default)`, borderRadius: 'var(--jam-border-radius-l)', pointerEvents: 'none', opacity: this.preview && !this.selection ? 0.35 : 0.65 });
-                })
-                .filter(Boolean)
-        );
+                    for (const edge of _facts.edges) {
+                        const _line = lychee.get(_canvas, edge.id);
+                        if (_line) {
+                            _relatedLines.add(_line);
+                        }
+                        const _lbl = this.edgeLabelEl(_canvas, edge);
+                        if (_lbl) {
+                            _relatedEls.add(_lbl);
+                        }
+                    }
+                } else {
+                    let _edgeIds = Array.isArray(_active.edgeIds) ? [..._active.edgeIds] : [];
+                    if (!_edgeIds.length && _active.type === 'chapter' && _focalIds.length >= 2) {
+                        for (let i = 0; i < _focalIds.length - 1; i++) {
+                            const _cls = this.index.classifyStop(_focalIds[i], _focalIds[i + 1]);
+                            for (const item of _cls.edges) {
+                                _edgeIds.push(item.edge.id);
+                            }
+                        }
+                    }
+                    for (const edgeId of _edgeIds) {
+                        const _line = lychee.get(_canvas, edgeId);
+                        if (_line) {
+                            _relatedLines.add(_line);
+                        }
+                        const _edge = this.index.edgeById.get(edgeId);
+                        const _lbl = this.edgeLabelEl(_canvas, _edge);
+                        if (_lbl) {
+                            _relatedEls.add(_lbl);
+                        }
+                    }
+                }
+
+                _spotlight.lock(
+                    _focalEls,
+                    { elements: _relatedEls, lines: _relatedLines },
+                    {
+                        locatorOptions: {
+                            breathe: this.playState === 'playing'
+                        }
+                    }
+                );
+            }
+        }
         this.syncAmbient();
     }
     setupMap() {
-        const _map = this.part('panel').querySelector('[data-viewer-radar]');
+        const _map = this.popupContent?.querySelector('[data-viewer-radar]');
+        if (!_map) {
+            return;
+        }
         const _locate = (event) => {
             this.pause();
             const _rect = _map.getBoundingClientRect();
@@ -946,8 +1496,8 @@ export class ViewerController {
         });
     }
     renderMap() {
-        const _map = this.part('panel').querySelector('[data-viewer-radar]');
-        if (!_map) {
+        const _map = this.popupContent?.querySelector('[data-viewer-radar]');
+        if (!_map || !_map.clientWidth || !_map.clientHeight) {
             return;
         }
         const _canvasRect = this.canvas.getBoundingClientRect();
@@ -960,39 +1510,58 @@ export class ViewerController {
                 const _rect = this.node(node.id).getBoundingClientRect();
                 return box([], { position: 'absolute', left: `${((_rect.left - _canvasRect.left) / _scale) * _sx}px`, top: `${((_rect.top - _canvasRect.top) / _scale) * _sy}px`, width: `${(_rect.width / _scale) * _sx}px`, height: `${(_rect.height / _scale) * _sy}px`, borderRadius: 'var(--jam-border-radius-xxs)', background: 'var(--jam-color-fg-default)', opacity: 0.25, pointerEvents: 'none' });
             }),
-            ...(_visible ? [box([], { position: 'absolute', left: `${_visible.left * _sx}px`, top: `${_visible.top * _sy}px`, width: `${_visible.width * _sx}px`, height: `${_visible.height * _sy}px`, border: 'var(--jam-border-width-s) solid var(--jam-color-fg-default)', pointerEvents: 'none' }, { 'aria-label': this.w.viewport })] : [])
+            ...(_visible ? [box([], { position: 'absolute', left: `${_visible.left * _sx}px`, top: `${_visible.top * _sy}px`, width: `${_visible.width * _sx}px`, height: `${_visible.height * _sy}px`, border: 'var(--jam-border-width-s) solid var(--jam-color-fg-primary)', pointerEvents: 'none' }, { 'aria-label': this.w.viewport })] : [])
         ]);
     }
     renderDirector() {
-        const _chapters = this.index.chapters;
-        const _chapter = _chapters[this.chapter];
-        this.part('director').style.display = _chapter ? 'flex' : 'none';
-        if (!_chapter) {
-            return;
-        }
-        const _storyState = this.playKind === 'story' ? this.playState : 'idle';
-        const _current = _chapter.stops[this.beat];
-        replace(this.part('director'), [
-            ..._chapters.map((chapter, i) => button(`${String(i + 1).padStart(2, '0')} ${chapter.label}`, () => this.chooseChapter(i), { 'aria-pressed': String(i === this.chapter), title: chapter.note || chapter.label })),
-            label('|', { opacity: 0.22, padding: '0 0.125rem', userSelect: 'none' }),
-            button('‹', () => this.chooseChapter(Math.max(0, this.chapter - 1)), { 'aria-label': this.w.previous }, { padding: '0.25rem 0.4375rem' }),
-            button(_storyState === 'playing' ? `⏸ ${this.w.pause}` : _storyState === 'paused' ? `▶ ${this.w.resume}` : _storyState === 'finished' ? `↻ ${this.w.replay}` : `▶ ${this.w.play}`, () => (_storyState === 'playing' ? this.pause() : this.playStory()), { 'aria-label': _storyState === 'playing' ? this.w.pause : this.w.play, 'aria-pressed': String(_storyState === 'playing') }),
-            button(this.w.all, () => this.playStory(true)),
-            button('›', () => this.chooseChapter(Math.min(_chapters.length - 1, this.chapter + 1)), { 'aria-label': this.w.next }, { padding: '0.25rem 0.4375rem' }),
-            ..._chapter.stops.map((id, i) => {
-                const _stopName = this.index.nodeById.get(id).label;
-                return button(`${i + 1}`, () => this.chooseBeat(i), { 'aria-pressed': String(i === this.beat), 'aria-label': `${i + 1} · ${_stopName}`, title: `${i + 1} · ${_stopName}` }, { minWidth: '1.625rem', padding: '0.25rem 0.4375rem' });
-            }),
-            label(`${this.beat + 1}/${_chapter.stops.length} · ${this.index.nodeById.get(_current).label}`, { fontSize: '0.72rem', opacity: 0.72, maxWidth: '14rem', overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }, { title: _chapter.note || this.index.nodeById.get(_current).label }),
-            button(
-                this.w.follow,
-                () => {
-                    this.follow = !this.follow;
-                    this.renderDirector();
-                },
-                { 'aria-pressed': String(this.follow) }
-            )
-        ]);
+        this.preservePopupDuring(() => {
+            const _chapters = this.index.chapters;
+            const _chapter = _chapters[this.chapter];
+            const _director = this.part('director');
+            _director.style.display = _chapter ? 'flex' : 'none';
+            if (!_chapter) {
+                return;
+            }
+            const _storyState = this.playKind === 'story' ? this.playState : 'idle';
+            const _current = _chapter.stops[this.beat];
+            const _pageWindow = typeof globalThis.jam?.buildPageWindow === 'function' ? globalThis.jam.buildPageWindow(this.beat, _chapter.stops.length, 5) : fallbackPageWindow(this.beat, _chapter.stops.length, 5);
+            const _chapterLabel = `${String(this.chapter + 1).padStart(2, '0')} ${_chapter.label}${_chapters.length > 1 ? ' ▾' : ''}`;
+            replace(_director, [
+                button(
+                    _chapterLabel,
+                    () => (_chapters.length > 1 ? this.open('chapters') : this.chooseChapter(0)),
+                    {
+                        'aria-label': `${this.w.chapters} · ${_chapter.label}`,
+                        'aria-expanded': String(this.panelMode === 'chapters'),
+                        'data-viewer-trigger': 'chapters',
+                        title: _chapter.note || _chapter.label
+                    },
+                    { maxWidth: '14rem', overflow: 'hidden', textOverflow: 'ellipsis' }
+                ),
+                label('|', { opacity: 0.22, padding: '0 0.125rem', userSelect: 'none', flex: 'none' }),
+                button('‹', () => this.chooseChapter(Math.max(0, this.chapter - 1)), { 'aria-label': this.w.previous }, { padding: '0.25rem 0.4375rem' }),
+                button(_storyState === 'playing' ? `⏸ ${this.w.pause}` : _storyState === 'paused' ? `▶ ${this.w.resume}` : _storyState === 'finished' ? `↻ ${this.w.replay}` : `▶ ${this.w.play}`, () => (_storyState === 'playing' ? this.pause() : this.playStory()), { 'aria-label': _storyState === 'playing' ? this.w.pause : this.w.play, 'aria-pressed': String(_storyState === 'playing') }),
+                button(this.w.all, () => this.playStory(true)),
+                button('›', () => this.chooseChapter(Math.min(_chapters.length - 1, this.chapter + 1)), { 'aria-label': this.w.next }, { padding: '0.25rem 0.4375rem' }),
+                ..._pageWindow.map((entry) => {
+                    if (entry.type === 'ellipsis') {
+                        return button('…', () => this.chooseBeat(entry.targetIndex), { 'aria-label': `Jump to stop ${entry.targetIndex + 1}`, 'data-viewer-page-ellipsis': String(entry.targetIndex) }, { minWidth: '1.5rem', padding: '0.25rem 0.375rem' });
+                    }
+                    const _stopId = _chapter.stops[entry.index];
+                    const _stopName = this.index.nodeById.get(_stopId).label;
+                    return button(`${entry.index + 1}`, () => this.chooseBeat(entry.index), { 'aria-pressed': String(entry.active), 'aria-label': `${entry.index + 1} · ${_stopName}`, title: `${entry.index + 1} · ${_stopName}`, 'data-viewer-page': String(entry.index) }, { minWidth: '1.625rem', padding: '0.25rem 0.4375rem' });
+                }),
+                label(`${this.beat + 1}/${_chapter.stops.length} · ${this.index.nodeById.get(_current).label}`, { fontSize: '0.72rem', opacity: 0.72, maxWidth: '10rem', minWidth: '0', overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', flex: '0 1 auto' }, { title: _chapter.note || this.index.nodeById.get(_current).label }),
+                button(
+                    this.w.follow,
+                    () => {
+                        this.follow = !this.follow;
+                        this.renderDirector();
+                    },
+                    { 'aria-pressed': String(this.follow) }
+                )
+            ]);
+        });
     }
     chooseChapter(index) {
         const _chapter = this.index.chapters[index];
@@ -1006,9 +1575,9 @@ export class ViewerController {
         this.selection = { type: 'chapter', nodeIds: _chapter.stops, edgeIds: [] };
         const _retained = _chapter.stops.filter((id) => _previous.stops.includes(id)).length;
         this.status(this.locale === 'zh-CN' ? `${_chapter.label} · 保留 ${_retained} · 进入 ${_chapter.stops.length - _retained} · 离开 ${_previous.stops.length - _retained}` : `${_chapter.label} · ${_retained} retained · ${_chapter.stops.length - _retained} entering · ${_previous.stops.length - _retained} leaving`);
+        this.close();
         this.renderDirector();
         this.paintSelection();
-        this.close();
         this.writeLink();
     }
     chooseBeat(index) {
@@ -1107,7 +1676,7 @@ export class ViewerController {
             this.status(this.locale === 'zh-CN' ? '当前关系不可用，播放已停止。' : 'A current relationship is unavailable. Playback stopped.');
             return false;
         }
-        this.handles = _lines.map(({ line, direction }) => line.play({ effect: 'packet', direction, duration: 920, easing: 'easeInOut', glow: true, arrivalPulse: true }));
+        this.handles = _lines.map(({ line, direction }) => line.play({ effect: 'comet', direction, duration: 1050, easing: 'easeInOut', glow: true, arrivalPulse: true, targetImpact: true }));
         if (this.playState === 'paused') {
             this.handles.forEach((handle) => handle.pause());
         }
@@ -1176,6 +1745,7 @@ export class ViewerController {
             this.playState = 'finished';
             this.handles = [];
             this.renderDirector();
+            this.paintSelection();
             this.status(this.w.finished);
             this.writeLink();
         }
@@ -1193,6 +1763,7 @@ export class ViewerController {
         const _generation = this.generation;
         this.playState = 'playing';
         this.playKind = 'route';
+        this.paintSelection();
         for (let i = 0; i < _route.edgeIds.length; i++) {
             if (_generation !== this.generation) {
                 return;
@@ -1212,6 +1783,7 @@ export class ViewerController {
             this.handles = [];
             this.status(this.w.finished);
             this.renderDirector();
+            this.paintSelection();
             this.renderRoute();
         }
     }
@@ -1306,8 +1878,8 @@ export class ViewerController {
                 this.lensKinds = _lens;
                 this.selection = { type: 'lens', ...this.index.lens(_lens) };
                 this.panelMode = 'lens';
-                this.renderPanel();
                 this.paintSelection();
+                this.renderPanel();
             } else if (_chapter >= 0) {
                 this.chooseChapter(_chapter);
                 const _beat = Number(_state.get('beat'));
@@ -1351,25 +1923,24 @@ export class ViewerController {
         if (event.ctrlKey || event.metaKey || event.altKey) {
             return;
         }
-        const _panel = this.part('panel');
         const _editing = event.composedPath().some((element) => element.matches?.('input, textarea, [contenteditable="true"], jam-input'));
         if (this.panelMode === 'find' && event.key === 'ArrowDown' && _editing) {
             event.preventDefault();
-            _panel.querySelector('[data-search-result]')?.focus();
+            this.popupContent?.querySelector('[data-search-result]')?.focus();
             return;
         }
         if (_editing) {
             return;
         }
-        if (_panel.contains(event.target) && ['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key) && this.panelMode !== 'map') {
-            const _buttons = [..._panel.querySelectorAll('jam-button')].filter((button) => !button.disabled);
-            const _index = _buttons.indexOf(document.activeElement);
-            const _next = event.key === 'Home' ? 0 : event.key === 'End' ? _buttons.length - 1 : (_index + (event.key === 'ArrowDown' ? 1 : -1) + _buttons.length) % _buttons.length;
+        if (this.popupContent?.contains(event.target) && ['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key) && this.panelMode !== 'map') {
+            const _items = [...this.popupContent.querySelectorAll('[data-viewer-menu-item]:not([aria-disabled="true"]), jam-button')].filter((el) => !el.disabled);
+            const _index = _items.indexOf(document.activeElement);
+            const _next = event.key === 'Home' ? 0 : event.key === 'End' ? _items.length - 1 : (_index + (event.key === 'ArrowDown' ? 1 : -1) + _items.length) % _items.length;
             event.preventDefault();
-            _buttons[_next]?.focus();
+            _items[_next]?.focus();
             return;
         }
-        if ((event.key === 'Enter' || event.key === ' ') && event.target.matches('[data-archify-node]')) {
+        if ((event.key === 'Enter' || event.key === ' ') && event.target.matches?.('[data-archify-node]')) {
             event.preventDefault();
             this.focus(event.target.dataset.archifyNode);
             return;
@@ -1385,10 +1956,14 @@ export class ViewerController {
             ']': () => this.chooseChapter(Math.min(this.index.chapters.length - 1, this.chapter + 1)),
             f: () => this.presentation(),
             s: () => this.open('preset'),
-            t: () => {
-                jam.setDarkMode(!jam.isDarkMode());
-                this.renderToolbar();
-            },
+            ...(this.showThemeToggle
+                ? {
+                      t: () => {
+                          jam.setDarkMode(!jam.isDarkMode());
+                          this.renderToolbar();
+                      }
+                  }
+                : {}),
             e: () => this.open('export'),
             '+': () => this.zoom(1.25),
             '=': () => this.zoom(1.25),
@@ -1417,18 +1992,22 @@ export class ViewerController {
         return _steps.length ? _steps : null;
     }
     renderExport() {
+        const _zh = this.locale === 'zh-CN';
         const _video = typeof MediaRecorder !== 'undefined' && ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].some((type) => MediaRecorder.isTypeSupported(type)) && !!HTMLCanvasElement.prototype.captureStream;
         const _steps = this.recordingSteps();
-        this.panel(this.w.export, [
-            label(this.locale === 'zh-CN' ? '完整的静态图谱，保留图例。缩放和临时选择不影响导出。' : 'The full static diagram, including its legend. Camera and temporary selections do not change the export.', { fontSize: '13px' }),
-            ...['png', 'jpeg', 'webp', 'svg'].map((format) => button(`${format.toUpperCase()}${format === 'svg' ? (this.locale === 'zh-CN' ? ' · 深浅双主题' : ' · light + dark') : ''}`, () => this.save(format))),
-            button(this.w.card, () => this.save('png', true)),
-            ...(['route', 'reach'].includes(this.selection?.type) ? [button(this.locale === 'zh-CN' ? '导出当前路径 / 可达关系卡片' : 'Route / Reach Card', () => this.save('png', true, true))] : []),
-            { ...button(this.w.pngCopy, () => this.copyPNG()), disabled: !navigator.clipboard?.write || !globalThis.ClipboardItem },
-            { ...button(this.locale === 'zh-CN' ? '复制分享卡片' : 'Copy Card', () => this.copyPNG(true)), disabled: !navigator.clipboard?.write || !globalThis.ClipboardItem },
-            { ...button('WebM', () => this.save('webm')), disabled: !_video || !_steps || this.reduced.matches },
-            ...(!_steps ? [label(this.locale === 'zh-CN' ? '录像需要选中一条关系、有向路径或已定义的章节。' : 'Recording needs a selected relationship, directed route, or authored chapter.', { fontSize: '12px', opacity: 0.7 })] : [])
-        ]);
+        const _canCopy = Boolean(navigator.clipboard?.write && globalThis.ClipboardItem);
+        const _hasSemantic = ['route', 'reach'].includes(this.selection?.type);
+        this.panel(
+            this.w.export,
+            [
+                menuSection(this.w.share, [menuItem({ title: this.w.card, hint: _zh ? '1200×630 社交媒体卡片' : '1200×630 social preview card', action: () => this.save('png', true) }), ...(_hasSemantic ? [menuItem({ title: _zh ? '路径 / 可达关系卡片' : 'Route / Reach Card', hint: _zh ? '仅突出当前选中路径' : 'Highlights active route or reach', action: () => this.save('png', true, true) })] : []), menuItem({ title: this.w.pngCopy, hint: _zh ? '复制完整图谱到剪贴板' : 'Copy full diagram to clipboard', disabled: !_canCopy, action: () => this.copyPNG() }), menuItem({ title: _zh ? '复制分享卡片' : 'Copy Card', hint: _zh ? '复制 1200×630 卡片到剪贴板' : 'Copy 1200×630 card to clipboard', disabled: !_canCopy, action: () => this.copyPNG(true) })]),
+                box([], { height: 'var(--jam-border-width-xs)', background: 'var(--jam-color-outline-faint)', margin: '0.125rem 0' }),
+                menuSection(this.w.image, [menuItem({ title: 'PNG', hint: _zh ? '高清无损位图 · 含图例' : 'Lossless crisp raster with legend', action: () => this.save('png') }), menuItem({ title: 'JPEG', hint: _zh ? '轻量压缩图片' : 'Compact photo-friendly export', action: () => this.save('jpeg') }), menuItem({ title: 'WebP', hint: _zh ? '现代高压缩比位图' : 'Modern web-optimized raster', action: () => this.save('webp') })]),
+                box([], { height: 'var(--jam-border-width-xs)', background: 'var(--jam-color-outline-faint)', margin: '0.125rem 0' }),
+                menuSection(this.w.vectorMotion, [menuItem({ title: _zh ? 'SVG · 深浅双主题' : 'SVG · light + dark', hint: _zh ? '自适应系统深浅色矢量图' : 'Dual-theme responsive vector', action: () => this.save('svg') }), menuItem({ title: 'WebM', hint: _steps ? (_zh ? '导览路径动画视频' : 'Animated walkthrough recording') : _zh ? '需要路径或章节才可录制' : 'Needs an active route or chapter', disabled: !_video || !_steps || this.reduced?.matches, action: () => this.save('webm') })])
+            ],
+            { width: '17.5rem', compact: true }
+        );
     }
     cancelExports() {
         for (const controller of this.exports) {
@@ -1455,6 +2034,7 @@ export class ViewerController {
     }
     async save(format, card = false, semantic = false) {
         const _diagram = this.diagram;
+        this.close();
         try {
             this.status(this.locale === 'zh-CN' ? '正在生成导出…' : 'Preparing export…');
             const _blob = await this.encode(format, card, semantic);
@@ -1481,6 +2061,7 @@ export class ViewerController {
         }
     }
     async copyPNG(card = false) {
+        this.close();
         try {
             const _image = this.encode('png', card);
             void _image.catch(() => {});

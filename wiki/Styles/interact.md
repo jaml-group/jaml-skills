@@ -524,13 +524,16 @@ Installs Pear pan and zoom behavior on mount using the scale bounds/step. Unmoun
 
 Use for spatial content; interact.zoomable instead toggles a window-like host between normal and expanded size.
 
-Positional order: `minScale` → `maxScale` → `scaleStep`.
+Positional order: `minScale` → `maxScale` → `scaleStep` → `panMode` → `wheelInput` → `fitOnResize`.
 
 | Argument | Type | Default | Contract |
 | --- | --- | --- | --- |
 | `minScale` | `number` | `0.5` | Minimum zoom scale |
 | `maxScale` | `number` | `5` | Maximum zoom scale |
 | `scaleStep` | `number` | `0.01` | Zoom step |
+| `panMode` | `string` | `auto` | Panning mode: auto, scroll, or transform<br>Options: `auto`, `scroll`, `transform` |
+| `wheelInput` | `string` | `auto` | Wheel classification mode: auto, mouse, or touchpad<br>Options: `auto`, `mouse`, `touchpad` |
+| `fitOnResize` | `boolean` | `false` | Re-fit the last fitted bounds when the viewport resizes, until manual input or camera navigation |
 
 Pan via drag + cursor-aware zoom via mouse wheel using `PearPanNZoom`.
 

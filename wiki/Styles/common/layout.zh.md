@@ -769,6 +769,28 @@ viewport 不为 true 时，父级需有受约束的高度；加载框架样式�
 
 - `#/testground?jaml=intent-layout-application`
 
+## `layout.connections`
+
+<a id="entry-layout-connections"></a>
+
+容器连线
+
+在图表或画布容器内声明后代节点之间的原生 Lychee 连线。
+
+在宿主上挂载 LycheeConnections 控制器，按声明式连线定义、默认连线选项与避障路由绘制连线，并在样式拆卸时清理全部连线与观察器。
+
+需要已定位的容器，且其后代节点能匹配 connections 中声明的选择器。
+
+可与 interact.panNZoom 组合构建可交互图表；启用避障路由时可用 jam-lychee-obstacle 标记非端点障碍物。
+
+位置参数顺序: `connections` → `lineOption` → `routing`.
+
+| 参数 | 类型 | 契约 |
+| --- | --- | --- |
+| `connections` | `array` | 连接容器内后代元素的连线定义列表<br>支持简写 |
+| `lineOption` | `dictionary` | 所有连线共享的默认 Lychee 连线选项 |
+| `routing` | `dictionaryOrBoolean` | 自动端口选择与避障路由配置 |
+
 ## `layout.keep.width`
 
 <a id="entry-layout-keep-width"></a>

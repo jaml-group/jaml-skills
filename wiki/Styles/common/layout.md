@@ -765,6 +765,28 @@ Developer examples require a matching Playground that serves these fixtures:
 
 - `#/testground?jaml=intent-layout-application`
 
+## `layout.connections`
+
+<a id="entry-layout-connections"></a>
+
+Container connections
+
+Declare native Lychee connections between descendant nodes inside a diagram or canvas container.
+
+Mounts a LycheeConnections controller on the host, wires declarative edge definitions with optional shared line options and obstacle routing, and disposes all lines and observers on style teardown.
+
+Requires a positioned container whose descendant endpoints match the selectors declared in connections.
+
+Combine with interact.panNZoom for interactive diagrams; mark non-endpoint blockers with jam-lychee-obstacle when obstacle routing is enabled.
+
+Positional order: `connections` → `lineOption` → `routing`.
+
+| Argument | Type | Contract |
+| --- | --- | --- |
+| `connections` | `array` | Connection definitions connecting descendant elements<br>Shorthand |
+| `lineOption` | `dictionary` | Default Lychee line options shared by connections |
+| `routing` | `dictionaryOrBoolean` | Automatic port selection and obstacle-avoiding routing configuration |
+
 ## `layout.keep.width`
 
 <a id="entry-layout-keep-width"></a>

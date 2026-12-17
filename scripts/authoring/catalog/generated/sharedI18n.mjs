@@ -298,11 +298,82 @@ function parseTranslationExpression(source) {
     }
     return { key: _key, args: _args };
 }
+/** Scan balanced mustache binding slots without browser or runtime dependencies. */
+function scanMustacheSlots(value) {
+    const _slots = [];
+    let _i = 0;
+    const _len = value.length;
+    while (_i < _len - 1) {
+        if (value[_i] === '{' && value[_i + 1] === '{') {
+            // Template interpolation `${{{key}}}`: the first `{` belongs to `${`, not `{{`.
+            if (_i > 0 && value[_i - 1] === '$' && _i + 2 < _len && value[_i + 2] === '{') {
+                _i++;
+                continue;
+            }
+            const _start = _i;
+            _i += 2;
+            let _depth = 0;
+            let _quote = null;
+            let _escaped = false;
+            let _closed = false;
+            while (_i < _len) {
+                const _ch = value[_i];
+                if (_quote) {
+                    if (_escaped) {
+                        _escaped = false;
+                    } else if (_ch === '\\') {
+                        _escaped = true;
+                    } else if (_ch === _quote) {
+                        _quote = null;
+                    }
+                    _i++;
+                    continue;
+                }
+                if (_ch === "'" || _ch === '"' || _ch === '`') {
+                    _quote = _ch;
+                    _i++;
+                    continue;
+                }
+                if (_ch === '{') {
+                    _depth++;
+                    _i++;
+                    continue;
+                }
+                if (_ch === '}') {
+                    if (_depth > 0) {
+                        _depth--;
+                        _i++;
+                        continue;
+                    }
+                    if (_i + 1 < _len && value[_i + 1] === '}') {
+                        const _end = _i + 2;
+                        const _inner = value.slice(_start + 2, _i);
+                        if (_inner.length > 0) {
+                            _slots.push({ start: _start, end: _end, inner: _inner, raw: value.slice(_start, _end) });
+                        }
+                        _i = _end;
+                        _closed = true;
+                        break;
+                    }
+                    _i++;
+                    continue;
+                }
+                _i++;
+            }
+            if (!_closed) {
+                break;
+            }
+            continue;
+        }
+        _i++;
+    }
+    return _slots;
+}
 /** Quoting does not make binding text literal to the component binder. */
 function hasTranslationBindings(expression) {
     const _hasBinding = (value) => {
         if (typeof value === 'string') {
-            return /\{\{.+\}\}/.test(value);
+            return scanMustacheSlots(value).length > 0;
         }
         return value !== null && typeof value === 'object' && Object.values(value).some(_hasBinding);
     };

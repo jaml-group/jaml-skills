@@ -1,4 +1,4 @@
-import { box, button, label, nativeDefinition, replace, row } from './viewer-ui.mjs';
+import { box, button, isStandaloneHost, label, nativeDefinition, replace, row } from './viewer-ui.mjs';
 
 const copy = {
     en: {
@@ -177,9 +177,13 @@ export function createComparisonViewer({ id = 'archify-compare', title = 'Archit
                 },
                 { 'aria-pressed': String(_state.tab === 'after'), 'data-compare-tab': 'after' }
             ),
-            button(_w.theme, () => {
-                jam.setDarkMode(!jam.isDarkMode());
-            }),
+            ...(isStandaloneHost()
+                ? [
+                      button(_w.theme, () => {
+                          jam.setDarkMode(!jam.isDarkMode());
+                      })
+                  ]
+                : []),
             button(_w.locale, () => {
                 _state.locale = _state.locale === 'en' ? 'zh-CN' : 'en';
                 _render(root);

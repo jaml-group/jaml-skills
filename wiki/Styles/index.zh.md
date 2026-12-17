@@ -51,6 +51,7 @@
 - [datepicker-style](datepicker-style.zh.md) — 原生 datepicker 的呈现；先选择元素与行为。
 - [disabled](disabled.zh.md) — 禁用目标的呈现；禁用行为仍由控件所有者负责。
 - [echarts](echarts.zh.md) — 图表配置与数据呈现；先选择原生图表契约。
+- [effect](effect.zh.md)
 - [element-style](element-style.zh.md) — 原生 element 的呈现；先选择元素与行为。
 - [extra](extra.zh.md) — 子项或插槽内容上的样式；先确认目标。
 - [extraslot](extraslot.zh.md) — 附加插槽包装器样式；分配到其中的附加内容使用 extra。
