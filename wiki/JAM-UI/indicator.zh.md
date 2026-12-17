@@ -145,7 +145,7 @@
 
 <!-- generated-reply-demo:heroStat:end -->
 
-紧凑数据条目：`type: 'zestKv'`（`indicator.inline` 配合统一的 `18rem` 宽度与 `value.color.primary`）将标题和数值置于同一行，并对齐各行数值。
+键值数据条目：`type: 'zestKv'`（`indicator.inline` 默认铺满容器宽度，配对齐的响应式键列、细分隔线与 `value.color.primary`）将各行标题与数值整齐对齐，并在窄容器（`<= 20rem`）中自动纵向堆叠；需要显式限制行宽时可传入 `itemWidth`（如 `itemWidth: '15rem'`）。
 
 <!-- generated-reply-demo:inlineFacts:start -->
 

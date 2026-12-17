@@ -80,7 +80,7 @@ Give one supplied metric visual priority with `zestHero` and add a short explana
 
 <!-- reply-demo:inlineFacts -->
 
-Show several short facts with different units in an aligned `zestKv` vertical group (`itemWidth: '14rem'` adjusts the shared row width). Use `type: 'indicator-number'` (or `'indicator-percent'`) for numeric facts and `type: 'indicator'` for text or identifier values (such as `'us-east-1'` or `'Healthy'`).
+Show several facts with different units or multi-word text values in a full-width aligned `zestKv` group (optional `itemWidth: '15rem'` constrains row width when needed). Use `type: 'indicator-number'` (or `'indicator-percent'`) for numeric facts and `type: 'indicator'` for text or identifier values (such as `'us-east-1'` or `'Healthy'`).
 
 ````text
 ```text jamll-content

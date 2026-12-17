@@ -129,7 +129,7 @@ One featured figure: `type: 'zestHero'` (`indicator.vertical` with `indicator.bi
 
 <!-- generated-reply-demo:heroStat:end -->
 
-Compact facts: `type: 'zestKv'` (`indicator.inline` with a shared `18rem` width and `value.color.primary`) puts caption and value on one row and aligns the values across rows.
+Key-value facts: `type: 'zestKv'` (`indicator.inline` with full-width rows by default, an aligned responsive key column, hairline row dividers, and `value.color.primary`) pairs each caption and value cleanly across rows and stacks vertically in narrow containers (`<= 20rem`); pass `itemWidth` (e.g. `itemWidth: '15rem'`) to cap row width explicitly.
 
 <!-- generated-reply-demo:inlineFacts:start -->
 

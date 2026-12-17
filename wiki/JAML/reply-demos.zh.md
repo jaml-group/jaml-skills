@@ -88,7 +88,7 @@
 
 <!-- reply-demo:inlineFacts -->
 
-在对齐的 `zestKv` 纵向分组中展示若干单位不同的简短事实数据（`itemWidth: '14rem'` 可调整共享行宽）。数值型事实使用 `type: 'indicator-number'`（或 `'indicator-percent'`），文本或标识类值（如 `'us-east-1'`、`'Healthy'`）使用 `type: 'indicator'`。
+在全宽对齐的 `zestKv` 分组中展示若干不同单位或包含多词文本的事实数据（需要时可通过 `itemWidth: '15rem'` 显式限制行宽）。数值型事实使用 `type: 'indicator-number'`（或 `'indicator-percent'`），文本或标识类值（如 `'us-east-1'`、`'Healthy'`）使用 `type: 'indicator'`。
 
 ````text
 ```text jamll-content
