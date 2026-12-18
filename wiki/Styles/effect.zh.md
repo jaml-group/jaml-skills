@@ -26,7 +26,7 @@
 
 编程调用 lock() 会优先于悬停状态，直至调用 unlock() 解除。当 locator 为 frame 或 crosshair 时，复用定位器会挂载到宿主容器内部，从而与局部坐标变换和缩放保持一致。
 
-位置参数顺序: `selector` → `items` → `resolveTarget` → `related` → `connections` → `trigger` → `dim` → `locator` → `locatorOptions` → `canHover` → `onChange`.
+位置参数顺序: `selector` → `items` → `resolveTarget` → `related` → `connections` → `trigger` → `dim` → `locator` → `locatorOptions` → `canHover` → `onChange` → `badges`.
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
@@ -41,6 +41,7 @@
 | `locatorOptions` | `dictionary` | 未提供 | 传递给每个复用定位器实例的附加配置项 |
 | `canHover` | `function` | 未提供 | 控制指针悬停是否允许激活聚光灯的守卫函数 |
 | `onChange` | `function` | 未提供 | 聚光灯模式或焦点元素变化时触发的回调 |
+| `badges` | `any` | 未提供 |  |
 
 将 `Styles.effect.spotlight` 应用于包含卡片、节点或图表元素的容器。悬停命中条目时，其余无关兄弟元素会自动淡化，并在同容器内为焦点元素挂载定位框。
 

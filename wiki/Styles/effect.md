@@ -24,7 +24,7 @@ Pairs with layout.connections and interact.panNZoom so diagram nodes, edge label
 
 Programmatic lock() takes precedence over hover until unlock() is called. When locator is frame or crosshair, pooled locators mount inside the host container so local-space transforms and zoom stay aligned.
 
-Positional order: `selector` → `items` → `resolveTarget` → `related` → `connections` → `trigger` → `dim` → `locator` → `locatorOptions` → `canHover` → `onChange`.
+Positional order: `selector` → `items` → `resolveTarget` → `related` → `connections` → `trigger` → `dim` → `locator` → `locatorOptions` → `canHover` → `onChange` → `badges`.
 
 | Argument | Type | Default | Contract |
 | --- | --- | --- | --- |
@@ -39,6 +39,7 @@ Positional order: `selector` → `items` → `resolveTarget` → `related` → `
 | `locatorOptions` | `dictionary` | Not supplied | Extra options forwarded to each pooled locator instance |
 | `canHover` | `function` | Not supplied | Guard predicate controlling whether pointer hover may activate spotlight |
 | `onChange` | `function` | Not supplied | Callback invoked when the spotlight mode or focal elements change |
+| `badges` | `any` | Not supplied |  |
 
 Attach `Styles.effect.spotlight` to a container that holds cards, nodes, or diagram elements. Hovering a matched item dims unrelated siblings and mounts a same-container locator frame on the focal element.
 

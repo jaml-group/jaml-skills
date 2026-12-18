@@ -526,7 +526,7 @@ export default [
 
 用于空间内容；interact.zoomable 则在常规尺寸和展开尺寸之间切换类似窗口的宿主。
 
-位置参数顺序: `minScale` → `maxScale` → `scaleStep` → `panMode` → `wheelInput` → `fitOnResize`.
+位置参数顺序: `minScale` → `maxScale` → `scaleStep` → `panMode` → `wheelInput` → `fitOnResize` → `wheelPolicy`.
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
@@ -536,6 +536,7 @@ export default [
 | `panMode` | `string` | `auto` | 平移模式：auto、scroll 或 transform<br>选项: `auto`, `scroll`, `transform` |
 | `wheelInput` | `string` | `auto` | 滚轮识别模式：auto、mouse 或 touchpad<br>选项: `auto`, `mouse`, `touchpad` |
 | `fitOnResize` | `boolean` | `false` | 视口尺寸变化时自动重新适配上次 fit 区域，直至手动操作或调用相机定位 |
+| `wheelPolicy` | `string` | `always` | 选项: `always`, `modifier`, `focused` |
 
 使用 `PearPanNZoom` 实现拖拽平移以及以光标为中心的滚轮缩放。
 

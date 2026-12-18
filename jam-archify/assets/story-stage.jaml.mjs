@@ -1,4 +1,4 @@
-import { nativeDefinition, label, box, row, button, isStandaloneHost } from './viewer-ui.mjs';
+import { nativeDefinition, label, box, row, button, replace, isStandaloneHost } from './viewer-ui.mjs';
 
 function hydrateCanvasStyles(canvas) {
     const _styles = (Array.isArray(canvas?.styles) ? canvas.styles : []).map((entry) => {
@@ -229,16 +229,15 @@ export function createStoryStage(stageModel) {
 
                 const _metricsHost = this.querySelector('[data-story-part="metrics"]');
                 if (_metricsHost) {
-                    _metricsHost.replaceChildren(...(_step.metrics || []).map((m) => jame(row([label(m.label, { fontSize: '12px', fontWeight: 700, opacity: 0.7 }), label(m.after !== undefined ? `${m.before} → ${m.after}` : String(m.value ?? ''), { fontSize: '13px', fontWeight: 800 })], { justifyContent: 'space-between', padding: '6px 8px', borderRadius: 'var(--jam-border-radius-s)', background: 'color-mix(in srgb, var(--jam-color-fg-default) 6%, transparent)' }))));
+                    replace(
+                        _metricsHost,
+                        (_step.metrics || []).map((m) => row([label(m.label, { fontSize: '0.75rem', fontWeight: 700, opacity: 0.7 }), label(m.after !== undefined ? `${m.before} → ${m.after}` : String(m.value ?? ''), { fontSize: '0.8125rem', fontWeight: 800 })], { justifyContent: 'space-between', padding: '0.375rem 0.5rem', borderRadius: 'var(--jam-border-radius-s)', background: 'color-mix(in srgb, var(--jam-color-fg-default) 6%, transparent)' }))
+                    );
                 }
 
                 const _codeHost = this.querySelector('[data-story-part="code-panel"]');
                 if (_codeHost) {
-                    if (_step.detail?.code) {
-                        _codeHost.replaceChildren(jame(box([label(`${_step.detail.path || 'Excerpt'}${_step.detail.lines ? `:${_step.detail.lines}` : ''}`, { fontSize: '11px', fontWeight: 700, opacity: 0.7 }), label(_step.detail.code, { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontSize: '11.5px', whiteSpace: 'pre', overflowX: 'auto', lineHeight: 1.45, padding: '8px', borderRadius: 'var(--jam-border-radius-s)', background: 'color-mix(in srgb, var(--jam-color-fg-default) 5%, transparent)' })], { gap: '4px' })));
-                    } else {
-                        _codeHost.replaceChildren();
-                    }
+                    replace(_codeHost, _step.detail?.code ? [box([label(`${_step.detail.path || 'Excerpt'}${_step.detail.lines ? `:${_step.detail.lines}` : ''}`, { fontSize: '0.6875rem', fontWeight: 700, opacity: 0.7 }), label(_step.detail.code, { fontFamily: 'var(--jam-typography-font-family-mono)', fontSize: '0.72rem', whiteSpace: 'pre', overflowX: 'auto', lineHeight: 1.45, padding: '0.5rem', borderRadius: 'var(--jam-border-radius-s)', background: 'color-mix(in srgb, var(--jam-color-fg-default) 5%, transparent)' })], { gap: '0.25rem' })] : []);
                 }
 
                 for (const btn of this.querySelectorAll('[data-story-step-btn]')) {
@@ -249,13 +248,26 @@ export function createStoryStage(stageModel) {
             stepBy(delta) {
                 this.goToStep((this._storyIndex ?? 0) + delta);
             },
-            togglePlay() {
+            stopPlay() {
                 if (this._storyTimer) {
                     clearInterval(this._storyTimer);
                     this._storyTimer = null;
-                    const _btn = this.querySelector('[data-story-part="play-btn"]');
-                    if (_btn) {
-                        _btn.cap = _isZh ? '播放' : 'Play';
+                }
+                const _btn = this.querySelector('[data-story-part="play-btn"]');
+                if (_btn) {
+                    _btn.cap = _isZh ? '播放' : 'Play';
+                }
+            },
+            togglePlay() {
+                if (this._storyTimer) {
+                    this.stopPlay();
+                    return;
+                }
+                const _reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+                if (_reduced || (typeof document !== 'undefined' && document.hidden)) {
+                    const _status = this.querySelector('[data-story-part="status"]');
+                    if (_status) {
+                        _status.textContent = _reduced ? (_isZh ? '减少动态效果已启用，请手动切换步骤。' : 'Reduced motion is enabled; step through manually.') : _isZh ? '页面处于后台，返回后可继续播放。' : 'Resume playback after returning to this tab.';
                     }
                     return;
                 }
@@ -264,8 +276,9 @@ export function createStoryStage(stageModel) {
                     _btn.cap = _isZh ? '暂停' : 'Pause';
                 }
                 this._storyTimer = setInterval(() => {
-                    if ((this._storyIndex ?? 0) >= _steps.length - 1) {
-                        this.togglePlay();
+                    const _nowReduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+                    if (_nowReduced || (typeof document !== 'undefined' && document.hidden) || (this._storyIndex ?? 0) >= _steps.length - 1) {
+                        this.stopPlay();
                     } else {
                         this.stepBy(1);
                     }
@@ -337,13 +350,45 @@ export function createStoryStage(stageModel) {
         onmount() {
             this._storySound = false;
             this._storyIndex = 0;
+            this._storyAbort?.abort();
+            this._storyAbort = new AbortController();
+            if (typeof document !== 'undefined') {
+                document.addEventListener(
+                    'visibilitychange',
+                    () => {
+                        if (document.hidden) {
+                            this.stopPlay();
+                        }
+                    },
+                    { signal: this._storyAbort.signal }
+                );
+            }
+            if (typeof matchMedia === 'function') {
+                const _mql = matchMedia('(prefers-reduced-motion: reduce)');
+                _mql.addEventListener?.(
+                    'change',
+                    () => {
+                        if (_mql.matches) {
+                            this.stopPlay();
+                        }
+                    },
+                    { signal: this._storyAbort.signal }
+                );
+            }
             this.goToStep(0);
         },
-        ondestroy() {
-            if (this._storyTimer) {
-                clearInterval(this._storyTimer);
-                this._storyTimer = null;
+        onunmount() {
+            if (this.isConnected) {
+                return;
             }
+            this.stopPlay();
+            this._storyAbort?.abort();
+            this._storyAbort = null;
+        },
+        ondestroy() {
+            this.stopPlay();
+            this._storyAbort?.abort();
+            this._storyAbort = null;
         }
     };
 }

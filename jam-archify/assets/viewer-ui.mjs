@@ -83,7 +83,17 @@ export const words = {
         image: 'Image',
         vectorMotion: 'Vector & Motion',
         quickActions: 'Quick actions',
-        shortcuts: 'Shortcuts'
+        shortcuts: 'Shortcuts',
+        outline: 'Outline',
+        overview: 'Overview',
+        step: 'Step',
+        fromPick: 'Click a node on the canvas or below to pick From.',
+        toPick: 'Click any highlighted node on the canvas or below for To.',
+        svgLight: 'SVG · Light',
+        svgDark: 'SVG · Dark',
+        collapseBranch: 'Collapse branch',
+        expandBranch: 'Expand branch',
+        openInHost: 'Open file'
     },
     'zh-CN': {
         theme: '主题',
@@ -165,7 +175,17 @@ export const words = {
         image: '图片',
         vectorMotion: '矢量与动态',
         quickActions: '快捷操作',
-        shortcuts: '快捷键'
+        shortcuts: '快捷键',
+        outline: '大纲',
+        overview: '总览',
+        step: '步骤',
+        fromPick: '在画布或下方点击节点选择起点。',
+        toPick: '在画布或下方点击高亮的可达节点作为终点。',
+        svgLight: 'SVG · 浅色',
+        svgDark: 'SVG · 深色',
+        collapseBranch: '折叠分支',
+        expandBranch: '展开分支',
+        openInHost: '打开文件'
     }
 };
 
@@ -483,13 +503,17 @@ export function nativeDefinition(source) {
         if (Array.isArray(archify.evidence) && archify.evidence.length) {
             _attrs['data-archify-has-src'] = String(archify.evidence.length);
         }
-        const _drill = Array.isArray(archify.drilldowns) ? archify.drilldowns : archify.href ? [{ href: archify.href }] : null;
+        const _drill = Array.isArray(archify.drilldowns) ? archify.drilldowns : archify.drilldown !== undefined ? [typeof archify.drilldown === 'string' ? { href: archify.drilldown } : archify.drilldown] : archify.href ? [{ href: archify.href }] : null;
         if (_drill?.length) {
-            _attrs['data-archify-drilldown'] = _drill.length === 1 ? _drill[0].href : String(_drill.length);
+            const _firstDrill = _drill[0];
+            _attrs['data-archify-drilldown'] = _drill.length === 1 ? _firstDrill?.href || _firstDrill?.diagram || '1' : String(_drill.length);
         }
         definition.attrs = _attrs;
 
         const _extraStyle = {};
+        if (definition.style?.zIndex === undefined) {
+            _extraStyle.zIndex = 2;
+        }
         if (archify.change && changePalette[archify.change]) {
             const _p = changePalette[archify.change];
             if (_p.color) {

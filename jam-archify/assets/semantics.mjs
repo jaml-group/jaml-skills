@@ -9,12 +9,7 @@ export const timelineKinds = Object.freeze(['milestone', 'incident', 'release', 
 export const waterfallKinds = Object.freeze(['span', 'request', 'service', 'database', 'cache', 'queue', 'external', 'critical']);
 export const diagramTypes = Object.freeze(['architecture', 'workflow', 'sequence', 'dataflow', 'lifecycle', 'erd', 'class', 'tree', 'timeline', 'waterfall']);
 export const changeStates = Object.freeze(['added', 'modified', 'removed', 'unchanged']);
-export const relationshipVariants = Object.freeze([
-    'default', 'emphasis', 'security', 'dashed', 'return',
-    'one-to-one', 'one-to-many', 'many-to-one', 'many-to-many', 'identifying', 'non-identifying',
-    'dependency', 'association', 'inheritance', 'realization', 'composition', 'aggregation',
-    'contains', 'causal', 'triggers', 'blocks'
-]);
+export const relationshipVariants = Object.freeze(['default', 'emphasis', 'security', 'dashed', 'return', 'one-to-one', 'one-to-many', 'many-to-one', 'many-to-many', 'identifying', 'non-identifying', 'dependency', 'association', 'inheritance', 'realization', 'composition', 'aggregation', 'contains', 'causal', 'triggers', 'blocks']);
 
 const kindsByType = Object.freeze({
     architecture: componentKinds,
@@ -46,15 +41,54 @@ const identityPattern = /^[A-Za-z_][A-Za-z0-9_-]*$/;
 const sameDirHtmlPattern = /^[A-Za-z0-9][A-Za-z0-9._-]*\.html(?:[?#][^\s]*)?$/i;
 const freezeList = (values) => Object.freeze([...values]);
 const legendLabels = Object.freeze({
-    frontend: 'Frontend', backend: 'Backend', database: 'Database', cloud: 'Cloud', security: 'Security', messagebus: 'Message bus', external: 'External',
-    start: 'Start', active: 'Active', waiting: 'Waiting', decision: 'Decision', success: 'Success', failure: 'Failure', neutral: 'Neutral',
-    entity: 'Entity', table: 'Table', view: 'View', junction: 'Junction',
-    class: 'Class', interface: 'Interface', abstract: 'Abstract', enum: 'Enum', struct: 'Struct', module: 'Module',
-    root: 'Root', branch: 'Branch', leaf: 'Leaf', group: 'Group', capability: 'Capability',
-    milestone: 'Milestone', incident: 'Incident', release: 'Release', action: 'Action', note: 'Note',
-    span: 'Span', request: 'Request', service: 'Service', cache: 'Cache', queue: 'Queue', critical: 'Critical path',
-    default: 'Default', emphasis: 'Emphasis', dashed: 'Dashed', return: 'Return',
-    added: 'Added', modified: 'Modified', removed: 'Removed', unchanged: 'Unchanged'
+    frontend: 'Frontend',
+    backend: 'Backend',
+    database: 'Database',
+    cloud: 'Cloud',
+    security: 'Security',
+    messagebus: 'Message bus',
+    external: 'External',
+    start: 'Start',
+    active: 'Active',
+    waiting: 'Waiting',
+    decision: 'Decision',
+    success: 'Success',
+    failure: 'Failure',
+    neutral: 'Neutral',
+    entity: 'Entity',
+    table: 'Table',
+    view: 'View',
+    junction: 'Junction',
+    class: 'Class',
+    interface: 'Interface',
+    abstract: 'Abstract',
+    enum: 'Enum',
+    struct: 'Struct',
+    module: 'Module',
+    root: 'Root',
+    branch: 'Branch',
+    leaf: 'Leaf',
+    group: 'Group',
+    capability: 'Capability',
+    milestone: 'Milestone',
+    incident: 'Incident',
+    release: 'Release',
+    action: 'Action',
+    note: 'Note',
+    span: 'Span',
+    request: 'Request',
+    service: 'Service',
+    cache: 'Cache',
+    queue: 'Queue',
+    critical: 'Critical path',
+    default: 'Default',
+    emphasis: 'Emphasis',
+    dashed: 'Dashed',
+    return: 'Return',
+    added: 'Added',
+    modified: 'Modified',
+    removed: 'Removed',
+    unchanged: 'Unchanged'
 });
 
 function requireIdentity(value, subject) {
@@ -78,21 +112,32 @@ export function validateSameDirHref(href, subject = 'Drilldown link') {
     return href;
 }
 
+function normalizeDrilldownEntry(entry, fallbackLabel, subject) {
+    if (typeof entry === 'string') {
+        return Object.freeze({ href: validateSameDirHref(entry, subject), label: fallbackLabel });
+    }
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
+        throw new TypeError(`${subject} must be an object or same-directory .html filename.`);
+    }
+    const _label = entry.label === undefined ? fallbackLabel : requireText(entry.label, `${subject} label`);
+    if (entry.href !== undefined) {
+        return Object.freeze({ href: validateSameDirHref(entry.href, subject), label: _label });
+    }
+    if (entry.diagram !== undefined) {
+        return Object.freeze({ diagram: requireIdentity(entry.diagram, `${subject} diagram`), label: _label });
+    }
+    throw new TypeError(`${subject} requires a same-directory href or diagram ID.`);
+}
+
 function normalizeDrilldowns(fact, subject) {
     if (fact.drilldowns !== undefined) {
         if (!Array.isArray(fact.drilldowns) || !fact.drilldowns.length) {
             throw new TypeError(`${subject} drilldowns must be a non-empty array.`);
         }
-        return Object.freeze(
-            fact.drilldowns.map((entry, idx) => {
-                if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
-                    throw new TypeError(`${subject} drilldown[${idx}] must be an object.`);
-                }
-                const _href = validateSameDirHref(entry.href, `${subject} drilldown[${idx}]`);
-                const _label = entry.label === undefined ? fact.label : requireText(entry.label, `${subject} drilldown[${idx}] label`);
-                return Object.freeze({ href: _href, label: _label });
-            })
-        );
+        return Object.freeze(fact.drilldowns.map((entry, idx) => normalizeDrilldownEntry(entry, fact.label, `${subject} drilldown[${idx}]`)));
+    }
+    if (fact.drilldown !== undefined) {
+        return Object.freeze([normalizeDrilldownEntry(fact.drilldown, fact.label, `${subject} drilldown`)]);
     }
     if (fact.href !== undefined) {
         const _href = validateSameDirHref(fact.href, `${subject} href`);
@@ -113,9 +158,7 @@ function copyFact(value, subject, ancestors = new Set()) {
             throw new TypeError(`${subject} contains cyclic data.`);
         }
         const _ancestors = new Set([...ancestors, value]);
-        return Array.isArray(value)
-            ? Object.freeze(value.map((item) => copyFact(item, subject, _ancestors)))
-            : Object.freeze(Object.fromEntries(Object.entries(value).map(([key, item]) => [key, copyFact(item, subject, _ancestors)])));
+        return Array.isArray(value) ? Object.freeze(value.map((item) => copyFact(item, subject, _ancestors))) : Object.freeze(Object.fromEntries(Object.entries(value).map(([key, item]) => [key, copyFact(item, subject, _ancestors)])));
     }
     throw new TypeError(`${subject} must contain static data.`);
 }
@@ -297,7 +340,13 @@ export function buildSemanticIndex(canvas, connections, chapters = [], { type = 
         if (typeof _metadata !== 'object' || Array.isArray(_metadata)) {
             throw new TypeError(`Connection ${connection.id} archify metadata must be an object.`);
         }
-        for (const [key, actual] of [['id', connection.id], ['from', _from], ['to', _to], ['source', _from], ['target', _to]]) {
+        for (const [key, actual] of [
+            ['id', connection.id],
+            ['from', _from],
+            ['to', _to],
+            ['source', _from],
+            ['target', _to]
+        ]) {
             if (_metadata[key] !== undefined && _metadata[key] !== actual) {
                 throw new TypeError(`Connection ${connection.id} has contradictory ${key} metadata.`);
             }
@@ -379,7 +428,8 @@ export function buildSemanticIndex(canvas, connections, chapters = [], { type = 
         _requireNode(to);
         const _matching = _edges.filter((edge) => (edge.from === from && edge.to === to) || (edge.from === to && edge.to === from));
         return Object.freeze({
-            from, to,
+            from,
+            to,
             kind: !_matching.length ? 'grouped' : _matching.length > 1 ? 'multiple' : _matching[0].from === from ? 'forward' : 'reverse',
             edges: freezeList(_matching.map((edge) => Object.freeze({ edge, direction: edge.from === from ? 'normal' : 'reverse' })))
         });
@@ -402,7 +452,11 @@ export function buildSemanticIndex(canvas, connections, chapters = [], { type = 
                 }
             }
         }
-        return readonlyResult(_nodes.filter((node) => _foundNodes.has(node.id)), _edges.filter((edge) => _foundEdges.has(edge.id)), { origin, direction });
+        return readonlyResult(
+            _nodes.filter((node) => _foundNodes.has(node.id)),
+            _edges.filter((edge) => _foundEdges.has(edge.id)),
+            { origin, direction }
+        );
     };
     return Object.freeze({
         type,
@@ -418,10 +472,12 @@ export function buildSemanticIndex(canvas, connections, chapters = [], { type = 
                 throw new TypeError('Search query must be text.');
             }
             const _terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-            return freezeList(_nodes.filter((node) => {
-                const _text = searchText(node).toLowerCase();
-                return _terms.every((term) => _text.includes(term));
-            }));
+            return freezeList(
+                _nodes.filter((node) => {
+                    const _text = searchText(node).toLowerCase();
+                    return _terms.every((term) => _text.includes(term));
+                })
+            );
         },
         direct(id) {
             _requireNode(id);
@@ -474,9 +530,7 @@ export function buildSemanticIndex(canvas, connections, chapters = [], { type = 
             }
             const _selected = _nodes.filter((node) => kinds.includes(node.kind));
             const _selectedIds = new Set(_selected.map((node) => node.id));
-            const _matching = _edges.filter((edge) => kinds.length === 1
-                ? _selectedIds.has(edge.from) || _selectedIds.has(edge.to)
-                : (_nodeMap.get(edge.from).kind === kinds[0] && _nodeMap.get(edge.to).kind === kinds[1]) || (_nodeMap.get(edge.from).kind === kinds[1] && _nodeMap.get(edge.to).kind === kinds[0]));
+            const _matching = _edges.filter((edge) => (kinds.length === 1 ? _selectedIds.has(edge.from) || _selectedIds.has(edge.to) : (_nodeMap.get(edge.from).kind === kinds[0] && _nodeMap.get(edge.to).kind === kinds[1]) || (_nodeMap.get(edge.from).kind === kinds[1] && _nodeMap.get(edge.to).kind === kinds[0])));
             const _peerIds = new Set(_matching.flatMap((edge) => [edge.from, edge.to]).filter((id) => !_selectedIds.has(id)));
             const _peers = _nodes.filter((node) => _peerIds.has(node.id));
             const _directions = new Map();
@@ -509,17 +563,18 @@ export function buildSemanticIndex(canvas, connections, chapters = [], { type = 
                 if (mode === 'hidden') {
                     return freezeList([]);
                 }
-                return freezeList(changeStates.flatMap((key) => {
-                    const _count = _nodes.filter((node) => (node.change ?? 'unchanged') === key).length + _edges.filter((edge) => (edge.change ?? 'unchanged') === key).length;
-                    const _override = overrides[key];
-                    if (_override?.visible === false || (mode === 'auto' && !_count && _override?.visible !== true)) {
-                        return [];
-                    }
-                    return [Object.freeze({ key, label: _override?.label ?? legendLabels[key], count: _count, category: 'change', interactive: false })];
-                }));
+                return freezeList(
+                    changeStates.flatMap((key) => {
+                        const _count = _nodes.filter((node) => (node.change ?? 'unchanged') === key).length + _edges.filter((edge) => (edge.change ?? 'unchanged') === key).length;
+                        const _override = overrides[key];
+                        if (_override?.visible === false || (mode === 'auto' && !_count && _override?.visible !== true)) {
+                            return [];
+                        }
+                        return [Object.freeze({ key, label: _override?.label ?? legendLabels[key], count: _count, category: 'change', interactive: false })];
+                    })
+                );
             }
-            const _keys = type === 'sequence' ? ['emphasis', 'return', 'security', 'dashed', 'default']
-                : type === 'dataflow' ? ['emphasis', 'security', 'dashed', 'database', 'default'] : _kinds;
+            const _keys = type === 'sequence' ? ['emphasis', 'return', 'security', 'dashed', 'default'] : type === 'dataflow' ? ['emphasis', 'security', 'dashed', 'database', 'default'] : _kinds;
             for (const [key, value] of Object.entries(overrides)) {
                 if (!_keys.includes(key)) {
                     throw new TypeError(`Unknown ${type} legend key: ${key}.`);
@@ -537,15 +592,17 @@ export function buildSemanticIndex(canvas, connections, chapters = [], { type = 
             if (mode === 'hidden') {
                 return freezeList([]);
             }
-            return freezeList(_keys.flatMap((key) => {
-                const _category = type === 'sequence' || (type === 'dataflow' && key !== 'database') ? 'relationship' : 'node';
-                const _count = _category === 'relationship' ? _edges.filter((edge) => edge.variant === key).length : _nodes.filter((node) => node.kind === key).length;
-                const _override = overrides[key];
-                if (_override?.visible === false || (mode === 'auto' && !_count && _override?.visible !== true)) {
-                    return [];
-                }
-                return [Object.freeze({ key, label: _override?.label ?? legendLabels[key], count: _count, category: _category, interactive: _category === 'node' && _count > 0 })];
-            }));
+            return freezeList(
+                _keys.flatMap((key) => {
+                    const _category = type === 'sequence' || (type === 'dataflow' && key !== 'database') ? 'relationship' : 'node';
+                    const _count = _category === 'relationship' ? _edges.filter((edge) => edge.variant === key).length : _nodes.filter((node) => node.kind === key).length;
+                    const _override = overrides[key];
+                    if (_override?.visible === false || (mode === 'auto' && !_count && _override?.visible !== true)) {
+                        return [];
+                    }
+                    return [Object.freeze({ key, label: _override?.label ?? legendLabels[key], count: _count, category: _category, interactive: _category === 'node' && _count > 0 })];
+                })
+            );
         },
         chapterDelta(from, to) {
             const _previous = from === null || from === undefined ? undefined : _chapterMap.get(from);

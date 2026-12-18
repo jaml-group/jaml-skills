@@ -1,8 +1,12 @@
-import { words, presets, presetMeta, presetStyle, label, box, row, button, replace, roleLabel, localizeError, formatProviderSourceUrl, resolveReadingLinkTemplate, readValidatedFromParam, isStandaloneHost, menuSection, menuItem, kbdBadge } from './viewer-ui.mjs';
+import { words, presetMeta, presetStyle, label, box, row, button, replace, roleLabel, localizeError, resolveReadingLinkTemplate, readValidatedFromParam, isStandaloneHost } from './viewer-ui.mjs';
 import { exportDiagram } from './viewer-export.mjs';
 import { validateSameDirHref } from './semantics.mjs';
+import { planAmbientRelay, stopAmbientChoreography, syncAmbientChoreography, scheduleHoverTrace, cancelHoverTrace } from './viewer-choreography.mjs';
+import { renderPresetMenu, renderChaptersMenu, renderGuide, renderFinder, renderResults, renderPassport, renderRelationship, renderLens, renderRoute, setupMap, renderMap, renderExport, renderOutline } from './viewer-panels.mjs';
+import { verifyViewerInstance, verifyViewerDiagrams } from './viewer-verify.mjs';
 
 const MOTION_PREF_KEY = 'jam-archify:motion';
+const OUTLINE_MIN_WIDTH_PX = 1024; // 64rem at 16px root
 
 function fallbackPageWindow(current, total, maxSlots = 5) {
     const _total = Math.max(0, Math.floor(total));
@@ -27,16 +31,26 @@ function fallbackPageWindow(current, total, maxSlots = 5) {
     return [{ type: 'page', index: 0, active: false }, { type: 'ellipsis', targetIndex: Math.max(0, _midStart - 1) }, ...Array.from({ length: _midCount }, (_, offset) => ({ type: 'page', index: _midStart + offset, active: _midStart + offset === _cur })), { type: 'ellipsis', targetIndex: Math.min(_last, _midStart + _midCount) }, { type: 'page', index: _last, active: false }];
 }
 
+function normalizeLocale(value) {
+    const _raw = String(value || '').toLowerCase();
+    return _raw.startsWith('zh') ? 'zh-CN' : 'en';
+}
+
 // One controller per mounted viewer. Pear owns coordinates; Lychee owns every moving path;
 // Jam-UI SpotlightEffect + LoganLocator own hover/selection emphasis; PapayaPopup owns menus & overlays.
 export class ViewerController {
     constructor(root, options) {
         this.root = root;
         this.options = options;
-        this.locale = options.locale === 'zh-CN' ? 'zh-CN' : 'en';
-        this.showThemeToggle = options.showThemeToggle ?? isStandaloneHost();
+        this.isStandalone = options.standalone ?? isStandaloneHost();
+        const _hostLocale = !this.isStandalone && options.followHostLocale !== false ? globalThis.jam?.getLocale?.() || (typeof document !== 'undefined' ? document.documentElement?.lang : '') : '';
+        this.locale = normalizeLocale(options.locale || _hostLocale || 'en');
+        this.showThemeToggle = options.showThemeToggle ?? this.isStandalone;
+        this.showPresetToggle = options.showPresetToggle ?? (this.isStandalone || options.showThemeToggle === true);
+        this.showLocaleToggle = options.showLocaleToggle ?? this.isStandalone;
         this.diagram = options.diagrams[0];
         this.abort = new AbortController();
+        this.mapAbort = null;
         this.embedStatic = this.detectStaticEmbed();
         this.motion = !this.embedStatic && this.readMotionPref();
         this.preset = 'classic';
@@ -56,6 +70,8 @@ export class ViewerController {
         this.cameras = new Set();
         this.spotlights = new Map();
         this.labelTargets = new Map();
+        this.treeMaps = new Map();
+        this.collapsedTrees = new Map();
         for (const diagram of options.diagrams) {
             const _map = new Map();
             for (const conn of diagram.connections || []) {
@@ -64,17 +80,101 @@ export class ViewerController {
                 }
             }
             this.labelTargets.set(diagram.id, _map);
+            this.treeMaps.set(diagram.id, this.buildTreeMap(diagram));
+            this.collapsedTrees.set(diagram.id, new Set());
         }
         this.popup = null;
         this.popupContent = null;
         this.popupAnchor = null;
+        this.edgeAnchor = null;
         this.follow = true;
         this.routeSource = null;
         this.query = '';
         this.lensKinds = [];
         this.frame = 0;
         this.ambientHandles = [];
+        this.ambientGen = 0;
+        this.ambientKey = null;
+        this.choreoTimers = new Set();
+        this.choreoFrame = 0;
+        this.choreoPlayhead = null;
+        this.choreoCleanups = [];
+        this.hoverTraceTimer = 0;
+        this.hoverTraceHandles = [];
+        this.hoverTraceNodeId = null;
+        this.outlineOpen = false;
         this.depthStyle = null;
+    }
+    buildTreeMap(diagram) {
+        const _children = new Map();
+        const _parent = new Map();
+        const _nodes = diagram?.index?.nodes || [];
+        const _nodeIds = new Set(_nodes.map((node) => node.id));
+        for (const node of _nodes) {
+            if (node.parentId && _nodeIds.has(node.parentId) && node.parentId !== node.id) {
+                _parent.set(node.id, node.parentId);
+                if (!_children.has(node.parentId)) {
+                    _children.set(node.parentId, []);
+                }
+                _children.get(node.parentId).push(node.id);
+            }
+        }
+        if (diagram?.type === 'tree' && _parent.size === 0) {
+            for (const edge of diagram?.index?.edges || []) {
+                if (edge.from !== edge.to && !_parent.has(edge.to)) {
+                    _parent.set(edge.to, edge.from);
+                    if (!_children.has(edge.from)) {
+                        _children.set(edge.from, []);
+                    }
+                    _children.get(edge.from).push(edge.to);
+                }
+            }
+        }
+        return { children: _children, parent: _parent };
+    }
+    treeChildIds(nodeId, diagram = this.diagram) {
+        return this.treeMaps.get(diagram?.id)?.children.get(nodeId) || [];
+    }
+    treeDescendantIds(nodeId, diagram = this.diagram) {
+        const _map = this.treeMaps.get(diagram?.id)?.children;
+        if (!_map) {
+            return [];
+        }
+        const _out = [];
+        const _seen = new Set([nodeId]);
+        const _queue = [...(_map.get(nodeId) || [])];
+        while (_queue.length) {
+            const _id = _queue.shift();
+            if (_seen.has(_id)) {
+                continue;
+            }
+            _seen.add(_id);
+            _out.push(_id);
+            for (const kid of _map.get(_id) || []) {
+                _queue.push(kid);
+            }
+        }
+        return _out;
+    }
+    isBranchCollapsed(nodeId, diagram = this.diagram) {
+        return Boolean(this.collapsedTrees.get(diagram?.id)?.has(nodeId));
+    }
+    isNodeHiddenByTree(nodeId, diagram = this.diagram) {
+        const _collapsed = this.collapsedTrees.get(diagram?.id);
+        const _parents = this.treeMaps.get(diagram?.id)?.parent;
+        if (!_collapsed?.size || !_parents) {
+            return false;
+        }
+        let _cur = _parents.get(nodeId);
+        const _seen = new Set([nodeId]);
+        while (_cur && !_seen.has(_cur)) {
+            if (_collapsed.has(_cur)) {
+                return true;
+            }
+            _seen.add(_cur);
+            _cur = _parents.get(_cur);
+        }
+        return false;
     }
     detectStaticEmbed() {
         try {
@@ -88,6 +188,9 @@ export class ViewerController {
         }
     }
     readMotionPref() {
+        if (!this.isStandalone) {
+            return false;
+        }
         try {
             return globalThis.localStorage?.getItem(MOTION_PREF_KEY) === 'live';
         } catch {
@@ -95,6 +198,9 @@ export class ViewerController {
         }
     }
     writeMotionPref(live) {
+        if (!this.isStandalone) {
+            return;
+        }
         try {
             if (live) {
                 globalThis.localStorage?.setItem(MOTION_PREF_KEY, 'live');
@@ -102,6 +208,66 @@ export class ViewerController {
                 globalThis.localStorage?.removeItem(MOTION_PREF_KEY);
             }
         } catch {}
+    }
+    setLocale(locale) {
+        const _next = normalizeLocale(locale);
+        if (_next === this.locale) {
+            return;
+        }
+        this.locale = _next;
+        if (this.root) {
+            this.root.lang = _next;
+        }
+        this.renderChrome();
+        this.renderLegends();
+        if (this.outlineOpen) {
+            renderOutline(this);
+        }
+        if (this.panelMode) {
+            this.renderPanel();
+        }
+    }
+    setMotion(live) {
+        if (this.embedStatic || this.reduced?.matches) {
+            this.motion = false;
+            this.stop();
+            this.stopAmbient();
+            this.renderToolbar();
+            return;
+        }
+        this.motion = Boolean(live);
+        this.writeMotionPref(this.motion);
+        if (!this.motion) {
+            this.stop();
+            this.stopAmbient();
+            cancelHoverTrace(this, false);
+        } else {
+            this.syncAmbient();
+        }
+        this.renderToolbar();
+    }
+    popupContains(target) {
+        if (!target) {
+            return false;
+        }
+        return Boolean(this.popup?.contains?.(target) || this.popupContent?.contains?.(target));
+    }
+    openSourceEvidence(source, nodeId) {
+        const _detail = {
+            source,
+            path: source?.path,
+            line: source?.line,
+            endLine: source?.endLine,
+            repository: this.diagram.repository,
+            diagramId: this.diagram.id,
+            nodeId
+        };
+        if (typeof this.options.onOpenSource === 'function') {
+            this.options.onOpenSource(_detail);
+        }
+        if (typeof this.root?.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+            this.root.dispatchEvent(new CustomEvent('archify:open-source', { bubbles: true, composed: true, cancelable: true, detail: _detail }));
+        }
     }
     get w() {
         return words[this.locale];
@@ -162,6 +328,11 @@ export class ViewerController {
             '[data-reading-depth="read"] [data-archify-full-only] { display: none !important; }',
             '[data-reading-depth="full"] [data-archify-full-only],',
             '[data-archify-selected="true"] [data-archify-full-only] { display: block !important; }',
+            '[data-archify-viewer] .jam-lychee-hit-path[jam-lychee-connection] { cursor: pointer; }',
+            '[data-archify-viewer] [data-viewer-part="outline"][inert] { margin-right: 0 !important; border-width: 0 !important; padding: 0 !important; }',
+            '[data-archify-viewer] [data-archify-choreo-active="true"] { box-shadow: 0 0 0 var(--jam-border-width-s) var(--jam-color-fg-primary), var(--jam-shadow-m) !important; }',
+            '[data-archify-viewer] [data-archify-tree-toggle] { position: absolute; right: 0.375rem; top: 0.375rem; z-index: 4; display: inline-flex; align-items: center; justify-content: center; min-width: 1.375rem; height: 1.125rem; padding: 0 0.3125rem; font-size: 0.65rem; font-weight: 700; font-family: var(--jam-typography-font-family-mono); border-radius: var(--jam-border-radius-s); border: var(--jam-border-width-xs) solid var(--jam-color-outline-subtle); background: var(--jam-color-surface-higher); color: var(--jam-color-fg-default); cursor: pointer; user-select: none; }',
+            '[data-archify-viewer] [data-archify-tree-toggle][aria-expanded="false"] { border-color: var(--jam-color-fg-primary); color: var(--jam-color-fg-primary); background: color-mix(in srgb, var(--jam-color-fg-primary) 12%, var(--jam-color-surface-higher)); }',
             '[data-archify-viewer] [data-viewer-part="diagrams"] { padding: 0.1875rem; border-radius: var(--jam-border-radius-m); background: var(--jam-color-surface-lower); border: var(--jam-border-width-xs) solid var(--jam-color-outline-subtle); }',
             '[data-archify-viewer] [data-viewer-part="diagrams"] jam-button { border-radius: var(--jam-border-radius-s) !important; font-weight: 500; opacity: 0.78; transition: background var(--jam-motion-fast) ease, opacity var(--jam-motion-fast) ease, box-shadow var(--jam-motion-fast) ease; }',
             '[data-archify-viewer] [data-viewer-part="diagrams"] jam-button:hover { opacity: 1; }',
@@ -180,7 +351,11 @@ export class ViewerController {
             '[data-viewer-menu-item] { transition: background var(--jam-motion-fast) ease; }',
             '[data-viewer-menu-item]:not([aria-disabled="true"]):hover, [data-viewer-menu-item]:not([aria-disabled="true"]):focus-visible { background: color-mix(in srgb, var(--jam-color-fg-primary) 10%, var(--jam-color-surface-lower)); outline: none; }',
             '[data-viewer-menu-item][data-viewer-menu-active="true"] { background: color-mix(in srgb, var(--jam-color-fg-primary) 14%, var(--jam-color-surface-lower)); }',
-            '[data-viewer-part="popup-body"] jam-button[aria-pressed="true"] { border-color: var(--jam-color-fg-primary) !important; background: color-mix(in srgb, var(--jam-color-fg-primary) 15%, var(--jam-color-surface-higher)) !important; color: var(--jam-color-fg-primary) !important; font-weight: 650; }'
+            '[data-viewer-part="popup-body"] jam-button[aria-pressed="true"] { border-color: var(--jam-color-fg-primary) !important; background: color-mix(in srgb, var(--jam-color-fg-primary) 15%, var(--jam-color-surface-higher)) !important; color: var(--jam-color-fg-primary) !important; font-weight: 650; }',
+            '@media (prefers-reduced-motion: no-preference) {',
+            '  @keyframes archify-live-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }',
+            '  [data-archify-viewer] [data-viewer-motion][aria-pressed="true"]::before { content: ""; display: inline-block; width: 0.4375rem; height: 0.4375rem; border-radius: 50%; background: var(--jam-color-fg-primary); margin-right: 0.3125rem; vertical-align: middle; animation: archify-live-breathe 2.2s ease-in-out infinite; }',
+            '}'
         ].join('\n');
         this.root.appendChild(_style);
         this.depthStyle = _style;
@@ -199,6 +374,8 @@ export class ViewerController {
                 return;
             }
             if (this.panelMode) {
+                this.mapAbort?.abort();
+                this.mapAbort = null;
                 this.panelMode = null;
                 this.popupAnchor = null;
                 this.syncExpandedTriggers();
@@ -305,11 +482,197 @@ export class ViewerController {
                         if (_meta) {
                             const _facts = diagram.index.direct(_id);
                             this.status(`${this.w.intent} · ${_meta.label} · ${_facts.incoming.length} ← / ${_facts.outgoing.length} → / ${_facts.loops.length} ↺`);
+                            scheduleHoverTrace(this, _id);
                         }
+                    } else if (mode === 'idle') {
+                        cancelHoverTrace(this, true);
+                    } else {
+                        cancelHoverTrace(this, false);
                     }
                 }
             });
             this.spotlights.set(diagram.id, _controller);
+        }
+    }
+    installTreeToggles(diagram = this.diagram) {
+        const _canvas = this.root.querySelector(`[data-viewer-canvas="${CSS.escape(diagram.id)}"]`);
+        if (!_canvas || !_canvas.ownerDocument) {
+            return;
+        }
+        const _tree = this.treeMaps.get(diagram.id);
+        if (!_tree || !_tree.children.size) {
+            return;
+        }
+        for (const [parentId, kids] of _tree.children.entries()) {
+            if (!kids.length) {
+                continue;
+            }
+            const _el = _canvas.querySelector(`[data-archify-node="${CSS.escape(parentId)}"]`);
+            if (!_el) {
+                continue;
+            }
+            let _pill = _el.querySelector(`[data-archify-tree-toggle="${CSS.escape(parentId)}"]`);
+            if (!_pill) {
+                _pill = _canvas.ownerDocument.createElement('button');
+                _pill.type = 'button';
+                _pill.setAttribute('data-archify-tree-toggle', parentId);
+                _pill.setAttribute('jam-artifact-exclude', '');
+                _el.appendChild(_pill);
+            }
+            this.syncTreeTogglePill(_pill, parentId, diagram);
+        }
+    }
+    syncTreeTogglePill(pill, nodeId, diagram = this.diagram) {
+        const _collapsed = this.isBranchCollapsed(nodeId, diagram);
+        const _count = this.treeDescendantIds(nodeId, diagram).length;
+        pill.textContent = _collapsed ? `+${_count}` : '−';
+        pill.setAttribute('aria-expanded', String(!_collapsed));
+        pill.setAttribute('aria-label', `${_collapsed ? this.w.expandBranch : this.w.collapseBranch} (${_count})`);
+    }
+    applyTreeVisibility(diagram = this.diagram) {
+        const _canvas = this.root.querySelector(`[data-viewer-canvas="${CSS.escape(diagram.id)}"]`);
+        if (!_canvas) {
+            return;
+        }
+        const _hiddenNodes = new Set();
+        for (const node of diagram.index.nodes) {
+            const _hidden = this.isNodeHiddenByTree(node.id, diagram);
+            if (_hidden) {
+                _hiddenNodes.add(node.id);
+            }
+            const _el = _canvas.querySelector(`[data-archify-node="${CSS.escape(node.id)}"]`);
+            if (_el) {
+                if (_hidden) {
+                    _el.style.display = 'none';
+                    _el.setAttribute('aria-hidden', 'true');
+                    _el.setAttribute('data-archify-collapsed-descendant', 'true');
+                } else {
+                    if (_el.getAttribute('data-archify-collapsed-descendant') === 'true') {
+                        _el.style.display = '';
+                        _el.removeAttribute('aria-hidden');
+                        _el.removeAttribute('data-archify-collapsed-descendant');
+                    }
+                }
+            }
+            const _pill = _el?.querySelector(`[data-archify-tree-toggle="${CSS.escape(node.id)}"]`);
+            if (_pill) {
+                this.syncTreeTogglePill(_pill, node.id, diagram);
+            }
+        }
+        if (typeof lychee !== 'undefined') {
+            for (const edge of diagram.index.edges) {
+                const _line = lychee.get(_canvas, edge.id);
+                if (_line && typeof _line.setVisible === 'function') {
+                    _line.setVisible(!_hiddenNodes.has(edge.from) && !_hiddenNodes.has(edge.to));
+                }
+            }
+        }
+    }
+    toggleBranch(nodeId) {
+        const _set = this.collapsedTrees.get(this.diagram.id);
+        if (!_set || !this.treeChildIds(nodeId).length) {
+            return;
+        }
+        if (_set.has(nodeId)) {
+            _set.delete(nodeId);
+        } else {
+            _set.add(nodeId);
+        }
+        this.applyTreeVisibility(this.diagram);
+        if (this.outlineOpen) {
+            renderOutline(this);
+        }
+        if (this.panelMode === 'passport') {
+            renderPassport(this);
+        }
+    }
+    setBranchCollapsed(nodeId, collapsed) {
+        const _set = this.collapsedTrees.get(this.diagram.id);
+        if (!_set || !this.treeChildIds(nodeId).length) {
+            return false;
+        }
+        const _had = _set.has(nodeId);
+        if (collapsed && !_had) {
+            _set.add(nodeId);
+        } else if (!collapsed && _had) {
+            _set.delete(nodeId);
+        } else {
+            return false;
+        }
+        this.applyTreeVisibility(this.diagram);
+        if (this.outlineOpen) {
+            renderOutline(this);
+        }
+        if (this.panelMode === 'passport') {
+            renderPassport(this);
+        }
+        return true;
+    }
+    revealNodeInTree(nodeId) {
+        const _set = this.collapsedTrees.get(this.diagram.id);
+        const _parents = this.treeMaps.get(this.diagram.id)?.parent;
+        if (!_set?.size || !_parents) {
+            return false;
+        }
+        let _cur = _parents.get(nodeId);
+        let _changed = false;
+        const _seen = new Set([nodeId]);
+        while (_cur && !_seen.has(_cur)) {
+            if (_set.delete(_cur)) {
+                _changed = true;
+            }
+            _seen.add(_cur);
+            _cur = _parents.get(_cur);
+        }
+        if (_changed) {
+            this.applyTreeVisibility(this.diagram);
+        }
+        return _changed;
+    }
+    ensureEdgeHitPaths(diagram = this.diagram) {
+        const _canvas = this.root.querySelector(`[data-viewer-canvas="${CSS.escape(diagram.id)}"]`);
+        if (!_canvas || typeof lychee === 'undefined') {
+            return;
+        }
+        for (const edge of diagram.index.edges) {
+            const _line = lychee.get(_canvas, edge.id);
+            if (_line && !_line.option?.hitWidth && typeof _line.redraw === 'function') {
+                try {
+                    _line.redraw({ hitWidth: 14 });
+                } catch {}
+            }
+        }
+    }
+    toggleOutline(forceOpen) {
+        const _outline = this.part('outline');
+        if (!_outline) {
+            return;
+        }
+        const _narrow = this.root.clientWidth > 0 && this.root.clientWidth < OUTLINE_MIN_WIDTH_PX;
+        const _next = forceOpen !== undefined ? Boolean(forceOpen) : !this.outlineOpen;
+        const _targetOpen = _narrow ? false : _next;
+        this.outlineOpen = _targetOpen;
+        if (_outline.foldable) {
+            if (_targetOpen) {
+                _outline.foldable.unfold();
+            } else {
+                _outline.foldable.fold();
+            }
+        } else {
+            _outline.style.display = _targetOpen ? 'flex' : 'none';
+        }
+        if (_targetOpen) {
+            renderOutline(this);
+        }
+        this.syncExpandedTriggers();
+    }
+    syncOutlineWidth() {
+        const _outline = this.part('outline');
+        if (!_outline) {
+            return;
+        }
+        if (this.root.clientWidth > 0 && this.root.clientWidth < OUTLINE_MIN_WIDTH_PX && this.outlineOpen) {
+            this.toggleOutline(false);
         }
     }
     mount() {
@@ -318,6 +681,9 @@ export class ViewerController {
         this.renderChrome();
         this.renderLegends();
         this.installSpotlights();
+        for (const diagram of this.options.diagrams) {
+            this.installTreeToggles(diagram);
+        }
         if (this.showThemeToggle && typeof globalThis.jam?.bindEvent === 'function') {
             const _onDarkMode = () => {
                 if (!this.disposed) {
@@ -327,20 +693,43 @@ export class ViewerController {
             globalThis.jam.bindEvent(this.root, 'darkmodechange', _onDarkMode);
             this.restoreInput.push(() => globalThis.jam.unbindEvent(this.root, 'darkmodechange', _onDarkMode));
         }
+        if (!this.isStandalone && this.options.followHostLocale !== false && typeof globalThis.mango?.on === 'function') {
+            const _onLocaleRev = () => {
+                if (!this.disposed) {
+                    const _next = globalThis.jam?.getLocale?.() || document.documentElement?.lang;
+                    if (_next) {
+                        this.setLocale(_next);
+                    }
+                }
+            };
+            globalThis.mango.on('jam-i18n-revision', _onLocaleRev);
+            this.restoreInput.push(() => globalThis.mango?.off?.('jam-i18n-revision', _onLocaleRev));
+        }
+        const _outline = this.part('outline');
+        if (_outline) {
+            this.listen(_outline, 'foldchange', (event) => {
+                this.outlineOpen = !event.detail?.folded;
+                if (this.outlineOpen) {
+                    renderOutline(this);
+                }
+                this.syncExpandedTriggers();
+            });
+        }
         this.listen(document, 'keydown', (event) => {
-            const _inPopup = this.popup?.contains(event.target);
+            const _inPopup = this.popupContains(event.target);
             if (_inPopup || this.root.contains(event.target) || (event.target === document.body && document.querySelector('[data-archify-viewer]') === this.root)) {
                 this.keydown(event);
             }
         });
         this.listen(this.root, 'click', (event) => this.click(event));
         this.listen(this.root, 'dblclick', (event) => this.dblclick(event));
-        this.listen(this.root, 'pointerover', (event) => this.intentLegend(event));
-        this.listen(this.root, 'pointerout', (event) => this.leaveLegendIntent(event));
+        this.listen(this.root, 'pointerover', (event) => this.intentPointerOver(event));
+        this.listen(this.root, 'pointerout', (event) => this.intentPointerOut(event));
         this.listen(document, 'visibilitychange', () => {
             if (document.hidden) {
                 this.pause();
                 this.stopAmbient();
+                cancelHoverTrace(this, false);
             } else {
                 this.syncAmbient();
             }
@@ -348,6 +737,7 @@ export class ViewerController {
         this.listen(window, 'beforeprint', () => {
             this.stop();
             this.stopAmbient();
+            cancelHoverTrace(this, false);
         });
         this.listen(window, 'afterprint', () => this.syncAmbient());
         this.listen(window, 'hashchange', () => this.restoreLink());
@@ -361,10 +751,15 @@ export class ViewerController {
                 this.stop();
                 this.motion = false;
                 this.stopAmbient();
+                cancelHoverTrace(this, false);
                 this.renderToolbar();
             }
         });
-        this.observer = new ResizeObserver(() => this.scheduleGeometry());
+        this.observer = new ResizeObserver(() => {
+            this.syncOutlineWidth();
+            this.scheduleGeometry();
+        });
+        this.observer.observe(this.root);
         this.observer.observe(this.part('viewport'));
         for (const diagram of this.options.diagrams) {
             const _canvas = this.root.querySelector(`[data-viewer-canvas="${CSS.escape(diagram.id)}"]`);
@@ -377,6 +772,8 @@ export class ViewerController {
             .then(async () => {
                 if (!this.abort.signal.aborted) {
                     this.installCameras();
+                    this.ensureEdgeHitPaths(this.diagram);
+                    this.applyTreeVisibility(this.diagram);
                     await this.fit();
                     this.restoreLink();
                     this.syncAmbient();
@@ -389,6 +786,18 @@ export class ViewerController {
                 }
             });
     }
+    effectiveWheelPolicy() {
+        if (this.presenting) {
+            return 'always';
+        }
+        return this.options.wheelPolicy ?? (this.isStandalone ? 'always' : 'modifier');
+    }
+    syncCameraWheelPolicies() {
+        const _policy = this.effectiveWheelPolicy();
+        for (const camera of this.cameras) {
+            camera.wheelPolicy = _policy;
+        }
+    }
     installCameras() {
         for (const canvas of this.root.querySelectorAll('[data-viewer-canvas]')) {
             const _camera = canvas.jampanzoom;
@@ -397,6 +806,7 @@ export class ViewerController {
             }
             this.cameras.add(_camera);
             _camera.fitOnResize = true;
+            _camera.wheelPolicy = this.effectiveWheelPolicy();
             const _onPanZoom = () => this.scheduleGeometry();
             if (typeof globalThis.jam?.bindEvent === 'function') {
                 globalThis.jam.bindEvent(canvas, 'pannzoom', _onPanZoom);
@@ -441,12 +851,17 @@ export class ViewerController {
         this.disposed = true;
         this.stop();
         this.stopAmbient();
+        cancelHoverTrace(this, false);
         this.cancelExports();
+        this.mapAbort?.abort();
+        this.mapAbort = null;
         this.abort.abort();
         this.observer?.disconnect();
         cancelAnimationFrame(this.frame);
         this.depthStyle?.remove();
         this.depthStyle = null;
+        this.edgeAnchor?.remove();
+        this.edgeAnchor = null;
         for (const spotlight of this.spotlights.values()) {
             spotlight.destroy();
         }
@@ -516,25 +931,14 @@ export class ViewerController {
             );
             this.renderDirector();
             this.renderNavigation();
+            const _outlineHeader = this.part('outline-header');
+            if (_outlineHeader) {
+                replace(_outlineHeader, [label(this.w.outline, { fontSize: '0.8125rem', fontWeight: 700, flex: '1', minWidth: '0' }), button('×', () => this.toggleOutline(false), { 'aria-label': this.w.close }, { minHeight: '1.5rem', padding: '0.125rem 0.4375rem' })]);
+            }
         });
     }
     toggleMotion() {
-        if (this.embedStatic || this.reduced?.matches) {
-            this.motion = false;
-            this.stop();
-            this.stopAmbient();
-            this.renderToolbar();
-            return;
-        }
-        this.motion = !this.motion;
-        this.writeMotionPref(this.motion);
-        if (!this.motion) {
-            this.stop();
-            this.stopAmbient();
-        } else {
-            this.syncAmbient();
-        }
-        this.renderToolbar();
+        this.setMotion(!this.motion);
     }
     renderToolbar() {
         this.preservePopupDuring(() => {
@@ -553,18 +957,10 @@ export class ViewerController {
                           )
                       ]
                     : []),
-                button(`⊞ ${_presetLabel} ▾`, () => this.open('preset'), { 'aria-label': `${this.w.preset} · ${_presetLabel}`, 'aria-expanded': String(this.panelMode === 'preset'), 'data-viewer-trigger': 'preset' }),
-                { ...button(`${this.motion ? '◉' : '○'} ${this.motion ? this.w.live : this.w.still}`, () => this.toggleMotion(), { 'aria-label': `${this.w.motion} · ${this.motion ? this.w.live : this.w.still}`, 'aria-pressed': String(this.motion), 'data-viewer-motion': '' }), disabled: this.embedStatic || !!this.reduced?.matches },
-                button(`⛶ ${this.w.present}`, () => this.presentation(), { 'aria-label': this.w.present, 'aria-pressed': String(!!this.presenting) }),
-                button(this.w.locale, () => {
-                    this.locale = this.locale === 'en' ? 'zh-CN' : 'en';
-                    this.root.lang = this.locale;
-                    this.renderChrome();
-                    this.renderLegends();
-                    if (this.panelMode) {
-                        this.renderPanel();
-                    }
-                }),
+                ...(this.showPresetToggle ? [button(`⊞ ${_presetLabel} ▾`, () => this.open('preset'), { 'aria-label': `${this.w.preset} · ${_presetLabel}`, 'aria-expanded': String(this.panelMode === 'preset'), 'data-viewer-trigger': 'preset' })] : []),
+                { ...button(`${this.motion ? this.w.live : `○ ${this.w.still}`}`, () => this.toggleMotion(), { 'aria-label': `${this.w.motion} · ${this.motion ? this.w.live : this.w.still}`, 'aria-pressed': String(this.motion), 'data-viewer-motion': '' }), disabled: this.embedStatic || !!this.reduced?.matches },
+                button(`⛶ ${this.w.present}`, () => this.presentation(), { 'aria-label': this.w.present, 'aria-pressed': String(!!this.presenting), 'data-viewer-present': '' }),
+                ...(this.showLocaleToggle ? [button(this.w.locale, () => this.setLocale(this.locale === 'en' ? 'zh-CN' : 'en'), { 'data-viewer-locale': '' })] : []),
                 button(`${this.w.export} ▾`, () => this.open('export'), { 'aria-label': this.w.export, 'aria-expanded': String(this.panelMode === 'export'), 'data-viewer-trigger': 'export' })
             ]);
         });
@@ -575,6 +971,7 @@ export class ViewerController {
                 ?.querySelector(`[data-viewer-tool="${name}"]`)
                 ?.setAttribute('aria-expanded', String(this.panelMode === name));
         }
+        this.part('navigation')?.querySelector('[data-viewer-tool="outline"]')?.setAttribute('aria-expanded', String(this.outlineOpen));
         for (const name of ['preset', 'export']) {
             this.part('toolbar')
                 ?.querySelector(`[data-viewer-trigger="${name}"]`)
@@ -593,7 +990,7 @@ export class ViewerController {
             const _percent = Math.round((_snapshot?.scale ?? 1) * 100);
             const _depth = this.depthForPercent(_percent);
             const _icons = { path: '⤭', map: '◫', lens: '◎', find: '⌕', guide: '?' };
-            replace(this.part('navigation'), [...['path', 'map', 'lens', 'find', 'guide'].map((name) => button(`${_icons[name]} ${this.w[name]}`, () => this.open(name), { 'aria-label': this.w[name], 'aria-expanded': String(this.panelMode === name), 'data-viewer-tool': name })), label('|', { opacity: 0.25, padding: '0 0.125rem', userSelect: 'none', pointerEvents: 'none' }), button('−', () => this.zoom(0.8), { 'aria-label': this.locale === 'zh-CN' ? '缩小' : 'Zoom out' }), button(`${_percent}% · ${_depth.toUpperCase()}`, () => this.fit(), { 'aria-label': this.w.fit, 'data-viewer-zoom': '' }), button('+', () => this.zoom(1.25), { 'aria-label': this.locale === 'zh-CN' ? '放大' : 'Zoom in' })]);
+            replace(this.part('navigation'), [...(this.part('outline') ? [button(`☰ ${this.w.outline}`, () => this.toggleOutline(), { 'aria-label': this.w.outline, 'aria-expanded': String(this.outlineOpen), 'data-viewer-tool': 'outline' })] : []), ...['path', 'map', 'lens', 'find', 'guide'].map((name) => button(`${_icons[name]} ${this.w[name]}`, () => this.open(name), { 'aria-label': this.w[name], 'aria-expanded': String(this.panelMode === name), 'data-viewer-tool': name })), label('|', { opacity: 0.25, padding: '0 0.125rem', userSelect: 'none', pointerEvents: 'none' }), button('−', () => this.zoom(0.8), { 'aria-label': this.locale === 'zh-CN' ? '缩小' : 'Zoom out' }), button(`${_percent}% · ${_depth.toUpperCase()}`, () => this.fit(), { 'aria-label': this.w.fit, 'data-viewer-zoom': '' }), button('+', () => this.zoom(1.25), { 'aria-label': this.locale === 'zh-CN' ? '放大' : 'Zoom in' })]);
         });
     }
     legendEntries(diagram = this.diagram) {
@@ -630,6 +1027,7 @@ export class ViewerController {
         }
         this.stop();
         this.stopAmbient();
+        cancelHoverTrace(this, false);
         this.cancelExports();
         this.spotlights.get(this.diagram.id)?.unlock();
         pear.cancel(this.canvas);
@@ -644,9 +1042,15 @@ export class ViewerController {
         }
         this.renderChrome();
         replace(this.part('supporting'), [...this.options.supporting, ...(this.diagram.supporting || [])]);
+        if (this.outlineOpen) {
+            renderOutline(this);
+        }
         await this.awaitLayout();
         this.installCameras();
         this.installSpotlights();
+        this.installTreeToggles(_diagram);
+        this.ensureEdgeHitPaths(_diagram);
+        this.applyTreeVisibility(_diagram);
         if (this.diagram === _diagram && !this.abort.signal.aborted) {
             await this.fit();
             this.writeLink();
@@ -674,124 +1078,13 @@ export class ViewerController {
         return _depth;
     }
     stopAmbient() {
-        for (const handle of this.ambientHandles) {
-            handle.cancel();
-        }
-        this.ambientHandles = [];
+        stopAmbientChoreography(this);
     }
     planAmbientRelay() {
-        const _edges = this.index.edges;
-        const _records = [];
-        for (let i = 0; i < _edges.length; i++) {
-            const _edge = _edges[i];
-            const _line = lychee.get(this.canvas, _edge.id);
-            if (!_line || typeof _line.play !== 'function') {
-                continue;
-            }
-            let _len = 240;
-            try {
-                const _measured = _line.path?.getTotalLength?.();
-                if (Number.isFinite(_measured) && _measured > 0) {
-                    _len = _measured;
-                }
-            } catch {}
-            const _travel = Math.min(1050, Math.max(460, Math.round((_len / 340) * 1000)));
-            _records.push({ index: i, edge: _edge, line: _line, from: _edge.from, to: _edge.to, travel: _travel, depart: 0 });
-        }
-        if (!_records.length) {
-            return { records: [], cycle: 5400 };
-        }
-        const _handoff = 120;
-        if (this.diagram.type === 'sequence') {
-            let _clock = 0;
-            for (const rec of _records) {
-                rec.depart = _clock;
-                _clock += rec.travel + _handoff;
-            }
-        } else {
-            const _arrive = new Map();
-            const _seeded = new Set();
-            const _targets = new Set(_records.filter((r) => r.from !== r.to).map((r) => r.to));
-            const _seed = (id) => {
-                if (!_arrive.has(id)) {
-                    _arrive.set(id, 0);
-                    _seeded.add(id);
-                }
-            };
-            const _relax = () => {
-                for (let pass = 0; pass < _records.length; pass++) {
-                    let _changed = false;
-                    for (const rec of _records) {
-                        if (!_arrive.has(rec.from)) {
-                            continue;
-                        }
-                        const _depart = _arrive.get(rec.from) + (_seeded.has(rec.from) ? 0 : _handoff);
-                        const _land = _depart + rec.travel;
-                        if (!_arrive.has(rec.to) || _land < _arrive.get(rec.to)) {
-                            _arrive.set(rec.to, _land);
-                            _changed = true;
-                        }
-                    }
-                    if (!_changed) {
-                        break;
-                    }
-                }
-            };
-            for (const rec of _records) {
-                if (!_targets.has(rec.from)) {
-                    _seed(rec.from);
-                }
-            }
-            _relax();
-            for (const rec of _records) {
-                if (!_arrive.has(rec.from)) {
-                    _seed(rec.from);
-                    _relax();
-                }
-            }
-            for (const rec of _records) {
-                rec.depart = (_arrive.get(rec.from) ?? 0) + (_seeded.has(rec.from) ? 0 : _handoff);
-            }
-        }
-        let _span = _records.reduce((max, rec) => Math.max(max, rec.depart + rec.travel), 0);
-        const _maxSpan = 5200;
-        if (_span > _maxSpan) {
-            const _scale = _maxSpan / _span;
-            for (const rec of _records) {
-                rec.depart = Math.round(rec.depart * _scale);
-                rec.travel = Math.max(320, Math.round(rec.travel * _scale));
-            }
-            _span = _maxSpan;
-        }
-        const _cycle = Math.max(5400, Math.round(_span + 1200));
-        return { records: _records, cycle: _cycle };
+        return planAmbientRelay(this);
     }
     syncAmbient() {
-        const _eligible = this.motion && !this.embedStatic && !this.reduced?.matches && !document.hidden && this.playState === 'idle' && !this.selection && !this.disposed && this.index.edges.length > 0;
-        if (!_eligible) {
-            this.stopAmbient();
-            return;
-        }
-        this.ambientHandles = this.ambientHandles.filter((h) => h && h.state === 'running');
-        if (this.ambientHandles.length) {
-            return;
-        }
-        const { records: _records, cycle: _cycle } = this.planAmbientRelay();
-        for (const rec of _records) {
-            try {
-                const _handle = rec.line.play({
-                    effect: 'comet',
-                    loop: true,
-                    duration: rec.travel,
-                    delay: rec.depart,
-                    cycleDuration: _cycle,
-                    glow: true,
-                    arrivalPulse: true,
-                    targetImpact: true
-                });
-                this.ambientHandles.push(_handle);
-            } catch {}
-        }
+        syncAmbientChoreography(this);
     }
     scheduleGeometry() {
         if (this.frame) {
@@ -809,7 +1102,7 @@ export class ViewerController {
                 _zoom.cap = `${_percent}% · ${_depth.toUpperCase()}`;
             }
             if (this.panelMode === 'map') {
-                this.renderMap();
+                renderMap(this);
             }
             if ((this.panelMode === 'passport' || this.panelMode === 'relation') && this.popup?.showing) {
                 this.popup.moveToTarget();
@@ -825,16 +1118,58 @@ export class ViewerController {
         }
         this.renderToolbar();
     }
+    setPresenting(active) {
+        const _next = Boolean(active);
+        if (this.presenting === _next) {
+            return;
+        }
+        this.presenting = _next;
+        this.syncCameraWheelPolicies();
+        this.renderToolbar();
+    }
     presentation() {
-        this.presenting = !this.presenting;
-        this.part('supporting').style.display = this.presenting ? 'none' : 'flex';
-        this.part('diagrams').style.display = this.presenting ? 'none' : 'flex';
-        this.part('stage').style.height = this.presenting ? 'calc(100vh - 8.5rem)' : 'max(36rem, calc(100vh - 11.75rem))';
+        const _next = !this.presenting;
+        const _detail = { presenting: _next, viewer: this.root, diagramId: this.diagram.id };
+        let _hostHandled = false;
+        if (typeof this.options.onPresent === 'function') {
+            _hostHandled = this.options.onPresent(_detail) === true;
+        }
+        if (!_hostHandled && typeof this.root?.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+            const _event = new CustomEvent('archify:present', { bubbles: true, composed: true, cancelable: true, detail: _detail });
+            this.root.dispatchEvent(_event);
+            if (_event.defaultPrevented) {
+                _hostHandled = true;
+            }
+        }
+        this.presenting = _next;
+        this.syncCameraWheelPolicies();
+        if (!_hostHandled) {
+            const _supporting = this.part('supporting');
+            const _diagrams = this.part('diagrams');
+            const _stage = this.part('stage');
+            if (_supporting) {
+                _supporting.style.display = this.presenting ? 'none' : 'flex';
+            }
+            if (_diagrams) {
+                _diagrams.style.display = this.presenting ? 'none' : 'flex';
+            }
+            if (_stage) {
+                _stage.style.height = this.presenting ? 'calc(100vh - 8.5rem)' : '';
+            }
+        }
         this.renderToolbar();
         this.fit();
     }
-    navigateDrilldown(href) {
-        const _safe = validateSameDirHref(href, 'Drilldown link');
+    navigateDrilldown(target) {
+        const _entry = typeof target === 'string' ? { href: target } : target;
+        if (!_entry) {
+            return;
+        }
+        if (_entry.diagram && !_entry.href) {
+            void this.showDiagram(_entry.diagram);
+            return;
+        }
+        const _safe = validateSameDirHref(_entry.href, 'Drilldown link');
         const _currentFile = location.pathname.split('/').pop();
         const _target = new URL(_safe, location.href);
         if (_currentFile && /^[A-Za-z0-9][A-Za-z0-9._-]*\.html$/i.test(_currentFile) && !_target.searchParams.has('from')) {
@@ -842,48 +1177,115 @@ export class ViewerController {
         }
         location.href = _target.href;
     }
+    pickRouteSource(id) {
+        if (!this.index.nodeById.has(id)) {
+            return;
+        }
+        this.stop();
+        this.routeSource = id;
+        const _reachable = this.index.reach(id, 'downstream').nodeIds.filter((entry) => entry !== id);
+        this.selection = { type: 'route-pick', source: id, nodeIds: [id], peerIds: _reachable, edgeIds: [] };
+        this.panelMode = 'path';
+        this.paintSelection();
+        this.renderPanel();
+        this.status(`${this.w.source} · ${this.index.nodeById.get(id).label}`);
+    }
+    handleRouteCanvasClick(id) {
+        if (!this.routeSource || this.selection?.type === 'route') {
+            this.pickRouteSource(id);
+            return;
+        }
+        if (id === this.routeSource) {
+            return;
+        }
+        const _route = this.index.route(this.routeSource, id);
+        if (_route) {
+            this.chooseRoute(this.routeSource, id);
+        } else {
+            this.status(this.w.noRoute);
+        }
+    }
     click(event) {
-        const _nodeEl = event.target.closest('[data-archify-node]');
+        const _treeToggle = event.target.closest?.('[data-archify-tree-toggle]');
+        if (_treeToggle && this.canvas?.contains(_treeToggle)) {
+            event.stopPropagation?.();
+            this.toggleBranch(_treeToggle.dataset.archifyTreeToggle);
+            return;
+        }
+        const _nodeEl = event.target.closest?.('[data-archify-node]');
         if (_nodeEl && this.canvas?.contains(_nodeEl)) {
+            event.stopPropagation?.();
             const _id = _nodeEl.dataset.archifyNode;
+            if (this.panelMode === 'path') {
+                this.handleRouteCanvasClick(_id);
+                return;
+            }
             const _node = this.index.nodeById.get(_id);
             const _drills = _node?.drilldowns;
             if (_drills?.length === 1 && !event.altKey) {
-                this.navigateDrilldown(_drills[0].href);
+                this.navigateDrilldown(_drills[0]);
                 return;
             }
             if (_drills?.length > 1 && (event.ctrlKey || event.metaKey)) {
-                this.navigateDrilldown(_drills[0].href);
+                this.navigateDrilldown(_drills[0]);
                 return;
             }
             this.focus(_id);
-        } else if (event.target === this.canvas || event.target === this.part('viewport')) {
+            return;
+        }
+        const _edgeHit = event.target.closest?.('[jam-lychee-connection]');
+        if (_edgeHit && this.canvas?.contains(_edgeHit)) {
+            const _edgeId = _edgeHit.getAttribute('jam-lychee-connection');
+            if (_edgeId && this.index.edgeById.has(_edgeId)) {
+                event.stopPropagation?.();
+                this.relationship(_edgeId);
+                return;
+            }
+        }
+        if (event.target === this.canvas || event.target === this.part('viewport')) {
             this.close();
             this.clear();
         }
     }
     dblclick(event) {
-        const _nodeEl = event.target.closest('[data-archify-node]');
+        const _nodeEl = event.target.closest?.('[data-archify-node]');
         if (_nodeEl && this.canvas?.contains(_nodeEl)) {
             const _drills = this.index.nodeById.get(_nodeEl.dataset.archifyNode)?.drilldowns;
             if (_drills?.length > 1) {
-                this.navigateDrilldown(_drills[0].href);
+                this.navigateDrilldown(_drills[0]);
             }
         }
     }
-    intentLegend(event) {
+    intentPointerOver(event) {
         if (this.selection || this.panelMode || this.playState !== 'idle' || event.buttons || (event.pointerType && event.pointerType !== 'mouse')) {
             return;
         }
-        const _kind = event.target.closest('[data-legend-kind]');
+        const _kind = event.target.closest?.('[data-legend-kind]');
         if (_kind) {
             this.preview = { type: 'lens', ...this.index.lens([_kind.dataset.legendKind]) };
             this.paintSelection();
+            return;
+        }
+        const _edgeHit = event.target.closest?.('[jam-lychee-connection]');
+        if (_edgeHit && this.canvas?.contains(_edgeHit)) {
+            const _edgeId = _edgeHit.getAttribute('jam-lychee-connection');
+            const _edge = this.index.edgeById.get(_edgeId);
+            if (_edge && this.preview?.id !== _edgeId) {
+                this.preview = { type: 'relation', id: _edgeId, nodeIds: [_edge.from, _edge.to], edgeIds: [_edgeId] };
+                this.status(`${this.w.intent} · ${this.index.nodeById.get(_edge.from)?.label} → ${this.index.nodeById.get(_edge.to)?.label}${_edge.label ? ` · ${_edge.label}` : ''}`);
+                this.paintSelection();
+            }
         }
     }
-    leaveLegendIntent(event) {
-        const _host = event.target.closest('[data-legend-kind]');
+    intentPointerOut(event) {
+        const _host = event.target.closest?.('[data-legend-kind]');
         if (_host && !_host.contains(event.relatedTarget)) {
+            this.preview = null;
+            this.paintSelection();
+            return;
+        }
+        const _edgeHit = event.target.closest?.('[jam-lychee-connection]');
+        if (_edgeHit && this.preview?.type === 'relation' && event.relatedTarget !== _edgeHit) {
             this.preview = null;
             this.paintSelection();
         }
@@ -893,7 +1295,8 @@ export class ViewerController {
         if (!_node) {
             return;
         }
-        if (!this.popup?.contains(document.activeElement)) {
+        this.revealNodeInTree(id);
+        if (!this.popupContains(document.activeElement)) {
             this.trigger = this.node(id) || document.activeElement;
             this.triggerMode = null;
         }
@@ -913,7 +1316,7 @@ export class ViewerController {
         if (!_edge) {
             return;
         }
-        if (!this.popup?.contains(document.activeElement)) {
+        if (!this.popupContains(document.activeElement)) {
             this.trigger = document.activeElement;
             this.triggerMode = null;
         } else if (!this.trigger?.isConnected) {
@@ -921,11 +1324,21 @@ export class ViewerController {
             this.triggerMode = null;
         }
         this.stop();
+        this.preview = null;
         this.selection = { type: 'relation', id, nodeIds: [_edge.from, _edge.to], edgeIds: [id] };
         this.panelMode = 'relation';
         this.paintSelection();
         this.renderPanel();
         this.writeLink();
+    }
+    stepRelationship(delta) {
+        const _edges = this.index.edges;
+        if (!_edges.length) {
+            return;
+        }
+        const _cur = _edges.findIndex((edge) => edge.id === this.selection?.id);
+        const _next = _cur < 0 ? 0 : (_cur + delta + _edges.length) % _edges.length;
+        this.relationship(_edges[_next].id);
     }
     clear() {
         this.stop();
@@ -951,6 +1364,8 @@ export class ViewerController {
         }
     }
     close(restoreFocus = false) {
+        this.mapAbort?.abort();
+        this.mapAbort = null;
         this.panelMode = null;
         this.popupAnchor = null;
         this.syncingPopup = true;
@@ -967,6 +1382,30 @@ export class ViewerController {
             _trigger?.focus();
         }
     }
+    ensureEdgeAnchor(edgeId) {
+        const _canvas = this.canvas;
+        if (!_canvas || !_canvas.ownerDocument || typeof lychee === 'undefined') {
+            return null;
+        }
+        const _line = lychee.get(_canvas, edgeId);
+        const _layout = _line?.getMiddleSegmentLayout?.() || _line?.getLayout?.(0.5);
+        if (!_layout?.position || !Number.isFinite(_layout.position.x) || !Number.isFinite(_layout.position.y)) {
+            return null;
+        }
+        if (!this.edgeAnchor || this.edgeAnchor.parentElement !== _canvas) {
+            this.edgeAnchor?.remove();
+            const _el = _canvas.ownerDocument.createElement('div');
+            _el.setAttribute('data-viewer-edge-anchor', '');
+            _el.setAttribute('jam-artifact-exclude', '');
+            _el.setAttribute('aria-hidden', 'true');
+            Object.assign(_el.style, { position: 'absolute', width: '2px', height: '2px', pointerEvents: 'none', background: 'transparent' });
+            _canvas.appendChild(_el);
+            this.edgeAnchor = _el;
+        }
+        this.edgeAnchor.style.left = `${_layout.position.x}px`;
+        this.edgeAnchor.style.top = `${_layout.position.y}px`;
+        return this.edgeAnchor;
+    }
     popupAnchorFor(mode) {
         if (mode === 'export' || mode === 'preset') {
             return this.part('toolbar')?.querySelector(`[data-viewer-trigger="${mode}"]`) || this.part('toolbar');
@@ -981,6 +1420,10 @@ export class ViewerController {
             return this.node(this.selection.id) || this.part('stage');
         }
         if (mode === 'relation' && this.selection?.id) {
+            const _mid = this.ensureEdgeAnchor(this.selection.id);
+            if (_mid) {
+                return _mid;
+            }
             const _edge = this.index.edgeById.get(this.selection.id);
             return (_edge ? this.node(_edge.from) : null) || this.part('stage');
         }
@@ -1006,8 +1449,8 @@ export class ViewerController {
         if (mode === 'passport' || mode === 'relation') {
             return {
                 type: 'default',
-                position: 'right',
-                align: ['top'],
+                position: mode === 'relation' ? 'top' : 'right',
+                align: mode === 'relation' ? ['center'] : ['top'],
                 alignWithCursor: false,
                 arrowAlignWithCursor: false,
                 showArrow: true,
@@ -1031,7 +1474,7 @@ export class ViewerController {
             edgePadding: 12,
             moreSteady: true,
             autoFlip: true,
-            clickElsewhere2Hide: true,
+            clickElsewhere2Hide: mode !== 'path',
             stay: true,
             showDelay: 0
         };
@@ -1070,197 +1513,59 @@ export class ViewerController {
             this.close();
             return;
         }
+        if (this.panelMode !== 'map') {
+            this.mapAbort?.abort();
+            this.mapAbort = null;
+        }
         switch (this.panelMode) {
             case 'find':
-                this.renderFinder();
+                renderFinder(this);
                 break;
             case 'passport':
-                this.renderPassport();
+                renderPassport(this);
                 break;
             case 'relation':
-                this.renderRelationship();
+                renderRelationship(this);
                 break;
             case 'path':
-                this.renderRoute();
+                renderRoute(this);
                 break;
             case 'lens':
-                this.renderLens();
+                renderLens(this);
                 break;
             case 'map':
                 this.panel(this.w.map, [box([], { position: 'relative', display: 'block', height: '11.25rem', border: 'var(--jam-border-width-xs) solid var(--jam-color-outline-subtle)', borderRadius: 'var(--jam-border-radius-s)', overflow: 'hidden', background: 'var(--jam-color-surface-lower)' }, { 'data-viewer-radar': '', tabindex: '0', 'aria-label': this.w.map })]);
-                this.setupMap();
-                this.renderMap();
+                setupMap(this);
+                renderMap(this);
                 break;
             case 'preset':
-                this.renderPresetMenu();
+                renderPresetMenu(this);
                 break;
             case 'chapters':
-                this.renderChaptersMenu();
+                renderChaptersMenu(this);
                 break;
             case 'guide':
-                this.renderGuide();
+                renderGuide(this);
                 break;
             case 'export':
-                this.renderExport();
+                renderExport(this);
                 break;
         }
     }
-    renderPresetMenu() {
-        this.panel(
-            this.w.preset,
-            [
-                menuSection(
-                    this.w.preset,
-                    presets.map((preset) => {
-                        const [_name, _hint] = presetMeta[preset]?.[this.locale] || [preset, ''];
-                        return menuItem({
-                            title: _name,
-                            hint: _hint,
-                            active: this.preset === preset,
-                            action: () => {
-                                this.preset = preset;
-                                this.applyPreset();
-                                this.renderPanel();
-                            },
-                            attrs: { 'data-preset-option': preset }
-                        });
-                    })
-                )
-            ],
-            { width: '16.5rem', compact: true }
-        );
-    }
-    renderChaptersMenu() {
-        const _chapters = this.index.chapters;
-        this.panel(
-            this.w.chapters,
-            [
-                menuSection(
-                    this.w.chapters,
-                    _chapters.map((chapter, i) =>
-                        menuItem({
-                            title: `${String(i + 1).padStart(2, '0')} ${chapter.label}`,
-                            hint: chapter.note || `${chapter.stops.length} stops`,
-                            active: i === this.chapter,
-                            action: () => this.chooseChapter(i),
-                            attrs: { 'data-chapter-option': chapter.id }
-                        })
-                    )
-                )
-            ],
-            { width: '21rem', compact: true }
-        );
-    }
-    renderGuide() {
-        const _zh = this.locale === 'zh-CN';
-        const _quick = [
-            ['01', this.w.find, '/', () => this.open('find')],
-            ['02', this.w.path, 'R', () => this.open('path')],
-            ['03', this.w.lens, 'L', () => this.open('lens')],
-            ['04', this.w.map, 'M', () => this.open('map')],
-            [
-                '05',
-                this.w.fit,
-                '0',
-                () => {
-                    this.close();
-                    this.fit();
-                }
-            ]
-        ];
-        const _shortcutRows = [['P', _zh ? '播放 / 暂停导览' : 'Play / pause walkthrough'], ['[ / ]', _zh ? '切换上一章 / 下一章' : 'Previous / next chapter'], ['F', _zh ? '演示模式' : 'Presentation mode'], ['S', _zh ? '切换画布风格' : 'Canvas preset menu'], ...(this.showThemeToggle ? [['T', _zh ? '切换深浅主题' : 'Toggle light / dark']] : []), ['E', _zh ? '导出菜单' : 'Export menu'], ['+ / −', _zh ? '放大 / 缩小' : 'Zoom in / out'], ['Esc', _zh ? '关闭弹窗 / 清除选择' : 'Close popup / clear selection']];
-        this.panel(this.w.guide, [
-            label(_zh ? '触控板滚动平移、捏合缩放；鼠标拖动平移、滚轮缩放。' : 'Touchpad: scroll to pan, pinch to zoom. Mouse: drag to pan, wheel to zoom.', { fontSize: '0.72rem', opacity: 0.78 }),
-            menuSection(
-                this.w.quickActions,
-                _quick.map(([num, title, key, action]) => {
-                    const _item = menuItem({ title: `${num}  ${title}`, badge: key, action });
-                    _item.style.padding = '0.28rem 0.5rem';
-                    return _item;
-                })
-            ),
-            box([label(this.w.shortcuts, { fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--jam-color-fg-muted)', padding: '0.125rem 0.25rem 0' }), ..._shortcutRows.map(([key, desc]) => row([label(desc, { fontSize: '0.72rem', flex: '1', opacity: 0.85 }), kbdBadge(key)], { justifyContent: 'space-between', flexWrap: 'nowrap', padding: '0.0625rem 0.25rem' }))], { gap: '0.125rem', borderTop: 'var(--jam-border-width-xs) solid var(--jam-color-outline-faint)', paddingTop: '0.3125rem' })
-        ]);
-    }
-    renderFinder() {
-        const _controller = this;
-        this.panel(this.w.find, [
-            {
-                type: 'input-search',
-                value: this.query,
-                placeholder: this.w.search,
-                attrs: { 'aria-label': this.w.find },
-                oninput() {
-                    _controller.query = this.getContent();
-                    _controller.renderResults();
-                },
-                onvaluechange() {
-                    _controller.query = String(this.value ?? '');
-                    _controller.renderResults();
-                }
-            },
-            box([], { gap: '0.1875rem' }, { 'data-viewer-results': '' })
-        ]);
-        this.renderResults();
-    }
     renderResults() {
-        const _results = this.popupContent?.querySelector('[data-viewer-results]');
-        if (!_results) {
-            return;
-        }
-        const _nodes = this.index.search(this.query);
-        replace(
-            _results,
-            _nodes.length
-                ? _nodes.map((node) =>
-                      menuItem({
-                          title: node.label,
-                          hint: roleLabel(node.kind, this.locale),
-                          action: () => this.focus(node.id),
-                          attrs: { 'data-search-result': node.id }
-                      })
-                  )
-                : [label(this.w.empty, { fontSize: '0.8125rem', opacity: 0.7, padding: '0.25rem 0.5rem' })]
-        );
-    }
-    edgeButton(edge) {
-        return menuItem({
-            title: `${this.index.nodeById.get(edge.from).label} → ${this.index.nodeById.get(edge.to).label}`,
-            hint: edge.label || edge.id,
-            action: () => this.relationship(edge.id)
-        });
+        renderResults(this);
     }
     renderPassport() {
-        const _id = this.selection?.id;
-        const _node = this.index.nodeById.get(_id);
-        if (!_node) {
-            this.close();
-            return;
-        }
-        const _direct = this.index.direct(_id);
-        const _repo = this.diagram.repository;
-        const _renderSource = (source) => {
-            const _text = `${source.label ? source.label + ' · ' : ''}${source.path}${source.line ? ':' + source.line + (source.endLine ? '–' + source.endLine : '') : ''}`;
-            const _href = formatProviderSourceUrl(_repo, source);
-            if (_href) {
-                return row([kbdBadge('SRC'), button(`${_text} ↗`, () => window.open(_href, '_blank', 'noopener,noreferrer'), { 'data-source-link': _href })], { gap: '0.375rem', flexWrap: 'nowrap' });
-            }
-            return row([kbdBadge('SRC'), label(_text, { fontSize: '0.75rem', overflowWrap: 'anywhere', flex: '1' })], { gap: '0.375rem', flexWrap: 'nowrap' });
-        };
-        this.panel(_node.label, [
-            label(`${roleLabel(_node.kind, this.locale)} · ${_node.id}${_node.change ? ` · ${roleLabel(_node.change, this.locale)}` : ''}`, { fontSize: '0.75rem', opacity: 0.7 }),
-            ...(_node.detail ? [label(_node.detail, { fontSize: '0.8125rem' })] : []),
-            ...(_node.explanation ? [box([label(this.w.explain, { fontSize: '0.75rem', fontWeight: 650 }), label(_node.explanation, { fontSize: '0.8125rem', lineHeight: 1.55 })], { padding: '0.625rem 0.75rem', borderRadius: 'var(--jam-border-radius-m)', border: 'var(--jam-border-width-xs) solid var(--jam-color-outline-subtle)', background: 'var(--jam-color-surface-lower)', gap: '0.25rem' }, { 'data-viewer-explanation': '' })] : []),
-            ...(Array.isArray(_node.attributes) && _node.attributes.length ? [label(this.w.attributes, { fontSize: '0.75rem', fontWeight: 650 }), ..._node.attributes.map((attr) => label(typeof attr === 'string' ? attr : `${attr.name}: ${attr.type || ''}${attr.key ? ` [${Array.isArray(attr.key) ? attr.key.join(',') : attr.key}]` : ''}${attr.references ? ` → ${attr.references}` : ''}${attr.previousType ? ` (was ${attr.previousType})` : ''}`, { fontSize: '0.75rem', fontFamily: 'var(--jam-typography-font-family-mono)' }))] : []),
-            ...(Array.isArray(_node.methods) && _node.methods.length ? [label(this.w.methods, { fontSize: '0.75rem', fontWeight: 650 }), ..._node.methods.map((m) => label(typeof m === 'string' ? m : `${m.visibility || ''} ${m.name}(${m.params || ''})${m.returns ? ': ' + m.returns : ''}`.trim(), { fontSize: '0.75rem', fontFamily: 'var(--jam-typography-font-family-mono)' }))] : []),
-            ...['context', 'tag', 'brand'].filter((key) => _node[key]).map((key) => label(`${this.w[key]} · ${typeof _node[key] === 'string' ? _node[key] : _node[key].label || _node[key].name || JSON.stringify(_node[key])}`, { fontSize: '0.75rem', overflowWrap: 'anywhere' })),
-            ...(_node.drilldowns?.length ? [label(this.w.drilldown, { fontSize: '0.75rem', fontWeight: 650 }), ..._node.drilldowns.map((target) => button(`${target.label} ↗`, () => this.navigateDrilldown(target.href), { 'data-drilldown-href': target.href }))] : []),
-            ...(Array.isArray(_node.evidence) && _node.evidence.length ? [label(`${this.w.evidence}${_repo?.linkMode === 'local-only' ? ` · ${this.w.localOnly}` : ''}`, { fontSize: '0.75rem', fontWeight: 650 }), ..._node.evidence.map(_renderSource)] : []),
-            row([button(this.w.upstream, () => this.reach('upstream')), button(this.w.downstream, () => this.reach('downstream')), button(this.w.copy, () => this.copyLink())]),
-            label(`${this.w.relationships} · ${_direct.incoming.length} ← / ${_direct.outgoing.length} → / ${_direct.loops.length} ↺`, { fontSize: '0.75rem', fontWeight: 650 }),
-            ..._direct.edges.map((edge) => this.edgeButton(edge)),
-            ...(this.selection.type === 'reach' ? [label(`${this.w.reach} · ${this.selection.nodeIds.length} ${this.w.selected}`, { fontSize: '0.75rem', fontWeight: 650 }), row(this.selection.nodeIds.map((id) => button(this.index.nodeById.get(id).label, () => this.focus(id))))] : [])
-        ]);
+        renderPassport(this);
+    }
+    renderRoute() {
+        renderRoute(this);
+    }
+    renderMap() {
+        renderMap(this);
+    }
+    setupMap() {
+        setupMap(this);
     }
     reach(direction) {
         if (!this.selection?.id) {
@@ -1268,33 +1573,8 @@ export class ViewerController {
         }
         this.selection = { type: 'reach', id: this.selection.id, ...this.index.reach(this.selection.id, direction) };
         this.paintSelection();
-        this.renderPassport();
+        renderPassport(this);
         this.writeLink();
-    }
-    renderRelationship() {
-        const _edge = this.index.edgeById.get(this.selection?.id);
-        if (!_edge) {
-            this.close();
-            return;
-        }
-        const _payload = _edge.payload;
-        const _payloadBlocks = [];
-        if (_payload) {
-            _payloadBlocks.push(label(`${this.w.payload}${_payload.contentType ? ` · ${_payload.contentType}` : ''}`, { fontSize: '0.75rem', fontWeight: 650 }));
-            if (_payload.summary) {
-                _payloadBlocks.push(label(_payload.summary, { fontSize: '0.75rem', opacity: 0.82 }));
-            }
-            if (_payload.before !== undefined) {
-                _payloadBlocks.push(label(`${this.w.before}:\n${typeof _payload.before === 'string' ? _payload.before : JSON.stringify(_payload.before, null, 2)}`, { fontSize: '0.6875rem', fontFamily: 'var(--jam-typography-font-family-mono)', padding: '0.5rem', borderRadius: 'var(--jam-border-radius-s)', border: 'var(--jam-border-width-xs) solid var(--jam-color-outline-subtle)' }));
-            }
-            if (_payload.after !== undefined) {
-                _payloadBlocks.push(label(`${this.w.after}:\n${typeof _payload.after === 'string' ? _payload.after : JSON.stringify(_payload.after, null, 2)}`, { fontSize: '0.6875rem', fontFamily: 'var(--jam-typography-font-family-mono)', padding: '0.5rem', borderRadius: 'var(--jam-border-radius-s)', border: 'var(--jam-border-width-xs) solid var(--jam-color-outline-subtle)' }));
-            }
-            if (_payload.sample !== undefined) {
-                _payloadBlocks.push(label(`${this.w.sample}:\n${typeof _payload.sample === 'string' ? _payload.sample : JSON.stringify(_payload.sample, null, 2)}`, { fontSize: '0.6875rem', fontFamily: 'var(--jam-typography-font-family-mono)', padding: '0.5rem', borderRadius: 'var(--jam-border-radius-s)', border: 'var(--jam-border-width-xs) solid var(--jam-color-outline-subtle)' }));
-            }
-        }
-        this.panel(_edge.label || _edge.id, [label(`${_edge.id}${_edge.change ? ` · ${roleLabel(_edge.change, this.locale)}` : ''}${_edge.cardinality ? ` · ${_edge.cardinality}` : ''}`, { fontSize: '0.75rem', opacity: 0.7 }), row([button(this.index.nodeById.get(_edge.from).label, () => this.focus(_edge.from)), label('→', { opacity: 0.6 }), button(this.index.nodeById.get(_edge.to).label, () => this.focus(_edge.to))]), ..._payloadBlocks, row([button(`▶ ${this.w.play}`, () => this.playRelationship(_edge)), button(this.w.copy, () => this.copyLink())])]);
     }
     toggleLens(kind) {
         this.stop();
@@ -1306,72 +1586,10 @@ export class ViewerController {
         this.renderPanel();
         this.writeLink();
     }
-    renderLens() {
-        if (this.diagram.type === 'sequence') {
-            this.panel(this.w.lens, [label(this.locale === 'zh-CN' ? '时序图的图例描述消息类型，不提供参与者角色筛选。' : 'Sequence legends describe message variants; participant role filtering is not available.', { fontSize: '0.8125rem' })]);
-            return;
-        }
-        const _kinds = [...new Set(this.index.nodes.map((node) => node.kind).filter(Boolean))];
-        const _selection = this.selection?.type === 'lens' ? this.selection : null;
-        this.panel(this.w.lens, [
-            label(this.locale === 'zh-CN' ? '选择一类查看相邻关系；选择两类只查看它们之间的直接连接。' : 'Choose one type for touching relationships, or two types for direct connections between them.', { fontSize: '0.75rem', opacity: 0.78 }),
-            row(_kinds.map((kind) => button(roleLabel(kind, this.locale), () => this.toggleLens(kind), { 'aria-pressed': String(this.lensKinds.includes(kind)) }))),
-            ...(_selection ? [label(this.locale === 'zh-CN' ? `${_selection.nodes.length} 个节点 · ${_selection.edges.length} 条关系` : `${_selection.nodes.length} nodes · ${_selection.edges.length} relationships`, { fontSize: '0.75rem', fontWeight: 650 }), ..._selection.directions.map((direction) => label(`${roleLabel(direction.from, this.locale)} → ${roleLabel(direction.to, this.locale)} · ${direction.count}`, { fontSize: '0.75rem', opacity: 0.8 })), ..._selection.edges.map((edge) => this.edgeButton(edge)), button(this.w.copy, () => this.copyLink())] : []),
-            button(this.w.clear, () => {
-                this.clear();
-                this.renderLens();
-            })
-        ]);
-    }
-    renderRoute() {
-        const _route = this.selection?.type === 'route' ? this.selection : null;
-        const _reachable = this.routeSource ? this.index.reach(this.routeSource, 'downstream').nodeIds : [];
-        this.panel(this.w.route, [
-            label(this.w.routePick, { fontSize: '0.75rem', opacity: 0.78 }),
-            label(`${this.w.source} · ${this.routeSource ? this.index.nodeById.get(this.routeSource).label : '—'}`, { fontSize: '0.75rem', fontWeight: 650 }),
-            row(
-                this.index.nodes.map((node) =>
-                    button(
-                        node.label,
-                        () => {
-                            this.routeSource = node.id;
-                            this.selection = null;
-                            this.stop();
-                            this.paintSelection();
-                            this.renderRoute();
-                        },
-                        { 'aria-pressed': String(this.routeSource === node.id) }
-                    )
-                )
-            ),
-            ...(this.routeSource ? [label(this.w.target, { fontSize: '0.75rem', fontWeight: 650 }), row(_reachable.filter((id) => id !== this.routeSource).map((id) => button(this.index.nodeById.get(id).label, () => this.chooseRoute(this.routeSource, id))))] : []),
-            ...(_route
-                ? [
-                      label(`${_route.nodeIds.map((id) => this.index.nodeById.get(id).label).join(' → ')}`, { fontSize: '0.8125rem', fontWeight: 600 }),
-                      ..._route.edges.map((edge) => this.edgeButton(edge)),
-                      row([
-                          button(this.playState === 'paused' ? this.w.resume : this.w.play, () => this.playRoute()),
-                          button(this.w.pause, () => this.pause()),
-                          button(this.w.replay, () => {
-                              this.stop();
-                              this.playRoute();
-                          }),
-                          button(this.w.copy, () => this.copyLink())
-                      ])
-                  ]
-                : this.routeSource && _reachable.length <= 1
-                  ? [label(this.w.noRoute, { fontSize: '0.8125rem' })]
-                  : []),
-            button(this.w.clear, () => {
-                this.clear();
-                this.renderRoute();
-            })
-        ]);
-    }
     chooseRoute(source, target) {
         this.stop();
         const _route = this.index.route(source, target);
-        this.selection = _route ? { type: 'route', ..._route } : null;
+        this.selection = _route ? { type: 'route', ..._route, stepIndex: null } : null;
         this.routeSource = source;
         this.panelMode = 'path';
         this.paintSelection();
@@ -1379,12 +1597,56 @@ export class ViewerController {
         this.status(_route ? _route.edgeIds.join(' → ') : this.w.noRoute);
         this.writeLink();
     }
+    setRouteJourneyStep(stepIndex) {
+        if (this.selection?.type !== 'route') {
+            return;
+        }
+        const _len = this.selection.nodeIds.length;
+        const _next = stepIndex === null ? null : Math.max(0, Math.min(_len - 1, stepIndex));
+        this.selection = { ...this.selection, stepIndex: _next };
+        this.paintSelection();
+        renderRoute(this);
+        if (_next === null) {
+            this.fit();
+        } else {
+            const _nodeEl = this.node(this.selection.nodeIds[_next]);
+            if (_nodeEl) {
+                pear.locate(_nodeEl, Math.max(1, pear.getViewport(this.canvas)?.scale ?? 1), 180);
+            }
+        }
+    }
+    stepRouteJourney(delta) {
+        if (this.selection?.type !== 'route') {
+            return;
+        }
+        const _len = this.selection.nodeIds.length;
+        const _cur = this.selection.stepIndex;
+        const _next = _cur === null ? (delta > 0 ? 0 : _len - 1) : (_cur + delta + _len) % _len;
+        this.setRouteJourneyStep(_next);
+    }
     paintSelection() {
         const _canvas = this.canvas;
         const _active = this.selection || this.preview;
         const _spotlight = this.spotlights.get(this.diagram.id);
-        const _focalIds = [...new Set(_active?.nodeIds || [])];
-        const _peerIds = [...new Set(_active?.peerIds || [])];
+        let _focalIds = [...new Set(_active?.nodeIds || [])];
+        let _peerIds = [...new Set(_active?.peerIds || [])];
+        let _badges;
+
+        if (_active?.type === 'route-pick' && _active.source) {
+            _focalIds = [_active.source];
+            _badges = ['FROM'];
+        } else if (_active?.type === 'route' && _active.nodeIds?.length) {
+            const _step = _active.stepIndex;
+            if (Number.isInteger(_step) && _active.nodeIds[_step]) {
+                _focalIds = [_active.nodeIds[_step]];
+                _peerIds = _active.nodeIds.filter((_, idx) => idx !== _step);
+                _badges = [`${_step + 1}/${_active.nodeIds.length}`];
+            } else {
+                _focalIds = [..._active.nodeIds];
+                _badges = _focalIds.map((_, idx) => (idx === 0 ? 'FROM' : idx === _focalIds.length - 1 ? 'TO' : String(idx + 1)));
+            }
+        }
+
         const _selectedSet = new Set([..._focalIds, ..._peerIds]);
 
         if (_canvas) {
@@ -1450,6 +1712,7 @@ export class ViewerController {
                     _focalEls,
                     { elements: _relatedEls, lines: _relatedLines },
                     {
+                        ...(_badges ? { badges: _badges } : {}),
                         locatorOptions: {
                             breathe: this.playState === 'playing'
                         }
@@ -1457,61 +1720,10 @@ export class ViewerController {
                 );
             }
         }
+        if (this.outlineOpen) {
+            renderOutline(this);
+        }
         this.syncAmbient();
-    }
-    setupMap() {
-        const _map = this.popupContent?.querySelector('[data-viewer-radar]');
-        if (!_map) {
-            return;
-        }
-        const _locate = (event) => {
-            this.pause();
-            const _rect = _map.getBoundingClientRect();
-            pear.locate(this.canvas, { x: Math.max(0, Math.min(1, (event.clientX - _rect.left) / _rect.width)) * this.canvas.offsetWidth, y: Math.max(0, Math.min(1, (event.clientY - _rect.top) / _rect.height)) * this.canvas.offsetHeight }, undefined, 0);
-        };
-        this.listen(_map, 'pointerdown', (event) => {
-            if (event.button === 0) {
-                _map.setPointerCapture(event.pointerId);
-                _locate(event);
-            }
-        });
-        this.listen(_map, 'pointermove', (event) => {
-            if (_map.hasPointerCapture(event.pointerId)) {
-                _locate(event);
-            }
-        });
-        this.listen(_map, 'pointerup', (event) => {
-            if (_map.hasPointerCapture(event.pointerId)) {
-                _map.releasePointerCapture(event.pointerId);
-            }
-        });
-        this.listen(_map, 'keydown', (event) => {
-            const _delta = { ArrowLeft: [-80, 0], ArrowRight: [80, 0], ArrowUp: [0, -80], ArrowDown: [0, 80] }[event.key];
-            const _visible = pear.getViewport(this.canvas)?.visibleBounds;
-            if (_delta && _visible) {
-                event.preventDefault();
-                this.pause();
-                pear.locate(this.canvas, { x: _visible.left + _visible.width / 2 + _delta[0], y: _visible.top + _visible.height / 2 + _delta[1] }, undefined, 0);
-            }
-        });
-    }
-    renderMap() {
-        const _map = this.popupContent?.querySelector('[data-viewer-radar]');
-        if (!_map || !_map.clientWidth || !_map.clientHeight) {
-            return;
-        }
-        const _canvasRect = this.canvas.getBoundingClientRect();
-        const _scale = _canvasRect.width / this.canvas.offsetWidth;
-        const _sx = _map.clientWidth / this.canvas.offsetWidth;
-        const _sy = _map.clientHeight / this.canvas.offsetHeight;
-        const _visible = pear.getViewport(this.canvas)?.visibleBounds;
-        replace(_map, [
-            ...this.index.nodes.map((node) => {
-                const _rect = this.node(node.id).getBoundingClientRect();
-                return box([], { position: 'absolute', left: `${((_rect.left - _canvasRect.left) / _scale) * _sx}px`, top: `${((_rect.top - _canvasRect.top) / _scale) * _sy}px`, width: `${(_rect.width / _scale) * _sx}px`, height: `${(_rect.height / _scale) * _sy}px`, borderRadius: 'var(--jam-border-radius-xxs)', background: 'var(--jam-color-fg-default)', opacity: 0.25, pointerEvents: 'none' });
-            }),
-            ...(_visible ? [box([], { position: 'absolute', left: `${_visible.left * _sx}px`, top: `${_visible.top * _sy}px`, width: `${_visible.width * _sx}px`, height: `${_visible.height * _sy}px`, border: 'var(--jam-border-width-s) solid var(--jam-color-fg-primary)', pointerEvents: 'none' }, { 'aria-label': this.w.viewport })] : [])
-        ]);
     }
     renderDirector() {
         this.preservePopupDuring(() => {
@@ -1627,7 +1839,7 @@ export class ViewerController {
         pear.cancel(this.canvas);
         this.renderDirector();
         if (this.panelMode === 'path') {
-            this.renderRoute();
+            renderRoute(this);
         }
     }
     resume() {
@@ -1784,7 +1996,7 @@ export class ViewerController {
             this.status(this.w.finished);
             this.renderDirector();
             this.paintSelection();
-            this.renderRoute();
+            renderRoute(this);
         }
     }
     async playRelationship(edge) {
@@ -1940,9 +2152,27 @@ export class ViewerController {
             _items[_next]?.focus();
             return;
         }
+        if (this.panelMode === 'relation' && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+            event.preventDefault();
+            this.stepRelationship(event.key === 'ArrowRight' ? 1 : -1);
+            return;
+        }
+        if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') && event.target.matches?.('[data-archify-node]')) {
+            const _nodeId = event.target.dataset.archifyNode;
+            if (this.treeChildIds(_nodeId).length) {
+                event.preventDefault();
+                this.setBranchCollapsed(_nodeId, event.key === 'ArrowLeft');
+                return;
+            }
+        }
         if ((event.key === 'Enter' || event.key === ' ') && event.target.matches?.('[data-archify-node]')) {
             event.preventDefault();
-            this.focus(event.target.dataset.archifyNode);
+            const _nodeId = event.target.dataset.archifyNode;
+            if (this.panelMode === 'path') {
+                this.handleRouteCanvasClick(_nodeId);
+            } else {
+                this.focus(_nodeId);
+            }
             return;
         }
         const _actions = {
@@ -1950,12 +2180,13 @@ export class ViewerController {
             r: () => this.open('path'),
             l: () => this.open('lens'),
             m: () => this.open('map'),
+            o: () => this.toggleOutline(),
             '?': () => this.open('guide'),
             p: () => (this.playState === 'playing' ? this.pause() : this.playStory()),
-            '[': () => this.chooseChapter(Math.max(0, this.chapter - 1)),
-            ']': () => this.chooseChapter(Math.min(this.index.chapters.length - 1, this.chapter + 1)),
+            '[': () => (this.panelMode === 'relation' ? this.stepRelationship(-1) : this.chooseChapter(Math.max(0, this.chapter - 1))),
+            ']': () => (this.panelMode === 'relation' ? this.stepRelationship(1) : this.chooseChapter(Math.min(this.index.chapters.length - 1, this.chapter + 1))),
             f: () => this.presentation(),
-            s: () => this.open('preset'),
+            ...(this.showPresetToggle ? { s: () => this.open('preset') } : {}),
             ...(this.showThemeToggle
                 ? {
                       t: () => {
@@ -1991,31 +2222,13 @@ export class ViewerController {
         }
         return _steps.length ? _steps : null;
     }
-    renderExport() {
-        const _zh = this.locale === 'zh-CN';
-        const _video = typeof MediaRecorder !== 'undefined' && ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].some((type) => MediaRecorder.isTypeSupported(type)) && !!HTMLCanvasElement.prototype.captureStream;
-        const _steps = this.recordingSteps();
-        const _canCopy = Boolean(navigator.clipboard?.write && globalThis.ClipboardItem);
-        const _hasSemantic = ['route', 'reach'].includes(this.selection?.type);
-        this.panel(
-            this.w.export,
-            [
-                menuSection(this.w.share, [menuItem({ title: this.w.card, hint: _zh ? '1200×630 社交媒体卡片' : '1200×630 social preview card', action: () => this.save('png', true) }), ...(_hasSemantic ? [menuItem({ title: _zh ? '路径 / 可达关系卡片' : 'Route / Reach Card', hint: _zh ? '仅突出当前选中路径' : 'Highlights active route or reach', action: () => this.save('png', true, true) })] : []), menuItem({ title: this.w.pngCopy, hint: _zh ? '复制完整图谱到剪贴板' : 'Copy full diagram to clipboard', disabled: !_canCopy, action: () => this.copyPNG() }), menuItem({ title: _zh ? '复制分享卡片' : 'Copy Card', hint: _zh ? '复制 1200×630 卡片到剪贴板' : 'Copy 1200×630 card to clipboard', disabled: !_canCopy, action: () => this.copyPNG(true) })]),
-                box([], { height: 'var(--jam-border-width-xs)', background: 'var(--jam-color-outline-faint)', margin: '0.125rem 0' }),
-                menuSection(this.w.image, [menuItem({ title: 'PNG', hint: _zh ? '高清无损位图 · 含图例' : 'Lossless crisp raster with legend', action: () => this.save('png') }), menuItem({ title: 'JPEG', hint: _zh ? '轻量压缩图片' : 'Compact photo-friendly export', action: () => this.save('jpeg') }), menuItem({ title: 'WebP', hint: _zh ? '现代高压缩比位图' : 'Modern web-optimized raster', action: () => this.save('webp') })]),
-                box([], { height: 'var(--jam-border-width-xs)', background: 'var(--jam-color-outline-faint)', margin: '0.125rem 0' }),
-                menuSection(this.w.vectorMotion, [menuItem({ title: _zh ? 'SVG · 深浅双主题' : 'SVG · light + dark', hint: _zh ? '自适应系统深浅色矢量图' : 'Dual-theme responsive vector', action: () => this.save('svg') }), menuItem({ title: 'WebM', hint: _steps ? (_zh ? '导览路径动画视频' : 'Animated walkthrough recording') : _zh ? '需要路径或章节才可录制' : 'Needs an active route or chapter', disabled: !_video || !_steps || this.reduced?.matches, action: () => this.save('webm') })])
-            ],
-            { width: '17.5rem', compact: true }
-        );
-    }
     cancelExports() {
         for (const controller of this.exports) {
             controller.abort(new DOMException('The diagram changed or closed.', 'AbortError'));
         }
         this.exports.clear();
     }
-    async encode(format, card = false, semantic = false) {
+    async encode(format, card = false, semantic = false, extra = {}) {
         const _selection = semantic ? this.selection : null;
         if (semantic && !['route', 'reach'].includes(_selection?.type)) {
             throw new Error('Choose a current route or reach before exporting a semantic card.');
@@ -2023,7 +2236,8 @@ export class ViewerController {
         const _controller = new AbortController();
         this.exports.add(_controller);
         try {
-            const _blob = await exportDiagram(this.diagram, { format, card, darkMode: jam.isDarkMode(), preset: this.preset, legend: this.exportLegend(), signal: _controller.signal, stops: format === 'webm' ? this.recordingSteps() : undefined, selection: _selection });
+            const _darkMode = extra.darkMode !== undefined ? Boolean(extra.darkMode) : jam.isDarkMode();
+            const _blob = await exportDiagram(this.diagram, { format, card, darkMode: _darkMode, preset: this.preset, legend: this.exportLegend(), signal: _controller.signal, stops: format === 'webm' ? this.recordingSteps() : undefined, selection: _selection });
             if (semantic && this.selection !== _selection) {
                 throw new Error('The semantic card selection changed during export.');
             }
@@ -2032,12 +2246,12 @@ export class ViewerController {
             this.exports.delete(_controller);
         }
     }
-    async save(format, card = false, semantic = false) {
+    async save(format, card = false, semantic = false, extra = {}) {
         const _diagram = this.diagram;
         this.close();
         try {
             this.status(this.locale === 'zh-CN' ? '正在生成导出…' : 'Preparing export…');
-            const _blob = await this.encode(format, card, semantic);
+            const _blob = await this.encode(format, card, semantic, extra);
             if (this.abort.signal.aborted || this.diagram !== _diagram) {
                 return;
             }
@@ -2045,7 +2259,9 @@ export class ViewerController {
             this.urls.add(_url);
             const _anchor = document.createElement('a');
             _anchor.href = _url;
-            _anchor.download = `${_diagram.id}${semantic ? '-semantic' : ''}${card ? '-card' : ''}.${format}`;
+            const _ext = extra.ext || (format === 'svg-current' ? 'svg' : format);
+            const _suffix = extra.suffix || '';
+            _anchor.download = `${_diagram.id}${semantic ? '-semantic' : ''}${card ? '-card' : ''}${_suffix}.${_ext}`;
             _anchor.click();
             this.status(`${this.w.saved} · ${_anchor.download} · ${_blob.size} bytes`);
             const _timer = setTimeout(() => {
@@ -2076,149 +2292,12 @@ export class ViewerController {
         }
     }
     snapshot() {
-        return { diagram: this.diagram.id, locale: this.locale, preset: this.preset, readingDepth: this.readingDepth, motion: this.motion, panel: this.panelMode, selection: this.selection ? { type: this.selection.type, nodeIds: this.selection.nodeIds, edgeIds: this.selection.edgeIds } : null, chapter: this.index.chapters[this.chapter]?.id, beat: this.beat, playback: this.playState, viewport: pear.getViewport(this.canvas), nodes: this.index.nodes.length, edges: this.index.edges.length };
+        return { diagram: this.diagram.id, locale: this.locale, preset: this.preset, readingDepth: this.readingDepth, motion: this.motion, panel: this.panelMode, outlineOpen: this.outlineOpen, selection: this.selection ? { type: this.selection.type, nodeIds: this.selection.nodeIds, edgeIds: this.selection.edgeIds } : null, chapter: this.index.chapters[this.chapter]?.id, beat: this.beat, playback: this.playState, viewport: pear.getViewport(this.canvas), nodes: this.index.nodes.length, edges: this.index.edges.length };
     }
     async verify(formats = ['png', 'jpeg', 'webp', 'svg', 'card']) {
-        await this.ready;
-        await new Promise(requestAnimationFrame);
-        const _before = JSON.stringify(this.snapshot());
-        const _theme = jam.isDarkMode();
-        const _privateBefore = document.querySelectorAll('[id^="archify-export-"]').length;
-        const _formats = {};
-        for (const format of formats) {
-            const _isCard = ['card', 'semantic-card'].includes(format);
-            const _blob = await this.encode(_isCard ? 'png' : format, _isCard, format === 'semantic-card');
-            if (_blob.size < 500) {
-                throw new Error(`Empty ${format} export`);
-            }
-            const _bytes = await _blob.arrayBuffer();
-            const _hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', _bytes))].map((byte) => byte.toString(16).padStart(2, '0')).join('');
-            _formats[format] = { bytes: _blob.size, type: _blob.type, sha256: _hash };
-            if (format === 'webm') {
-                const _video = document.createElement('video');
-                const _url = URL.createObjectURL(_blob);
-                try {
-                    await new Promise((resolve, reject) => {
-                        const _timer = setTimeout(() => reject(new Error('Video decode timed out.')), 10000);
-                        _video.onloadeddata = () => {
-                            clearTimeout(_timer);
-                            resolve();
-                        };
-                        _video.onerror = () => {
-                            clearTimeout(_timer);
-                            reject(new Error('Video decode failed.'));
-                        };
-                        _video.src = _url;
-                        _video.load();
-                    });
-                    _formats[format].dimensions = [_video.videoWidth, _video.videoHeight];
-                    const _samples = document.createElement('canvas');
-                    _samples.width = 320;
-                    _samples.height = Math.round((320 * _video.videoHeight) / _video.videoWidth);
-                    const _context = _samples.getContext('2d', { willReadFrequently: true });
-                    const _hashes = [];
-                    try {
-                        for (const time of [0.15, 0.45, 0.85, 1.25]) {
-                            await new Promise((resolve, reject) => {
-                                const _timer = setTimeout(() => reject(new Error('Video frame seeking timed out.')), 5000);
-                                _video.onseeked = () => {
-                                    clearTimeout(_timer);
-                                    resolve();
-                                };
-                                _video.currentTime = time;
-                            });
-                            _context.drawImage(_video, 0, 0, _samples.width, _samples.height);
-                            const _pixels = _context.getImageData(0, 0, _samples.width, _samples.height).data;
-                            _hashes.push([...new Uint8Array(await crypto.subtle.digest('SHA-256', _pixels))].map((byte) => byte.toString(16).padStart(2, '0')).join(''));
-                        }
-                    } finally {
-                        _samples.width = _samples.height = 0;
-                    }
-                    _formats[format].distinctFrames = new Set(_hashes).size;
-                    const _moving = this.recordingSteps()?.some((step) => !Array.isArray(step) || step.length > 0);
-                    if (_moving && _formats[format].distinctFrames < 2) {
-                        throw new Error('The decoded recording does not show distinct motion frames.');
-                    }
-                } finally {
-                    _video.removeAttribute('src');
-                    _video.load();
-                    URL.revokeObjectURL(_url);
-                }
-            } else {
-                const _image = new Image();
-                const _url = URL.createObjectURL(_blob);
-                try {
-                    _image.src = _url;
-                    await _image.decode();
-                    _formats[format].dimensions = [_image.naturalWidth, _image.naturalHeight];
-                } finally {
-                    URL.revokeObjectURL(_url);
-                }
-                const _expected = _isCard ? [1200, 630] : [this.canvas.offsetWidth, this.canvas.offsetHeight];
-                if (String(_formats[format].dimensions) !== String(_expected)) {
-                    throw new Error(`Wrong ${format} dimensions.`);
-                }
-                if (format === 'svg') {
-                    const _text = await _blob.text();
-                    const _xml = new DOMParser().parseFromString(_text, 'image/svg+xml');
-                    const _backgrounds = [..._xml.querySelectorAll('foreignObject')].map((element) => element.firstElementChild?.style?.backgroundColor);
-                    _formats[format].distinctThemes = _backgrounds.length === 2 && !!_backgrounds[0] && _backgrounds[0] !== _backgrounds[1];
-                    if (!_formats[format].distinctThemes) {
-                        throw new Error('Dual-theme SVG branches do not retain distinct theme surfaces.');
-                    }
-                    if (!_text.includes('@media(prefers-color-scheme:dark)')) {
-                        throw new Error('Missing dual-theme SVG selector.');
-                    }
-                }
-            }
-        }
-        if (_before !== JSON.stringify(this.snapshot()) || jam.isDarkMode() !== _theme) {
-            throw new Error('Private export mutated the live viewer.');
-        }
-        if (document.querySelectorAll('[id^="archify-export-"]').length !== _privateBefore) {
-            throw new Error('Private export leaked native elements.');
-        }
-        return { state: this.snapshot(), formats: _formats, bounds: [this.canvas.offsetWidth, this.canvas.offsetHeight], geometry: lychee.inspect(this.canvas), cameraHooks: this.restoreInput.length };
+        return verifyViewerInstance(this, formats);
     }
     async verifyDiagrams() {
-        await this.ready;
-        const _results = [];
-        const _original = this.diagram.id;
-        try {
-            for (const diagram of this.options.diagrams) {
-                await this.showDiagram(diagram.id);
-                await this.fit();
-                await new Promise(requestAnimationFrame);
-                await new Promise(requestAnimationFrame);
-                const _viewport = this.part('viewport').getBoundingClientRect();
-                const _nodes = [...this.canvas.querySelectorAll('[data-archify-node]')];
-                const _outside = _nodes
-                    .filter((node) => {
-                        const _rect = node.getBoundingClientRect();
-                        return _rect.left < _viewport.left - 1 || _rect.top < _viewport.top - 1 || _rect.right > _viewport.right + 1 || _rect.bottom > _viewport.bottom + 1;
-                    })
-                    .map((node) => node.id);
-                const _clipped = _nodes
-                    .filter((node) => {
-                        const _magnets = [...node.querySelectorAll(':scope > [jam-magnet]')];
-                        const _prev = _magnets.map((m) => [m, m.style.display]);
-                        for (const m of _magnets) {
-                            m.style.display = 'none';
-                        }
-                        const _overflow = node.scrollWidth > node.clientWidth + 1 || node.scrollHeight > node.clientHeight + 1;
-                        for (const [m, disp] of _prev) {
-                            m.style.display = disp;
-                        }
-                        return _overflow;
-                    })
-                    .map((node) => node.id);
-                const _inspection = lychee.inspect(this.canvas);
-                _results.push({ diagram: diagram.id, nodes: _nodes.length, edges: diagram.index.edges.length, outside: _outside, clipped: _clipped, geometry: { status: _inspection.status, complete: _inspection.complete, diagnostics: _inspection.diagnostics }, scale: pear.getViewport(this.canvas).scale });
-            }
-        } finally {
-            await this.showDiagram(_original);
-        }
-        const _horizontalOverflow = document.documentElement.scrollWidth > document.documentElement.clientWidth;
-        return { passed: !_horizontalOverflow && _results.every((result) => !result.outside.length && !result.clipped.length && result.geometry.complete && result.geometry.status === 'passed'), theme: jam.isDarkMode() ? 'dark' : 'light', viewport: [innerWidth, innerHeight], horizontalOverflow: _horizontalOverflow, cameraHooks: this.restoreInput.length, diagrams: _results };
+        return verifyViewerDiagrams(this);
     }
 }

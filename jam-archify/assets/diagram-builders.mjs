@@ -582,24 +582,24 @@ export function semanticRoleStyle(kind = 'backend') {
 /** High-contrast, theme-reactive Lychee connection style options using Jam-UI semantic colors. */
 export function connectionVariantOption(variant = 'default') {
     if (variant === 'emphasis') {
-        return { color: 'primary', width: 2.5, endSymbol: 'arrow', endSymbolSize: 9 };
+        return { color: 'primary', width: 2.5, hitWidth: 14, endSymbol: 'arrow', endSymbolSize: 9 };
     }
     if (variant === 'success') {
-        return { color: 'success', width: 2.5, endSymbol: 'arrow', endSymbolSize: 9 };
+        return { color: 'success', width: 2.5, hitWidth: 14, endSymbol: 'arrow', endSymbolSize: 9 };
     }
     if (variant === 'warning' || variant === 'warn') {
-        return { color: 'warn', width: 2, type: 'dashed', endSymbol: 'arrow', endSymbolSize: 8 };
+        return { color: 'warn', width: 2, hitWidth: 14, type: 'dashed', endSymbol: 'arrow', endSymbolSize: 8 };
     }
     if (variant === 'security' || variant === 'error' || variant === 'failure') {
-        return { color: 'error', width: 2, type: 'dashed', endSymbol: 'arrow', endSymbolSize: 8 };
+        return { color: 'error', width: 2, hitWidth: 14, type: 'dashed', endSymbol: 'arrow', endSymbolSize: 8 };
     }
     if (variant === 'dashed') {
-        return { color: 'quaternary', width: 2, type: 'dashed', endSymbol: 'arrow', endSymbolSize: 8 };
+        return { color: 'quaternary', width: 2, hitWidth: 14, type: 'dashed', endSymbol: 'arrow', endSymbolSize: 8 };
     }
     if (variant === 'return') {
-        return { color: 'var(--jam-color-fg-subtle)', width: 1.75, type: 'dashed', endSymbol: 'arrow', endSymbolSize: 8 };
+        return { color: 'var(--jam-color-fg-subtle)', width: 1.75, hitWidth: 14, type: 'dashed', endSymbol: 'arrow', endSymbolSize: 8 };
     }
-    return { color: 'var(--jam-color-fg-subtle)', width: 2, endSymbol: 'arrow', endSymbolSize: 8 };
+    return { color: 'var(--jam-color-fg-subtle)', width: 2, hitWidth: 14, endSymbol: 'arrow', endSymbolSize: 8 };
 }
 
 /** Halo-backed floating edge label that cleanly clears lines and dashed boundaries. */

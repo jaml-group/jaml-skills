@@ -111,7 +111,7 @@ async function runDoctor({ json = false, runtime = null } = {}) {
     const _chrome = findChromeExecutable();
     _checks.push({ id: 'chrome', ok: Boolean(_chrome), detail: _chrome || 'No headless Chrome/Chromium binary found (set ARCHIFY_CHROME or CHROME_PATH)' });
 
-    const _requiredAssets = ['semantics.mjs', 'native-authoring.mjs', 'diagram-builders.mjs', 'viewer.jaml.mjs', 'viewer-controller.mjs', 'viewer-ui.mjs', 'viewer-export.mjs', 'explainer.jaml.mjs', 'story-stage.jaml.mjs', 'code-analysis.jaml.mjs', 'brands.mjs', 'compare-viewer.jaml.mjs', 'scenario-recipes.mjs'];
+    const _requiredAssets = ['semantics.mjs', 'native-authoring.mjs', 'diagram-builders.mjs', 'viewer.jaml.mjs', 'viewer-controller.mjs', 'viewer-choreography.mjs', 'viewer-panels.mjs', 'viewer-verify.mjs', 'viewer-ui.mjs', 'viewer-export.mjs', 'explainer.jaml.mjs', 'story-stage.jaml.mjs', 'code-analysis.jaml.mjs', 'brands.mjs', 'compare-viewer.jaml.mjs', 'scenario-recipes.mjs'];
     const _missingAssets = _requiredAssets.filter((file) => !existsSync(join(ASSETS_DIR, file)));
     _checks.push({
         id: 'assets',
