@@ -122,15 +122,18 @@ test('successful verifier sees frozen staging bytes, and live input edits cannot
     await fixture(async (options) => {
         const original = await readFile(options.source, 'utf8');
         let inspected;
-        const result = await packageJamlArtifact({ ...options, verify: async (candidate) => {
-            inspected = candidate;
-            assert.notEqual(candidate.output, options.output);
-            assert.equal(Object.isFrozen(candidate.manifest.closure.sources), true);
-            assert.equal(candidate.manifest.verification.status, 'not-run');
-            await writeFile(options.source, 'export default {cap:"edited after freeze"};');
-            await writeFile(options.runtime, '// edited after freeze');
-            return passed();
-        } });
+        const result = await packageJamlArtifact({
+            ...options,
+            verify: async (candidate) => {
+                inspected = candidate;
+                assert.notEqual(candidate.output, options.output);
+                assert.equal(Object.isFrozen(candidate.manifest.closure.sources), true);
+                assert.equal(candidate.manifest.verification.status, 'not-run');
+                await writeFile(options.source, 'export default {cap:"edited after freeze"};');
+                await writeFile(options.runtime, '// edited after freeze');
+                return passed();
+            }
+        });
         assert.equal(await readFile(result.source, 'utf8'), original);
         assert.equal(await readFile(result.runtime, 'utf8'), 'window.jam = {};');
         assert.equal(result.verification.status, 'passed');
@@ -146,14 +149,23 @@ test('rejected verification preserves the entire previous package and does not p
         const paths = [first.output, first.source, first.runtime, first.assets, first.receipt, join(first.sourceRoot, 'diagram.mjs')];
         const original = await Promise.all(paths.map((path) => readFile(path)));
         await writeFile(options.source, 'export default {type:"label",cap:"rejected"};');
-        for (const verify of [() => ({ status: 'failed', checks: [] }), () => ({ status: 'passed', checks: [] }), () => { throw new Error('Injected verifier failure'); }]) {
+        for (const verify of [
+            () => ({ status: 'failed', checks: [] }),
+            () => ({ status: 'passed', checks: [] }),
+            () => {
+                throw new Error('Injected verifier failure');
+            }
+        ]) {
             await assert.rejects(packageJamlArtifact({ ...options, verify }), /verification|Injected/);
             for (let i = 0; i < paths.length; i++) {
                 assert.deepEqual(await readFile(paths[i]), original[i]);
             }
         }
         const { readdir } = await import('node:fs/promises');
-        assert.equal((await readdir(options.directory)).some((name) => name.includes('.candidate-') || name.endsWith('.lock')), false);
+        assert.equal(
+            (await readdir(options.directory)).some((name) => name.includes('.candidate-') || name.endsWith('.lock')),
+            false
+        );
     });
 });
 
@@ -165,10 +177,22 @@ test('all staged mutations fail closed, including same-byte symlinks and unhashe
         for (const mutate of [
             (candidate) => writeFile(candidate.output, 'tampered'),
             (candidate) => writeFile(join(candidate.sourceRoot, 'extra.mjs'), 'unhashed'),
-            async (candidate) => { await unlink(candidate.source); await symlink(options.source, candidate.source); },
+            async (candidate) => {
+                await unlink(candidate.source);
+                await symlink(options.source, candidate.source);
+            },
             (candidate) => writeFile(candidate.receipt, '{}')
         ]) {
-            await assert.rejects(packageJamlArtifact({ ...options, verify: async (candidate) => { await mutate(candidate); return passed(); } }), /Frozen candidate/);
+            await assert.rejects(
+                packageJamlArtifact({
+                    ...options,
+                    verify: async (candidate) => {
+                        await mutate(candidate);
+                        return passed();
+                    }
+                }),
+                /Frozen candidate/
+            );
             assert.deepEqual(await readFile(first.output), original);
         }
     });
@@ -196,11 +220,7 @@ test('bad imports/assets/output collisions cannot replace an existing verified p
     await fixture(async (options) => {
         const first = await packageJamlArtifact({ ...options, verify: passed });
         const original = await readFile(first.output);
-        for (const source of [
-            'import value from "https://example.com/value.mjs"; export default value;',
-            'import value from "./missing.mjs"; export default value;',
-            'const name = window.moduleName; export default import(name);'
-        ]) {
+        for (const source of ['import value from "https://example.com/value.mjs"; export default value;', 'import value from "./missing.mjs"; export default value;', 'const name = window.moduleName; export default import(name);']) {
             await writeFile(options.source, source);
             await assert.rejects(packageJamlArtifact(options));
             assert.deepEqual(await readFile(first.output), original);
@@ -219,9 +239,20 @@ test('publication lock rejects overlapping writers instead of allowing a stale v
     await fixture(async (options) => {
         let release;
         let entered;
-        const started = new Promise((resolve) => { entered = resolve; });
-        const pause = new Promise((resolve) => { release = resolve; });
-        const first = packageJamlArtifact({ ...options, verify: async () => { entered(); await pause; return passed(); } });
+        const started = new Promise((resolve) => {
+            entered = resolve;
+        });
+        const pause = new Promise((resolve) => {
+            release = resolve;
+        });
+        const first = packageJamlArtifact({
+            ...options,
+            verify: async () => {
+                entered();
+                await pause;
+                return passed();
+            }
+        });
         await started;
         await assert.rejects(packageJamlArtifact(options), /Publication is locked/);
         release();
@@ -286,5 +317,71 @@ test('unrelated output symlinks are rejected without changing their target', asy
         await assert.rejects(packageJamlArtifact(options), /unrelated symbolic link/);
         assert.equal(await readFile(target, 'utf8'), 'unrelated HTML');
         assert.equal(await readFile(options.output, 'utf8'), 'unrelated HTML');
+    });
+});
+
+test('packaged fetch shim resolves bundled relative assets and passes through data/blob under non-hierarchical baseURI', async () => {
+    const { runInNewContext } = await import('node:vm');
+    await fixture(async (options) => {
+        const logoData = 'data:image/svg+xml;base64,PHN2Zy8+';
+        const iconData = 'data:image/svg+xml;base64,PHN2ZyBpZD0iaSIvPg==';
+        const result = await packageJamlArtifact({
+            ...options,
+            assets: {
+                'assets/logo.svg': logoData,
+                'assets/my icon.svg': iconData
+            }
+        });
+        const html = await readFile(result.output, 'utf8');
+        const match = html.match(/<script>(\s*const artifactAssets =[\s\S]*?)<\/script>/);
+        assert.ok(match, 'expected packaged bootstrap script');
+        const bootstrapScript = match[1];
+
+        for (const baseURI of ['blob:https://preview.example/550e8400-e293-41d4-a716-446655440000', 'blob:null/550e8400-e293-41d4-a716-446655440000', 'about:srcdoc', 'file:///tmp/artifacts/diagram.html', 'https://preview.example/docs/diagram.html']) {
+            const calls = [];
+            const win = {
+                fetch: async (input, init) => {
+                    calls.push({ input, init });
+                    return { ok: true, input };
+                },
+                addEventListener() {}
+            };
+            const doc = { baseURI };
+            runInNewContext(bootstrapScript, { window: win, document: doc, URL, Object, Error, Promise, decodeURIComponent });
+
+            const init = { cache: 'no-store' };
+            await win.fetch('assets/themes/themes.json', init);
+            assert.equal(calls.at(-1).input, 'data:application/json;base64,W10=', `themes.json under ${baseURI}`);
+            assert.equal(calls.at(-1).init, init);
+
+            await win.fetch('./assets/logo.svg');
+            assert.equal(calls.at(-1).input, logoData, `./assets/logo.svg under ${baseURI}`);
+
+            await win.fetch('assets/my%20icon.svg');
+            assert.equal(calls.at(-1).input, iconData, `encoded path under ${baseURI}`);
+
+            await win.fetch({ url: 'assets/themes/themes.json' });
+            assert.equal(calls.at(-1).input, 'data:application/json;base64,W10=', `Request-like input under ${baseURI}`);
+
+            const rawData = 'data:text/plain;base64,aGk=';
+            await win.fetch(rawData);
+            assert.equal(calls.at(-1).input, rawData, `data: passthrough under ${baseURI}`);
+
+            const rawBlob = new URL('blob:https://preview.example/11111111-1111-1111-1111-111111111111');
+            await win.fetch(rawBlob);
+            assert.equal(calls.at(-1).input, rawBlob, `blob: passthrough under ${baseURI}`);
+
+            await assert.rejects(() => win.fetch('https://other.example/assets/themes/themes.json'), /Asset is not bundled/);
+            await assert.rejects(() => win.fetch('assets/missing.json'), /Asset is not bundled/);
+            await assert.rejects(() => win.fetch('http://[::1'), TypeError);
+
+            if (baseURI.startsWith('file://')) {
+                await assert.rejects(() => win.fetch('file:///etc/passwd'), /Asset is not bundled/);
+                await assert.rejects(() => win.fetch('../outside.json'), /Asset is not bundled/);
+            }
+            if (baseURI === 'https://preview.example/docs/diagram.html') {
+                await assert.rejects(() => win.fetch('/assets/themes/themes.json'), /Asset is not bundled/);
+            }
+        }
     });
 });

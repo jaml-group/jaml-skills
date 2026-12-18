@@ -929,13 +929,24 @@ async function prepareArtifact({ source, runtime, output, title = 'JAML diagram'
     const _bootstrap = `
 const artifactAssets = ${JSON.stringify(_assets)};
 const artifactFetch = window.fetch.bind(window);
+const artifactBase = () => {
+    try { return new URL('.', document.baseURI); }
+    catch { return new URL('https://artifact.invalid/'); }
+};
 window.fetch = (input, init) => {
-    const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url, document.baseURI);
-    if (url.protocol === 'data:' || url.protocol === 'blob:') { return artifactFetch(input, init); }
-    const base = new URL('.', document.baseURI);
-    const key = decodeURIComponent(url.pathname.slice(base.pathname.length));
-    if (url.origin === base.origin && Object.hasOwn(artifactAssets, key)) { return artifactFetch(artifactAssets[key], init); }
-    return Promise.reject(new Error('Asset is not bundled: ' + url.href));
+    try {
+        const base = artifactBase();
+        const raw = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+        const url = new URL(raw, base);
+        if (url.protocol === 'data:' || url.protocol === 'blob:') { return artifactFetch(input, init); }
+        if (url.protocol === base.protocol && url.origin === base.origin && url.pathname.startsWith(base.pathname)) {
+            const key = decodeURIComponent(url.pathname.slice(base.pathname.length));
+            if (Object.hasOwn(artifactAssets, key)) { return artifactFetch(artifactAssets[key], init); }
+        }
+        return Promise.reject(new Error('Asset is not bundled: ' + url.href));
+    } catch (error) {
+        return Promise.reject(error);
+    }
 };
 window.addEventListener('DOMContentLoaded', async () => {
     const status = document.getElementById('artifact-status');
