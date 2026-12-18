@@ -40,8 +40,9 @@ export default {
                 for (let at = 0; at <= _length; at += 4) {
                     const _point = path.getPointAtLength(at).matrixTransform(_transform);
                     for (const [id, rect] of _nodes) {
-                        if (!endpoints[path.dataset.lycheeConnection].includes(id)) {
-                            expect(!(_point.x > rect.left + 1 && _point.x < rect.right - 1 && _point.y > rect.top + 1 && _point.y < rect.bottom - 1), `Edge ${path.dataset.lycheeConnection} crosses ${id}`);
+                        const _edgeId = path.getAttribute('jam-lychee-connection');
+                        if (!endpoints[_edgeId].includes(id)) {
+                            expect(!(_point.x > rect.left + 1 && _point.x < rect.right - 1 && _point.y > rect.top + 1 && _point.y < rect.bottom - 1), `Edge ${_edgeId} crosses ${id}`);
                         }
                     }
                 }

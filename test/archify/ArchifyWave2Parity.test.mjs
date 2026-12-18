@@ -644,3 +644,65 @@ test('package-jaml-artifact bundles split viewer-controller + choreography/panel
         await rm(_tmp, { recursive: true, force: true });
     }
 });
+
+test('host locale sync subscribes via mango.sub on mount, updates locale live, and calls mango.unsub on dispose', async () => {
+    const _prevMango = globalThis.mango;
+    const _prevWindow = globalThis.window;
+    const _prevResizeObserver = globalThis.ResizeObserver;
+    const _s = buildTestSession({ standalone: false });
+    const { controller, root } = _s;
+    const _subs = new Map();
+    const _subCalls = [];
+    const _unsubCalls = [];
+    let _hostLocale = 'en';
+
+    try {
+        globalThis.document.addEventListener = () => {};
+        globalThis.document.removeEventListener = () => {};
+        root.addEventListener = () => {};
+        root.removeEventListener = () => {};
+        globalThis.mango = {
+            sub(topic, cb) {
+                _subCalls.push([topic, cb]);
+                if (!_subs.has(topic)) {
+                    _subs.set(topic, new Set());
+                }
+                _subs.get(topic).add(cb);
+            },
+            unsub(topic, cb) {
+                _unsubCalls.push([topic, cb]);
+                _subs.get(topic)?.delete(cb);
+            }
+        };
+        globalThis.jam.getLocale = () => _hostLocale;
+        globalThis.window = {
+            addEventListener() {},
+            removeEventListener() {}
+        };
+        globalThis.ResizeObserver = class {
+            observe() {}
+            disconnect() {}
+        };
+
+        controller.mount();
+        assert.equal(_subCalls.length, 1);
+        assert.equal(_subCalls[0][0], 'jam-i18n-revision');
+        assert.equal(controller.locale, 'en');
+
+        _hostLocale = 'zh-CN';
+        for (const cb of _subs.get('jam-i18n-revision') || []) {
+            cb();
+        }
+        assert.equal(controller.locale, 'zh-CN', 'live mango jam-i18n-revision notification updates embedded viewer locale');
+
+        controller.dispose();
+        assert.equal(_unsubCalls.length, 1);
+        assert.equal(_unsubCalls[0][0], 'jam-i18n-revision');
+        assert.equal(_unsubCalls[0][1], _subCalls[0][1], 'dispose unsubscribes the exact callback registered on mount');
+        assert.equal(_subs.get('jam-i18n-revision')?.size ?? 0, 0);
+    } finally {
+        globalThis.mango = _prevMango;
+        globalThis.window = _prevWindow;
+        globalThis.ResizeObserver = _prevResizeObserver;
+    }
+});

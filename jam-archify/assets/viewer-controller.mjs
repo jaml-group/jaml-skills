@@ -693,7 +693,7 @@ export class ViewerController {
             globalThis.jam.bindEvent(this.root, 'darkmodechange', _onDarkMode);
             this.restoreInput.push(() => globalThis.jam.unbindEvent(this.root, 'darkmodechange', _onDarkMode));
         }
-        if (!this.isStandalone && this.options.followHostLocale !== false && typeof globalThis.mango?.on === 'function') {
+        if (!this.isStandalone && this.options.followHostLocale !== false && typeof globalThis.mango?.sub === 'function') {
             const _onLocaleRev = () => {
                 if (!this.disposed) {
                     const _next = globalThis.jam?.getLocale?.() || document.documentElement?.lang;
@@ -702,8 +702,8 @@ export class ViewerController {
                     }
                 }
             };
-            globalThis.mango.on('jam-i18n-revision', _onLocaleRev);
-            this.restoreInput.push(() => globalThis.mango?.off?.('jam-i18n-revision', _onLocaleRev));
+            globalThis.mango.sub('jam-i18n-revision', _onLocaleRev);
+            this.restoreInput.push(() => globalThis.mango?.unsub?.('jam-i18n-revision', _onLocaleRev));
         }
         const _outline = this.part('outline');
         if (_outline) {
