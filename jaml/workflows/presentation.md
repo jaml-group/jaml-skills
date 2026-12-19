@@ -109,8 +109,9 @@ Authoring rules for Focus View stages:
 
 1. **Pre-declare stable geometry.** Give the `stage` explicit world dimensions (`width`/`height` or `viewBox`) and position slides/nodes with fixed coordinates (or Blueprint → Reveal `reveal: 'manual'`) so revealing later beats causes zero layout reflow (`maxReflowDeltaPx: 0`).
 2. **Keep one camera owner.** Never nest `interact.panNZoom` inside `type: 'stage'`; `StarfruitStage` owns the single pan/zoom camera, yields to manual user gestures automatically, and exposes **Re-follow Camera** in the unscaled HUD.
-3. **Keep SVG drawings safe and theme-adaptive.** Use allowlisted `graph-*` tags only, reference local `#id` fragments inside `<use>`, and style strokes/fills with Jam-UI CSS tokens (`var(--jam-color-primary-default)`, `var(--jam-color-fg-default)`, `var(--jam-color-surface-default)`).
-4. **Match beats to narration.** Keep each `@say` beat concise and aligned to the targets introduced or revealed in that beat, and finish with `@cam overview` so the reader sees the complete big picture.
+3. **Keep SVG drawings safe and theme-adaptive.** Use allowlisted `graph-*` tags only, reference local `#id` fragments inside `<use>`, and style strokes/fills with Jam-UI CSS tokens (`var(--jam-color-primary-default)`, `var(--jam-color-fg-default)`, `var(--jam-color-surface-default)`) or expressive HSL accents.
+4. **Match beats, labels, and narration.** Keep each `@say "..."` beat concise and double-quoted, **include each beat's caption/text `ref` in `@cam focus ref1,ref2,labelRef`** so titles stay framed cleanly above the bottom subtitle HUD, and finish with `@cam overview` so the reader sees the complete big picture.
+5. **Leverage Presenter cinematography & live patches.** `StarfruitStage` defaults to `spotlight: true` (softly dimming inactive revealed elements during focused beats) and `pen: true` (glowing pen-tip spark along drawing strokes), highlights subtitle words in sync with `JamllAudioClock.onBoundary(charIndex)` or the Subtitle Clock, and exposes scoped keyboard controls (`Space`, `ArrowLeft`/`ArrowRight`, `O`, `F`). When appending a new beat to a running stage via `jamll-patch`, emit `@cam` and `@say` **before** `@insert` so newly mounted elements attach directly to the new beat without resetting prior frames or reactive `vars`.
 
 ## 6. Verify the deck
 

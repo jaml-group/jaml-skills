@@ -10,19 +10,21 @@
 
 <a id="parameters"></a>
 
-| 参数          | 类型                          | 默认值     | 说明                                                                                        |
-| ------------- | ----------------------------- | ---------- | ------------------------------------------------------------------------------------------- |
-| `camera`      | `'follow' \| 'manual'`        | `'follow'` | 初始镜头模式：自动跟随节拍聚焦，或保持手动控制。                                            |
-| `reveal`      | `'auto' \| 'manual'`          | `'auto'`   | `'auto'` 在挂载时直接显现；`'manual'` 初始隐藏子元素，按节拍逐步揭晓（蓝图 → 揭晓模式）。   |
-| `ghost`       | `boolean`                     | `false`    | 在 `reveal: 'manual'` 模式下，将未揭晓元素以淡显轮廓（`0.12` 透明度）展示，而非完全不可见。 |
-| `presenter`   | `boolean`                     | —          | 显式开启或关闭 AI 演讲者字幕/进度条 HUD（收到 `@say` 提示时自动开启）。                     |
-| `connections` | `readonly LycheeConnection[]` | `[]`       | 挂载于 `stageWorld` 内的声明式 Lychee 连接，使连线与平移缩放同步变换。                      |
-| `width`       | `number \| string`            | `""`       | 世界画布宽度（数值按像素处理；字符串支持 `rem`/`%` 等 CSS 长度）。                          |
-| `height`      | `number \| string`            | `""`       | 世界画布高度。                                                                              |
-| `viewBox`     | `string`                      | `""`       | 可选的 `"minX minY width height"` 世界尺寸简写。                                            |
-| `minScale`    | `number`                      | `0.05`     | 最小缩放比例（保证宽画布在窄移动端视口中也能完整总览）。                                    |
-| `maxScale`    | `number`                      | `2.5`      | 最大缩放比例。                                                                              |
-| `fitMaxScale` | `number`                      | `1.65`     | `focusRefs()` / `overview()` 自动取景的缩放上限。                                           |
+| 参数          | 类型                          | 默认值     | 说明                                                                                           |
+| ------------- | ----------------------------- | ---------- | ---------------------------------------------------------------------------------------------- |
+| `camera`      | `'follow' \| 'manual'`        | `'follow'` | 初始镜头模式：自动跟随节拍聚焦，或保持手动控制。                                               |
+| `reveal`      | `'auto' \| 'manual'`          | `'auto'`   | `'auto'` 在挂载时直接显现；`'manual'` 初始隐藏子元素，按节拍逐步揭晓（蓝图 → 揭晓模式）。      |
+| `ghost`       | `boolean`                     | `false`    | 在 `reveal: 'manual'` 模式下，将未揭晓元素以淡显轮廓（`0.12` 透明度）展示，而非完全不可见。    |
+| `presenter`   | `boolean`                     | —          | 显式开启或关闭 AI 演讲者字幕/进度条 HUD（收到 `@say` 提示时自动开启）。                        |
+| `spotlight`   | `boolean`                     | `true`     | 节拍激活期间柔暗非当前已揭晓元素（`0.42` 透明度），落定全局总览时自动恢复完全不透明。          |
+| `pen`         | `boolean`                     | `true`     | 在 `graph-*` 与 Lychee `'draw'` 逐笔绘制时显示随笔尖移动的发光火花（减弱动态偏好下自动关闭）。 |
+| `connections` | `readonly LycheeConnection[]` | `[]`       | 挂载于 `stageWorld` 内的声明式 Lychee 连接，使连线与平移缩放同步变换。                         |
+| `width`       | `number \| string`            | `""`       | 世界画布宽度（数值按像素处理；字符串支持 `rem`/`%` 等 CSS 长度）。                             |
+| `height`      | `number \| string`            | `""`       | 世界画布高度。                                                                                 |
+| `viewBox`     | `string`                      | `""`       | 可选的 `"minX minY width height"` 世界尺寸简写。                                               |
+| `minScale`    | `number`                      | `0.05`     | 最小缩放比例（保证宽画布在窄移动端视口中也能完整总览）。                                       |
+| `maxScale`    | `number`                      | `2.5`      | 最大缩放比例。                                                                                 |
+| `fitMaxScale` | `number`                      | `1.65`     | `focusRefs()` / `overview()` 自动取景的缩放上限。                                              |
 
 请勿在 `stage` 内部再附加额外的 `interact.panNZoom` 样式：`StarfruitStage` 为整个舞台世界独占单一平移缩放镜头。
 
@@ -42,18 +44,19 @@
 
 缩进子节点或 `components` 会自动挂载到标题栏下方的 `.jam-stage-slide-body` 中。每个 `stage-slide` 都作为原生容器元素（`AbstractElement`）挂载，因此声明式 `connections` 可直接通过选择器连接幻灯片（如 `from: '#slide-1', to: '#slide-2'`）。
 
-受导演编排的 `stage` 内，HTML 节点与幻灯片支持 `enter: 'pop' | 'rise' | 'slide-left' | 'fade'` 入场预设，并可通过 `enterDelay`（毫秒）实现同节拍错峰显现。节拍激活期间，对应目标会自动标记 `data-stage-active="true"` 以呈现聚焦高亮，并在落定总览或销毁时自动清除。
+受导演编排的 `stage` 内，HTML 节点与幻灯片支持 `enter: 'pop' | 'rise' | 'slide-left' | 'fade'` 入场预设，并可通过 `enterDelay`（毫秒）实现同节拍错峰显现。节拍激活期间，对应目标会自动标记 `data-stage-active="true"`，同时 `stageWorld` 会标记 `data-stage-has-active="true"`（驱动聚焦高亮与聚光灯暗化效果），并在落定总览或销毁时自动清除。
 
-## 镜头行为与手动让权
+## 镜头行为、键盘快捷键与手动让权
 
-<a id="camera-behavior-and-manual-yield"></a>
+<a id="camera-behavior-keyboard-controls-and-manual-yield"></a>
 
 `StarfruitStage` 将镜头过渡委托给 `FocusCameraDirector`：
 
 -   **手势立即让权：** 指针拖拽、滚轮缩放或触控拖拽/双指缩放会立即将镜头切换为 `'manual'`、取消正在进行的镜头补间，并显示右上角 **Re-follow Camera** 按钮。后续自动镜头提示不会与用户抢夺视角。
 -   **恢复跟随：** 点击 **Re-follow Camera**（或调用 `stage.refollow()`）可恢复 `'follow'` 模式并重新聚焦到最近的目标。
--   **字幕安全边距：** 当 `slot="hud"` 中的演讲者字幕栏可见时，`focusRefs()` 与 `overview()` 会自动预留底部安全边距，避免被字幕遮挡。
--   **减弱动态效果：** 在 `prefers-reduced-motion: reduce` 偏好下，镜头取景会直接到位（`duration: 0`），不播放补间动画。
+-   **字幕安全边距与逐词高亮：** 当 `slot="hud"` 中的演讲者字幕栏可见时，`focusRefs()` 与 `overview()` 会自动预留底部安全边距，避免被字幕遮挡。字幕文本会在实时 TTS 启用时随 `JamllAudioClock.onBoundary(charIndex)` 逐词高亮，未启用语音时则按确定性字幕时钟平滑推进。
+-   **作用域键盘快捷键：** 焦点位于 `<jam-stage>` 且不在 `<input>`、`<textarea>`、`<select>` 或 `contenteditable` 等可编辑控件内时，支持 `Space`（播放/暂停/重播）、`ArrowLeft` / `ArrowRight`（上一/下一节拍）、`O`（全局总览）与 `F`（恢复镜头跟随）。
+-   **减弱动态效果：** 在 `prefers-reduced-motion: reduce` 偏好下，镜头取景会直接到位（`duration: 0`），不播放补间动画，同时自动隐藏笔尖火花。
 
 ## 实例方法
 

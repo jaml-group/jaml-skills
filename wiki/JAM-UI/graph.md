@@ -30,14 +30,15 @@ Author SVG nodes inside a `graph` using `type: 'graph-<tag>'`. Elements are crea
 
 Any drawable `graph-*` child (`path`, `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `text`, or `<g>` group) supports stroke draw-in:
 
-| Option          | Type                                   | Default     | Description                                                                                      |
-| --------------- | -------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------ |
-| `enter`         | `'draw'`                               | —           | Triggers stroke draw-in on mount (deferred when staged inside a directed [`stage`](./stage.md)). |
-| `drawMs`        | `number`                               | `550`       | Stroke draw-in duration in milliseconds (`0` reveals immediately).                               |
-| `drawDelay`     | `number`                               | `0`         | Delay before draw-in begins, in milliseconds.                                                    |
-| `fillDelay`     | `number`                               | `0.45`      | Normalized progress (`0..1`) at which non-`none` fills begin fading in.                          |
-| `drawEasing`    | `'linear' \| 'easeInOut' \| 'easeOut'` | `'easeOut'` | Easing curve for stroke progress.                                                                |
-| `drawDirection` | `'normal' \| 'reverse'`                | `'normal'`  | Reverses stroke reveal direction when `'reverse'`.                                               |
+| Option          | Type                                   | Default     | Description                                                                                                                                                |
+| --------------- | -------------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enter`         | `'draw'`                               | —           | Triggers stroke draw-in on mount (deferred when staged inside a directed [`stage`](./stage.md)).                                                           |
+| `drawMs`        | `number`                               | `550`       | Stroke draw-in duration in milliseconds (`0` reveals immediately).                                                                                         |
+| `drawDelay`     | `number`                               | `0`         | Delay before draw-in begins, in milliseconds.                                                                                                              |
+| `fillDelay`     | `number`                               | `0.45`      | Normalized progress (`0..1`) at which non-`none` fills begin fading in.                                                                                    |
+| `drawEasing`    | `'linear' \| 'easeInOut' \| 'easeOut'` | `'easeOut'` | Easing curve for stroke progress.                                                                                                                          |
+| `drawDirection` | `'normal' \| 'reverse'`                | `'normal'`  | Reverses stroke reveal direction when `'reverse'`.                                                                                                         |
+| `pen`           | `boolean`                              | `false`     | Renders a transient glowing pen-tip spark tracking the drawing path head (default `true` inside `stage`, removed on settle, skipped under reduced motion). |
 
 Under `prefers-reduced-motion: reduce`, draw-in completes immediately without motion while restoring final stroke/fill state cleanly.
 
