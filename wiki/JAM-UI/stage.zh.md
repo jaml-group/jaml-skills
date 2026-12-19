@@ -10,21 +10,30 @@
 
 <a id="parameters"></a>
 
-| 参数          | 类型                          | 默认值     | 说明                                                                                           |
-| ------------- | ----------------------------- | ---------- | ---------------------------------------------------------------------------------------------- |
-| `camera`      | `'follow' \| 'manual'`        | `'follow'` | 初始镜头模式：自动跟随节拍聚焦，或保持手动控制。                                               |
-| `reveal`      | `'auto' \| 'manual'`          | `'auto'`   | `'auto'` 在挂载时直接显现；`'manual'` 初始隐藏子元素，按节拍逐步揭晓（蓝图 → 揭晓模式）。      |
-| `ghost`       | `boolean`                     | `false`    | 在 `reveal: 'manual'` 模式下，将未揭晓元素以淡显轮廓（`0.12` 透明度）展示，而非完全不可见。    |
-| `presenter`   | `boolean`                     | —          | 显式开启或关闭 AI 演讲者字幕/进度条 HUD（收到 `@say` 提示时自动开启）。                        |
-| `spotlight`   | `boolean`                     | `true`     | 节拍激活期间柔暗非当前已揭晓元素（`0.42` 透明度），落定全局总览时自动恢复完全不透明。          |
-| `pen`         | `boolean`                     | `true`     | 在 `graph-*` 与 Lychee `'draw'` 逐笔绘制时显示随笔尖移动的发光火花（减弱动态偏好下自动关闭）。 |
-| `connections` | `readonly LycheeConnection[]` | `[]`       | 挂载于 `stageWorld` 内的声明式 Lychee 连接，使连线与平移缩放同步变换。                         |
-| `width`       | `number \| string`            | `""`       | 世界画布宽度（数值按像素处理；字符串支持 `rem`/`%` 等 CSS 长度）。                             |
-| `height`      | `number \| string`            | `""`       | 世界画布高度。                                                                                 |
-| `viewBox`     | `string`                      | `""`       | 可选的 `"minX minY width height"` 世界尺寸简写。                                               |
-| `minScale`    | `number`                      | `0.05`     | 最小缩放比例（保证宽画布在窄移动端视口中也能完整总览）。                                       |
-| `maxScale`    | `number`                      | `2.5`      | 最大缩放比例。                                                                                 |
-| `fitMaxScale` | `number`                      | `1.65`     | `focusRefs()` / `overview()` 自动取景的缩放上限。                                              |
+| 参数           | 类型                                          | 默认值     | 说明                                                                                                                   |
+| -------------- | --------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `title`        | `string`                                      | `""`       | 可选的舞台标题，首行挂载即显示于左上角非缩放 HUD 胶囊（`.jam-stage-title-pill`）。                                     |
+| `layout`       | `'free' \| 'panorama' \| 'winding' \| 'grid'` | `'free'`   | 为 `stage-scene`、`stage-slide` 与 `stage-device` 提供确定性零重排自动布局（`'free'` 沿用显式 `x`/`y` 坐标）。         |
+| `sceneWidth`   | `number`                                      | `360`      | `layout !== 'free'` 时自动槽位的默认宽度（px）。                                                                       |
+| `sceneHeight`  | `number`                                      | `260`      | `layout !== 'free'` 时自动槽位的默认高度（px）。                                                                       |
+| `sceneGap`     | `number`                                      | `92`       | 相邻自动槽位之间的默认间距（px）。                                                                                     |
+| `autoFocus`    | `boolean`                                     | `false`    | 自动聚焦每个节拍的顶层 `stage-scene`、`stage-slide` 或 `stage-device`（无需手写 `@cam focus`），并在流式阶段提前开演。 |
+| `autoStagger`  | `number`                                      | `0`        | 同一节拍内非画框子元素的自动顺序错峰延迟（毫秒）。                                                                     |
+| `defaultEnter` | `string`                                      | `""`       | 未显式声明 `enter` 的子元素默认入场动效（`'rise'`、`'pop'`、`'slide-left'`、`'fade'`；SVG 与覆盖层默认 `'draw'`）。    |
+| `look`         | `'crisp' \| 'sketch' \| 'blueprint'`          | `'crisp'`  | 透传至 `stage-scene` 画布的视觉风格（`'sketch'` 启用细腻的手绘 SVG 置换滤镜）。                                        |
+| `camera`       | `'follow' \| 'manual'`                        | `'follow'` | 初始镜头模式：自动跟随节拍聚焦，或保持手动控制。                                                                       |
+| `reveal`       | `'auto' \| 'manual'`                          | `'auto'`   | `'auto'` 在挂载时直接显现；`'manual'` 初始隐藏子元素，按节拍逐步揭晓（蓝图 → 揭晓模式）。                              |
+| `ghost`        | `boolean`                                     | `false`    | 在 `reveal: 'manual'` 模式下，将未揭晓元素以淡显轮廓（`0.12` 透明度）展示，而非完全不可见。                            |
+| `presenter`    | `boolean`                                     | —          | 显式开启或关闭 AI 演讲者字幕/进度条 HUD（收到 `@say` 提示时自动开启）。                                                |
+| `spotlight`    | `boolean`                                     | `true`     | 节拍激活期间柔暗非当前已揭晓元素（`0.42` 透明度），落定全局总览时自动恢复完全不透明。                                  |
+| `pen`          | `boolean`                                     | `true`     | 在 `graph-*`、`graph-motif`、`stage-trail`、`graph-mark`、`graph-callout` 与 Lychee `'draw'` 逐笔绘制时显示笔尖火花。  |
+| `connections`  | `readonly LycheeConnection[]`                 | `[]`       | 挂载于 `stageWorld` 内的声明式 Lychee 连接，使连线与平移缩放同步变换。                                                 |
+| `width`        | `number \| string`                            | `""`       | 世界画布宽度（数值按像素处理；字符串支持 `rem`/`%` 等 CSS 长度）。                                                     |
+| `height`       | `number \| string`                            | `""`       | 世界画布高度。                                                                                                         |
+| `viewBox`      | `string`                                      | `""`       | 可选的 `"minX minY width height"` 世界尺寸简写。                                                                       |
+| `minScale`     | `number`                                      | `0.05`     | 最小缩放比例（保证宽画布在窄移动端视口中也能完整总览）。                                                               |
+| `maxScale`     | `number`                                      | `2.5`      | 最大缩放比例。                                                                                                         |
+| `fitMaxScale`  | `number`                                      | `1.65`     | `focusRefs()` / `overview()` 自动取景的缩放上限。                                                                      |
 
 请勿在 `stage` 内部再附加额外的 `interact.panNZoom` 样式：`StarfruitStage` 为整个舞台世界独占单一平移缩放镜头。
 
@@ -32,19 +41,37 @@
 
 <a id="spatial-slide-frames-stage-slide"></a>
 
-在 `stage` 内部使用 `type: 'stage-slide'` 放置定位后的演示画框：
+在 `stage` 内部使用 `type: 'stage-slide'` 放置定位后的演示画框（设置 `layout !== 'free'` 时自动排布）：
 
-| 参数            | 类型               | 说明                                            |
-| --------------- | ------------------ | ----------------------------------------------- |
-| `x`、`y`        | `number \| string` | 画框在 `stageWorld` 中的坐标（`left`、`top`）。 |
-| `w` / `width`   | `number \| string` | 幻灯片宽度。                                    |
-| `h` / `height`  | `number \| string` | 幻灯片高度。                                    |
-| `badge`         | `string`           | 可选的顶部引题徽标。                            |
-| `title` / `cap` | `string`           | 可选的幻灯片主标题。                            |
+| 参数            | 类型                                                   | 说明                                                            |
+| --------------- | ------------------------------------------------------ | --------------------------------------------------------------- |
+| `x`、`y`        | `number \| string`                                     | 画框在 `stageWorld` 中的坐标（`left`、`top`；自动布局下可省）。 |
+| `w` / `width`   | `number \| string`                                     | 幻灯片宽度。                                                    |
+| `h` / `height`  | `number \| string`                                     | 幻灯片高度。                                                    |
+| `badge`         | `string`                                               | 可选的顶部引题徽标。                                            |
+| `title` / `cap` | `string`                                               | 可选的幻灯片主标题。                                            |
+| `preset`        | `'hero' \| 'split' \| 'bento' \| 'compare' \| 'quote'` | 可选的内置幻灯片主体排版预设。                                  |
+| `polarity`      | `'positive' \| 'negative' \| 'neutral'`                | 可选的语义极性边框与徽标色调强调。                              |
 
 缩进子节点或 `components` 会自动挂载到标题栏下方的 `.jam-stage-slide-body` 中。每个 `stage-slide` 都作为原生容器元素（`AbstractElement`）挂载，因此声明式 `connections` 可直接通过选择器连接幻灯片（如 `from: '#slide-1', to: '#slide-2'`）。
 
-受导演编排的 `stage` 内，HTML 节点与幻灯片支持 `enter: 'pop' | 'rise' | 'slide-left' | 'fade'` 入场预设，并可通过 `enterDelay`（毫秒）实现同节拍错峰显现。节拍激活期间，对应目标会自动标记 `data-stage-active="true"`，同时 `stageWorld` 会标记 `data-stage-has-active="true"`（驱动聚焦高亮与聚光灯暗化效果），并在落定总览或销毁时自动清除。
+## 零坐标叙事与交互原型原语
+
+<a id="zero-coordinate-storytelling-and-poc-primitives"></a>
+
+搭配 `layout: 'winding' | 'panorama' | 'grid'` 与 `autoFocus: true`，无需手算任何像素坐标即可编排视觉故事、架构导览与可交互原型：
+
+| 类型            | 关键参数                                                                                                                           | 行为说明                                                                                                                                                                      |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `stage-scene`   | `ref`、`badge`、`title` / `cap`、`tone`、`viewBox`（默认 `"0 0 360 210"`）、`x`、`y`、`w`、`h`                                     | 自包含章节画框，内部 `<svg>` 作为 `childMountTarget`，可直接嵌套 [`graph-motif`](./graph.zh.md#built-in-vector-motifs-graph-motif) 与 `graph-*`，底部自带避开字幕栏的标题栏。 |
+| `stage-device`  | `ref`、`device`（`'phone' \| 'browser' \| 'terminal'`）、`title` / `url` / `cap`、`tone`、`w`、`h`                                 | 交互式 PoC 设备外框，在 `.jam-stage-device-screen` 内直接托管可交互的 JAML / `zest*` 控件，消息完成后自动解除只读态。                                                         |
+| `stage-trail`   | `ref`、`from`、`to`、`via`（`string[]`）、`tone`、`dashed`、`lineStyle`（`'solid' \| 'dashed' \| 'dotted'`）、`arrow`、`label`     | 沿场景/幻灯片/设备边缘自动寻路的贝塞尔连接轨迹，支持笔尖火花逐笔绘制。                                                                                                        |
+| `graph-mark`    | `ref`、`target` / `from`、`shape`（`'circle' \| 'underline' \| 'bracket' \| 'box'`）、`tone`                                       | 环绕目标引用外框的手绘演讲圈注标记，支持逐笔绘制。                                                                                                                            |
+| `graph-callout` | `ref`、`target` / `from`、`text` / `note` / `cap`、`title`、`side`（`'top' \| 'bottom' \| 'left' \| 'right'`）、`dx`、`dy`、`tone` | 指向任意引用的曲线标注箭头与主题自适应批注卡片。                                                                                                                              |
+
+`stage-*` 与 `graph-*` 通用语义 `tone` 值：`'primary'`、`'crimson'`（`'danger'`）、`'forest'`（`'success'`）、`'amber'`（`'warning'`）、`'ocean'`（`'info'`）、`'violet'`、`'warm'`、`'slate'`（`'neutral'`）。
+
+受导演编排的 `stage` 内，HTML 节点、场景、设备框与幻灯片支持 `enter: 'pop' | 'rise' | 'slide-left' | 'fade'` 入场预设，并可通过 `enterDelay`（毫秒）实现同节拍错峰显现。节拍激活期间，对应目标会自动标记 `data-stage-active="true"`，同时 `stageWorld` 会标记 `data-stage-has-active="true"`（驱动聚焦高亮与聚光灯暗化效果），并在落定总览或销毁时自动清除。
 
 ## 镜头行为、键盘快捷键与手动让权
 
@@ -52,6 +79,7 @@
 
 `StarfruitStage` 将镜头过渡委托给 `FocusCameraDirector`：
 
+-   **流式首帧即刻开演（Focus-Ready）：** 在 JAMLL 文档仍在流式输出时，一旦当前节拍显式 `@cam focus` 的目标引用全部挂载，或在 `autoFocus: true` 模式下顶层画框（`stage-scene` / `stage-slide` / `stage-device`）及其首个子节点挂载完成（或经历 `160 ms` 静默窗口），`JamllDirector` 会立即启动首拍聚焦与逐笔绘制，后续同拍到达的子元素则实时续绘。
 -   **手势立即让权：** 指针拖拽、滚轮缩放或触控拖拽/双指缩放会立即将镜头切换为 `'manual'`、取消正在进行的镜头补间，并显示右上角 **Re-follow Camera** 按钮。后续自动镜头提示不会与用户抢夺视角。
 -   **恢复跟随：** 点击 **Re-follow Camera**（或调用 `stage.refollow()`）可恢复 `'follow'` 模式并重新聚焦到最近的目标。
 -   **字幕安全边距与逐词高亮：** 当 `slot="hud"` 中的演讲者字幕栏可见时，`focusRefs()` 与 `overview()` 会自动预留底部安全边距，避免被字幕遮挡。字幕文本会在实时 TTS 启用时随 `JamllAudioClock.onBoundary(charIndex)` 逐词高亮，未启用语音时则按确定性字幕时钟平滑推进。
