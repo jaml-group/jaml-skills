@@ -36,7 +36,9 @@ Use `type: 'stage-slide'` inside a `stage` to place positioned presentation fram
 | `badge`         | `string`           | Optional kicker badge displayed in the slide header.    |
 | `title` / `cap` | `string`           | Optional slide headline displayed in the slide header.  |
 
-Indented or `components` children mount inside `.jam-stage-slide-body` beneath the header.
+Indented or `components` children mount inside `.jam-stage-slide-body` beneath the header. Each `stage-slide` mounts as a native container element (`AbstractElement`), so declarative `connections` can link slides directly by selector (`from: '#slide-1', to: '#slide-2'`).
+
+HTML nodes and slides inside a directed `stage` support `enter: 'pop' | 'rise' | 'slide-left' | 'fade'` with optional `enterDelay` (milliseconds) for intra-beat staggering. While a beat is active, its targets receive `data-stage-active="true"` for subtle spotlight styling, which clears automatically on Big Picture settle or disposal.
 
 ## Camera behavior & manual yield
 
@@ -62,10 +64,11 @@ Indented or `components` children mount inside `.jam-stage-slide-body` beneath t
 
 ## Events
 
-| Event              | Detail       | Fired when                                                    |
-| ------------------ | ------------ | ------------------------------------------------------------- |
-| `cameramodechange` | `{ mode }`   | Camera transitions between `'follow'` and `'manual'`.         |
-| `stagesettled`     | `{ report }` | `JamllDirector` finishes all queued beats and settles at EOF. |
+| Event              | Detail                                          | Fired when                                                     |
+| ------------------ | ----------------------------------------------- | -------------------------------------------------------------- |
+| `cameramodechange` | `{ mode }`                                      | Camera transitions between `'follow'` and `'manual'`.          |
+| `stagebeat`        | `{ beatId, index, totalBeats, subtitle, refs }` | `JamllDirector` activates a beat during playback or scrubbing. |
+| `stagesettled`     | `{ report }`                                    | `JamllDirector` finishes all queued beats and settles at EOF.  |
 
 ## Example
 

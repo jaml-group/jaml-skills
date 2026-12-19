@@ -40,7 +40,9 @@
 | `badge`         | `string`           | 可选的顶部引题徽标。                            |
 | `title` / `cap` | `string`           | 可选的幻灯片主标题。                            |
 
-缩进子节点或 `components` 会自动挂载到标题栏下方的 `.jam-stage-slide-body` 中。
+缩进子节点或 `components` 会自动挂载到标题栏下方的 `.jam-stage-slide-body` 中。每个 `stage-slide` 都作为原生容器元素（`AbstractElement`）挂载，因此声明式 `connections` 可直接通过选择器连接幻灯片（如 `from: '#slide-1', to: '#slide-2'`）。
+
+受导演编排的 `stage` 内，HTML 节点与幻灯片支持 `enter: 'pop' | 'rise' | 'slide-left' | 'fade'` 入场预设，并可通过 `enterDelay`（毫秒）实现同节拍错峰显现。节拍激活期间，对应目标会自动标记 `data-stage-active="true"` 以呈现聚焦高亮，并在落定总览或销毁时自动清除。
 
 ## 镜头行为与手动让权
 
@@ -72,10 +74,11 @@
 
 <a id="events"></a>
 
-| 事件               | Detail       | 触发时机                                         |
-| ------------------ | ------------ | ------------------------------------------------ |
-| `cameramodechange` | `{ mode }`   | 镜头在 `'follow'` 与 `'manual'` 间切换。         |
-| `stagesettled`     | `{ report }` | `JamllDirector` 完成全部节拍队列并在流尾落定时。 |
+| 事件               | Detail                                          | 触发时机                                         |
+| ------------------ | ----------------------------------------------- | ------------------------------------------------ |
+| `cameramodechange` | `{ mode }`                                      | 镜头在 `'follow'` 与 `'manual'` 间切换。         |
+| `stagebeat`        | `{ beatId, index, totalBeats, subtitle, refs }` | `JamllDirector` 在播放或拖动进度条激活节拍时。   |
+| `stagesettled`     | `{ report }`                                    | `JamllDirector` 完成全部节拍队列并在流尾落定时。 |
 
 ## 示例
 
