@@ -115,6 +115,18 @@ Authoring rules for Focus View stages:
 4. **Match beats, labels, and narration.** Keep each `@say "..."` beat concise and double-quoted. In L2 `stage-scene`, the built-in footer stays clear of subtitles automatically; in L1 global `graph`, **include each beat's caption/text `ref` in `@cam focus ref1,ref2,labelRef`** so titles stay framed above the subtitle HUD. Finish with `@cam overview` so the reader sees the complete big picture.
 5. **Leverage Presenter cinematography & live patches.** `StarfruitStage` defaults to `spotlight: true` (softly dimming inactive revealed elements during focused beats) and `pen: true` (glowing pen-tip spark along drawing strokes), releases streaming beats early as soon as focus targets or a frame + first child mount, highlights subtitle words in sync with `JamllAudioClock.onBoundary(charIndex)` or the Subtitle Clock, and exposes scoped keyboard controls (`Space`, `ArrowLeft`/`ArrowRight`, `O`, `F`). When appending a new beat to a running stage via `jamll-patch`, emit `@cam` and `@say` **before** `@insert` so newly mounted elements attach directly to the new beat without resetting prior frames or reactive `vars`.
 
+### Visual craft for illustrated SVG scenes
+
+Avoid defaulting every drawing to flat uniform-stroke monoline wireframes. Match the visual register to the content:
+
+-   **Technical diagrams, schematics, and quick explainers:** Semantic `tone` shorthand (`stroke-width: 2.5` with a ~`22%` translucent fill wash) paired with `look: 'crisp'` (or `'sketch'` for intentional whiteboard doodles) keeps nodes, arrows, and labels crisp and theme-adaptive.
+-   **Storybooks, editorial illustrations, and rich scenes:** Prefer `look: 'crisp'` and compose each `stage-scene` (`0 0 360 210`) in **four depth layers (back → front)** using the full allowlisted SVG vocabulary:
+    1. **Backdrop & atmosphere (`stroke: 'none'`, `pen: false`):** Define scene-scoped `graph-defs` with `graph-linearGradient` / `graph-radialGradient` (`graph-stop` using `offset`, `stopColor`, `stopOpacity`) for skies, meadows, or glowing halos, plus soft distant silhouettes (rolling hills, mist, clouds, sun/moon glow).
+    2. **Midground setting:** Paint solid or rich-opacity forms (`fillOpacity: 0.85`–`1` or `url(#grad-id)`) with darker shadow planes and warm accent fills (layered pine tiers, lit cottage windows, shaded roofs) rather than hollow single-polygon outlines.
+    3. **Foreground hero & character craft:** Combine bold painted silhouettes (`stroke: 'none'` or deep-hue contour `strokeWidth: 1.5`–`2.2`) with layered details (clothing folds, facial features, props) and delicate rim highlights (`fill: 'none'`, `strokeWidth: 1`–`1.4`, light translucent stroke).
+    4. **Grounding & polish:** Add soft contact shadows (`graph-ellipse` with `stroke: 'none'`, `fillOpacity: 0.25`, `pen: false`), optional `graph-filter` + `graph-feDropShadow` for hero depth, and `graph-symbol` + `graph-use` (`href: '#id'`) for repeating scenery (trees, stars, blossoms). Keep explicit `strokeWidth` hierarchy (`none` for painted washes/shadows, `1`–`1.5` for fine texture, `2`–`3` for focal contours and trails), and keep captions legible (`>= 4.5:1`) in Light and Dark modes using `tone` or a subtle translucent backdrop pill behind light text.
+    5. **Keep streaming lean:** Aim for ~14–20 high-impact layered shapes per `stage-scene`, omit SVG defaults (`fillOpacity: 1`, `stopOpacity: 1`), and omit `ref` on internal `graph-defs` / `graph-stop` / decorative leaves that will not be individually focused or patched.
+
 ## 6. Verify the deck
 
 Before finishing, verify live in the rendered stage:
