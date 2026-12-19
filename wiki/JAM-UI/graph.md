@@ -8,43 +8,28 @@ Use `graph` when authoring vector illustrations, schematic diagrams, callout ove
 
 ## Parameters
 
-| Param                 | Type                                 | Default   | Description                                                                                      |
-| --------------------- | ------------------------------------ | --------- | ------------------------------------------------------------------------------------------------ |
-| `viewBox`             | `string`                             | `""`      | SVG coordinate space, e.g. `"0 0 640 360"`.                                                      |
-| `preserveAspectRatio` | `string`                             | `""`      | SVG alignment and meet/slice policy, e.g. `"xMidYMid meet"`.                                     |
-| `width`               | `string \| number`                   | `""`      | Explicit width attribute forwarded to `<svg class="jam-graph-canvas">`.                          |
-| `height`              | `string \| number`                   | `""`      | Explicit height attribute forwarded to `<svg class="jam-graph-canvas">`.                         |
-| `look`                | `'crisp' \| 'sketch' \| 'blueprint'` | `'crisp'` | Visual aesthetic (`'sketch'` injects a subtle hand-drawn SVG displacement filter into `<defs>`). |
+| Param                 | Type                  | Default   | Description                                                                                      |
+| --------------------- | --------------------- | --------- | ------------------------------------------------------------------------------------------------ |
+| `viewBox`             | `string`              | `""`      | SVG coordinate space, e.g. `"0 0 640 360"`.                                                      |
+| `preserveAspectRatio` | `string`              | `""`      | SVG alignment and meet/slice policy, e.g. `"xMidYMid meet"`.                                     |
+| `width`               | `string \| number`    | `""`      | Explicit width attribute forwarded to `<svg class="jam-graph-canvas">`.                          |
+| `height`              | `string \| number`    | `""`      | Explicit height attribute forwarded to `<svg class="jam-graph-canvas">`.                         |
+| `look`                | `'crisp' \| 'sketch'` | `'crisp'` | Visual aesthetic (`'sketch'` injects a subtle hand-drawn SVG displacement filter into `<defs>`). |
 
 `GuavaGraph` inherits standard `AbstractElement` params (`id`, `class`, `style`, `styles`, `vars`, `showIf`, `attrs`, lifecycle callbacks).
 
 ## Child SVG elements (`graph-<tag>`)
 
-Author SVG nodes inside a `graph` (or directly inside a [`stage-scene`](./stage.md#zero-coordinate-storytelling-and-poc-primitives)) using `type: 'graph-<tag>'`. Elements are created in the SVG namespace (`http://www.w3.org/2000/svg`) and appended directly into the parent SVG canvas (or parent `<g>`/`<defs>`).
+Author SVG nodes inside a `graph` (or directly inside a [`stage-scene`](./stage.md#zero-coordinate-storytelling-and-poc-primitives)) using `type: 'graph-<tag>'`. Every `graph-*` type is strictly an SVG element created in the SVG namespace (`http://www.w3.org/2000/svg`) and appended directly into the parent SVG canvas (or parent `<g>`/`<defs>`).
 
 -   **Allowed tags:** `svg`, `g`, `defs`, `symbol`, `use`, `path`, `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `text`, `tspan`, `textPath`, `marker`, `linearGradient`, `radialGradient`, `stop`, `clipPath`, `mask`, `pattern`, `filter`, `feGaussianBlur`, `feOffset`, `feDropShadow`, `feMerge`, `feMergeNode`, `feTurbulence`, `feDisplacementMap`, `title`, `desc`. Disallowed tags such as `script`, `foreignObject`, `iframe`, `image`, or `animate` are rejected with a `TypeError`.
 -   **Attributes & bindings:** Supply SVG presentation attributes either as top-level camelCase/kebab-case keys (`strokeWidth`, `strokeDasharray`, `textAnchor`, `d`, `cx`, `cy`, `r`, `fill`, `stroke`) or inside `attrs`. Case-sensitive SVG attributes (`viewBox`, `preserveAspectRatio`, `refX`, `refY`, `markerWidth`, `gradientUnits`, `stdDeviation`, `baseFrequency`, `numOctaves`, `xChannelSelector`, `yChannelSelector`, etc.) preserve exact casing; `textContent` sets `<text>`/`<tspan>` copy; reactive `'{{...}}'` bindings update attributes in place.
 -   **URI & event safety:** String event attributes matching `^on[A-Za-z]` throw a `TypeError` (function values bind via the framework event helper; `null`/`undefined` are ignored). `href`/`xlink:href` normalizes ASCII control/whitespace characters before rejecting `javascript:`, `vbscript:`, and non-raster `data:` URIs (such as `data:text/html`, `data:application/xhtml+xml`, and `data:image/svg+xml`); `<use>` accepts only local `#id` fragment references.
--   **Theme-adaptive colors & semantic `tone`:** Prefer Jam-UI CSS tokens (`var(--jam-color-primary-default)`, `var(--jam-color-fg-default)`, `var(--jam-color-surface-default)`, `var(--jam-color-outline-default)`) or the semantic `tone` shorthand (`'primary'`, `'crimson'`/`'danger'`, `'forest'`/`'success'`, `'amber'`/`'warning'`, `'ocean'`/`'info'`, `'violet'`, `'warm'`, `'slate'`/`'neutral'`) over hardcoded hex so drawings adapt automatically to Light and Dark modes.
-
-## Built-in vector motifs (`graph-motif`)
-
-Use `type: 'graph-motif'` inside `stage-scene` or `graph` to drop multi-stroke illustrations that expand strictly into allowlisted SVG geometry and animate stroke-by-stroke with Pen Spark:
-
-| Param            | Type                                                                                                                 | Description                                                                              |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `name` / `motif` | `string`                                                                                                             | Built-in motif key (unknown names render a clean rounded fallback medallion).            |
-| `at`             | `'left' \| 'center' \| 'right' \| 'top' \| 'bottom' \| 'top-left' \| 'top-right' \| 'bottom-left' \| 'bottom-right'` | Semantic slot inside a `stage-scene` (`0 0 360 210` viewBox) with zero coordinates.      |
-| `x`, `y`         | `number`                                                                                                             | Optional explicit SVG coordinates overriding `at`.                                       |
-| `scale` / `size` | `number`                                                                                                             | Optional uniform scale factor (or target pixel size relative to the `120×120` artboard). |
-| `tone`, `accent` | `string`                                                                                                             | Semantic stroke/fill tone and secondary accent tone.                                     |
-| `label`          | `string`                                                                                                             | Optional caption rendered centered beneath the motif.                                    |
-
-Built-in motif catalog (29 motifs): `cottage`, `cabin-oak`, `hooded-hero`, `wolf`, `woodsman`, `pine-cluster`, `oak`, `wildflowers`, `lantern-star`, `mountain`, `sun-moon`, `cloud`, `heart`, `basket`, `castle`, `path-sign`, `server`, `database`, `cloud-infra`, `browser-win`, `mobile-app`, `brain-ai`, `rocket`, `shield`, `user-avatar`, `queue`, `terminal-box`, `sparkline-card`, `sparkles`.
+-   **Theme-adaptive colors & semantic `tone`:** Prefer Jam-UI CSS tokens (`var(--jam-color-primary-default)`, `var(--jam-color-fg-default)`, `var(--jam-color-surface-default)`, `var(--jam-color-outline-default)`) or the semantic `tone` shorthand (`'primary'`, `'crimson'`/`'danger'`, `'forest'`/`'success'`, `'amber'`/`'warning'`, `'ocean'`/`'info'`, `'violet'`, `'warm'`, `'slate'`/`'neutral'`) over hardcoded hex so drawings adapt automatically to Light and Dark modes. Patching `tone` via `@set` updates tone-owned stroke/fill attributes in place while yielding to explicit `stroke`/`fill` overrides.
 
 ## Draw-in animation (`enter: 'draw'`)
 
-Any drawable `graph-*` child (`path`, `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `text`, `graph-motif`, or `<g>` group) supports stroke draw-in:
+Any drawable `graph-*` child (`path`, `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `text`, or `<g>` group) supports stroke draw-in (geometry nested inside `<defs>`, `<marker>`, `<clipPath>`, `<mask>`, or `<pattern>` is automatically skipped):
 
 | Option          | Type                                   | Default     | Description                                                                                                                                                |
 | --------------- | -------------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
