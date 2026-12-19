@@ -1,0 +1,111 @@
+# stage
+
+[English](stage.md)
+
+**类型：** `"stage"`（`StarfruitStage`，`<jam-stage>`）与 `"stage-slide"` 空间幻灯片画框
+
+`StarfruitStage` 是统一的聚焦视图舞台（Focus View Stage），在单一的 `PearPanNZoom`（`panMode: 'transform'`）世界容器中承载 JAML 卡片、`stage-slide` 画框、[`graph`](./graph.zh.md) 矢量画布以及 [Lychee](../Plugins/line.zh.md) 连接线。HUD 叠加层（右上角 **Re-follow Camera** 按钮以及 `slot="hud"` 中的演讲者字幕/进度条）位于世界变换之外，即使舞台内容仍在流式生成，HUD 控件依然保持可交互。
+
+## 参数
+
+<a id="parameters"></a>
+
+| 参数          | 类型                          | 默认值     | 说明                                                                                        |
+| ------------- | ----------------------------- | ---------- | ------------------------------------------------------------------------------------------- |
+| `camera`      | `'follow' \| 'manual'`        | `'follow'` | 初始镜头模式：自动跟随节拍聚焦，或保持手动控制。                                            |
+| `reveal`      | `'auto' \| 'manual'`          | `'auto'`   | `'auto'` 在挂载时直接显现；`'manual'` 初始隐藏子元素，按节拍逐步揭晓（蓝图 → 揭晓模式）。   |
+| `ghost`       | `boolean`                     | `false`    | 在 `reveal: 'manual'` 模式下，将未揭晓元素以淡显轮廓（`0.12` 透明度）展示，而非完全不可见。 |
+| `presenter`   | `boolean`                     | —          | 显式开启或关闭 AI 演讲者字幕/进度条 HUD（收到 `@say` 提示时自动开启）。                     |
+| `connections` | `readonly LycheeConnection[]` | `[]`       | 挂载于 `stageWorld` 内的声明式 Lychee 连接，使连线与平移缩放同步变换。                      |
+| `width`       | `number \| string`            | `""`       | 世界画布宽度（数值按像素处理；字符串支持 `rem`/`%` 等 CSS 长度）。                          |
+| `height`      | `number \| string`            | `""`       | 世界画布高度。                                                                              |
+| `viewBox`     | `string`                      | `""`       | 可选的 `"minX minY width height"` 世界尺寸简写。                                            |
+| `minScale`    | `number`                      | `0.05`     | 最小缩放比例（保证宽画布在窄移动端视口中也能完整总览）。                                    |
+| `maxScale`    | `number`                      | `2.5`      | 最大缩放比例。                                                                              |
+| `fitMaxScale` | `number`                      | `1.65`     | `focusRefs()` / `overview()` 自动取景的缩放上限。                                           |
+
+请勿在 `stage` 内部再附加额外的 `interact.panNZoom` 样式：`StarfruitStage` 为整个舞台世界独占单一平移缩放镜头。
+
+## 空间幻灯片画框（`stage-slide`）
+
+<a id="spatial-slide-frames-stage-slide"></a>
+
+在 `stage` 内部使用 `type: 'stage-slide'` 放置定位后的演示画框：
+
+| 参数            | 类型               | 说明                                            |
+| --------------- | ------------------ | ----------------------------------------------- |
+| `x`、`y`        | `number \| string` | 画框在 `stageWorld` 中的坐标（`left`、`top`）。 |
+| `w` / `width`   | `number \| string` | 幻灯片宽度。                                    |
+| `h` / `height`  | `number \| string` | 幻灯片高度。                                    |
+| `badge`         | `string`           | 可选的顶部引题徽标。                            |
+| `title` / `cap` | `string`           | 可选的幻灯片主标题。                            |
+
+缩进子节点或 `components` 会自动挂载到标题栏下方的 `.jam-stage-slide-body` 中。
+
+## 镜头行为与手动让权
+
+<a id="camera-behavior-and-manual-yield"></a>
+
+`StarfruitStage` 将镜头过渡委托给 `FocusCameraDirector`：
+
+-   **手势立即让权：** 指针拖拽、滚轮缩放或触控拖拽/双指缩放会立即将镜头切换为 `'manual'`、取消正在进行的镜头补间，并显示右上角 **Re-follow Camera** 按钮。后续自动镜头提示不会与用户抢夺视角。
+-   **恢复跟随：** 点击 **Re-follow Camera**（或调用 `stage.refollow()`）可恢复 `'follow'` 模式并重新聚焦到最近的目标。
+-   **字幕安全边距：** 当 `slot="hud"` 中的演讲者字幕栏可见时，`focusRefs()` 与 `overview()` 会自动预留底部安全边距，避免被字幕遮挡。
+-   **减弱动态效果：** 在 `prefers-reduced-motion: reduce` 偏好下，镜头取景会直接到位（`duration: 0`），不播放补间动画。
+
+## 实例方法
+
+<a id="instance-methods"></a>
+
+| 成员                               | 说明                                                                                     |
+| ---------------------------------- | ---------------------------------------------------------------------------------------- |
+| `stageWorld`                       | 承载世界变换的浅层 DOM 容器（`slot="world"`）。                                          |
+| `cameraMode`                       | 当前 `FocusCameraMode`（`'follow' \| 'manual'`）。                                       |
+| `focusRefs(targets, options?)`     | 将一个或多个元素或 `#id` 引用居中取景（`'manual'` 模式下除非强制否则忽略）。             |
+| `overview(options?)`               | 将所有已揭晓的世界内容完整取景至视口内。                                                 |
+| `refollow(duration?)`              | 恢复 `'follow'` 模式并重新取景最近目标。                                                 |
+| `checkFraming(targets, inset?)`    | 返回目标相对视口（扣除 HUD 边距）的 `{ inView, clippedEdges, scale, projectedBounds }`。 |
+| `revealTargets(targets, options?)` | 揭晓隐藏/淡显元素或 Lychee 连接 ID，并播放其 `enter` / 绘制动画。                        |
+| `hideTargets(targets)`             | 将元素或连接恢复至未揭晓状态（用于向回拖动进度条）。                                     |
+
+## 事件
+
+<a id="events"></a>
+
+| 事件               | Detail       | 触发时机                                         |
+| ------------------ | ------------ | ------------------------------------------------ |
+| `cameramodechange` | `{ mode }`   | 镜头在 `'follow'` 与 `'manual'` 间切换。         |
+| `stagesettled`     | `{ report }` | `JamllDirector` 完成全部节拍队列并在流尾落定时。 |
+
+## 示例
+
+<a id="example"></a>
+
+```javascript jaml-playground
+export default {
+    type: 'stage',
+    camera: 'follow',
+    reveal: 'manual',
+    ghost: true,
+    width: 960,
+    height: 420,
+    styles: ['css(width:100%;height:24rem)'],
+    connections: [{ id: 'edge-1', from: '#ingest', to: '#index', path: 'orthogonal', endSymbol: 'arrow', enter: 'draw' }],
+    components: [
+        {
+            type: 'card',
+            id: 'ingest',
+            cap: 'Ingest',
+            styles: ['css(position:absolute;left:4rem;top:9rem;width:12rem)']
+        },
+        {
+            type: 'card',
+            id: 'index',
+            cap: 'Index',
+            styles: ['css(position:absolute;left:28rem;top:9rem;width:12rem)']
+        }
+    ]
+};
+```
+
+如需流式编排、同步旁白、镜头节拍与确定性字幕校验，请参见 [JAMLL 导演提示](../Plugins/markdown.zh.md#jamll-director-cues)。

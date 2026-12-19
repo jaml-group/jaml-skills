@@ -93,11 +93,31 @@ Replace hidden opacity placeholders with real layout entry so every build step l
 -   Keep `Magic Move` slide transitions (an optional deck-authored WAAPI FLIP transition across matching application-owned `data-magic-id` attributes, never a framework-prefixed `jam-*` attribute) optional alongside `Push`, `Dissolve` and `Scale`, with reduced-motion fallback.
 -   Sync pop-out presenter notes and timer over `BroadcastChannel` and close the channel plus `ResizeObserver` and timers in `onunmount`.
 
-## 5. Verify the deck
+## 5. Streaming Focus View, live SVG drawing and AI Presenter
+
+When authoring a streaming `text jamll-content` or `text jamll-artifact` walkthrough that draws step by step—zooming in on each beat, yielding immediately if the reader drags or zooms, and pulling out to the full overview at the end—use [`stage`](../references/JAM-UI/stage.md) (`StarfruitStage`) together with [`graph`](../references/JAM-UI/graph.md) (`GuavaGraph`), [Lychee draw-in](../references/Plugins/line.md), and [JAMLL director cues](../references/Plugins/markdown.md#jamll-director-cues).
+
+Choose the composition that matches the requested view:
+
+| View                                  | Composition                                                                                                                                               | Director cues                                                                                                                                        |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **AI Presenter (spatial slides)**     | `type: 'stage'` (`camera: 'follow'`, `presenter: true`) with positioned `type: 'stage-slide'` frames, native cards/charts, and optional `graph` overlays. | `@say "..."`, `@cam focus #slide-id [scale=1.2]`, `@cam overview` at EOF.                                                                            |
+| **Live SVG drawing**                  | `type: 'stage'` containing `type: 'graph'` (`viewBox`) with allowlisted `graph-*` strokes using `enter: 'draw'` and theme CSS tokens.                     | `@say "..."` or `@beat b1 ms=1000 focus=#shape-id`, `@cam focus #shape-id`, `@cam overview` at EOF.                                                  |
+| **Live flowchart (Presenter ON/OFF)** | `type: 'stage'` with positioned JAML node cards and declarative `connections` using `enter: 'draw'` (avoid any inner `interact.panNZoom`).                | Use pre-declared coordinates or `reveal: 'manual'` (+ optional `ghost: true`) with `@reveal #node,edge-1` and `@beat` (silent) or `@say` (narrated). |
+
+Authoring rules for Focus View stages:
+
+1. **Pre-declare stable geometry.** Give the `stage` explicit world dimensions (`width`/`height` or `viewBox`) and position slides/nodes with fixed coordinates (or Blueprint → Reveal `reveal: 'manual'`) so revealing later beats causes zero layout reflow (`maxReflowDeltaPx: 0`).
+2. **Keep one camera owner.** Never nest `interact.panNZoom` inside `type: 'stage'`; `StarfruitStage` owns the single pan/zoom camera, yields to manual user gestures automatically, and exposes **Re-follow Camera** in the unscaled HUD.
+3. **Keep SVG drawings safe and theme-adaptive.** Use allowlisted `graph-*` tags only, reference local `#id` fragments inside `<use>`, and style strokes/fills with Jam-UI CSS tokens (`var(--jam-color-primary-default)`, `var(--jam-color-fg-default)`, `var(--jam-color-surface-default)`).
+4. **Match beats to narration.** Keep each `@say` beat concise and aligned to the targets introduced or revealed in that beat, and finish with `@cam overview` so the reader sees the complete big picture.
+
+## 6. Verify the deck
 
 Before finishing, verify live in the rendered stage:
 
 -   **Zero overflow:** every slide at Build 0 through its final build fits inside the 16:9 stage with clear footer margin and no internal scrollbars across desktop and narrow viewports.
 -   **Balanced intermediate builds:** Build 0 and every partial build look centered and deliberate (no empty ghost columns).
 -   **Clean connectors:** every `steps` rail and `lychee.connect` route meets its node edges accurately at scaled stage sizes, with no orphaned SVG layers after unmount.
+-   **Focus View & subtitle contract (when using `stage`):** inspect `stage.jamllDirector.getValidationReport()`—confirm `ok: true`, `unresolvedRefs: []`, `maxReflowDeltaPx: 0`, every beat's `syncOk: true` and `framing.inView: true` across desktop and mobile viewports (accounting for subtitle HUD inset), manual drag/zoom yield + Re-follow recovery, reduced-motion instant settlement, and silent overview on historical `replay: true`.
 -   **Interactive and accessible:** keyboard navigation works without hijacking form inputs, Light/Dark stage polarity keeps primary text and medallions legible, and zero console or runtime errors occur.

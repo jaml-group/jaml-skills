@@ -28,6 +28,7 @@ Each element type is used as the `"type"` value in JAML. Click through to the in
 | `datepicker`      | `DateDatePicker`          | [datepicker](./datepicker.md)     |
 | `daterangepicker` | `DewberryDateRangePicker` | _(extends datepicker)_            |
 | `element`         | `EndiveElement`           | [element](./element.md)           |
+| `graph`           | `GuavaGraph`              | [graph](./graph.md)               |
 | `indicator`       | `IcacoIndicator`          | [indicator](./indicator.md)       |
 | `input`           | `ImbeInput`               | [input](./input.md)               |
 | `label`           | `LeekLabel`               | [label](./label.md)               |
@@ -42,6 +43,7 @@ Each element type is used as the `"type"` value in JAML. Click through to the in
 | `progress`        | `PeachProgress`           | [progress](./progress.md)         |
 | `select`          | `SugarcaneSelect`         | [select](./select.md)             |
 | `shortcuts`       | `SafouShortcuts`          | [shortcuts](./shortcuts.md)       |
+| `stage`           | `StarfruitStage`          | [stage](./stage.md)               |
 | `steps`           | `ShaddockSteps`           | [steps](./steps.md)               |
 | `switch`          | `SunflowerSwitch`         | [switch](./switch.md)             |
 | `table`           | `TomatoTable`             | [table](./table.md)               |

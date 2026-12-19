@@ -236,6 +236,24 @@ jaml.wrapper({ cap: 'Counter', vars: { count: 7 } })
 
 内容块与产物面板的宿主元素会先以空状态挂载，并随完整数据行的到达逐行填充。仅有表头的图表会保持空白绘图区。整条消息成功后，宿主会启用控件交互。可编辑预览与已保存消息的重放均复用同一批数据行。数据行作为字面 JSON 直接解析，绕过宿主的 JavaScript 求值器。若需要事件处理器、接入既有数据源，或运行在仅支持元素记录的宿主上，请改用元素的常规数据契约。
 
+### JAMLL 导演提示
+
+<a id="jamll-director-cues"></a>
+
+在包含 [`stage`](../JAM-UI/stage.zh.md)（`StarfruitStage`）的 `text jamll-content`、`text jamll-artifact` 或 `text jamll-patch` 围栏块中，四条导演提示可编排流式镜头聚焦、元素/连线揭晓与同步旁白，且不会影响补丁计数或元素缩进层级：
+
+| 提示                                                                   | 用途                                                                       |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `@say "旁白文案..."`                                                   | 开启带字幕的演讲节拍（提供 `audioClock` 时同步朗读，并自动显示字幕 HUD）。 |
+| `@beat [id] [ms=<n>] [focus=<ref1,ref2>]`                              | 开启静默或定时的编排节拍（AI 演讲者关闭时同样适用）。                      |
+| `@cam follow` / `@cam overview` / `@cam focus <ref1,ref2> [scale=<n>]` | 在用户未手动接管镜头时平滑移动舞台视角。                                   |
+| `@reveal <ref1,ref2,...>`                                              | 揭晓隐藏/淡显元素或声明式 Lychee 连接 ID，并播放其绘制或入场动画。         |
+
+导演提示归属于目标 `<jam-stage>` 的 `JamllDirector` 节拍队列（在 `complete()` 及转移至外部面板后仍保持连续）。当 `<jam-stage>` 流式渲染时，`JamllBlock` 会对 `stageWorld` 的直接 `HTMLElement` 子元素（不含 `<jam-graph>`）以及作者声明的 `slot="hud"` 子元素设置 DOM `inert`——同时保留 `stageWorld` 的平移缩放、原生 `JamllDirector` 字幕/进度条 HUD 以及 Shadow DOM 中 **Re-follow Camera** 按钮在流式播放期间可交互——并跳过舞台子元素的通用 `jam-jamll-entry` / `ChildFlip` 包装，确保镜头测算零抖动。
+
+-   **以字幕作为校验契约：** 当未传入外部 `audioClock`（或 TTS 静音/不可用）时，`JamllDirector` 会回退到确定性的字幕校验时钟（按 `Math.max(1200, Math.min(6000, Math.round(text.trim().length * 48)))` 计算阅读时长，并受 `stageSpeed` / `director.speed` 缩放）。调用 `director.getValidationReport()` 可返回 `{ ok, totalBeats, completedBeats, cameraMode, presenter, settled, maxReflowDeltaPx, unresolvedRefs, beats }`，其中每个节拍均包含 `{ beatId, subtitle, targetRefs, unresolvedRefs, animMs, beatMs, syncOk, framing, reflowDeltaPx }`。
+-   **进度跳转与历史重放：** `director.jumpToBeat(index)` 可恢复截至第 `index` 个节拍的累计揭晓状态并取消当前朗读；历史 `replay: true` 会话会跳过朗读与逐拍播放，直接落定为完整可见的静默总览视图。
+
 ### 消息结果与宿主所有权
 
 <a id="message-outcome-and-host-ownership"></a>
@@ -258,6 +276,8 @@ JAMLL 依赖受信任的原生 Mandarin 渲染，或通过 `playground.openJamll
 | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `evaluate(expression, { line, depth, kind, scope, evaluateWithGlobals })` | 同步求值每条元素或 `@declare` 表达式（`kind` 为 `'element' \| 'set' \| 'vars' \| 'declare'`），并通过 `scope` / `evaluateWithGlobals` 接入当前块的 `@declare` 绑定。生成新结果时必填；对元素记录而言，返回数组、原始值、`null` 或 Promise 都会导致该条记录失败。 |
 | `retainedResult: true`                                                    | 用于带有 `resultMount` 的已闭合重放：该确切出现实例与原始源码已拥有存活结果视图，宿主直接提供保留视图。原生侧校验源码结构并完成该来源，不再重新求值或挂载行数据。                                                                                                |
+| `audioClock`                                                              | 可选的 `JamllAudioClock`（`{ speak(beatId, text, callbacks), pause?(), resume?() }`），用于驱动 `<jam-stage>` 块的实时 `@say` 朗读；`replay: true` 时忽略。                                                                                                      |
+| `stageSpeed`                                                              | 可选的正数倍速因子，透传给 `<jam-stage>` 的 `JamllDirector`（适用于加速自动化校验）。                                                                                                                                                                            |
 | `maxSourceBytes`                                                          | 可选非负整数，用于在每批求值前限制 UTF-8 原始主体字节数（包含空行增长）。                                                                                                                                                                                        |
 | `finalize({ source, rawSource, closed, valid })`                          | 可选，用于终结显式闭合且有效的围栏块，支持异步。整条消息成功流程会等待其完成。                                                                                                                                                                                   |
 | `complete()`                                                              | 可选，在原生侧因整条消息成功而启用全部有效块之后收到通知。                                                                                                                                                                                                       |

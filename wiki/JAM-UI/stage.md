@@ -1,0 +1,99 @@
+# stage
+
+[中文](stage.zh.md)
+
+**Type:** `"stage"` (`StarfruitStage`, `<jam-stage>`) and `"stage-slide"` spatial slide frames
+
+`StarfruitStage` is a unified Focus View stage that hosts JAML cards, `stage-slide` frames, [`graph`](./graph.md) vector canvases, and [Lychee](../Plugins/line.md) connections inside a single `PearPanNZoom` (`panMode: 'transform'`) world. HUD overlays (the **Re-follow Camera** pill and presenter subtitle/scrubber bar in `slot="hud"`) stay outside world transforms and remain interactive even while authored world content streams in.
+
+## Parameters
+
+| Param         | Type                          | Default    | Description                                                                                                   |
+| ------------- | ----------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------- |
+| `camera`      | `'follow' \| 'manual'`        | `'follow'` | Initial camera behavior: follow beats automatically or stay under manual user control.                        |
+| `reveal`      | `'auto' \| 'manual'`          | `'auto'`   | `'auto'` reveals elements on mount; `'manual'` hides authored children until revealed (Blueprint → Reveal).   |
+| `ghost`       | `boolean`                     | `false`    | When `reveal: 'manual'`, renders unrevealed elements at faint opacity (`0.12`) instead of invisible (`0`).    |
+| `presenter`   | `boolean`                     | —          | Explicitly enables or disables the AI Presenter subtitle/scrubber HUD (auto-enabled when `@say` cues arrive). |
+| `connections` | `readonly LycheeConnection[]` | `[]`       | Declarative Lychee connections mounted inside `stageWorld` so edges transform with pan/zoom.                  |
+| `width`       | `number \| string`            | `""`       | World canvas width (numbers convert to CSS pixel lengths; strings accept `rem`/`%`/CSS lengths).              |
+| `height`      | `number \| string`            | `""`       | World canvas height.                                                                                          |
+| `viewBox`     | `string`                      | `""`       | Optional `"minX minY width height"` world dimension shorthand.                                                |
+| `minScale`    | `number`                      | `0.05`     | Minimum pan/zoom scale (allows wide worlds to fit narrow mobile viewports cleanly in overview).               |
+| `maxScale`    | `number`                      | `2.5`      | Maximum pan/zoom scale.                                                                                       |
+| `fitMaxScale` | `number`                      | `1.65`     | Upper scale clamp used by automatic `focusRefs()` / `overview()` camera framing.                              |
+
+Do not attach a second `interact.panNZoom` style inside a `stage`: `StarfruitStage` owns the single pan/zoom camera for the entire world.
+
+## Spatial slide frames (`stage-slide`)
+
+Use `type: 'stage-slide'` inside a `stage` to place positioned presentation frames on the spatial canvas:
+
+| Param           | Type               | Description                                             |
+| --------------- | ------------------ | ------------------------------------------------------- |
+| `x`, `y`        | `number \| string` | Canvas coordinates (`left`, `top`) inside `stageWorld`. |
+| `w` / `width`   | `number \| string` | Slide width.                                            |
+| `h` / `height`  | `number \| string` | Slide height.                                           |
+| `badge`         | `string`           | Optional kicker badge displayed in the slide header.    |
+| `title` / `cap` | `string`           | Optional slide headline displayed in the slide header.  |
+
+Indented or `components` children mount inside `.jam-stage-slide-body` beneath the header.
+
+## Camera behavior & manual yield
+
+`StarfruitStage` delegates camera transitions to `FocusCameraDirector`:
+
+-   **Yield on manual gesture:** Pointer drag, mouse wheel zoom, or touch drag/pinch immediately switches the camera to `'manual'`, cancels any active camera tween, and reveals the top-right **Re-follow Camera** pill. Subsequent automatic camera cues will not fight the user.
+-   **Re-follow:** Clicking **Re-follow Camera** (or calling `stage.refollow()`) returns to `'follow'` and frames the latest target.
+-   **Subtitle inset:** When the presenter subtitle bar is visible in `slot="hud"`, `focusRefs()` and `overview()` reserve bottom padding automatically so framed targets stay clear of the HUD.
+-   **Reduced motion:** Under `prefers-reduced-motion: reduce`, camera framing snaps cleanly (`duration: 0`) instead of animating.
+
+## Instance methods
+
+| Member                             | Description                                                                                           |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `stageWorld`                       | The transformed light-DOM world container (`slot="world"`).                                           |
+| `cameraMode`                       | Current `FocusCameraMode` (`'follow' \| 'manual'`).                                                   |
+| `focusRefs(targets, options?)`     | Frame one or more elements / `#id` refs in the viewport (no-op while in `'manual'` unless forced).    |
+| `overview(options?)`               | Frame all revealed world content cleanly inside the viewport.                                         |
+| `refollow(duration?)`              | Resume `'follow'` mode and re-frame the last target.                                                  |
+| `checkFraming(targets, inset?)`    | Return `{ inView, clippedEdges, scale, projectedBounds }` against the live viewport minus HUD insets. |
+| `revealTargets(targets, options?)` | Reveal hidden/ghost elements or Lychee connection IDs and run their `enter` / draw-in animations.     |
+| `hideTargets(targets)`             | Return elements or connections to their unrevealed state (used when scrubbing backward).              |
+
+## Events
+
+| Event              | Detail       | Fired when                                                    |
+| ------------------ | ------------ | ------------------------------------------------------------- |
+| `cameramodechange` | `{ mode }`   | Camera transitions between `'follow'` and `'manual'`.         |
+| `stagesettled`     | `{ report }` | `JamllDirector` finishes all queued beats and settles at EOF. |
+
+## Example
+
+```javascript jaml-playground
+export default {
+    type: 'stage',
+    camera: 'follow',
+    reveal: 'manual',
+    ghost: true,
+    width: 960,
+    height: 420,
+    styles: ['css(width:100%;height:24rem)'],
+    connections: [{ id: 'edge-1', from: '#ingest', to: '#index', path: 'orthogonal', endSymbol: 'arrow', enter: 'draw' }],
+    components: [
+        {
+            type: 'card',
+            id: 'ingest',
+            cap: 'Ingest',
+            styles: ['css(position:absolute;left:4rem;top:9rem;width:12rem)']
+        },
+        {
+            type: 'card',
+            id: 'index',
+            cap: 'Index',
+            styles: ['css(position:absolute;left:28rem;top:9rem;width:12rem)']
+        }
+    ]
+};
+```
+
+For streaming choreography with synchronized narration, camera beats, and deterministic subtitle validation, see [JAMLL director cues](../Plugins/markdown.md#jamll-director-cues).
