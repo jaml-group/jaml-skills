@@ -6,16 +6,21 @@
 
 ## Global API: `lychee.*`
 
-| Method                                           | Description                                                           |
-| ------------------------------------------------ | --------------------------------------------------------------------- |
-| `lychee.connect(startEl, endEl, options?)`       | Create or update the connection between two `AbstractElement` owners. |
-| `lychee.disconnect(startEl, endEl, animatedly?)` | Remove the connection between two owners.                             |
-| `lychee.redraw(el, options?)`                    | Redraw every connection attached to one owner.                        |
-| `lychee.redraw(startEl, endEl, options?)`        | Redraw one owner-to-owner connection.                                 |
-| `lychee.remove(el, animatedly?)`                 | Remove every connection attached to one owner.                        |
-| `lychee.remove(startEl, endEl, animatedly?)`     | Remove one owner-to-owner connection.                                 |
-| `lychee.removeAll(animatedly?)`                  | Remove all connections.                                               |
-| `lychee.redrawAll()`                             | Redraw all connections.                                               |
+| Method                                           | Description                                                                                                             |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `lychee.connect(startEl, endEl, options?)`       | Create or update the connection between two `AbstractElement` owners.                                                   |
+| `lychee.disconnect(startEl, endEl, animatedly?)` | Remove the connection between two owners.                                                                               |
+| `lychee.redraw(el, options?)`                    | Redraw every connection attached to one owner.                                                                          |
+| `lychee.redraw(startEl, endEl, options?)`        | Redraw one owner-to-owner connection.                                                                                   |
+| `lychee.remove(el, animatedly?)`                 | Remove every connection attached to one owner.                                                                          |
+| `lychee.remove(startEl, endEl, animatedly?)`     | Remove one owner-to-owner connection.                                                                                   |
+| `lychee.removeAll(animatedly?)`                  | Remove all connections.                                                                                                 |
+| `lychee.redrawAll()`                             | Redraw all connections.                                                                                                 |
+| `lychee.path(points, options?)`                  | Compute aligned SVG `d` / `markerD` strings with exact symbol clearance trim from pure coordinates.                     |
+| `lychee.route(start, end, directions, options)`  | Compute an obstacle-avoiding orthogonal route in local canvas coordinates.                                              |
+| `lychee.marker(svgOrDefs, options)`              | Create or update a `userSpaceOnUse` Lychee `<marker>` inside `<defs>` and return `url(#id)`.                            |
+| `lychee.draw(target, options?)`                  | Play a draw-in animation on a `LycheeLine` or marker-synchronized `SVGElement` (including `graph-arrow`).               |
+| `lychee.connections(container, list?, options?)` | Create an incremental `LycheeConnections` owner supporting `addConnection`, `upsertConnection`, and `removeConnection`. |
 
 ## `LineOption`
 

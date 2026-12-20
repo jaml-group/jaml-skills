@@ -8,16 +8,21 @@
 
 <a id="global-api-lychee"></a>
 
-| 方法                                             | 说明                                              |
-| ------------------------------------------------ | ------------------------------------------------- |
-| `lychee.connect(startEl, endEl, options?)`       | 在两个 `AbstractElement` 宿主之间创建或更新连接。 |
-| `lychee.disconnect(startEl, endEl, animatedly?)` | 移除两个宿主之间的连接。                          |
-| `lychee.redraw(el, options?)`                    | 重绘附着在某个宿主上的全部连接。                  |
-| `lychee.redraw(startEl, endEl, options?)`        | 重绘某一条宿主到宿主的连接。                      |
-| `lychee.remove(el, animatedly?)`                 | 移除附着在某个宿主上的全部连接。                  |
-| `lychee.remove(startEl, endEl, animatedly?)`     | 移除某一条宿主到宿主的连接。                      |
-| `lychee.removeAll(animatedly?)`                  | 移除全部连接。                                    |
-| `lychee.redrawAll()`                             | 重绘全部连接。                                    |
+| 方法                                             | 说明                                                                                                  |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `lychee.connect(startEl, endEl, options?)`       | 在两个 `AbstractElement` 宿主之间创建或更新连接。                                                     |
+| `lychee.disconnect(startEl, endEl, animatedly?)` | 移除两个宿主之间的连接。                                                                              |
+| `lychee.redraw(el, options?)`                    | 重绘附着在某个宿主上的全部连接。                                                                      |
+| `lychee.redraw(startEl, endEl, options?)`        | 重绘某一条宿主到宿主的连接。                                                                          |
+| `lychee.remove(el, animatedly?)`                 | 移除附着在某个宿主上的全部连接。                                                                      |
+| `lychee.remove(startEl, endEl, animatedly?)`     | 移除某一条宿主到宿主的连接。                                                                          |
+| `lychee.removeAll(animatedly?)`                  | 移除全部连接。                                                                                        |
+| `lychee.redrawAll()`                             | 重绘全部连接。                                                                                        |
+| `lychee.path(points, options?)`                  | 基于纯坐标计算对齐的 SVG `d` / `markerD` 路径字符串及精确标记退让裁切。                               |
+| `lychee.route(start, end, directions, options)`  | 在局部画布坐标系中计算避障正交路径。                                                                  |
+| `lychee.marker(svgOrDefs, options)`              | 在 `<defs>` 中创建或更新 `userSpaceOnUse` Lychee `<marker>` 并返回 `url(#id)`。                       |
+| `lychee.draw(target, options?)`                  | 在 `LycheeLine` 或带箭头同步的 `SVGElement`（含 `graph-arrow`）上播放逐笔绘制动效。                   |
+| `lychee.connections(container, list?, options?)` | 创建增量 `LycheeConnections` 控制器，支持 `addConnection`、`upsertConnection` 与 `removeConnection`。 |
 
 ## `LineOption`
 
