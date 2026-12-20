@@ -10,13 +10,13 @@
 
 <a id="parameters"></a>
 
-| 参数                  | 类型                  | 默认值    | 说明                                                                     |
-| --------------------- | --------------------- | --------- | ------------------------------------------------------------------------ |
-| `viewBox`             | `string`              | `""`      | SVG 坐标空间，例如 `"0 0 640 360"`。                                     |
-| `preserveAspectRatio` | `string`              | `""`      | SVG 对齐与缩放策略，例如 `"xMidYMid meet"`。                             |
-| `width`               | `string \| number`    | `""`      | 透传给 `<svg class="jam-graph-canvas">` 的显式宽度属性。                 |
-| `height`              | `string \| number`    | `""`      | 透传给 `<svg class="jam-graph-canvas">` 的显式高度属性。                 |
-| `look`                | `'crisp' \| 'sketch'` | `'crisp'` | 画布视觉风格（`'sketch'` 会在 `<defs>` 中注入细腻的手绘 SVG 置换滤镜）。 |
+| 参数                  | 类型                  | 默认值    | 说明                                                                                        |
+| --------------------- | --------------------- | --------- | ------------------------------------------------------------------------------------------- |
+| `viewBox`             | `string`              | `""`      | SVG 坐标空间，例如 `"0 0 640 360"`。                                                        |
+| `preserveAspectRatio` | `string`              | `""`      | SVG 对齐与缩放策略，例如 `"xMidYMid meet"`。                                                |
+| `width`               | `string \| number`    | `""`      | 透传给 `<svg class="jam-graph-canvas">` 的显式宽度属性。                                    |
+| `height`              | `string \| number`    | `""`      | 透传给 `<svg class="jam-graph-canvas">` 的显式高度属性。                                    |
+| `look`                | `'crisp' \| 'sketch'` | `'crisp'` | 滤镜模式（`'sketch'` 会在 `<defs>` 中注入 `feTurbulence` + `feDisplacementMap` 置换滤镜）。 |
 
 `GuavaGraph` 继承 `AbstractElement` 的全部通用参数（`id`、`class`、`style`、`styles`、`vars`、`showIf`、`attrs` 及生命周期回调）。
 
@@ -26,26 +26,26 @@
 
 在 `graph`（或直接位于 [`stage-scene`](./stage.zh.md#zero-coordinate-storytelling-and-poc-primitives)）内部使用 `type: 'graph-<tag>'` 声明 SVG 节点。所有 `graph-*` 类型均严格在 SVG 命名空间（`http://www.w3.org/2000/svg`）中创建，并直接挂载到父级 SVG 画布（或父级 `<g>`/`<defs>`）内。
 
--   **白名单标签：** `svg`、`g`、`defs`、`symbol`、`use`、`path`、`rect`、`circle`、`ellipse`、`line`、`polyline`、`polygon`、`text`、`tspan`、`textPath`、`marker`、`linearGradient`、`radialGradient`、`stop`、`clipPath`、`mask`、`pattern`、`filter`、`feGaussianBlur`、`feOffset`、`feDropShadow`、`feMerge`、`feMergeNode`、`feTurbulence`、`feDisplacementMap`、`title`、`desc`。`script`、`foreignObject`、`iframe`、`image`、`animate` 等非白名单标签会被拒绝并抛出 `TypeError`。
+-   **白名单标签（共 32 个）：** `svg`、`g`、`defs`、`symbol`、`use`、`path`、`rect`、`circle`、`ellipse`、`line`、`polyline`、`polygon`、`text`、`tspan`、`textPath`、`marker`、`linearGradient`、`radialGradient`、`stop`、`clipPath`、`mask`、`pattern`、`filter`、`feGaussianBlur`、`feOffset`、`feDropShadow`、`feMerge`、`feMergeNode`、`feTurbulence`、`feDisplacementMap`、`title`、`desc`。`script`、`foreignObject`、`iframe`、`image`、`animate` 等非白名单标签会被拒绝并抛出 `TypeError`。
 -   **属性与绑定：** SVG 表现属性既可直接写在顶层（支持驼峰或短横线形式，如 `strokeWidth`、`strokeDasharray`、`textAnchor`、`d`、`cx`、`cy`、`r`、`fill`、`stroke`），也可放在 `attrs` 中。区分大小写的 SVG 属性（`viewBox`、`preserveAspectRatio`、`refX`、`refY`、`markerWidth`、`gradientUnits`、`stdDeviation`、`baseFrequency`、`numOctaves`、`xChannelSelector`、`yChannelSelector` 等）会保留原始大小写；`textContent` 用于设置 `<text>`/`<tspan>` 文本；响应式 `'{{...}}'` 绑定会原地更新属性。
--   **URI 与事件安全：** 匹配 `^on[A-Za-z]` 的字符串属性会抛出 `TypeError`（函数值通过框架事件助手绑定，`null`/`undefined` 会被忽略）；`href`/`xlink:href` 在校验前先去除 ASCII 控制字符与空白，拒绝 `javascript:`、`vbscript:` 及非位图 `data:` URI，并将所有白名单 SVG 标签上的非空引用限定为本地 `#id` 片段。
--   **主题自适应配色、语义 `tone` 与分层涂色：** 优先使用 Jam-UI CSS 变量（`var(--jam-color-primary-default)`、`var(--jam-color-fg-default)`、`var(--jam-color-surface-default)`、`var(--jam-color-outline-default)`）、HSL 色彩或语义 `tone` 简写（`'primary'`、`'crimson'`/`'danger'`、`'forest'`/`'success'`、`'amber'`/`'warning'`、`'ocean'`/`'info'`、`'violet'`、`'warm'`、`'slate'`/`'neutral'`），避免硬编码十六进制色值，以确保亮/暗主题自然适配。在非文本图形上，`tone` 默认应用面向示意图的 `stroke-width: 2.5` 描边与半透明淡彩填充（`fill-opacity: 0.20`–`0.24`，`slate`/`neutral` 为 `0.9`）；绘制层次更丰富的插图时，可直接用显式 `fill`（含通过 `graph-defs` + `graph-linearGradient`/`graph-radialGradient` + `graph-stop` 定义的 `url(#grad-id)` 渐变）、更高 `fillOpacity`（`0.85`–`1`）、`stroke: 'none'`（背景与阴影可配 `pen: false`）以及有层次的 `strokeWidth` 覆盖默认样式。通过 `@set` 修改 `tone` 仅更新由 `tone` 托管的描边、填充与填充透明度，始终尊重作者显式覆盖的属性。
+-   **URI 安全与文档全局唯一 `#id`：** 匹配 `^on[A-Za-z]` 的字符串属性会抛出 `TypeError`（函数值通过框架事件助手绑定，`null`/`undefined` 会被忽略）；`href`/`xlink:href` 在校验前先去除 ASCII 控制字符与空白，拒绝 `javascript:`、`vbscript:` 及非位图 `data:` URI，并将所有白名单 SVG 标签上的非空引用限定为 `#id` 片段引用。由于 `GuavaGraph` 与 `stage-scene` 渲染在浅层 DOM `<svg>` 中且不做 Shadow DOM ID 隔离，凡是通过 `url(#id)` 或 `href="#id"` 引用的 `id`（渐变、符号、滤镜、标记、裁切路径、遮罩、图案）必须在整个文档中保持全局唯一（例如使用 `s1-sky` 前缀，避免不同场景或同页产物间发生 `#sky` 冲突）。
+-   **样式与可选语义 `tone`：** 可直接使用任意标准 SVG 样式——Jam-UI CSS 主题变量（`var(--jam-color-primary-default)`、`var(--jam-color-fg-default)`、`var(--jam-color-surface-default)`、`var(--jam-color-outline-default)`）会自动适配亮/暗主题，而字面 CSS 颜色（HSL、RGB、十六进制）在亮/暗模式下保持固定。可选的 `tone` 简写（`'primary'`、`'crimson'`/`'danger'`、`'forest'`/`'success'`、`'amber'`/`'warning'`、`'ocean'`/`'info'`、`'violet'`、`'warm'`、`'slate'`/`'neutral'`）按标签提供主题自适应默认值：`text`/`tspan` 仅设置 `fill`；`line`/`polyline` 设置 `stroke`（`stroke-width: 2.5`）与 `fill: 'none'`；其余几何图形设置 `stroke`（`stroke-width: 2.5`，圆头圆角连接）及半透明填充（`fill-opacity: 0.20`–`0.24`，`slate`/`neutral` 为 `0.9`）；任何显式指定的 `fill`、`fillOpacity`、`stroke` 或 `strokeWidth` 均优先生效（包括在 `@set` 修改 `tone` 时）。
 
 ## 逐笔绘制入场动画（`enter: 'draw'`）
 
 <a id="draw-in-animation-enter-draw"></a>
 
-任意可绘制的 `graph-*` 子元素（`path`、`rect`、`circle`、`ellipse`、`line`、`polyline`、`polygon`、`text` 或 `<g>` 分组）均支持描边绘制入场（位于 `<defs>`、`<marker>`、`<clipPath>`、`<mask>`、`<pattern>` 内的定义图形会自动跳过）：
+任意可绘制的 `graph-*` 子元素（`path`、`rect`、`circle`、`ellipse`、`line`、`polyline`、`polygon`、`text` 或 `<g>` 分组）均支持绘制入场。非渲染定义子树（`<defs>`、`<marker>`、`<clipPath>`、`<mask>`、`<pattern>`、`<filter>`、`<symbol>`、`<title>`、`<desc>`）会被 `GuavaGraph.drawAll()` 与 `JamllDirector` 自动跳过。具备可见描边的图形沿 `stroke-dasharray` 逐笔绘制（可选笔尖火花），非 `none` 填充在 `fillDelay` 后渐显；无可见描边的填充图形（`stroke: 'none'`、省略 `stroke` 或 `stroke-width: 0`）则直接通过 `opacity` 平滑渐显，不触发虚线扫描或笔尖火花。
 
-| 选项            | 类型                                   | 默认值      | 说明                                                                                                       |
-| --------------- | -------------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------- |
-| `enter`         | `'draw'`                               | —           | 挂载时触发描边绘制入场（位于受导演编排的 [`stage`](./stage.zh.md) 内时会延迟至节拍触发）。                 |
-| `drawMs`        | `number`                               | `550`       | 描边绘制时长（毫秒）；设为 `0` 时立即显现。                                                                |
-| `drawDelay`     | `number`                               | `0`         | 开始绘制前的延迟（毫秒）。                                                                                 |
-| `fillDelay`     | `number`                               | `0.45`      | 非 `none` 填充色开始渐显的归一化进度（`0..1`）。                                                           |
-| `drawEasing`    | `'linear' \| 'easeInOut' \| 'easeOut'` | `'easeOut'` | 描边进度缓动曲线。                                                                                         |
-| `drawDirection` | `'normal' \| 'reverse'`                | `'normal'`  | 设为 `'reverse'` 时反转绘制方向。                                                                          |
-| `pen`           | `boolean`                              | `false`     | 在路径绘制笔尖显示瞬态发光火花（位于 `stage` 内时默认为 `true`，落定后自动移除，减弱动态偏好下自动关闭）。 |
+| 选项            | 类型                                   | 默认值      | 说明                                                                                                             |
+| --------------- | -------------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------- |
+| `enter`         | `'draw'`                               | —           | 挂载时触发绘制入场（位于受导演编排的 [`stage`](./stage.zh.md) 内时会延迟至节拍触发）。                           |
+| `drawMs`        | `number`                               | `550`       | 绘制时长（毫秒）；设为 `0` 时立即显现。                                                                          |
+| `drawDelay`     | `number`                               | `0`         | 开始绘制前的延迟（毫秒）。                                                                                       |
+| `fillDelay`     | `number`                               | `0.45`      | 有描边图形的非 `none` 填充色开始渐显的归一化进度（`0..1`）。                                                     |
+| `drawEasing`    | `'linear' \| 'easeInOut' \| 'easeOut'` | `'easeOut'` | 绘制进度缓动曲线。                                                                                               |
+| `drawDirection` | `'normal' \| 'reverse'`                | `'normal'`  | 设为 `'reverse'` 时反转绘制方向。                                                                                |
+| `pen`           | `boolean`                              | `false`     | 在有描边图形的路径绘制笔尖显示瞬态发光火花（位于 `stage` 内时默认为 `true`，落定后自动移除，减弱动态偏好关闭）。 |
 
 在 `prefers-reduced-motion: reduce` 偏好下，绘制动画会立即落定并保持完整的最终描边与填充状态。
 
