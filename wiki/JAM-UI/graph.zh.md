@@ -39,6 +39,18 @@
 -   **白名单标签（共 32 个）：** `svg`、`g`、`defs`、`symbol`、`use`、`path`、`rect`、`circle`、`ellipse`、`line`、`polyline`、`polygon`、`text`、`tspan`、`textPath`、`marker`、`linearGradient`、`radialGradient`、`stop`、`clipPath`、`mask`、`pattern`、`filter`、`feGaussianBlur`、`feOffset`、`feDropShadow`、`feMerge`、`feMergeNode`、`feTurbulence`、`feDisplacementMap`、`title`、`desc`。`script`、`foreignObject`、`iframe`、`image`、`animate` 等非白名单标签会被拒绝并抛出 `TypeError`。
 -   **属性与绑定：** SVG 表现属性既可直接写在顶层（支持驼峰或短横线形式，如 `strokeWidth`、`strokeDasharray`、`textAnchor`、`d`、`cx`、`cy`、`r`、`fill`、`stroke`），也可放在 `attrs` 中。区分大小写的 SVG 属性（`viewBox`、`preserveAspectRatio`、`refX`、`refY`、`markerWidth`、`gradientUnits`、`stdDeviation`、`baseFrequency`、`numOctaves`、`xChannelSelector`、`yChannelSelector` 等）会保留原始大小写；`textContent` 用于设置 `<text>`/`<tspan>` 文本；响应式 `'{{...}}'` 绑定会原地更新属性。
 -   **URI 安全与文档全局唯一 `#id`：** 匹配 `^on[A-Za-z]` 的字符串属性会抛出 `TypeError`（函数值通过框架事件助手绑定，`null`/`undefined` 会被忽略）；`href`/`xlink:href` 在校验前先去除 ASCII 控制字符与空白，拒绝 `javascript:`、`vbscript:` 及非位图 `data:` URI，并将所有白名单 SVG 标签上的非空引用限定为 `#id` 片段引用。由于 `GuavaGraph` 与 `stage-scene` 渲染在浅层 DOM `<svg>` 中且不做 Shadow DOM ID 隔离，凡是通过 `url(#id)` 或 `href="#id"` 引用的 `id`（渐变、符号、滤镜、标记、裁切路径、遮罩、图案）必须在整个文档中保持全局唯一（例如使用 `s1-sky` 前缀，避免不同场景或同页产物间发生 `#sky` 冲突）。
+-   **圆角背景与裁切（`graph-clipPath`）：** 当画布使用满幅圆角背景（带 `rx` 的 `graph-rect`）且后续图层延伸至画幅边缘或底边（`y = height`，如山丘、地平线、水面或贴边色块）时，需在 `graph-defs` 中定义与圆角矩形匹配的文档全局唯一 `graph-clipPath`，并用 `{ type: 'graph-g', clipPath: 'url(#<unique-id>)' }` 包裹这些图层；或者直接省略满幅圆角背景矩形、交由外层卡片表面承托画面。否则未裁切的直角底边图形会覆盖并抹平底部圆角：
+
+    ```text jamll-artifact
+    { type: 'graph', ref: 'drawing', viewBox: '0 0 800 500' }
+      { type: 'graph-defs' }
+        { type: 'graph-clipPath', id: 'scene-frame-clip' }
+          { type: 'graph-rect', x: 0, y: 0, width: 800, height: 500, rx: 18 }
+      { type: 'graph-g', clipPath: 'url(#scene-frame-clip)' }
+        { type: 'graph-rect', x: 0, y: 0, width: 800, height: 500, fill: 'var(--jam-color-surface-higher)' }
+        { type: 'graph-path', d: 'M 0 380 Q 220 260, 440 360 T 800 330 L 800 500 L 0 500 Z', fill: 'var(--jam-color-primary-subtle)' }
+    ```
+
 -   **样式与可选语义 `tone`：** 可直接使用任意标准 SVG 样式——Jam-UI CSS 主题变量（`var(--jam-color-primary-default)`、`var(--jam-color-fg-default)`、`var(--jam-color-surface-default)`、`var(--jam-color-outline-subtle)`）会自动适配亮/暗主题，而字面 CSS 颜色（HSL、RGB、十六进制）在亮/暗模式下保持固定。可选的 `tone` 简写（`'primary'`、`'crimson'`/`'danger'`、`'forest'`/`'success'`、`'amber'`/`'warning'`、`'ocean'`/`'info'`、`'violet'`、`'warm'`、`'slate'`/`'neutral'`）按标签提供主题自适应默认值：`text`/`tspan` 仅设置 `fill`；`line`/`polyline` 设置 `stroke`（`stroke-width: 2.5`）与 `fill: 'none'`；其余几何图形设置 `stroke`（`stroke-width: 2.5`，圆头圆角连接）及半透明填充（`fill-opacity: 0.20`–`0.24`，`slate`/`neutral` 为 `0.9`）；任何显式指定的 `fill`、`fillOpacity`、`stroke` 或 `strokeWidth` 均优先生效（包括在 `@set` 修改 `tone` 时）。
 
 ## 逐笔绘制入场动画（`enter: 'draw'`）
