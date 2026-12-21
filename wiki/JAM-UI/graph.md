@@ -8,15 +8,23 @@ Use `graph` when authoring vector illustrations, schematic diagrams, callout ove
 
 ## Parameters
 
-| Param                 | Type                  | Default   | Description                                                                                                        |
-| --------------------- | --------------------- | --------- | ------------------------------------------------------------------------------------------------------------------ |
-| `viewBox`             | `string`              | `""`      | SVG coordinate space, e.g. `"0 0 640 360"`.                                                                        |
-| `preserveAspectRatio` | `string`              | `""`      | SVG alignment and meet/slice policy, e.g. `"xMidYMid meet"`.                                                       |
-| `width`               | `string \| number`    | `""`      | Explicit width attribute forwarded to `<svg class="jam-graph-canvas">`.                                            |
-| `height`              | `string \| number`    | `""`      | Explicit height attribute forwarded to `<svg class="jam-graph-canvas">`.                                           |
-| `look`                | `'crisp' \| 'sketch'` | `'crisp'` | Visual filter mode (`'sketch'` injects an `feTurbulence` + `feDisplacementMap` displacement filter into `<defs>`). |
+| Param                 | Type                  | Default   | Description                                                                                                                                                                                                                              |
+| --------------------- | --------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `viewBox`             | `string`              | `""`      | SVG coordinate space, e.g. `"0 0 640 360"`. Valid 4-number values set `--jam-graph-aspect: <w> / <h>` on `<jam-graph>`, which sizes `:host` to `display: block; width: 100%; aspect-ratio: var(--jam-graph-aspect, auto)` automatically. |
+| `preserveAspectRatio` | `string`              | `""`      | SVG alignment and meet/slice policy, e.g. `"xMidYMid meet"`.                                                                                                                                                                             |
+| `width`               | `string \| number`    | `""`      | Explicit host and `<svg class="jam-graph-canvas">` width override (CSS length or pixel number).                                                                                                                                          |
+| `height`              | `string \| number`    | `""`      | Explicit host and `<svg class="jam-graph-canvas">` height override (CSS length or pixel number).                                                                                                                                         |
+| `look`                | `'crisp' \| 'sketch'` | `'crisp'` | Visual filter mode (`'sketch'` injects an `feTurbulence` + `feDisplacementMap` displacement filter into `<defs>`).                                                                                                                       |
 
 `GuavaGraph` inherits standard `AbstractElement` params (`id`, `class`, `style`, `styles`, `vars`, `showIf`, `attrs`, lifecycle callbacks).
+
+## Choosing standalone `graph` vs. `stage`
+
+Pick the lightest surface that fits the drawing:
+
+1. **Standalone `graph` (simple drawing, no beats or pan/zoom):** Emit `{ type: 'graph', viewBox: '0 0 W H' }` directly inside `text jamll-artifact` or `text jamll-content` with no `stage` wrapper and no `@say`/`@cam`/`@beat` cues. Because `viewBox` populates `--jam-graph-aspect` on `:host` (`width: 100%; aspect-ratio: var(--jam-graph-aspect, auto)`), the drawing fills the container cleanly at its natural proportions with zero HUD chrome—supporting `look: 'crisp' | 'sketch'`, optional `enter: 'draw'`, and explicit `width`/`height` overrides when fixed dimensions are needed.
+2. **Beat-less `stage` with `hud: false` (interactive pan/zoom, no chrome):** Wrap `graph` (or cards/connectors) in `{ type: 'stage', width, height, hud: false }` when the reader should pan and zoom (`wheelPolicy` defaults to `'modifier'`, so page scroll never hijacks inline stages) without rendering `.jam-stage-presenter-hud` (`subtitleInset === 0`).
+3. **Directed `stage` (`@say` / `@cam` / `@beat`):** Use [`stage`](./stage.md) with [JAMLL director cues](../Plugins/markdown.md#jamll-director-cues) when the drawing needs step-by-step camera focus, timed reveals, or presenter subtitles.
 
 ## Child SVG elements (`graph-<tag>`)
 
@@ -25,7 +33,7 @@ Author SVG nodes inside a `graph` (or directly inside a [`stage-scene`](./stage.
 -   **Allowed tags (32):** `svg`, `g`, `defs`, `symbol`, `use`, `path`, `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `text`, `tspan`, `textPath`, `marker`, `linearGradient`, `radialGradient`, `stop`, `clipPath`, `mask`, `pattern`, `filter`, `feGaussianBlur`, `feOffset`, `feDropShadow`, `feMerge`, `feMergeNode`, `feTurbulence`, `feDisplacementMap`, `title`, `desc`. Disallowed tags such as `script`, `foreignObject`, `iframe`, `image`, or `animate` are rejected with a `TypeError`.
 -   **Attributes & bindings:** Supply SVG presentation attributes either as top-level camelCase/kebab-case keys (`strokeWidth`, `strokeDasharray`, `textAnchor`, `d`, `cx`, `cy`, `r`, `fill`, `stroke`) or inside `attrs`. Case-sensitive SVG attributes (`viewBox`, `preserveAspectRatio`, `refX`, `refY`, `markerWidth`, `gradientUnits`, `stdDeviation`, `baseFrequency`, `numOctaves`, `xChannelSelector`, `yChannelSelector`, etc.) preserve exact casing; `textContent` sets `<text>`/`<tspan>` copy; reactive `'{{...}}'` bindings update attributes in place.
 -   **URI safety & document-unique `#id` references:** String event attributes matching `^on[A-Za-z]` throw a `TypeError` (function values bind via the framework event helper; `null`/`undefined` are ignored). `href`/`xlink:href` normalizes ASCII control/whitespace characters, rejects `javascript:`, `vbscript:`, and non-raster `data:` URIs, and restricts non-empty references across allowlisted SVG tags to `#id` fragment references. Because `GuavaGraph` and `stage-scene` render light-DOM `<svg>` elements without Shadow DOM ID scoping, `id` attributes referenced via `url(#id)` or `href="#id"` (gradients, symbols, filters, markers, clipPaths, masks, patterns) must be **document-unique** across scenes and co-mounted artifacts (for example `s1-sky` rather than `#sky`).
--   **Styling & optional semantic `tone`:** Any standard SVG styling works directly—Jam-UI CSS theme tokens (`var(--jam-color-primary-default)`, `var(--jam-color-fg-default)`, `var(--jam-color-surface-default)`, `var(--jam-color-outline-default)`) adapt automatically across Light and Dark modes, while literal CSS colors (HSL, RGB, hex) stay fixed across modes. The optional `tone` shorthand (`'primary'`, `'crimson'`/`'danger'`, `'forest'`/`'success'`, `'amber'`/`'warning'`, `'ocean'`/`'info'`, `'violet'`, `'warm'`, `'slate'`/`'neutral'`) applies theme-adaptive defaults per tag—`text`/`tspan` set `fill` only; `line`/`polyline` set `stroke` (`stroke-width: 2.5`) and `fill: 'none'`; other shapes set `stroke` (`stroke-width: 2.5`, round cap/join) and a translucent `fill` (`fill-opacity: 0.20`–`0.24`, or `0.9` for `slate`/`neutral`)—while yielding to any explicit `fill`, `fillOpacity`, `stroke`, or `strokeWidth` attribute (including across `@set` `tone` patches).
+-   **Styling & optional semantic `tone`:** Any standard SVG styling works directly—Jam-UI CSS theme tokens (`var(--jam-color-primary-default)`, `var(--jam-color-fg-default)`, `var(--jam-color-surface-default)`, `var(--jam-color-outline-subtle)`) adapt automatically across Light and Dark modes, while literal CSS colors (HSL, RGB, hex) stay fixed across modes. The optional `tone` shorthand (`'primary'`, `'crimson'`/`'danger'`, `'forest'`/`'success'`, `'amber'`/`'warning'`, `'ocean'`/`'info'`, `'violet'`, `'warm'`, `'slate'`/`'neutral'`) applies theme-adaptive defaults per tag—`text`/`tspan` set `fill` only; `line`/`polyline` set `stroke` (`stroke-width: 2.5`) and `fill: 'none'`; other shapes set `stroke` (`stroke-width: 2.5`, round cap/join) and a translucent `fill` (`fill-opacity: 0.20`–`0.24`, or `0.9` for `slate`/`neutral`)—while yielding to any explicit `fill`, `fillOpacity`, `stroke`, or `strokeWidth` attribute (including across `@set` `tone` patches).
 
 ## Draw-in animation (`enter: 'draw'`)
 
@@ -59,7 +67,7 @@ Imperative `draw()` and `drawAll()` accept `SvgDrawOption` keys `{ duration?, de
 export default {
     type: 'graph',
     viewBox: '0 0 320 140',
-    styles: ['css(width:20rem;max-width:100%;height:auto;display:block)'],
+    styles: ['css(max-width:20rem)'],
     components: [
         {
             type: 'graph-rect',

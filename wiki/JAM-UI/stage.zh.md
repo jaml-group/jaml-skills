@@ -4,7 +4,7 @@
 
 **类型：** `"stage"`（`StarfruitStage`，`<jam-stage>`）与 `"stage-slide"` 空间幻灯片画框
 
-`StarfruitStage` 是统一的聚焦视图舞台（Focus View Stage），在单一的 `PearPanNZoom`（`panMode: 'transform'`）世界容器中承载 JAML 卡片、`stage-slide` 画框、[`graph`](./graph.zh.md) 矢量画布以及 [Lychee](../Plugins/line.zh.md) 连接线。HUD 叠加层（右上角 **Re-follow Camera** 按钮以及 `slot="hud"` 中的演讲者字幕/进度条）位于世界变换之外，即使舞台内容仍在流式生成，HUD 控件依然保持可交互。
+`StarfruitStage` 是统一的聚焦视图舞台（Focus View Stage），在单一的 `PearPanNZoom`（`panMode: 'transform'`）世界容器中承载 JAML 卡片、`stage-slide` 画框、[`graph`](./graph.zh.md) 矢量画布以及 [Lychee](../Plugins/line.zh.md) 连接线。HUD 叠加层（右上角 **Re-follow Camera** 按钮以及 `slot="hud"` 中的演讲者字幕/进度条）位于世界变换之外，即使舞台内容仍在流式生成，HUD 控件依然保持可交互。对于无需镜头编排和平移缩放的简单矢量绘图，请直接使用独立 [`graph`](./graph.zh.md#choosing-standalone-graph-vs-stage) 而不必套用 `stage`；若仅需交互式平移缩放而不需要 HUD 控件，可在无节拍 `stage` 上设置 `hud: false`。
 
 ## 参数
 
@@ -30,7 +30,9 @@
 | `camera`       | `'follow' \| 'manual'`                                            | `'follow'`                    | 初始镜头模式：自动跟随节拍聚焦，或保持手动控制。                                                                                                                                                                                            |
 | `reveal`       | `'auto' \| 'manual'`                                              | `'auto'`                      | `'auto'` 挂载即显；`'manual'` 仅对顶层画框、`.jam-stage-slide-body` 直接子项、SVG 图形及显式带 `enter`/`ref` 的目标启用逐步揭晓，不误藏 `zest*` 内部子结构、泳道及 Lychee SVG/托管标签。                                                    |
 | `ghost`        | `boolean`                                                         | `false`                       | 在 `reveal: 'manual'` 模式下，将未揭晓元素以淡显轮廓（`0.12` 透明度）展示，而非完全不可见。                                                                                                                                                 |
-| `presenter`    | `boolean`                                                         | —                             | 显式开启或关闭 AI 演讲者字幕/进度条 HUD（收到 `@say` 提示时自动开启）。                                                                                                                                                                     |
+| `presenter`    | `boolean`                                                         | —                             | 显式开启或关闭 AI 演讲者字幕展示（收到 `@say` 提示时自动开启）。设为 `false` 仅隐藏字幕条，若存在节拍仍保留底部播控栏。                                                                                                                     |
+| `hud`          | `boolean`                                                         | `true`                        | 控制是否挂载整个 `.jam-stage-presenter-hud`（字幕条与播控栏）。在无节拍的交互式平移缩放舞台上设为 `hud: false` 可彻底移除 HUD（`subtitleInset === 0`）。                                                                                    |
+| `wheelPolicy`  | `'modifier' \| 'always' \| 'focused'`                             | `'modifier'`                  | 透传给 `PearPanNZoom` 的滚轮缩放策略。默认 `'modifier'` 需按住 `Ctrl`/`Cmd` 滚轮或触控板双指捏合才缩放，避免常规页面滚动劫持内联舞台（指针拖拽仍可直接平移）；`'always'` 直接响应滚轮缩放；`'focused'` 仅在舞台获焦时响应滚轮缩放。         |
 | `spotlight`    | `boolean`                                                         | `true`                        | 节拍激活期间柔暗非当前已揭晓元素（`0.42` 透明度，同时通过 `jam-stage-endpoint` 保持连线源端点清晰可见），在灯箱总览或落定全局总览时自动恢复完全不透明。                                                                                     |
 | `pen`          | `boolean`                                                         | `true`                        | 在 `graph-*`、`stage-edge`、`stage-trail`、`stage-mark`、`stage-callout` 与 Lychee `'draw'` 逐笔绘制时显示笔尖火花。                                                                                                                        |
 | `connections`  | `readonly LycheeConnection[]`                                     | `[]`                          | 挂载于 `stageWorld` 内的声明式 Lychee 连接，使连线与平移缩放同步变换。                                                                                                                                                                      |
@@ -92,9 +94,9 @@
 
 -   **流式首帧即刻开演（Focus-Ready）：** 在 JAMLL 文档仍在流式输出时，一旦当前节拍显式 `@cam focus` 的目标引用全部挂载，或在 `autoFocus: true` 模式下顶层画框（`stage-scene` / `stage-slide` / `stage-device`）及其首个子节点挂载完成（或经历 `160 ms` 静默窗口），`JamllDirector` 会立即启动首拍聚焦与逐笔绘制，后续同拍到达的子元素则实时续绘。
 -   **空间灯箱与无损点击聚焦：** 调用 `overview()`（或在 `layout: 'deck'` 下按 `O` / `G`）会将 `isOverview` 置为 `true` 并以 100% 不透明度展示所有已揭晓画框。在总览中点击任意幻灯片可无损聚焦到该页且不隐藏后续已揭晓幻灯片（在非 `deck` 布局下，点击 `stage-device` 内的交互控件仍直接透传）。
--   **手势立即让权：** 指针拖拽、滚轮缩放或触控拖拽/双指缩放会立即将镜头切换为 `'manual'`、取消正在进行的镜头补间，并显示右上角 **Re-follow Camera** 按钮。交互式 `zest*` 控件（`jam-chart`、`jam-table`、`jam-options`、`jam-switch`、`jam-tags`、`[role="slider"]`、`[role="tab"]`、`[jam-stage-interactive]`）均与舞台拖拽手势隔离。
+-   **手势立即让权：** 指针拖拽、`Ctrl`/`Cmd` 配合滚轮（或在 `wheelPolicy: 'always'` / `'focused'` 下的直接滚轮）以及触控拖拽/双指捏合会立即将镜头切换为 `'manual'`、取消正在进行的镜头补间，并显示右上角 **Re-follow Camera** 按钮。由于 `wheelPolicy` 默认为 `'modifier'`，常规页面滚动不会误劫持内联舞台。交互式 `zest*` 控件（`jam-chart`、`jam-table`、`jam-options`、`jam-switch`、`jam-tags`、`[role="slider"]`、`[role="tab"]`、`[jam-stage-interactive]`）均与舞台拖拽手势隔离。
 -   **恢复跟随：** 点击 **Re-follow Camera**（或调用 `stage.refollow()`）可恢复 `'follow'` 模式并重新聚焦到最近的目标。
--   **字幕安全边距与逐词高亮：** 当 `slot="hud"` 中的演讲者字幕栏可见时，`focusRefs()` 与 `overview()` 会自动预留底部安全边距，避免被字幕遮挡。字幕文本会在实时 TTS 启用时随 `JamllAudioClock.onBoundary(charIndex)` 逐词高亮，未启用语音时则按确定性字幕时钟平滑推进。
+-   **字幕安全边距、重放保留与逐词高亮：** 当 `slot="hud"` 中的演讲者字幕栏可见时（`hud !== false`），`focusRefs()` 与 `overview()` 会自动预留底部安全边距（`hud: false` 时 `subtitleInset === 0`）。字幕文本在实时 TTS 启用时随 `JamllAudioClock.onBoundary(charIndex)` 逐词高亮，未启用语音时按确定性字幕时钟平滑推进；在落定/总览重放中，若时间轴以静默 `@cam overview` 收尾，HUD 会保留最近一条带旁白节拍的字幕内容而非置空。
 -   **作用域键盘快捷键：** 焦点位于 `<jam-stage>` 且不在 `<input>`、`<textarea>`、`<select>` 或 `contenteditable` 等可编辑控件内时，支持 `Space`（播放/暂停/重播；在无旁白的 `layout: 'deck'` 手动模式下直接切至下一页/下一拍）、`ArrowLeft` / `ArrowRight`（上一/下一节拍）、`O`（`deck` 下兼容 `G`，在灯箱总览与当前页之间切换）、`F`（恢复镜头跟随）与 `Shift+F`（全屏切换，亦可通过 HUD 按钮触发）。
 -   **减弱动态效果：** 在 `prefers-reduced-motion: reduce` 偏好下，镜头取景会直接到位（`duration: 0`），不播放补间动画，同时自动隐藏笔尖火花。
 
