@@ -948,7 +948,7 @@ const registration = jaml.register(definition);
 | 构建器                                                    | 输出                                                                 |
 | --------------------------------------------------------- | -------------------------------------------------------------------- |
 | `jaml.cc.title(option?, classOrStyles?, jamlOption?)`     | 绑定到 `title`、`icon` 与 `overwrite` 的标题 `label`                 |
-| `jaml.cc.subtitle(option?, classOrStyles?, jamlOption?)`  | 绑定到 `hasSubtitle`、`subtitle` 与 `overwrite` 的可选副标题 `label` |
+| `jaml.cc.subtitle(option?, classOrStyles?, jamlOption?)`  | 绑定到 `subtitle` 与 `overwrite` 的副标题 `label`                    |
 | `jaml.cc.indicator(option?, classOrStyles?, jamlOption?)` | 绑定到 `data`、格式化字段、`unit`、`color` 与 `overwrite` 的指标元素 |
 
 第一个参数可以是数字形式的 `dataDef` 索引，或包含 `dataDef`、`capType`、`valueType`、`hasCap`、`hasIcon`、`hasUnit` 的选项对象。第二个参数为字符串时追加类名，为数组时追加样式。末尾的 JAML 选项最后合并，可用于插槽、额外样式、事件处理器及其他组件参数。

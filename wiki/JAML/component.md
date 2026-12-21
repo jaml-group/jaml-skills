@@ -888,7 +888,7 @@ Keep each shared recipe stable: the first registration for its class selector wi
 | Builder                                                   | Output                                                                         |
 | --------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | `jaml.cc.title(option?, classOrStyles?, jamlOption?)`     | Title `label` bound to `title`, `icon`, and `overwrite`                        |
-| `jaml.cc.subtitle(option?, classOrStyles?, jamlOption?)`  | Optional subtitle `label` bound to `hasSubtitle`, `subtitle`, and `overwrite`  |
+| `jaml.cc.subtitle(option?, classOrStyles?, jamlOption?)`  | Subtitle `label` bound to `subtitle` and `overwrite`                           |
 | `jaml.cc.indicator(option?, classOrStyles?, jamlOption?)` | Indicator bound to `data`, formatting fields, `unit`, `color`, and `overwrite` |
 
 The first argument may be a numeric `dataDef` index or an option object with `dataDef`, `capType`, `valueType`, `hasCap`, `hasIcon`, and `hasUnit`. A string second argument contributes classes; an array contributes styles. The final JAML option is merged last for slots, additional styles, event handlers, and other component parameters.
