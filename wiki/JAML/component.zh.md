@@ -872,7 +872,7 @@ type CCDefinition = {
     variants: CCVariant[];
     jaml: BaseComponentOption;
     props: Dictionary;
-    vars: Dictionary;
+    mocks: Dictionary;
     tag?: string;
     number?: number;
     propsDesc?: Dictionary[];
@@ -888,10 +888,10 @@ type CCDefinition = {
 | `variants`                   | 非空的具名呈现变体数组                          |
 | `jaml`                       | 注册在 `type` 下的组件主体                      |
 | `props`                      | 声明的公开 prop 结构及预览使用的默认值          |
-| `vars`                       | 预览使用的默认示例可变数据                      |
+| `mocks`                      | 预览使用的默认示例可变数据                      |
 | `tag`、`number`、`propsDesc` | 可选的目录元数据                                |
 
-每个变体必须提供 `name`，并可提供 `desc`、`size`、`styles`、`descStyles`、`props` 与 `vars`。在预览中，变体 `props` 会合并覆盖定义默认值，而变体 `vars` 会替换默认预览 vars。实际调用已注册组件时，调用方仍传入各自的运行时 `props` 与 `vars`。当多变体定义包含名为 `basic` 的变体时，其样式会作为共享样式层生效，并且不会作为单独的预览选项展示。旧版顶层 `styles` 字段已失效；原生 JAML 样式描述符仍放在各变体的 `styles` 字段中。
+每个变体必须提供 `name`，并可提供 `desc`、`size`、`styles`、`descStyles`、`props` 与 `mocks`。在预览中，变体 `props` 会合并覆盖定义默认值，而变体 `mocks` 会替换默认预览 mocks，并在渲染预览实例时作为 JAML 的 `vars` 传入。实际调用已注册组件时，调用方仍传入各自的运行时 `props` 与 `vars`。当多变体定义包含名为 `basic` 的变体时，其样式会作为共享样式层生效，并且不会作为单独的预览选项展示。旧版顶层 `styles` 字段（已改为 `variants`）以及顶层或变体内的 `vars` 字段（已改为 `mocks`）均已失效；原生 JAML 样式描述符仍放在各变体的 `styles` 字段中，嵌套 JAML 的模型状态仍使用 `vars`。
 
 注册过程会为组件根节点添加 `jam-cc` 与 `jam-cc-type-[showType]` 类，开启 `share`，并在未提供根节点 ref 时默认使用 `ref: 'cc'`。这使得嵌套事件处理器可以通过 `this.shared` 访问稳定的组件契约。
 
@@ -924,7 +924,7 @@ const definition = {
         data: { id: 'output', value: 86 },
         overwrite: {}
     },
-    vars: {}
+    mocks: {}
 };
 
 const registration = jaml.register(definition);

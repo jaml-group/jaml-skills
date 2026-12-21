@@ -816,7 +816,7 @@ type CCDefinition = {
     variants: CCVariant[];
     jaml: BaseComponentOption;
     props: Dictionary;
-    vars: Dictionary;
+    mocks: Dictionary;
     tag?: string;
     number?: number;
     propsDesc?: Dictionary[];
@@ -832,10 +832,10 @@ type CCDefinition = {
 | `variants`                   | Non-empty array of named presentation variants                    |
 | `jaml`                       | Component body registered under `type`                            |
 | `props`                      | Declared public prop shape and default values used by the preview |
-| `vars`                       | Default sample mutable data used by the preview                   |
+| `mocks`                      | Default sample mutable data used by the preview                   |
 | `tag`, `number`, `propsDesc` | Optional catalogue metadata                                       |
 
-Each variant requires `name` and may provide `desc`, `size`, `styles`, `descStyles`, `props`, and `vars`. For previews, variant `props` merge over the definition defaults while variant `vars` replace the default preview vars. Callers of the registered component still pass their own runtime `props` and `vars`. When a multi-variant definition contains a variant named `basic`, its styles become the shared style layer and it is not shown as a separate preview choice. The old top-level `styles` field is invalid; native JAML style descriptors remain under each variant's `styles` field.
+Each variant requires `name` and may provide `desc`, `size`, `styles`, `descStyles`, `props`, and `mocks`. For previews, variant `props` merge over the definition defaults while variant `mocks` replace the default preview mocks and are passed to the preview component as JAML `vars`. Callers of the registered component still pass their own runtime `props` and `vars`. When a multi-variant definition contains a variant named `basic`, its styles become the shared style layer and it is not shown as a separate preview choice. The old top-level `styles` field (replaced by `variants`) and top-level/variant `vars` fields (replaced by `mocks`) are invalid; native JAML style descriptors remain under each variant's `styles` field, and nested JAML model state remains `vars`.
 
 Registration adds the `jam-cc` and `jam-cc-type-[showType]` classes to the component root, enables `share`, and uses `ref: 'cc'` when no root ref is supplied. This lets nested handlers access the stable component contract through `this.shared`.
 
@@ -868,7 +868,7 @@ const definition = {
         data: { id: 'output', value: 86 },
         overwrite: {}
     },
-    vars: {}
+    mocks: {}
 };
 
 const registration = jaml.register(definition);
