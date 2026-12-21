@@ -71,17 +71,27 @@
 
 在 `prefers-reduced-motion: reduce` 偏好下，绘制动画会立即落定并保持完整的最终描边与填充状态。
 
-## 实例方法
+## 实例方法与事件
 
 <a id="instance-methods"></a>
 
-| 成员                    | 签名                                                                                      | 说明                                                                                                                         |
-| ----------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `svgCanvas`             | `readonly SVGSVGElement`                                                                  | 底层浅层 DOM `<svg class="jam-graph-canvas">` 元素。                                                                         |
-| `draw(target, option?)` | `(target: SVGElement \| string, option?: SvgDrawOption) => SvgDrawPlayback \| null`       | 对 `svgCanvas` 内的单个 SVG 子元素或选择器执行描边绘制动画。                                                                 |
-| `drawAll(option?)`      | `(option?: SvgDrawOption & { stagger?: number; selector?: string }) => SvgDrawPlayback[]` | 按文档顺序交错绘制可绘制子元素（默认 `stagger: 120`），自动跳过 `<defs>`/`<marker>`/`<clipPath>`/`<mask>`/`<pattern>` 子树。 |
+| 成员                    | 签名                                                                                | 说明                                                                                                                                 |
+| ----------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `svgCanvas`             | `readonly SVGSVGElement`                                                            | 底层浅层 DOM `<svg class="jam-graph-canvas">` 元素。                                                                                 |
+| `drawableCount`         | `readonly number`                                                                   | `svgCanvas` 内可绘制非定义 SVG 目标数量（自动排除 `defs`、`marker`、`clipPath`、`mask`、`pattern`、`filter`、`symbol`）。            |
+| `drawProgress`          | `readonly number`                                                                   | 归一化整幅画布绘制/拖动进度（`0..1`）。                                                                                              |
+| `isDrawing`             | `readonly boolean`                                                                  | `play()` 或 `resume()` 正在播放绘制动画时为 `true`。                                                                                 |
+| `draw(target, option?)` | `(target: SVGElement \| string, option?: SvgDrawOption) => SvgDrawPlayback \| null` | 对 `svgCanvas` 内的单个 SVG 子元素或选择器执行描边绘制动画。                                                                         |
+| `drawAll(option?)`      | `(option?: GraphScrubOptions) => SvgDrawPlayback[]`                                 | 按文档顺序交错绘制可绘制子元素（默认 `stagger: 120`），自动跳过 `defs`/`marker`/`clipPath`/`mask`/`pattern`/`filter`/`symbol` 子树。 |
+| `seek(progress, opt?)`  | `(progress: number, option?: GraphScrubOptions) => number`                          | 无状态确定性地将全部可绘制描边拖动至 `progress`（`0..1`，不保留历史快照，停在 `1` 时仍可反向回拖）并派发 `graphprogress` 事件。      |
+| `play(option?)`         | `(option?: GraphScrubOptions) => SvgDrawPlayback[]`                                 | 从 `0` 重播整幅画布绘制（若暂停于拖动中途且未传参则平滑续播），并派发 `graphprogress` 事件。                                         |
+| `pause()`               | `() => void`                                                                        | 暂停正在进行的整幅画布绘制并派发 `graphprogress` 事件。                                                                              |
+| `resume()`              | `() => void`                                                                        | 从当前 `drawProgress` 恢复暂停的绘制（若已达 `1` 则从 `0` 重播）并派发 `graphprogress` 事件。                                        |
+| `finish()`              | `() => void`                                                                        | 立即完成全部活跃或拖动中的绘制、恢复原始内联 SVG 样式并派发 `graphprogress` 事件。                                                   |
 
-命令式 `draw()` 与 `drawAll()` 接收的 `SvgDrawOption` 键为 `{ duration?, delay?, fillDelay?, direction?, easing?, pen?, signal? }`，而非上表中的声明式 JAML 元素参数名（`drawMs`、`drawDelay`、`drawDirection`、`drawEasing`）。返回的每个 `SvgDrawPlayback` 句柄均暴露 `state`（`'running' | 'paused' | 'finished' | 'cancelled'`）、`progress`、`finished: Promise<'finished' | 'cancelled'>`、`pause()`、`resume()`、`cancel()` 与 `finish()`。
+-   **事件 `graphprogress`：** 当 `seek()`、`play()`、`pause()`、`resume()`、`finish()` 或播放帧推进整幅进度时，在 `<jam-graph>` 上派发冒泡 `CustomEvent`，`detail` 为 `{ progress, drawing, drawableCount }`。
+
+命令式 `draw()`、`drawAll()`、`seek()` 与 `play()` 接收的 `SvgDrawOption` 键为 `{ duration?, delay?, fillDelay?, direction?, easing?, pen?, startPaused?, signal? }`（整幅助手额外支持 `{ stagger?, selector? }`），而非上表中的声明式 JAML 元素参数名（`drawMs`、`drawDelay`、`drawDirection`、`drawEasing`）。返回的每个 `SvgDrawPlayback` 句柄均暴露 `state`（`'running' | 'paused' | 'finished' | 'cancelled'`）、`progress`、`finished: Promise<'finished' | 'cancelled'>`、`pause()`、`resume()`、`seek(progress)`、`cancel()` 与 `finish()`。
 
 ## 示例
 

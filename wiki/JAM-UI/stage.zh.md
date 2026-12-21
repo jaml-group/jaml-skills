@@ -104,29 +104,31 @@
 
 <a id="instance-methods"></a>
 
-| 成员                               | 说明                                                                                     |
-| ---------------------------------- | ---------------------------------------------------------------------------------------- |
-| `stageWorld`                       | 承载世界变换的浅层 DOM 容器（`slot="world"`）。                                          |
-| `cameraMode`                       | 当前 `FocusCameraMode`（`'follow' \| 'manual'`）。                                       |
-| `isOverview`                       | 显式布尔状态，标识舞台当前是否处于总览/灯箱视图。                                        |
-| `isFullscreen`                     | 标识 `<jam-stage>` 当前是否为浏览器全屏元素。                                            |
-| `toggleFullscreen()`               | 切换 `<jam-stage>` 的浏览器全屏状态（受限环境下安全返回 `false`）。                      |
-| `focusRefs(targets, options?)`     | 将一个或多个元素或 `#id` 引用居中取景（`'manual'` 模式下除非强制否则忽略）。             |
-| `overview(options?)`               | 将所有已揭晓的世界内容完整取景至视口内并进入总览模式。                                   |
-| `refollow(duration?)`              | 恢复 `'follow'` 模式并重新取景最近目标。                                                 |
-| `checkFraming(targets, inset?)`    | 返回目标相对视口（扣除 HUD 边距）的 `{ inView, clippedEdges, scale, projectedBounds }`。 |
-| `revealTargets(targets, options?)` | 揭晓隐藏/淡显元素或 Lychee 连接 ID，并播放其 `enter` / 绘制动画。                        |
-| `hideTargets(targets)`             | 将元素或连接恢复至未揭晓状态（用于向回拖动进度条）。                                     |
+| 成员                               | 说明                                                                                                                                                                      |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `stageWorld`                       | 承载世界变换的浅层 DOM 容器（`slot="world"`）。                                                                                                                           |
+| `cameraMode`                       | 当前 `FocusCameraMode`（`'follow' \| 'manual'`）。                                                                                                                        |
+| `isOverview`                       | 显式布尔状态，标识舞台当前是否处于总览/灯箱视图。                                                                                                                         |
+| `isFullscreen`                     | 标识 `<jam-stage>` 当前是否为浏览器全屏元素。                                                                                                                             |
+| `toggleFullscreen()`               | 切换 `<jam-stage>` 的浏览器全屏状态（受限环境下安全返回 `false`）。                                                                                                       |
+| `focusRefs(targets, options?)`     | 将一个或多个元素或 `#id` 引用居中取景（`'manual'` 模式下除非强制否则忽略）。                                                                                              |
+| `overview(options?)`               | 将所有已揭晓的世界内容完整取景至视口内并进入总览模式。                                                                                                                    |
+| `refollow(duration?)`              | 恢复 `'follow'` 模式并重新取景最近目标。                                                                                                                                  |
+| `checkFraming(targets, inset?)`    | 返回目标相对视口（扣除 HUD 边距）的 `{ inView, clippedEdges, scale, projectedBounds }`。                                                                                  |
+| `revealTargets(targets, options?)` | 揭晓隐藏/淡显元素或 Lychee 连接 ID，并播放其 `enter` / 绘制动画。                                                                                                         |
+| `hideTargets(targets)`             | 将元素或连接恢复至未揭晓状态（用于向回拖动进度条）。                                                                                                                      |
+| `jamllDirector`                    | 由导演提示或编排驱动时挂载的 `JamllDirector`，暴露连续进度 `progress`（`0..1`）、无状态 `seek(progress, { scrub? })`、`jumpToBeat()`、`play()`、`pause()` 与 `resume()`。 |
 
 ## 事件
 
 <a id="events"></a>
 
-| 事件               | Detail                                          | 触发时机                                         |
-| ------------------ | ----------------------------------------------- | ------------------------------------------------ |
-| `cameramodechange` | `{ mode }`                                      | 镜头在 `'follow'` 与 `'manual'` 间切换。         |
-| `stagebeat`        | `{ beatId, index, totalBeats, subtitle, refs }` | `JamllDirector` 在播放或拖动进度条激活节拍时。   |
-| `stagesettled`     | `{ report }`                                    | `JamllDirector` 完成全部节拍队列并在流尾落定时。 |
+| 事件               | Detail                                                                        | 触发时机                                                                                         |
+| ------------------ | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `cameramodechange` | `{ mode }`                                                                    | 镜头在 `'follow'` 与 `'manual'` 间切换。                                                         |
+| `stagebeat`        | `{ beatId, index, totalBeats, subtitle, refs }`                               | `JamllDirector` 在播放或拖动进度条激活节拍时。                                                   |
+| `stageprogress`    | `{ progress, beatIndex, beatProgress, totalBeats, playing, paused, settled }` | `JamllDirector` 在 `seek()`、`jumpToBeat()`、`play()`、`pause()`、`resume()`、节拍推进或落定时。 |
+| `stagesettled`     | `{ report }`                                                                  | `JamllDirector` 完成全部节拍队列并在流尾落定时。                                                 |
 
 ## 示例
 

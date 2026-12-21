@@ -94,27 +94,29 @@ HTML nodes, scenes, devices, and slides inside a directed `stage` support `enter
 
 ## Instance methods
 
-| Member                             | Description                                                                                           |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `stageWorld`                       | The transformed light-DOM world container (`slot="world"`).                                           |
-| `cameraMode`                       | Current `FocusCameraMode` (`'follow' \| 'manual'`).                                                   |
-| `isOverview`                       | Explicit boolean indicating whether the stage is currently in Overview / Light Table view.            |
-| `isFullscreen`                     | Whether `<jam-stage>` is the active document fullscreen element.                                      |
-| `toggleFullscreen()`               | Toggle browser fullscreen on `<jam-stage>` (resolves `false` gracefully when disallowed).             |
-| `focusRefs(targets, options?)`     | Frame one or more elements / `#id` refs in the viewport (no-op while in `'manual'` unless forced).    |
-| `overview(options?)`               | Frame all revealed world content cleanly inside the viewport and enter Overview mode.                 |
-| `refollow(duration?)`              | Resume `'follow'` mode and re-frame the last target.                                                  |
-| `checkFraming(targets, inset?)`    | Return `{ inView, clippedEdges, scale, projectedBounds }` against the live viewport minus HUD insets. |
-| `revealTargets(targets, options?)` | Reveal hidden/ghost elements or Lychee connection IDs and run their `enter` / draw-in animations.     |
-| `hideTargets(targets)`             | Return elements or connections to their unrevealed state (used when scrubbing backward).              |
+| Member                             | Description                                                                                                                                                                                          |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `stageWorld`                       | The transformed light-DOM world container (`slot="world"`).                                                                                                                                          |
+| `cameraMode`                       | Current `FocusCameraMode` (`'follow' \| 'manual'`).                                                                                                                                                  |
+| `isOverview`                       | Explicit boolean indicating whether the stage is currently in Overview / Light Table view.                                                                                                           |
+| `isFullscreen`                     | Whether `<jam-stage>` is the active document fullscreen element.                                                                                                                                     |
+| `toggleFullscreen()`               | Toggle browser fullscreen on `<jam-stage>` (resolves `false` gracefully when disallowed).                                                                                                            |
+| `focusRefs(targets, options?)`     | Frame one or more elements / `#id` refs in the viewport (no-op while in `'manual'` unless forced).                                                                                                   |
+| `overview(options?)`               | Frame all revealed world content cleanly inside the viewport and enter Overview mode.                                                                                                                |
+| `refollow(duration?)`              | Resume `'follow'` mode and re-frame the last target.                                                                                                                                                 |
+| `checkFraming(targets, inset?)`    | Return `{ inView, clippedEdges, scale, projectedBounds }` against the live viewport minus HUD insets.                                                                                                |
+| `revealTargets(targets, options?)` | Reveal hidden/ghost elements or Lychee connection IDs and run their `enter` / draw-in animations.                                                                                                    |
+| `hideTargets(targets)`             | Return elements or connections to their unrevealed state (used when scrubbing backward).                                                                                                             |
+| `jamllDirector`                    | Attached `JamllDirector` when driven by cues/choreography; exposes `progress` (`0..1`), `seek(progress, { scrub? })`, `jumpToBeat(index, options?)`, `play(startIndex?)`, `pause()`, and `resume()`. |
 
 ## Events
 
-| Event              | Detail                                          | Fired when                                                     |
-| ------------------ | ----------------------------------------------- | -------------------------------------------------------------- |
-| `cameramodechange` | `{ mode }`                                      | Camera transitions between `'follow'` and `'manual'`.          |
-| `stagebeat`        | `{ beatId, index, totalBeats, subtitle, refs }` | `JamllDirector` activates a beat during playback or scrubbing. |
-| `stagesettled`     | `{ report }`                                    | `JamllDirector` finishes all queued beats and settles at EOF.  |
+| Event              | Detail                                                                        | Fired when                                                                                                                                    |
+| ------------------ | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cameramodechange` | `{ mode }`                                                                    | Camera transitions between `'follow'` and `'manual'`.                                                                                         |
+| `stagebeat`        | `{ beatId, index, totalBeats, subtitle, refs }`                               | `JamllDirector` activates a beat during playback or scrubbing.                                                                                |
+| `stageprogress`    | `{ progress, beatIndex, beatProgress, totalBeats, playing, paused, settled }` | `JamllDirector` updates continuous `0..1` progress on `seek()`, `jumpToBeat()`, `play()`, `pause()`, `resume()`, beat transitions, or settle. |
+| `stagesettled`     | `{ report }`                                                                  | `JamllDirector` finishes all queued beats and settles at EOF.                                                                                 |
 
 ## Example
 
