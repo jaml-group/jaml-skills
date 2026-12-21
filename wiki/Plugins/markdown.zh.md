@@ -149,18 +149,18 @@ for await (const fragment of decodedFragments) {
 await reply.finish();
 ```
 
-传入已解码的字符串片段。`append()` 会调度一次批量渲染；当应用需要等待当前内容落盘时可调用 `flush()`。语法尚未完整时，格式呈现保持临时态。后续到达的引用定义可回溯更新先前的链接。已完成的块级元素与未受影响的行内元素会保留其 DOM 节点；代码输入保留其编辑器实例，表格则直接更新现有行。
+传入已解码的字符串片段。`append()` 默认通过 `requestAnimationFrame` 调度批量渲染，传入 `{ immediate: true }` 则同步立即发布；当应用需要等待当前内容落盘时可调用 `flush()`。语法尚未完整时，格式呈现保持临时态。后续到达的引用定义可回溯更新先前的链接。已完成的块级元素与未受影响的行内元素会保留其 DOM 节点；代码输入保留其编辑器实例，表格则直接更新现有行。
 
-| 成员                                  | 契约                                                                                                                       |
-| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `append(fragment): this`              | 将源码片段加入队列并返回当前会话。拒绝非字符串输入，也拒绝在完成或销毁后继续追加。                                         |
-| `flush(): Promise<void>`              | 发布已接收的片段，并等待当前渲染与增强任务完成。不会结束文档。当前渲染失败时 Promise 会拒绝。                              |
-| `finish(): Promise<Model>`            | 立即封口源码、解析最终语法并等待渲染完成。重复调用返回同一个完成 Promise。                                                 |
-| `completeMessage(): Promise<boolean>` | 在宿主显式确认整条消息成功后，终结并启用所有有效的 JAMLL 块。消息被中断时切勿调用。                                        |
-| `destroy(): void`                     | 取消待发布任务并销毁所拥有的模型。释放正在等待的 `flush()`；未完成的结束 Promise 会拒绝。销毁 `model` 也会同步停止该会话。 |
-| `source: string`                      | 已接收的完整精确源码（含已排队片段）；销毁后仍可读。                                                                       |
-| `finished: boolean`                   | 表示会话是否已封口且尚未销毁。渲染仍可能处于进行中；需等待 `finish()` 才代表完全就绪。                                     |
-| `model: Model`                        | 当前会话挂载的模型实例。                                                                                                   |
+| 成员                                                        | 契约                                                                                                                                                                         |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `append(fragment, options?: { immediate?: boolean }): this` | 将源码片段加入队列并返回当前会话。默认按 `requestAnimationFrame` 合批渲染，当 `options.immediate` 为 `true` 时同步立即发布；拒绝非字符串输入，也拒绝在完成或销毁后继续追加。 |
+| `flush(): Promise<void>`                                    | 发布已接收的片段，并等待当前渲染与增强任务完成。不会结束文档。当前渲染失败时 Promise 会拒绝。                                                                                |
+| `finish(): Promise<Model>`                                  | 立即封口源码、解析最终语法并等待渲染完成。重复调用返回同一个完成 Promise。                                                                                                   |
+| `completeMessage(): Promise<boolean>`                       | 在宿主显式确认整条消息成功后，终结并启用所有有效的 JAMLL 块。消息被中断时切勿调用。                                                                                          |
+| `destroy(): void`                                           | 取消待发布任务并销毁所拥有的模型。释放正在等待的 `flush()`；未完成的结束 Promise 会拒绝。销毁 `model` 也会同步停止该会话。                                                   |
+| `source: string`                                            | 已接收的完整精确源码（含已排队片段）；销毁后仍可读。                                                                                                                         |
+| `finished: boolean`                                         | 表示会话是否已封口且尚未销毁。渲染仍可能处于进行中；需等待 `finish()` 才代表完全就绪。                                                                                       |
+| `model: Model`                                              | 当前会话挂载的模型实例。                                                                                                                                                     |
 
 如需将中断的回答作为完整文档保留展示，请调用 `finish()`；如需将其移除，请调用 `destroy()`。最终语法结果与片段切分边界无关。通过 `jamd()` 进行的普通静态渲染继续走一次性渲染路径。
 
@@ -177,9 +177,9 @@ await reply.finish();
 <a id="record-grammar-and-composition"></a>
 
 -   每条元素行会同步求值为一个产出元素对象的 JavaScript 表达式。支持单引号、行内事件处理器以及返回单个元素对象的公开构建器调用（包括将构建器调用作为首条记录）。每条记录都是可执行 JAML，而非 JSONL 或纯静态子集。
--   每条记录仅输出一个对象，不得包含 `export default`、`import`、裸 `const`/`let`/`function` 声明语句、末尾记录逗号或分号。数组、原始值、`null`、纯注释行或多行对象/处理器均不构成元素记录。编辑器视觉自动换行不会引入新的记录边界。
+-   每条记录仅输出一个对象，不得包含 `export default`、`import`、裸 `const`/`let`/`function` 声明语句、末尾记录逗号或分号。为获得最低流式延迟，建议每个物理行写完一条完整表达式；同时也支持缩进配平的多行 `{ ... }`、`[...]` 或 `(...)` 表达式（包括 `@set` 与 `@vars`），条件是所有续行缩进均严格深于起始行（闭合定界符行可与起始行对齐）且不得在第 1 列以 `@` 开头。数组、原始值、`null`、纯注释行或裸未闭合的单/双引号字符串均不构成合法元素记录。缩进的 `| ` JSON 数据行始终保持单行。编辑器视觉自动换行不会引入新的记录边界。
 -   首个非空记录从第 1 列开始。使用空格缩进：缩进更深即成为前一条记录的子元素，缩进相同即为兄弟元素，退回缩进则返回至已存在的祖先层级。不强制固定步长，但拒绝制表符（Tab）；支持空行与 CRLF 换行。
--   元素记录彼此独立求值，因此共享的响应式 UI 状态应放在依赖子元素之前的父级 `vars` 上并通过原生绑定器/引用通信，而非依赖裸 JavaScript 声明。当同一 JAMLL 块中的多条记录或事件处理器需要复用同步常量或辅助函数时，可在第 1 列使用 `@declare const <name> = <expr>`、`@declare let <name> = <expr>` 或 `@declare [async] function <name>(...) { ... }`（支持单行或括号配平的多行写法）。`@declare` 要求同步求值（`const`/`let` 拒绝 Promise 值，`function` 必须求值为函数），禁止声明保留/全局标识符（`agui`、`__jamll_scope`、`window`、`document`、`globalThis` 与 JS 关键字），并将绑定放入该块独立的词法作用域中，支持通过 `text jamll-patch` 热更新并触发响应式重算。缩进直接表达组件树结构。在可编辑演练场中，同时包含行内子元素与缩进子元素的父级应使用静态 `components` 数组。
+-   元素记录彼此独立求值，因此共享的响应式 UI 状态应放在依赖子元素之前的父级 `vars` 上，或在围栏顶部首条元素之前的第 1 列声明 `@vars { ... }`（直接初始化该块隐式根模型的响应式状态，使同级微组件无需额外包裹容器），而非依赖裸 JavaScript 声明。当同一 JAMLL 块中的多条记录或事件处理器需要复用同步常量或辅助函数时，可在第 1 列使用 `@declare const <name> = <expr>`、`@declare let <name> = <expr>` 或 `@declare [async] function <name>(...) { ... }`（支持单行或括号配平的多行写法）。`@declare` 要求同步求值（`const`/`let` 拒绝 Promise 值，`function` 必须求值为函数），禁止声明保留/全局标识符（`agui`、`__jamll_scope`、`window`、`document`、`globalThis` 与 JS 关键字），并将绑定放入该块独立的词法作用域中，支持通过 `text jamll-patch` 热更新并触发响应式重算。缩进直接表达组件树结构。在可编辑演练场中，同时包含行内子元素与缩进子元素的父级应使用静态 `components` 数组。
 -   支持多个顶层记录。每个围栏块拥有独立的模型，并在销毁时释放它。原生元素仍自行管理数据获取与清理；记录格式本身既不提供持久化存储，也不提供跨围栏共享状态。
 
 下方示例中，首条记录是一个构建器调用。其返回的 wrapper 拥有供两个子元素共享的计数器，而缩进记录则成为它的原生子元素：
@@ -192,9 +192,9 @@ jaml.wrapper({ cap: 'Counter', vars: { count: 7 } })
 ```
 ````
 
-构建器必须同步返回单个元素对象，不能返回函数、数组或 Promise。带标记的围栏已经显式选定了 JAMLL 渲染器；该契约并不意味着未标注语言的演练场源码探测器会识别构建器调用。前序行中的裸变量声明依然不受支持；共享响应式状态请使用模型 `vars`，需要跨记录复用的同步常量或辅助函数则使用第 1 列 `@declare` 声明。
+构建器必须同步返回单个元素对象，不能返回函数、数组或 Promise。带标记的围栏已经显式选定了 JAMLL 渲染器；该契约并不意味着未标注语言的演练场源码探测器会识别构建器调用。前序行中的裸变量声明依然不受支持；共享响应式状态请使用模型 `vars`（或围栏顶部的 `@vars`），需要跨记录复用的同步常量或辅助函数则使用第 1 列 `@declare` 声明。
 
-对于内容块（content）和产物面板（artifact），完整到达的记录行会通过原生组件插入方式渐进挂载，保留先前已挂载的元素与状态。已被消费的源码不可回写；重复 ID 也不会更新早期记录。这种只追加的源码规则并不妨碍正常的模型写入或响应式更新。常规 JAML 能力均可正常使用；应在消费子元素到达前初始化所属模型的共享状态，数据获取逻辑也可保留在原生元素自身。遇到格式错误的记录时，该围栏块会停止解析并保留此前有效的前缀，不会猜测其他父节点来强行恢复。尚未结束的行会等待后续源码，闭合围栏则会在无末尾换行的情况下刷出最后一条记录。
+对于内容块（content）和产物面板（artifact），完整到达的记录行会通过原生组件插入方式渐进挂载，保留先前已挂载的元素与状态。已被消费的源码不可回写；重复 ID 也不会更新早期记录。这种只追加的源码规则并不妨碍正常的模型写入或响应式更新。常规 JAML 能力均可正常使用；应在消费子元素到达前初始化所属模型的共享状态，数据获取逻辑也可保留在原生元素自身。默认情况下，遇到格式错误的记录会中止该块并保留此前有效前缀；当执行器显式启用 `resilient: true` 且已挂载至少一个有效元素时，后续行错误仅跳过失败记录下更深缩进的子树，保留先前与同级元素在 `jam-jamll-degraded` 状态下继续显示、调用 `onPartialError`，并保持 `valid` 为 `false` 以确保宿主提交维持故障关闭（fail-closed）。尚未结束的行会等待后续源码，闭合围栏则会在无末尾换行的情况下刷出最后一条记录。
 
 ### JAMLL 数据行
 
@@ -232,15 +232,33 @@ jaml.wrapper({ cap: 'Counter', vars: { count: 7 } })
 -   **表格单元格对象**（`table`）：除 `value`、`color`、`icon`、`tip`、`title`、`unit`、`class` 与 `style` 之外的任何键（包括 `styles`、可执行的格式设置钩子如 `formatter`、`modifier`、`accessor`，或不兼容的展示值类型）。
 -   **日历**（`calendar`）：除 `date`、`name`、`color`、`icon`、`tip`、`title`、`class`、`style` 与 `styles` 之外的任何键（或展示值类型不兼容的字段）。
 
-当数据行包含禁止或不支持的键时，运行时会**剥离该键、输出带有 JAMLL 行号的警告并继续渲染**，而不会抛出运行时错误或中止整个围栏块。但结构性与必填契约错误——如格式错误的 JSON、非有限数字、原型键、缺少必填字段（`name`、`value`、`id`、`date`）、重复键、元组长度不匹配，或内置字段类型错误（`checked`、`disable`、`finish`、`status`、数值型 `map`/`chart` 值）——仍会中止该块。
+当数据行包含禁止或不支持的键时，运行时会**剥离该键、输出带有 JAMLL 行号的警告并继续渲染**，而不会抛出运行时错误或中止整个围栏块。但结构性与必填契约错误——如格式错误的 JSON、非有限数字、原型键、缺少必填字段（`name`、`value`、`id`、`date`）、重复键、元组长度不匹配，或内置字段类型错误（`checked`、`disable`、`finish`、`status`、数值型 `map`/`chart` 值）——仍会中止该块（启用 `resilient: true` 时则仅降级该条记录及其子树）。
 
-内容块与产物面板的宿主元素会先以空状态挂载，并随完整数据行的到达逐行填充。仅有表头的图表会保持空白绘图区。整条消息成功后，宿主会启用控件交互。可编辑预览与已保存消息的重放均复用同一批数据行。数据行作为字面 JSON 直接解析，绕过宿主的 JavaScript 求值器。若需要事件处理器、接入既有数据源，或运行在仅支持元素记录的宿主上，请改用元素的常规数据契约。
+内容块与产物面板的宿主元素会先以空状态挂载，并随完整数据行的到达逐行填充。仅有表头的图表会保持空白绘图区。整条消息成功后，宿主会启用宿主绑定的交互动作。可编辑预览与已保存消息的重放均复用同一批数据行。数据行作为字面 JSON 直接解析，绕过宿主的 JavaScript 求值器。若需要事件处理器、接入既有数据源，或运行在仅支持元素记录的宿主上，请改用元素的常规数据契约。
+
+### JAMLL 导演提示
+
+<a id="jamll-director-cues"></a>
+
+在包含 [`stage`](../JAM-UI/stage.zh.md)（`StarfruitStage`）的 `text jamll-content`、`text jamll-artifact` 或 `text jamll-patch` 围栏块中，四条导演提示可编排流式镜头聚焦、元素/连线揭晓与同步旁白，且不会影响补丁计数或元素缩进层级：
+
+| 提示                                                                   | 用途                                                                       |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `@say "旁白文案..."`                                                   | 开启带字幕的演讲节拍（提供 `audioClock` 时同步朗读，并自动显示字幕 HUD）。 |
+| `@beat [id] [ms=<n>] [focus=<ref1,ref2>]`                              | 开启静默或定时的编排节拍（AI 演讲者关闭时同样适用）。                      |
+| `@cam follow` / `@cam overview` / `@cam focus <ref1,ref2> [scale=<n>]` | 在用户未手动接管镜头时平滑移动舞台视角。                                   |
+| `@reveal <ref1,ref2,...>`                                              | 揭晓隐藏/淡显元素或声明式 Lychee 连接 ID，并播放其绘制或入场动画。         |
+
+导演提示归属于目标 `<jam-stage>` 的 `JamllDirector` 节拍队列（在 `complete()` 及 `resultMount` / 外部面板转移后仍保持连续）。当 `<jam-stage>` 在未开启 `liveInteract: true` 的情况下流式渲染时，`JamllBlock` 会对 `stageWorld` 的直接 `HTMLElement` 子元素（不含 `<jam-graph>`）以及作者声明的 `slot="hud"` 子元素设置 DOM `inert`——同时保留 `stageWorld` 的平移缩放、原生 `JamllDirector` 字幕/进度条 HUD 以及 Shadow DOM 中 **Re-follow Camera** 按钮在流式播放期间可交互——并跳过舞台子元素的通用 `jam-jamll-entry` / `ChildFlip` 包装，确保镜头测算零抖动。
+
+-   **以字幕作为校验契约：** 当未传入外部 `audioClock`（或 TTS 静音/不可用）时，`JamllDirector` 会回退到确定性的字幕校验时钟（按 `Math.max(1200, Math.min(6000, Math.round(text.trim().length * 48)))` 计算阅读时长，并受 `stageSpeed` / `director.speed` 缩放）。调用 `director.getValidationReport()` 可返回 `{ ok, totalBeats, completedBeats, cameraMode, presenter, settled, maxReflowDeltaPx, unresolvedRefs, beats }`，其中每个节拍均包含 `{ beatId, subtitle, targetRefs, unresolvedRefs, animMs, beatMs, syncOk, framing, reflowDeltaPx }`。
+-   **进度跳转与历史重放：** `director.jumpToBeat(index)` 可恢复截至第 `index` 个节拍的累计揭晓状态并取消当前朗读；历史 `replay: true` 会话会跳过朗读与逐拍播放，直接落定为完整可见的静默总览视图。
 
 ### 消息结果与宿主所有权
 
 <a id="message-outcome-and-host-ownership"></a>
 
-渐进式控件在**整条消息成功完成**之前均保持非激活状态。仅调用 `finish()` 不会启用它们，因为 `finish()` 也用于将中断的回答定格展示。当宿主确认整条消息成功完成后，再调用 `await reply.completeMessage()`。该方法会终结流会话，且仅当所有渐进式 JAMLL 块都已正确闭合且有效时返回 `true`，否则返回 `false`。执行器会话的 `finalize` 若失败，会使对应块失效、保留非激活前缀并返回 `false`；其他流渲染故障则可能导致 Promise 拒绝。只要存在任意一个无效或未闭合的渐进式块，所有渐进式控件都会保持门控锁定。成功完成即验证了渐进式源码与生命周期。此调用属于宿主适配器职责，不应写在生成的元素记录中。静态重放时，仅在已保存消息确认成功时传入 `messageComplete: true`；对中断或失败的历史重放请省略该项。
+默认情况下，渐进式控件在**整条消息成功完成**之前均保持非激活状态（受信任宿主可显式启用 `liveInteract: true`，以在流式过程中解锁本地 DOM 交互，同时继续通过 `request.canInteract()` 门控宿主绑定的动作提交）。仅调用 `finish()` 不会启用宿主提交，因为 `finish()` 也用于将中断的回答定格展示。当宿主确认整条消息成功完成后，再调用 `await reply.completeMessage()`。该方法会终结流会话，且仅当所有渐进式 JAMLL 块都已正确闭合且有效时返回 `true`，否则返回 `false`。执行器会话的 `finalize` 若失败，会使对应块失效、保留非激活前缀并返回 `false`；其他流渲染故障则可能导致 Promise 拒绝。只要存在任意一个无效或未闭合的渐进式块，宿主绑定的 `canInteract()` 都会保持门控锁定。成功完成即验证了渐进式源码与生命周期。此调用属于宿主适配器职责，不应写在生成的元素记录中。静态重放时，仅在已保存消息确认成功时传入 `messageComplete: true`；对中断或失败的历史重放请省略该项。
 
 新到达的流式记录默认应用子元素入场动画 `animation.entry.zoom(scale:0.8;duration:240)`。父级布局会立即更新，不依赖渲染器自有的 FLIP 或整体缩放，既有元素保持节点身份不变。静态重放、打印模式及减弱动态效果（reduced-motion）偏好会自动跳过默认入场动画；作者显式编写的样式仍按常规覆写规则生效。
 
@@ -252,14 +270,19 @@ JAMLL 依赖受信任的原生 Mandarin 渲染，或通过 `playground.openJamll
 
 在既有完整定义 `render` 回调之外补充 `playground.openJamll(request)`。它可直接返回一个会话对象，也可返回 Promise；记录求值会等待该会话就绪。原生 Markdown 仍负责内容块与产物面板围栏的记录解析、父子插入、交互门控以及模型销毁。宿主则通过该会话提供词法 API 及其状态/响应边界。同一显式启用开关同时解锁可编辑 JAMLL，其完整预览修订会交由 [render 回调](#content-policy-and-playground-ownership)处理。
 
-请求对象包含 `container`、原生自有的 `mount`、`blockId`、`generation`、`presentation`、`source`、`rawSource`、`closed`、`replay`、应用 `context`、生命周期 `signal` 以及 `canInteract()`。`generation` 标识此次出现实例，而非每次源码追加。`source` 是经 Markdown 规范化后的求值文本；`rawSource` 则以解码文本形式保留原始主体字节，包括缩进与行尾符。校验精确源码身份时请使用 `rawSource`。`mount` 可附加自带清理机制的原生宿主控件，但不会转移共享结果容器的所有权。
+请求对象包含 `container`、原生自有的 `mount`、可选的 `resultMount`、`controller`（`{ applyPatch, listRefs }`）、`blockId`、`generation`、`presentation`、`source`、`rawSource`、`closed`、`replay`、应用 `context`、生命周期 `signal` 以及 `canInteract()`。`generation` 标识此次出现实例，而非每次源码追加。`source` 是经 Markdown 规范化后的求值文本；`rawSource` 则以解码文本形式保留原始主体字节，包括缩进与行尾符。校验精确源码身份时请使用 `rawSource`。`mount` 可附加自带清理机制的原生宿主控件，但不会转移共享结果容器的所有权。当宿主启用 `retainResultMounts` 时，`resultMount` 通过 `moveTo(target)` / `returnToOrigin()`（以及会话级 `target` / `stageTo` 流式暂存）提供可移植 DOM 重挂能力：优先调用 `Element.prototype.moveBefore`，不支持时优雅回退至带 `isReparenting` 生命周期守卫的 `appendChild`，并自动恢复活动焦点与后代容器滚动位置。
 
 | 会话成员                                                                  | 契约                                                                                                                                                                                                                                                             |
 | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `evaluate(expression, { line, depth, kind, scope, evaluateWithGlobals })` | 同步求值每条元素或 `@declare` 表达式（`kind` 为 `'element' \| 'set' \| 'vars' \| 'declare'`），并通过 `scope` / `evaluateWithGlobals` 接入当前块的 `@declare` 绑定。生成新结果时必填；对元素记录而言，返回数组、原始值、`null` 或 Promise 都会导致该条记录失败。 |
 | `retainedResult: true`                                                    | 用于带有 `resultMount` 的已闭合重放：该确切出现实例与原始源码已拥有存活结果视图，宿主直接提供保留视图。原生侧校验源码结构并完成该来源，不再重新求值或挂载行数据。                                                                                                |
+| `resilient`                                                               | 可选布尔值。为 `true` 且已挂载至少一个有效元素时，后续行错误会标记 `jam-jamll-degraded`，保留先前与同级元素、跳过失败父节点下更深缩进的子树、保持 `valid` 为 `false`，并通过 `onPartialError` 上报。                                                             |
+| `onPartialError(detail)`                                                  | 可选的宿主诊断回调，在 `resilient: true` 触发局部降级失败时调用（与致命错误 `onError` / `jam-jamll-error` 区分）。                                                                                                                                               |
+| `liveInteract`                                                            | 可选布尔值。在受信任的实时流块中解锁本地 DOM 交互（流式期间的用户编辑会记录在各 `Model` 的 `userDirtyVars` 中得以保留），同时继续由 `request.canInteract()` 门控宿主动作提交，直至整条消息完成。                                                                 |
+| `audioClock`                                                              | 可选的 `JamllAudioClock`（`{ speak(beatId, text, callbacks), pause?(), resume?() }`），用于驱动 `<jam-stage>` 块的实时 `@say` 朗读；`replay: true` 时忽略。                                                                                                      |
+| `stageSpeed`                                                              | 可选的正数倍速因子，透传给 `<jam-stage>` 的 `JamllDirector`（适用于加速自动化校验）。                                                                                                                                                                            |
 | `maxSourceBytes`                                                          | 可选非负整数，用于在每批求值前限制 UTF-8 原始主体字节数（包含空行增长）。                                                                                                                                                                                        |
-| `finalize({ source, rawSource, closed, valid })`                          | 可选，用于终结显式闭合且有效的围栏块，支持异步。整条消息成功流程会等待其完成。                                                                                                                                                                                   |
+| `finalize({ source, rawSource, closed, valid })`                          | 可选，用于终结显式闭合的围栏块，支持异步。整条消息成功流程会等待其完成；若该块发生局部降级，传入的 `valid` 为 `false`。                                                                                                                                          |
 | `complete()`                                                              | 可选，在原生侧因整条消息成功而启用全部有效块之后收到通知。                                                                                                                                                                                                       |
 | `dispose()`                                                               | 可选，用于清理会话资源；必须能容忍未完成即被回收的场景。                                                                                                                                                                                                         |
 

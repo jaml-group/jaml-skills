@@ -30,6 +30,7 @@ AbstractElement
 | `datepicker`      | `DateDatePicker`          | [datepicker](./datepicker.zh.md)     |
 | `daterangepicker` | `DewberryDateRangePicker` | _（继承自 datepicker）_              |
 | `element`         | `EndiveElement`           | [element](./element.zh.md)           |
+| `graph`           | `GuavaGraph`              | [graph](./graph.zh.md)               |
 | `indicator`       | `IcacoIndicator`          | [indicator](./indicator.zh.md)       |
 | `input`           | `ImbeInput`               | [input](./input.zh.md)               |
 | `label`           | `LeekLabel`               | [label](./label.zh.md)               |
@@ -44,6 +45,7 @@ AbstractElement
 | `progress`        | `PeachProgress`           | [progress](./progress.zh.md)         |
 | `select`          | `SugarcaneSelect`         | [select](./select.zh.md)             |
 | `shortcuts`       | `SafouShortcuts`          | [shortcuts](./shortcuts.zh.md)       |
+| `stage`           | `StarfruitStage`          | [stage](./stage.zh.md)               |
 | `steps`           | `ShaddockSteps`           | [steps](./steps.zh.md)               |
 | `switch`          | `SunflowerSwitch`         | [switch](./switch.zh.md)             |
 | `table`           | `TomatoTable`             | [table](./table.zh.md)               |

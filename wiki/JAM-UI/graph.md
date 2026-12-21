@@ -1,0 +1,106 @@
+# graph
+
+[中文](graph.zh.md)
+
+**Type:** `"graph"` (`GuavaGraph`, `<jam-graph>`) and `"graph-<tag>"` SVG child elements
+
+Use `graph` when authoring vector illustrations, schematic diagrams, callout overlays, or stroke-animated drawings in JAML. Unlike ordinary HTML wrappers, `GuavaGraph` hosts a light-DOM `<svg class="jam-graph-canvas">` so SVG `<defs>`, `<marker>`, `url(#id)` paint servers, `getBBox()`, and Jam-UI theme CSS custom properties work across nested `graph-*` children without Shadow DOM `<slot>` barriers.
+
+## Parameters
+
+| Param                 | Type                  | Default   | Description                                                                                                        |
+| --------------------- | --------------------- | --------- | ------------------------------------------------------------------------------------------------------------------ |
+| `viewBox`             | `string`              | `""`      | SVG coordinate space, e.g. `"0 0 640 360"`.                                                                        |
+| `preserveAspectRatio` | `string`              | `""`      | SVG alignment and meet/slice policy, e.g. `"xMidYMid meet"`.                                                       |
+| `width`               | `string \| number`    | `""`      | Explicit width attribute forwarded to `<svg class="jam-graph-canvas">`.                                            |
+| `height`              | `string \| number`    | `""`      | Explicit height attribute forwarded to `<svg class="jam-graph-canvas">`.                                           |
+| `look`                | `'crisp' \| 'sketch'` | `'crisp'` | Visual filter mode (`'sketch'` injects an `feTurbulence` + `feDisplacementMap` displacement filter into `<defs>`). |
+
+`GuavaGraph` inherits standard `AbstractElement` params (`id`, `class`, `style`, `styles`, `vars`, `showIf`, `attrs`, lifecycle callbacks).
+
+## Child SVG elements (`graph-<tag>`)
+
+Author SVG nodes inside a `graph` (or directly inside a [`stage-scene`](./stage.md#zero-coordinate-storytelling-and-poc-primitives)) using `type: 'graph-<tag>'`. Every `graph-*` type is strictly an SVG element created in the SVG namespace (`http://www.w3.org/2000/svg`) and appended directly into the parent SVG canvas (or parent `<g>`/`<defs>`).
+
+-   **Allowed tags (32):** `svg`, `g`, `defs`, `symbol`, `use`, `path`, `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `text`, `tspan`, `textPath`, `marker`, `linearGradient`, `radialGradient`, `stop`, `clipPath`, `mask`, `pattern`, `filter`, `feGaussianBlur`, `feOffset`, `feDropShadow`, `feMerge`, `feMergeNode`, `feTurbulence`, `feDisplacementMap`, `title`, `desc`. Disallowed tags such as `script`, `foreignObject`, `iframe`, `image`, or `animate` are rejected with a `TypeError`.
+-   **Attributes & bindings:** Supply SVG presentation attributes either as top-level camelCase/kebab-case keys (`strokeWidth`, `strokeDasharray`, `textAnchor`, `d`, `cx`, `cy`, `r`, `fill`, `stroke`) or inside `attrs`. Case-sensitive SVG attributes (`viewBox`, `preserveAspectRatio`, `refX`, `refY`, `markerWidth`, `gradientUnits`, `stdDeviation`, `baseFrequency`, `numOctaves`, `xChannelSelector`, `yChannelSelector`, etc.) preserve exact casing; `textContent` sets `<text>`/`<tspan>` copy; reactive `'{{...}}'` bindings update attributes in place.
+-   **URI safety & document-unique `#id` references:** String event attributes matching `^on[A-Za-z]` throw a `TypeError` (function values bind via the framework event helper; `null`/`undefined` are ignored). `href`/`xlink:href` normalizes ASCII control/whitespace characters, rejects `javascript:`, `vbscript:`, and non-raster `data:` URIs, and restricts non-empty references across allowlisted SVG tags to `#id` fragment references. Because `GuavaGraph` and `stage-scene` render light-DOM `<svg>` elements without Shadow DOM ID scoping, `id` attributes referenced via `url(#id)` or `href="#id"` (gradients, symbols, filters, markers, clipPaths, masks, patterns) must be **document-unique** across scenes and co-mounted artifacts (for example `s1-sky` rather than `#sky`).
+-   **Styling & optional semantic `tone`:** Any standard SVG styling works directly—Jam-UI CSS theme tokens (`var(--jam-color-primary-default)`, `var(--jam-color-fg-default)`, `var(--jam-color-surface-default)`, `var(--jam-color-outline-default)`) adapt automatically across Light and Dark modes, while literal CSS colors (HSL, RGB, hex) stay fixed across modes. The optional `tone` shorthand (`'primary'`, `'crimson'`/`'danger'`, `'forest'`/`'success'`, `'amber'`/`'warning'`, `'ocean'`/`'info'`, `'violet'`, `'warm'`, `'slate'`/`'neutral'`) applies theme-adaptive defaults per tag—`text`/`tspan` set `fill` only; `line`/`polyline` set `stroke` (`stroke-width: 2.5`) and `fill: 'none'`; other shapes set `stroke` (`stroke-width: 2.5`, round cap/join) and a translucent `fill` (`fill-opacity: 0.20`–`0.24`, or `0.9` for `slate`/`neutral`)—while yielding to any explicit `fill`, `fillOpacity`, `stroke`, or `strokeWidth` attribute (including across `@set` `tone` patches).
+
+## Draw-in animation (`enter: 'draw'`)
+
+Any drawable `graph-*` child (`path`, `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `text`, or `<g>` group) supports draw-in animation. Non-rendered definition subtrees (`<defs>`, `<marker>`, `<clipPath>`, `<mask>`, `<pattern>`, `<filter>`, `<symbol>`, `<title>`, `<desc>`) are automatically skipped by both `GuavaGraph.drawAll()` and `JamllDirector`. Shapes with a visible stroke sweep via `stroke-dasharray` (with optional `pen` spark) and fade non-`none` fills after `fillDelay`; shapes without a visible stroke (`stroke: 'none'`, omitted `stroke`, or `stroke-width: 0`) fade cleanly via `opacity` without animating a dasharray or pen spark.
+
+| Option          | Type                                   | Default     | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| --------------- | -------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enter`         | `'draw'`                               | —           | Triggers stroke draw-in on mount (deferred when staged inside a directed [`stage`](./stage.md)).                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `drawMs`        | `number`                               | `550`       | Stroke draw-in duration in milliseconds (`0` reveals immediately).                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `drawDelay`     | `number`                               | `0`         | Delay before draw-in begins, in milliseconds.                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `fillDelay`     | `number`                               | `0.45`      | Normalized progress (`0..1`) at which non-`none` fills begin fading in on stroked shapes.                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `drawEasing`    | `'linear' \| 'easeInOut' \| 'easeOut'` | `'easeOut'` | Easing curve for stroke progress.                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `drawDirection` | `'normal' \| 'reverse'`                | `'normal'`  | Reverses stroke reveal direction when `'reverse'`.                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `pen`           | `boolean`                              | `false`     | Renders a transient glowing pen-tip spark tracking the drawing path head on stroked shapes (removed on settle, skipped under reduced motion). Forwarded declaratively inside a directed [`stage`](./stage.md) (where it defaults to `stage.pen`, `true`); on standalone `graph-*` mounts outside a directed `stage`, declarative `enter: 'draw'` forwards `drawMs`, `drawDelay`, `fillDelay`, `drawEasing`, and `drawDirection` only—pass `pen: true` via `draw()` / `drawAll()` for standalone pen sparks. |
+
+Under `prefers-reduced-motion: reduce`, draw-in completes immediately without motion while restoring final stroke/fill state cleanly.
+
+## Instance methods
+
+| Member                  | Signature                                                                                 | Description                                                                                                                                                   |
+| ----------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `svgCanvas`             | `readonly SVGSVGElement`                                                                  | Underlying light-DOM `<svg class="jam-graph-canvas">` element.                                                                                                |
+| `draw(target, option?)` | `(target: SVGElement \| string, option?: SvgDrawOption) => SvgDrawPlayback \| null`       | Animate draw-in for one SVG child or selector within `svgCanvas`.                                                                                             |
+| `drawAll(option?)`      | `(option?: SvgDrawOption & { stagger?: number; selector?: string }) => SvgDrawPlayback[]` | Stagger draw-in across drawable children in document order (`stagger: 120` default), skipping `<defs>`/`<marker>`/`<clipPath>`/`<mask>`/`<pattern>` subtrees. |
+
+Imperative `draw()` and `drawAll()` accept `SvgDrawOption` keys `{ duration?, delay?, fillDelay?, direction?, easing?, pen?, signal? }`—not the declarative JAML element keys (`drawMs`, `drawDelay`, `drawDirection`, `drawEasing`) listed above. Each returned `SvgDrawPlayback` handle exposes `state` (`'running' | 'paused' | 'finished' | 'cancelled'`), `progress`, `finished: Promise<'finished' | 'cancelled'>`, `pause()`, `resume()`, `cancel()`, and `finish()`.
+
+## Example
+
+```javascript jaml-playground
+export default {
+    type: 'graph',
+    viewBox: '0 0 320 140',
+    styles: ['css(width:20rem;max-width:100%;height:auto;display:block)'],
+    components: [
+        {
+            type: 'graph-rect',
+            id: 'box',
+            x: 20,
+            y: 36,
+            width: 112,
+            height: 68,
+            rx: 12,
+            fill: 'var(--jam-color-surface-higher)',
+            stroke: 'var(--jam-color-primary-default)',
+            strokeWidth: 2,
+            enter: 'draw',
+            drawMs: 500
+        },
+        {
+            type: 'graph-path',
+            id: 'arc',
+            d: 'M 132 70 C 176 70, 176 70, 212 70',
+            fill: 'none',
+            stroke: 'var(--jam-color-secondary-default)',
+            strokeWidth: 2.5,
+            enter: 'draw',
+            drawMs: 420,
+            drawDelay: 250
+        },
+        {
+            type: 'graph-circle',
+            id: 'target',
+            cx: 248,
+            cy: 70,
+            r: 28,
+            fill: 'var(--jam-color-primary-subtle)',
+            stroke: 'var(--jam-color-primary-default)',
+            strokeWidth: 2,
+            enter: 'draw',
+            drawMs: 420,
+            drawDelay: 480
+        }
+    ]
+};
+```
+
+For animated camera framing and synchronized narration over vector drawings, pair `graph` with [`stage`](./stage.md) and [JAMLL director cues](../Plugins/markdown.md#jamll-director-cues).
