@@ -40,13 +40,13 @@ Select the archetype that matches the beat's meaning, then compose it from `stag
 
 ### Editorial and hero
 
-| Archetype         | When to use                                    | Jam-UI composition                                                                                                                                                        |
-| ----------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `title-hero`      | Deck cover or act opener                       | `stage-slide` `preset: 'cover'` + `background.crystal()` or `background.mesh()`, 2×2 `zestTile` mosaic in col 2, optional 3-card `data-slide-band="footer"` bottom strip. |
-| `section-divider` | Act change or thesis reset                     | `stage-slide` `preset: 'divider'` + `background.mesh()` and/or `layer.background.wave(variant:horizon)`, centered `badge`, display `title`, 1-line `subtitle`.            |
-| `quote-callout`   | Customer voice, principle or decisive takeaway | `stage-slide` `preset: 'quote'` for oversized focal quote + attribution, or full-width `zestCallout` / `zestVerdict`.                                                     |
-| `key-stat`        | Single headline metric with context            | `stage-slide` `preset: 'split'` pairing `zestHero` or `zestKpi` + `zestDelta` with concise narrative `zestTile` or `zestKv`.                                              |
-| `agenda`          | Talk roadmap or milestone outline              | `stage-slide` `preset: 'canvas'` hosting [`steps`](../references/JAM-UI/steps.md) with numbered markers and rails.                                                        |
+| Archetype         | When to use                                    | Jam-UI composition                                                                                                                                                       |
+| ----------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `title-hero`      | Deck cover or act opener                       | `stage-slide` `preset: 'cover'` + `background.crystal()` or `background.mesh()`, 2×2 `zestTile` mosaic in col 2, optional 3-card `jam-slide-band="footer"` bottom strip. |
+| `section-divider` | Act change or thesis reset                     | `stage-slide` `preset: 'divider'` + `background.mesh()` and/or `layer.background.wave(variant:horizon)`, centered `badge`, display `title`, 1-line `subtitle`.           |
+| `quote-callout`   | Customer voice, principle or decisive takeaway | `stage-slide` `preset: 'quote'` for oversized focal quote + attribution, or full-width `zestCallout` / `zestVerdict`.                                                    |
+| `key-stat`        | Single headline metric with context            | `stage-slide` `preset: 'split'` pairing `zestHero` or `zestKpi` + `zestDelta` with concise narrative `zestTile` or `zestKv`.                                             |
+| `agenda`          | Talk roadmap or milestone outline              | `stage-slide` `preset: 'canvas'` hosting [`steps`](../references/JAM-UI/steps.md) with numbered markers and rails.                                                       |
 
 ### Structured comparison and Bento
 
