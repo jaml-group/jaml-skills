@@ -84,6 +84,8 @@
 
 `stage-*` 与 `graph-*` 通用语义 `tone` 值：`'primary'`、`'crimson'`（`'danger'`）、`'forest'`（`'success'`）、`'amber'`（`'warning'`）、`'ocean'`（`'info'`）、`'violet'`、`'warm'`、`'slate'`（`'neutral'`）。所有 `tone` 文本色均与 `--jam-color-fg-default` 混色以适配亮/暗主题；`graph-*` 按标签的 `tone` 默认值与显式属性覆盖规则详见 [`graph`](./graph.zh.md#child-svg-elements-graph-tag)。
 
+当同一角色、道具或图标需要在多个 `stage-scene` 分镜中重复出场时，建议在第一幕之前通过 `@declare` 声明**角色设定表（Cast Sheet）**，让母题工厂函数返回 `{ type: 'graph-g', 'jam-motif': '<name>', components: [...] }`。相比 `<defs><symbol>` 配 `<use>`，每个展开的 `<g jam-motif>` 都保留真实可绘制的 SVG 几何体，既能自动交错逐笔绘制与反向 `rewind()` 回擦，又可按分镜传参调整姿态、位置与色调，并配合 `jam.agent.inspectSvg({ root, includeImage? })` 完成跨分镜母题一致性检查。
+
 受导演编排的 `stage` 内，HTML 节点、场景、设备框与幻灯片支持 `enter: 'pop' | 'rise' | 'slide-left' | 'fade'` 入场预设，并可通过 `enterDelay`（毫秒）实现同节拍错峰显现。节拍激活期间，对应目标（含子 SVG 元素）会自动标记 `jam-stage-active="true"`（画框显示主色高光环，激活的 SVG 子元素带有柔和主色 `drop-shadow`），同时 `stageWorld` 会标记 `jam-stage-has-active="true"`（驱动 `spotlight` 柔暗非激活已揭晓目标），并在进入灯箱总览、落定总览或销毁时自动恢复。在 `stage` 上设置 `spotlight: false`、`pen: false` 或 `autoStagger: 0` 可按需关闭上述默认行为。
 
 ## 镜头行为、键盘快捷键与手动让权
@@ -104,20 +106,23 @@
 
 <a id="instance-methods"></a>
 
-| 成员                               | 说明                                                                                                                                                                      |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `stageWorld`                       | 承载世界变换的浅层 DOM 容器（`slot="world"`）。                                                                                                                           |
-| `cameraMode`                       | 当前 `FocusCameraMode`（`'follow' \| 'manual'`）。                                                                                                                        |
-| `isOverview`                       | 显式布尔状态，标识舞台当前是否处于总览/灯箱视图。                                                                                                                         |
-| `isFullscreen`                     | 标识 `<jam-stage>` 当前是否为浏览器全屏元素。                                                                                                                             |
-| `toggleFullscreen()`               | 切换 `<jam-stage>` 的浏览器全屏状态（受限环境下安全返回 `false`）。                                                                                                       |
-| `focusRefs(targets, options?)`     | 将一个或多个元素或 `#id` 引用居中取景（`'manual'` 模式下除非强制否则忽略）。                                                                                              |
-| `overview(options?)`               | 将所有已揭晓的世界内容完整取景至视口内并进入总览模式。                                                                                                                    |
-| `refollow(duration?)`              | 恢复 `'follow'` 模式并重新取景最近目标。                                                                                                                                  |
-| `checkFraming(targets, inset?)`    | 返回目标相对视口（扣除 HUD 边距）的 `{ inView, clippedEdges, scale, projectedBounds }`。                                                                                  |
-| `revealTargets(targets, options?)` | 揭晓隐藏/淡显元素或 Lychee 连接 ID，并播放其 `enter` / 绘制动画。                                                                                                         |
-| `hideTargets(targets)`             | 将元素或连接恢复至未揭晓状态（用于向回拖动进度条）。                                                                                                                      |
-| `jamllDirector`                    | 由导演提示或编排驱动时挂载的 `JamllDirector`，暴露连续进度 `progress`（`0..1`）、无状态 `seek(progress, { scrub? })`、`jumpToBeat()`、`play()`、`pause()` 与 `resume()`。 |
+| 成员                               | 说明                                                                                                                                                                                                                                                                 |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `stageWorld`                       | 承载世界变换的浅层 DOM 容器（`slot="world"`）。                                                                                                                                                                                                                      |
+| `cameraMode`                       | 当前 `FocusCameraMode`（`'follow' \| 'manual'`）。                                                                                                                                                                                                                   |
+| `isOverview`                       | 显式布尔状态，标识舞台当前是否处于总览/灯箱视图。                                                                                                                                                                                                                    |
+| `isFullscreen`                     | 标识 `<jam-stage>` 当前是否为浏览器全屏元素。                                                                                                                                                                                                                        |
+| `toggleFullscreen()`               | 切换 `<jam-stage>` 的浏览器全屏状态（受限环境下安全返回 `false`）。                                                                                                                                                                                                  |
+| `focusRefs(targets, options?)`     | 将一个或多个元素或 `#id` 引用居中取景（`'manual'` 模式下除非强制否则忽略）。                                                                                                                                                                                         |
+| `overview(options?)`               | 将所有已揭晓的世界内容完整取景至视口内并进入总览模式。                                                                                                                                                                                                               |
+| `refollow(duration?)`              | 恢复 `'follow'` 模式并重新取景最近目标。                                                                                                                                                                                                                             |
+| `checkFraming(targets, inset?)`    | 返回目标相对视口（扣除 HUD 边距）的 `{ inView, clippedEdges, scale, projectedBounds }`。                                                                                                                                                                             |
+| `revealTargets(targets, options?)` | 揭晓隐藏/淡显元素或 Lychee 连接 ID，并播放其 `enter` / 绘制动画。                                                                                                                                                                                                    |
+| `hideTargets(targets)`             | 将元素或连接恢复至未揭晓状态（用于向回拖动进度条）。                                                                                                                                                                                                                 |
+| `rewind(options?)`                 | 暂停活跃的 `JamllDirector`（零语音朗读）并对可见的 `stage-scene` SVG 与内嵌 `graph` 执行 `easeInOut` 反向回擦（默认 `duration: 450`、`toProgress: 0.06`、`pen: true`；减弱动态偏好下 `0ms` 定位至 `toProgress ?? 0`；`cancel()` / `AbortSignal` 停止时不破坏 DOM）。 |
+| `seek(progress)`                   | 确定性地将活跃分镜 SVG、内嵌 `graph` 或导演时间轴定位至 `progress`（`0..1`）。                                                                                                                                                                                       |
+| `finish()`                         | 立即将全部回擦中或活跃的分镜、内嵌 `graph` 与导演节拍恢复至 100% 落定清晰态（适合流式修订中止后的无损回滚）。                                                                                                                                                        |
+| `jamllDirector`                    | 由导演提示或编排驱动时挂载的 `JamllDirector`，暴露连续进度 `progress`（`0..1`）、无状态 `seek(progress, { scrub? })`、`jumpToBeat()`、`play()`、`pause()` 与 `resume()`。                                                                                            |
 
 ## 事件
 
