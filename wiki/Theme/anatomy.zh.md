@@ -126,8 +126,8 @@
 
 <a id="tabs"></a>
 
--   由 [`jaml.tabs`](../JAML/tabs.zh.md) 生成的常驻标签页会渲染如下轻 DOM 类：`.jam-tabs-host` 包含 `.jam-tabs-list`（由 `.jam-tabs-tab` 按钮构成的标签栏，可关闭标签会在其 `extra` 插槽中带有 `.jam-tabs-close`）与 `.jam-tabs-panels`（每个面板为 `.jam-tabs-panel`，非激活面板带有 `[hidden]`）。
--   `.jam-tabs-tab` 本质上是幽灵按钮（`.jam-button-style[type='ghost']`）。选中标签带有 `[aria-selected='true']` 与 `.jam-checked`。
+-   由 [`jaml.tabs`](../JAML/tabs.zh.md) 生成的常驻标签页会作为 `.jam-tabs-host[jam-tabs-placement='top' | 'bottom']` 的直接子元素渲染如下轻 DOM 类：`.jam-tabs-list`（由 `.jam-tabs-tab` 按钮构成的标签栏，可关闭标签会在其 `extra` 插槽中带有 `.jam-tabs-close`）、可选的 `.jam-tabs-extra`（位于 `role='tablist'` 之外的尾部操作区，与 `.jam-tabs-list` 组成双列网格），以及跨两列的 `.jam-tabs-panels`（包含 `.jam-tabs-panel`，非激活面板带有 `[hidden]`）。
+-   `.jam-tabs-tab` 本质上是幽灵按钮（`.jam-button-style[type='ghost']`）。选中标签带有 `[aria-selected='true']` 与 `.jam-checked`。带有方向性文件夹圆角或底部导轨线的主题应在 `.jam-tabs-host[jam-tabs-placement='bottom']` 下镜像翻转边角与选中指示，并将导轨边框延伸至 `> :is(.jam-tabs-list, .jam-tabs-extra)`。
 -   不带面板的类标签值选择器应使用 `buttongroup-radio`，其选项按选中态按钮方式定制。
 -   `.jam-tabs-tab.jam-checked` 是一个作用域精确的选中态配方：在此处定制选中标签样式，不会波及其他所有选中状态的幽灵按钮。
 

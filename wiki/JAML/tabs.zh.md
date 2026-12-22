@@ -31,17 +31,17 @@ export default jaml.tabs(
 
 <a id="items-and-options"></a>
 
-| 标签项字段 | 契约                                                                                       |
-| ---------- | ------------------------------------------------------------------------------------------ |
-| `id`       | 必填，当前所有者内唯一的非空字符串。它是不透明的应用级身份标识，而非 DOM ID 或绑定表达式。 |
-| `label`    | 必填，字面标签标题。过长标题会在标签栏内省略截断，关闭控件会保留其占位空间。               |
-| `title`    | 可选，字面悬停提示，默认取 `label`。当可见标题经过缩短时，可在此提供完整路径上下文。       |
-| `icon`     | 可选，原生图标名称。                                                                       |
-| `content`  | 必填，普通组件定义（而非工厂函数）。在首次引入该 ID 时捕获。                               |
-| `closable` | 可选布尔值，默认 `false`。启用原生关闭控件及 Delete 键关闭。                               |
-| `disabled` | 可选布尔值，默认 `false`。将该标签从选择与键盘导航中排除。                                 |
+| 标签项字段 | 契约                                                                                                                     |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `id`       | 必填，当前所有者内唯一的非空字符串。它是不透明的应用级身份标识，而非 DOM ID 或绑定表达式。                               |
+| `label`    | 必填，字面标签标题。过长标题会在标签栏内省略截断，关闭控件会保留其占位空间。                                             |
+| `title`    | 可选，字面悬停提示，默认取 `label`。当可见标题经过缩短时，可在此提供完整路径上下文。                                     |
+| `icon`     | 可选，原生图标名称。                                                                                                     |
+| `content`  | 普通组件定义（而非工厂函数），在首次引入该 ID 时捕获。未设置 `options.panel` 时必填；设置了 `options.panel` 时禁止传入。 |
+| `closable` | 可选布尔值，默认 `false`。启用原生关闭控件及 Delete 键关闭。                                                             |
+| `disabled` | 可选布尔值，默认 `false`。将该标签从选择与键盘导航中排除。                                                               |
 
-选项包括 `value?: string`、`label?: string`、`onSelect?(id)`、`onClose?(id)` 和 `onReady?(view)`。`value` 指定初始可选中的标签；否则默认选中第一个可选标签。`label` 提供 `tablist` 的无障碍名称，默认为 `Tabs`。`onSelect` 汇报后续的选中变更，当没有可选标签剩余时传入 `undefined`。如需初始化应用状态，请在 `onReady` 中读取 `view.value`，不要依赖首次选中回调。
+选项包括 `value?: string`、`label?: string`、`placement?: 'top' | 'bottom'`、`extra?: ComponentOption | ComponentOption[]`、`panel?: ComponentOption`、`onSelect?(id)`、`onClose?(id)` 和 `onReady?(view)`。`value` 指定初始可选中的标签；否则默认选中第一个可选标签。`label` 提供 `tablist` 的无障碍名称，默认为 `Tabs`。`placement` 控制标签栏停靠在面板上方（`'top'`，默认）或下方（`'bottom'`）；停靠底部时，DOM 会将面板排在标签栏之前，使顺序 Tab 键焦点流与自上而下的视觉顺序保持一致。`extra` 在 `role="tablist"` 之外以双列网格并排挂载尾部操作区（如新增标签 `+` 按钮或状态栏），在窄屏下请为状态文本保留省略或收缩空间，以免挤占标签栏的横向滚动区域。`panel` 为所有标签共享挂载单个 `role="tabpanel"`（与每项的 `item.content` 互斥），适用于在同一个常驻画布内随 `onSelect` 切换数据的场景：其 `aria-labelledby` 会随激活标签动态更新，非空标签切换时保持 DOM、视口与焦点不被重置，且禁用跨栏 `transfer`。`onSelect` 汇报后续的选中变更，当没有可选标签剩余时传入 `undefined`。如需初始化应用状态，请在 `onReady` 中读取 `view.value`，不要依赖首次选中回调。
 
 点击可关闭标签的 X 按钮或按下 Delete 键会将其移除并销毁对应面板。可选的 `onClose(id)` 会在移除之后、且 `onSelect` 汇报回退选中项之前运行，可用于在应用状态中同步关闭掉的 ID。如果应用后续使用完整目标列表调用 `view.update`，除非有意重新打开该标签，否则应从中省略已关闭的 ID。原生关闭按钮的无障碍名称由翻译后的 Close 标签与字面项标题组合而成；语言环境切换后，元数据投影会自动刷新该名称。
 
@@ -89,6 +89,31 @@ export default jaml.tabs(
 1. 将指针悬停在 Draft 上以显示 X 按钮。把指针从文字移到 X 按钮上，检查高亮是否覆盖整个标签。移开指针后，检查选中态底色是否同样覆盖整个标签。用键盘将焦点移至 Draft，检查焦点环是否同时包住文字与 X 按钮。
 2. 在 X 按钮可见时，检查浏览器的 **Accessibility** 树，确认存在名为 **Draft** 的 tab 以及名为 **Close Draft** 的 button。Chromium 在此组合下会同时暴露这两个角色和名称。
 3. 从聚焦的标签按 Tab 键进入已选中的面板。X 按钮带有 `tabindex="-1"`，因此不会出现在顺序 Tab 链路中。将焦点移回 Draft 并按 Delete 键：Draft 及其面板应消失，焦点应移至 Overview。重新打开示例并点击 X 按钮，以指针方式验证同样的关闭流程。
+
+### 底部工作表标签栏、共享舞台与 `extra` 操作区
+
+<a id="bottom-sheet-bar-with-shared-stage-and-extra-actions"></a>
+
+```javascript jaml-playground
+const sheets = [
+    { id: 'roadmap', label: 'Launch Roadmap', closable: true },
+    { id: 'risks', label: 'Architecture & Risks', closable: true }
+];
+
+export default jaml.tabs(
+    sheets,
+    {
+        placement: 'bottom',
+        label: 'Workbook sheets',
+        panel: { type: 'label', cap: 'Shared canvas stage updated from onSelect' },
+        extra: [
+            { type: 'button-ghost', icon: 'fas fa-plus', attrs: { 'aria-label': 'Add sheet' } },
+            { type: 'label', cap: '2 sheets', styles: ['css(margin-inline-start:auto)'] }
+        ]
+    },
+    { style: { height: '16rem' } }
+);
+```
 
 ## 在标签页中内嵌预览
 

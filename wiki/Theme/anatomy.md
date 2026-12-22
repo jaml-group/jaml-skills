@@ -110,8 +110,8 @@ When a theme paints a region with an accent fill itself, rather than through `wi
 
 ### Tabs
 
--   Retained tabs from [`jaml.tabs`](../JAML/tabs.md) render light-DOM classes: `.jam-tabs-host` contains `.jam-tabs-list` (the strip of `.jam-tabs-tab` buttons, each with a `.jam-tabs-close` in its extra slot when closable) and `.jam-tabs-panels` (each `.jam-tabs-panel`; inactive panels are `[hidden]`).
--   `.jam-tabs-tab` is a ghost button (`.jam-button-style[type='ghost']`). The selected tab carries `[aria-selected='true']` and `.jam-checked`.
+-   Retained tabs from [`jaml.tabs`](../JAML/tabs.md) render light-DOM classes as direct children of `.jam-tabs-host[jam-tabs-placement='top' | 'bottom']`: `.jam-tabs-list` (the strip of `.jam-tabs-tab` buttons, each with a `.jam-tabs-close` in its extra slot when closable), optional `.jam-tabs-extra` (trailing strip controls outside `role='tablist'`, paired with `.jam-tabs-list` in a two-column grid), and `.jam-tabs-panels` (spanning both columns, containing `.jam-tabs-panel`; inactive panels are `[hidden]`).
+-   `.jam-tabs-tab` is a ghost button (`.jam-button-style[type='ghost']`). The selected tab carries `[aria-selected='true']` and `.jam-checked`. Themes with directional folder tabs or rail borders should mirror edge radii/indicators under `.jam-tabs-host[jam-tabs-placement='bottom']` and extend rail borders across `> :is(.jam-tabs-list, .jam-tabs-extra)`.
 -   A tab-like value selector without panels is a `buttongroup-radio`; style its options as checked buttons.
 -   `.jam-tabs-tab.jam-checked` is a narrowly scoped checked recipe: style the selected tab there without restyling every checked ghost button.
 

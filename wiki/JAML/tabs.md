@@ -27,17 +27,17 @@ Provide a bounded height when panels should scroll inside a workspace. Keep that
 
 ## Items and options
 
-| Item field | Contract                                                                                                                     |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `id`       | Required unique nonempty string within this owner. It is an opaque application identity, not a DOM ID or binding expression. |
-| `label`    | Required literal tab caption. Long captions ellipsize within the strip; the close control keeps its space.                   |
-| `title`    | Optional literal hover title, defaulting to `label`. Supply full path context when the visible label is shortened.           |
-| `icon`     | Optional native icon name.                                                                                                   |
-| `content`  | Required ordinary component definition, not a factory. Captured when the ID is first introduced.                             |
-| `closable` | Optional boolean, default false. Enables the native close control and Delete-key close.                                      |
-| `disabled` | Optional boolean, default false. Excludes the tab from selection and keyboard navigation.                                    |
+| Item field | Contract                                                                                                                                                               |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`       | Required unique nonempty string within this owner. It is an opaque application identity, not a DOM ID or binding expression.                                           |
+| `label`    | Required literal tab caption. Long captions ellipsize within the strip; the close control keeps its space.                                                             |
+| `title`    | Optional literal hover title, defaulting to `label`. Supply full path context when the visible label is shortened.                                                     |
+| `icon`     | Optional native icon name.                                                                                                                                             |
+| `content`  | Ordinary component definition, not a factory. Captured when the ID is first introduced. Required unless `options.panel` is set; forbidden when `options.panel` is set. |
+| `closable` | Optional boolean, default false. Enables the native close control and Delete-key close.                                                                                |
+| `disabled` | Optional boolean, default false. Excludes the tab from selection and keyboard navigation.                                                                              |
 
-Options are `value?: string`, `label?: string`, `onSelect?(id)`, `onClose?(id)` and `onReady?(view)`. `value` chooses the initial eligible tab; otherwise the first eligible tab is selected. `label` supplies the tablist accessible name, defaulting to `Tabs`. `onSelect` reports later selection changes, with `undefined` when no eligible tab remains. Initialize application state from `view.value` in `onReady` if needed; do not depend on an initial selection callback.
+Options are `value?: string`, `label?: string`, `placement?: 'top' | 'bottom'`, `extra?: ComponentOption | ComponentOption[]`, `panel?: ComponentOption`, `onSelect?(id)`, `onClose?(id)` and `onReady?(view)`. `value` chooses the initial eligible tab; otherwise the first eligible tab is selected. `label` supplies the tablist accessible name, defaulting to `Tabs`. `placement` docks the tab strip above (`'top'`, default) or below (`'bottom'`) the panels; bottom placement orders panels before the tablist in the DOM so sequential Tab navigation follows visual order. `extra` mounts trailing strip controls (such as an add-tab `+` button or status indicator) outside `role="tablist"` in a two-column grid alongside the scrolling tablist; keep status text inside `extra` compact or truncatable at narrow widths so the tablist keeps scroll room. `panel` mounts a single shared `role="tabpanel"` controlled by all tabs (mutually exclusive with per-tab `item.content`) for workspaces that swap data inside one live stage; its `aria-labelledby` follows the active tab, switching non-empty tabs preserves its DOM, viewport and focus, and cross-strip `transfer` is disabled. `onSelect` reports later selection changes, with `undefined` when no eligible tab remains. Initialize application state from `view.value` in `onReady` if needed; do not depend on an initial selection callback.
 
 Clicking the X or pressing Delete on a closable tab removes it and destroys its panel. Optional `onClose(id)` runs after removal and before `onSelect` reports a fallback selection. Use it to mirror the closed ID in application state. If the application later calls `view.update` with a full destination list, omit the closed ID unless you intend to reopen it. The native close accessible name combines the translated Close label and literal item label; metadata projection refreshes it after a locale change.
 
@@ -77,6 +77,29 @@ Run the workspace example above and select Draft. The native tab button uses [`i
 1. Hover Draft to reveal the X. Move the pointer from the label onto the X and check that the highlight spans the whole tab. With the pointer away, check that selected paint spans it too. Focus Draft with the keyboard and check that the ring encloses the label and X.
 2. Inspect the browser’s **Accessibility** tree while the X is visible. Check for a tab named **Draft** and a button named **Close Draft**. Chromium exposes both roles and names in this composition.
 3. From the focused tab, press Tab to move into the selected panel. The X uses `tabindex="-1"`, so it stays out of the sequential Tab order. Return focus to Draft and press Delete. Draft and its panel should disappear, and focus should move to Overview. Reopen the example and click the X to exercise the same close by pointer.
+
+### Bottom sheet bar with shared stage and `extra` actions
+
+```javascript jaml-playground
+const sheets = [
+    { id: 'roadmap', label: 'Launch Roadmap', closable: true },
+    { id: 'risks', label: 'Architecture & Risks', closable: true }
+];
+
+export default jaml.tabs(
+    sheets,
+    {
+        placement: 'bottom',
+        label: 'Workbook sheets',
+        panel: { type: 'label', cap: 'Shared canvas stage updated from onSelect' },
+        extra: [
+            { type: 'button-ghost', icon: 'fas fa-plus', attrs: { 'aria-label': 'Add sheet' } },
+            { type: 'label', cap: '2 sheets', styles: ['css(margin-inline-start:auto)'] }
+        ]
+    },
+    { style: { height: '16rem' } }
+);
+```
 
 ## Preview inside a tab
 
