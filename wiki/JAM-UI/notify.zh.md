@@ -57,7 +57,7 @@ const notice = jam.notify(
 );
 ```
 
-对于 `jam.notify()` 和 `nutmeg.*`，传入受识别的 JAML 对象会自动选择 `isCustom: true`。这会跳过自动级别图标、卡片标题和级别装饰；但级别仍会提供对应颜色。全局 `NutmegNotify.styles` 仅作用于纯通知。自定义内容仍可使用单条通知的 `styles`、原生关闭/固定控件以及返回的通知实例。请基于业务所需的实际用途选择自定义内容，而不是选了之后再去补救这些变化的默认行为。不要臆造 `actions` 选项：请通过受支持的内容契约组合真正的操作控件。
+对于 `jam.notify()` 和 `nutmeg.*`，传入受识别的 JAML 对象会自动选择 `isCustom: true`。这会跳过自动级别图标、卡片标题和级别装饰；但级别仍会提供对应颜色。全局 `NutmegNotify.styles` 仅作用于纯通知。单条通知的 `styles`、原生关闭/固定控件、原生 `actions` 操作按钮以及返回的通知实例均可直接使用。当只需在普通文本旁提供行内操作按钮（如撤销、重试）时，优先使用原生的 `actions?: NotifyAction[]` 选项以保留级别图标、标题与聚焦自动暂停；仅在需要更复杂布局时再使用自定义 JAML 内容。
 
 ### 标识、生命周期与验证
 
@@ -237,8 +237,38 @@ const notify = NutmegNotify.appendNotify({
 | `shake`      | `boolean`            | `true`            | 当匹配到已有 `id` 时是否抖动提示。                                                       |
 | `linkTo`     | `HTMLElement`        | —                 | 要关联的目标元素。要求目标元素具备 `id`。                                                |
 | `closable`   | `boolean`            | `true`            | 显示关闭按钮。                                                                           |
-| `click2Hide` | `boolean`            | `false`           | 开启点击内容关闭，独立于悬停暂停过期机制。                                               |
-| `pinnable`   | `boolean`            | `false`           | 显示固定按钮。                                                                           |
+| `click2Hide`   | `boolean`            | `false`           | 开启点击内容关闭，独立于悬停暂停过期机制。                                                                                         |
+| `pinnable`     | `boolean`            | `false`           | 显示固定按钮。                                                                                                                     |
+| `actions`      | `NotifyAction[]`     | —                 | 在 `slot="actions"` 中渲染的原生操作按钮列表（`{ cap, icon?, color?, variant?, closeOnClick?, attrs?, onclick(notify, event) }`）。 |
+| `pauseOnFocus` | `boolean`            | 存在 `actions` 时为 `true`，否则 `false` | 焦点位于通知内部时暂停自动关闭倒计时，焦点移出通知后恢复倒计时。                                                                   |
+
+---
+
+## 原生操作按钮与 `pauseOnFocus`
+
+<a id="native-action-buttons-and-pauseonfocus"></a>
+
+在 `NotifyOption` 中传入 `actions?: NotifyAction[]` 即可在 `slot="actions"` 渲染随主题适配的操作按钮，同时无需将通知切换为 `isCustom: true`：
+
+```javascript
+nutmeg.info('Item archived', {
+    id: 'archive-item',
+    duration: 6000,
+    actions: [
+        {
+            cap: 'Undo',
+            color: 'primary',
+            onclick(notify) {
+                restoreArchivedItem();
+            }
+        }
+    ]
+});
+```
+
+-   每个 `NotifyAction` 支持 `{ cap, icon?, color?, variant?, closeOnClick?: boolean, attrs?, onclick: (notify, event) => void | boolean | Promise<void> }`。传入 `color` 时使用 `type: 'button'`，否则使用 `type: 'button-ghost'`。
+-   点击操作按钮会阻止冒泡（不触发 `click2Hide`），调用 `onclick(notify, event)`；除非设置了 `closeOnClick: false` 或 `onclick` 同步返回 `false`，否则完成后自动关闭通知。
+-   携带 `actions` 的通知不会与前一条相同内容的通知合并去重，并默认启用 `pauseOnFocus`（`focusin` 清除过期计时，`focusout` 移出通知后重新调用 `delayRemove()`）。也可显式传入 `pauseOnFocus: true` / `false` 覆盖默认行为。
 
 ---
 
@@ -302,6 +332,7 @@ jam.notify(content, { id: 'operation-result', closable: true, click2Hide: true }
 | `label`           | 图标 + 标题头部区域（通过 `Templates.label` 渲染）。 |
 | `content`（默认） | 通知正文内容。                                       |
 | `time`            | 时间戳显示（仅 `card` 类型，自动填充相对时间）。     |
+| `actions`         | 由 `NotifyOption.actions` 填充的原生操作按钮容器。   |
 
 ---
 

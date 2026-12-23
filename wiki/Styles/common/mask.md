@@ -14,15 +14,15 @@
 
 Overflow edge fade
 
-Measures the styled element and masks only physical edges with remaining content. Defaults to a 1.5rem fade and listenScroll:true. listenScroll:false retains initial, resize and light-DOM content measurements without subscribing to scroll events. Replaces text-overflow ellipsis with clip; does not change overflow or wrapping. With dynamic:true, size is the maximum length: the start edge uses size × min(1, p / threshold), and the end uses size × min(1, (1 - p) / threshold), using normalized physical progress on each axis. Edges without overflow remain zero. Static masks remain the default. When distance is supplied with dynamic:true, each edge instead uses size × min(1, edgeDistance / distance), with lengths converted to CSS pixels. This reaches full fade after fixed travel regardless of content length; omission preserves percentage threshold behavior.
+Measures the styled element (or the scroller matched by target) and masks only physical edges with remaining content. Defaults to a 1.5rem fade, listenScroll:true, and yieldOnFocus:true (clears mask-image while the masked scroller itself matches :focus-visible so focus outlines are not clipped). listenScroll:false retains initial, resize and light-DOM content measurements without subscribing to scroll events. Replaces text-overflow ellipsis with clip; does not change overflow or wrapping. With dynamic:true, size is the maximum length: the start edge uses size × min(1, p / threshold), and the end uses size × min(1, (1 - p) / threshold), using normalized physical progress on each axis. Edges without overflow remain zero. Static masks remain the default. When distance is supplied with dynamic:true, each edge instead uses size × min(1, edgeDistance / distance), with lengths converted to CSS pixels. This reaches full fade after fixed travel regardless of content length; omission preserves percentage threshold behavior.
 
 Shares target observers and at most one scroll listener with other watchers. Unmount releases this subscription; unplug also removes the mask styles. Remaining consumers stay active. Scroll listening ends when no subscriber requests it.
 
 Apply to the actual clipped text box or scrolling viewport. The target must have bounded dimensions and authored clipping/scrolling. It owns its watcher subscription; no separate interact.scrollWatcher is needed. Each target resets its own mask edge variables.
 
-Masks the entire target, potentially including native scrollbars. With listenScroll:false, scroll-only changes are not observed. Apply as a runtime style to the actual element, or name a shadow-root scroller with target; it is not exposed through child, shadow slot or agent style menus. With target, the mask uses the fixed size: dynamic, threshold and distance apply to the element itself only, and a target that is not found throws on mount. Does not expose a public callback API. Threshold is clamped to 0–1; zero applies full length immediately on overflowing edges, and nonfinite values fall back to 0.1. This is a ramp distance, not a minimum fade length. A zero or negative distance applies full size immediately on overflowing edges; a nonfinite converted distance falls back to threshold. Use a concrete length such as rem or px.
+Masks the entire target, potentially including native scrollbars. With listenScroll:false, scroll-only changes are not observed. Apply as a runtime style to the actual element, or name a shadow-root scroller with target; it is not exposed through child, shadow slot or agent style menus. A target that is not found throws on mount. Does not expose a public callback API. Threshold is clamped to 0–1; zero applies full length immediately on overflowing edges, and nonfinite values fall back to 0.1. This is a ramp distance, not a minimum fade length. A zero or negative distance applies full size immediately on overflowing edges; a nonfinite converted distance falls back to threshold. Use a concrete length such as rem or px.
 
-Positional order: `size` → `listenScroll` → `dynamic` → `threshold` → `distance` → `target`.
+Positional order: `size` → `listenScroll` → `dynamic` → `threshold` → `distance` → `target` → `yieldOnFocus`.
 
 | Argument | Type | Default | Contract |
 | --- | --- | --- | --- |
@@ -32,6 +32,7 @@ Positional order: `size` → `listenScroll` → `dynamic` → `threshold` → `d
 | `threshold` | `number` | `0.1` | Scroll fraction at which the fade reaches size; default 0.1 |
 | `distance` | `numberOrString` | Not supplied | Optional fixed ramp length, e.g. 3rem or 48px; numbers use rem; overrides threshold with dynamic:true<br>Unit: `rem` |
 | `target` | `string` | Not supplied | Selector for a scroller to mask instead of the element, such as ':host slot[name="tag"]' for a part of its shadow root |
+| `yieldOnFocus` | `boolean` | `true` | Clear mask-image while the masked scroller itself matches :focus-visible so focus rings are not clipped; default true |
 
 ```javascript jaml-playground
 export default {

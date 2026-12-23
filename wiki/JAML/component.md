@@ -57,6 +57,7 @@ On development runtimes with the unified builder override contract, structured b
 | Page, application, sidebar, drawer | `jaml.<builder>(layout, jamlOverride?)`                                 |
 | Theme panel                        | `jaml.themePanel(options?, jamlOverride?)`                              |
 | Tabs                               | `jaml.tabs(items, options?, jamlOverride?)`                             |
+| Action menu                        | `jaml.menu(items, options?, jamlOverride?)`                             |
 | Previewer                          | `jaml.previewer(resource, options?, jamlOverride?)`                     |
 | Git diff                           | `jaml.gitdiff(content, options?, jamlOverride?)`                        |
 | Mind map                           | `jaml.mindmap(data?, options?, jamlOverride?)`                          |
@@ -371,6 +372,25 @@ jaml.application(
 ```
 
 With `saveState`, unnamed navigation and inspector regions receive stable IDs derived from the root; authored child IDs are preserved. Invalid saved sizes or unavailable storage fall back to authored sizing. Cancelled drags and mobile geometry do not overwrite the committed preference. The builder preserves mounted content, edits and desktop width preferences when changing modes. Closing does not destroy the panel. Do not combine this option with a second drawer owner, application-authored absolute positioning, generic resizing on the same regions, or another focus trap. Ordinary `jaml.drawer` remains appropriate for a single nonblocking docked/overlay region; this application mode intentionally owns modal mobile navigation and inspector behavior.
+
+### Application presets and `panelControls`
+
+Use `preset: 'workspace' | 'stage'` on an unframed `jaml.application(...)` (without `responsive` or `frame`) when the shell should manage docked/overlay `sidebar` and `inspector` panels out of the box:
+
+| Preset option   | Type                     | Default                                | Contract                                                                                                                                                                  |
+| --------------- | ------------------------ | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `preset`        | `'workspace' \| 'stage'` | —                                      | `'workspace'` starts with both sidebar and inspector pinned when open; `'stage'` keeps sidebar pinned and inspector unpinned (overlay) by default.                       |
+| `sidebarOpen`   | `boolean`                | `true`                                 | Initial open state of the sidebar panel. Requires `preset`.                                                                                                               |
+| `inspectorOpen` | `boolean`                | `false`                                | Initial open state of the inspector panel. Requires `preset`.                                                                                                             |
+| `panelControls` | `boolean`                | `true`                                 | Injects built-in pin and close buttons into preset panels. Set `panelControls: false` when the application header owns panel toggles so no built-in control row is added. |
+
+### Declarative action menus (`jaml.menu`)
+
+`jaml.menu(items, options?, jamlOverride?)` builds a WAI-ARIA `role="menu"` container with `ArrowUp`/`ArrowDown`/`Home`/`End` roving focus, 500 ms label typeahead, dividers (`'---'` or `{ type: 'divider' }`), section headings (`{ type: 'section', cap }`), shortcuts, checked states, danger items, and nested `submenu` popups.
+
+-   **`MenuActionItem`:** `{ cap, icon?, description?, shortcut?, value?, danger?, disabled?, checked?, role?: 'menuitem' | 'menuitemcheckbox' | 'menuitemradio', submenu?, onclick?(item, event), attrs?, styles? }`. Returning `false` from `onclick` suppresses automatic popup dismissal.
+-   **`MenuOptions`:** `{ ariaLabel?, dense?: boolean, minWidth?: string, closeOnSelect?: boolean (default true), onSelect?(item, event) }`.
+-   To present a menu anchored to a trigger or context-menu pointer event with full popup focus lifecycle and automatic `Model` cleanup on retire, call [`jam.openMenu(anchor, items, options?)`](../utils.md#jamopenmenuanchor-items-options).
 
 ### Composite application hosts
 

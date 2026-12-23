@@ -340,11 +340,41 @@ jam.dropDown(this, this.ref.menu, { position: 'bottom' });
 
 `jam.closePopup()` 的别名。关闭当前打开的下拉弹窗。
 
+<a id="jamopenmenuanchor-items-options"></a>
+
+### `jam.openMenu(anchor, items, options?)`
+
+打开由 [`jaml.menu()`](JAML/component.zh.md#declarative-action-menus-jamlmenu) 构建的声明式 WAI-ARIA 动作菜单，可锚定至触发元素 `HTMLElement` 或指针事件 `MouseEvent`（当 `anchor.type === 'contextmenu'` 时自动选用 `PopupType.contextMenu`，否则选用 `PopupType.dropDown`）。
+
+-   **返回值 `MenuHandle`：** `{ close: () => void, popup: PapayaPopup, model: IModel }`。弹窗触发 `contentretire`（隐藏、替换或销毁）时，辅助函数会自动销毁菜单的 `Model`。
+-   **`options`（`OpenMenuOptions`）：** 合并 `MenuOptions`（`ariaLabel`、`dense`、`minWidth`、`closeOnSelect`、`onSelect`）与 `Partial<ShowPopupOption>` 覆盖项。默认配置 `role: 'menu'`、`fitViewport: 'shrink'`、`initialFocus: true`、`restoreFocus: true`、`dismissOnEscape: true`、`dismissOnFocusOut: true`、`syncAriaExpanded: !isContext`、`showArrow: false` 与 `click2Hide: false`。
+
+```javascript jaml-playground
+export default {
+    type: 'button-ghost',
+    icon: '⋯',
+    styles: ['icon.chars'],
+    attrs: { 'aria-label': 'Item actions' },
+    onclick() {
+        jam.openMenu(
+            this,
+            [
+                { type: 'section', cap: 'Actions' },
+                { cap: 'Rename', shortcut: 'F2', onclick: () => nutmeg.info('Rename') },
+                '---',
+                { cap: 'Delete', danger: true, onclick: () => nutmeg.warn('Delete') }
+            ],
+            { ariaLabel: 'Item actions', align: ['right'] }
+        );
+    }
+};
+```
+
 ### 上下文操作按钮
 
 <a id="contextual-action-buttons"></a>
 
-在 `jam.dropDown` 中请使用原生按钮承载置顶（Pin）、归档（Archive）等命令。单选组代表选择状态，默认不适合承载副作用命令。`jam.popup` 和 `jam.dropDown` 不返回弹窗句柄；`jam.closeDropDown()` 会关闭当前共享弹窗。
+需要具备完整键盘导航、Escape/焦点恢复与自动模型销毁的无障碍 WAI-ARIA 菜单时，优先使用 `jam.openMenu(anchor, items, options)` + `jaml.menu()`。对于轻量级临时按钮组，仍可在 `jam.dropDown` 中直接放置原生按钮（`jam.dropDown` 不返回弹窗句柄，`jam.closeDropDown()` 关闭当前共享弹窗）：
 
 ```javascript jaml-playground
 function actions() {

@@ -56,6 +56,7 @@ type UpdatedCoords = {
 };
 
 type MoveCallback = (coords: UpdatedCoords, move: MelonMove) => void;
+type AutoFlip = boolean | 'initial';
 ```
 
 ---
@@ -81,7 +82,7 @@ new MelonMove(opt: ReadyOptions)
 | `allowOverflow` | `boolean`                          | `false`    | 为 `false` 时，将元素限制在容器内部。                                              |
 | `position`      | `keyof typeof Position \| Coord`   | `'center'` | 相对于目标的首选位置。                                                             |
 | `debug`         | `boolean \| number`                | `false`    | 启用可视化调试覆盖层。传入数字时表示显示持续时间（毫秒）。                         |
-| `autoFlip`      | `boolean`                          | `true`     | 检测到溢出时自动翻转到对侧位置。首次移动时，无论该标志取值如何，都会尝试执行翻转。 |
+| `autoFlip`      | `AutoFlip`（`boolean \| 'initial'`） | `true`     | `true` 在每次检测到溢出时自动翻转；`'initial'` 仅在首次移动时翻转并锁定该方向；`false` 永不翻转。 |
 | `oncontchange`  | `MoveCallback`                     | —          | 当容器发生变化（通过 `set()`）时调用，触发重新定位。                               |
 
 ---

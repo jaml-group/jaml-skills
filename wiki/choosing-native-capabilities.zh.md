@@ -147,7 +147,8 @@ Drawer 服务于单个相对于宿主的保留面板并选择停靠/浮层模式
 | 原生标题旁的帮助提示   | `plugin popup.helper`                                                                           | 选择由标题激活或单独提供可聚焦的帮助标签。                                                          |
 | 报告操作结果           | 普通 [`nutmeg.*` / `jam.notify`](JAM-UI/notify.zh.md#choose-the-notification-content)           | Nutmeg 拥有呈现与关闭；应用拥有结果语义、文案与稳定 ID。纯文本通知无需额外包裹容器/标签体。         |
 | 在操作控件旁确认       | [`jam.popup`](utils.zh.md#jampopuptarget-content-option-type) 配合 [Papaya](JAM-UI/popup.zh.md) | 选择锚定与激活/关闭策略；必要信息应保留在临时反馈之外。                                             |
-| 含恢复操作或指标的通知 | [结构化通知内容](JAM-UI/notify.zh.md#structured-or-interactive-content)                         | 按按钮/指标的实际用途组合；自定义内容会改变级别默认行为。业务截止时间与防过期操作保护仍归应用所有。 |
+| 含恢复操作或指标的通知 | [`nutmeg.*` + `actions?: NotifyAction[]`](JAM-UI/notify.zh.md#native-action-buttons-and-pauseonfocus) 或[结构化通知内容](JAM-UI/notify.zh.md#structured-or-interactive-content) | 原生 `actions` 保留级别图标/标题并默认在聚焦时暂停倒计时（`pauseOnFocus`）；复杂布局再使用自定义 JAML。业务截止时间与防过期操作保护仍归应用所有。 |
+| 下拉或右键动作菜单     | [`jam.openMenu()`](utils.zh.md#jamopenmenuanchor-items-options) + [`jaml.menu()`](JAML/component.zh.md#declarative-action-menus-jamlmenu)                                | 提供 WAI-ARIA `role="menu"`、键盘导航、快捷键、子菜单、视口收缩、焦点恢复与退役时自动销毁 `Model`。                                                  |
 | 通知强调外观           | `style notify.bigicon`                                                                          | 仅限视觉呈现；派发、生命周期与关闭归通知归属方所有。                                                |
 | 响应直接子元素变更     | `plugin observe.child`                                                                          | 仅观察变更；不要重复承担组件构建归属权。                                                            |
 | 响应子元素可见性变化   | `plugin observe.intersection`                                                                   | 可见性回调；自定义添加/移除钩子需自行管理观察状态。                                                 |
@@ -157,7 +158,7 @@ Drawer 服务于单个相对于宿主的保留面板并选择停靠/浮层模式
 
 对于显示期间会动态增减的建议列表或选项，请先选用[带 `moreSteady` 的浮层边缘锚定](JAM-UI/popup.zh.md#dynamic-content-and-edge-anchoring)，而不是自行编写基于定时的定位修补。当前开发版的 flyout 配置已默认启用该能力；请阅读尺寸变更示例与定位要求。若组件本身已拥有 flyout，应直接配置该 flyout，而非再创建一个竞争浮层。
 
-对于置顶（Pin）/归档（Archive）及类似命令：需要在悬停项上浮现操作时，选用[悬停快捷操作](Plugins/shortcut.zh.md#entry-shortcut)；需要显式触发入口时，选用[下拉菜单中的原生操作按钮](utils.zh.md#contextual-action-buttons)。记录的可用条件以及键盘/触控访问仍归应用所有。按具体呈现形态决定操作位置，仅在有明确需求时才添加第二个操作入口。
+对于置顶（Pin）/归档（Archive）及类似命令：需要在悬停项上浮现操作时，选用[悬停快捷操作](Plugins/shortcut.zh.md#entry-shortcut)；需要显式触发入口时，优先选用 [`jam.openMenu()`](utils.zh.md#jamopenmenuanchor-items-options) + [`jaml.menu()`](JAML/component.zh.md#declarative-action-menus-jamlmenu)（或[下拉菜单中的原生操作按钮](utils.zh.md#contextual-action-buttons)）。记录的可用条件以及键盘/触控访问仍归应用所有。按具体呈现形态决定操作位置，仅在有明确需求时才添加第二个操作入口。
 
 详见[浮层组合](Plugins/popup.zh.md)、[观察器](Plugins/observe.zh.md)、[通知内容与生命周期](JAM-UI/notify.zh.md#choose-the-notification-content)、[通知样式](Styles/notify-style.zh.md)与[快捷操作](Plugins/shortcut.zh.md)。优先使用原生浮层的生命周期，而非自行维护浮动 DOM。需要替换现有原生 `title` 时用 `popup.title`，需要显式提示内容时用 `popup.tip`；请查阅各自的目标匹配与恢复契约。务必保证必需的帮助信息可通过产品的键盘/焦点流触达。
 

@@ -243,8 +243,16 @@ jam.dropDown(anchor, content, {
 | `dynamic`              | `boolean \| Function`                | `false`                                                     | 弹窗跟随光标移动。                                                                                                      |
 | `moreSteady`           | `boolean`                            | 基础默认 `false`；开发版 `flyout` / `floatingTip` 为 `true` | 锚定合适边缘，使尺寸变化时内容朝远离目标的方向增长。参见[边缘锚定、默认值与限制](#dynamic-content-and-edge-anchoring)。 |
 | `click2Hide`           | `boolean`                            | `false`                                                     | 点击弹窗时隐藏它。                                                                                                      |
-| `clickElsewhere2Hide`  | `boolean`                            | `true`                                                      | 点击弹窗外部时隐藏它。                                                                                                  |
-| `autoFlip`             | `boolean`                            | `true`                                                      | 当弹窗即将超出屏幕边界时自动翻转位置。                                                                                  |
+| `clickElsewhere2Hide`  | `boolean`                            | `true`                                                      | 点击弹窗外部时隐藏（基于 `composedPath()`，弹窗或锚点内部 Shadow DOM 控件的点击不会误判为外部）。                               |
+| `autoFlip`             | `boolean \| 'initial'`               | `true`（`floatingTip` 为 `'initial'`）                      | `true` 在每次溢出时自动翻转；`'initial'` 仅在首次定位时翻转并锁定方向；`false` 永不翻转。                                       |
+| `fitViewport`          | `'flip' \| 'shrink' \| 'hide'`       | `'flip'`                                                    | 视口适配策略：`'flip'` 翻转定位、`'shrink'` 约束尺寸并启用内部滚动、`'hide'` 放不下时隐藏。                                       |
+| `initialFocus`         | `boolean \| string \| Function`      | `false`                                                     | 可选的显示时自动聚焦：`true` 聚焦首个可聚焦后代、CSS 选择器或 `(popup) => HTMLElement \| null`。                                  |
+| `restoreFocus`         | `boolean`                            | `false`                                                     | 可选的关闭时恢复焦点至打开前的聚焦元素（焦点已主动移至别处时跳过）。                                                              |
+| `dismissOnEscape`      | `boolean`                            | `false`                                                     | 可选的按 Escape 键关闭弹窗。                                                                                                      |
+| `dismissOnFocusOut`    | `boolean`                            | `false`                                                     | 可选的当焦点移出弹窗（及其锚点/子菜单）时自动关闭。                                                                               |
+| `syncAriaExpanded`     | `boolean`                            | `false`                                                     | 可选的在弹窗可见期间同步锚点上的 `aria-expanded` 与 `aria-controls`。                                                             |
+| `role`                 | `'dialog' \| 'menu' \| 'listbox'`    | —                                                           | 可选的弹窗 ARIA 角色，在显示期间设置并在隐藏时还原。                                                                              |
+| `ariaLabel`            | `string`                             | —                                                           | 可选的弹窗 `aria-label`，在显示期间设置并在隐藏时还原。                                                                           |
 | `alignWithCursor`      | `boolean \| Function`                | `true`                                                      | 将箭头与光标位置对齐。                                                                                                  |
 | `arrowAlignWithCursor` | `boolean`                            | `true`                                                      | 保持箭头指向光标。                                                                                                      |
 | `allowOverflow`        | `boolean \| Function`                | `false`                                                     | 允许弹窗溢出滚动容器。                                                                                                  |
@@ -289,7 +297,16 @@ jam.dropDown(anchor, content, {
 
 使用 `contentretire` 销毁与之匹配的已创建展示所对应的模型或内容。它涵盖替换、常规隐藏完成以及销毁，包括在显示前就被取消的已生成内容。请匹配冻结的 target/content 快照并保持清理逻辑幂等，以免旧展示误清掉替代它的新展示。仅将替换请求入队并不会让当前内容退役；直接调用 `setContent`、`reapplyContent` 以及子提示切换不会创建新的逻辑展示。应用仍需在自身的取消/销毁路径上释放调用内容工厂之前分配的资源。
 
-由于 `papaya` 是全局共享实例，请在打开前注册监听器并将其作用域限定在自有展示内。随适配器移除监听器，并仅在合适时机恢复焦点。对于插件自有的弹窗，优先使用[展示生命周期回调](../Plugins/popup.zh.md)：其隐藏开始回调仅在存在已创建展示时才会触发。这些阶段本身不提供完整的菜单或对话框键盘交互。
+由于 `papaya` 是全局共享实例，请在打开前注册监听器并将其作用域限定在自有展示内。随适配器移除监听器，并仅在合适时机恢复焦点。对于插件自有的弹窗，优先使用[展示生命周期回调](../Plugins/popup.zh.md)：其隐藏开始回调仅在存在已创建展示时才会触发。
+
+### 视口适配、锚点监听、Shadow DOM 外部点击与可选焦点生命周期
+
+<a id="viewport-fit-anchor-observation-shadow-dom-clicks-and-opt-in-focus-lifecycle"></a>
+
+-   **`fitViewport`（`'flip' | 'shrink' | 'hide'`，默认 `'flip'`）：** `'shrink'` 将弹窗尺寸约束在容器可用空间内，超出时开启内部滚动；`'hide'` 在无法无溢出容纳时隐藏弹窗。
+-   **`autoFlip`（`boolean | 'initial'`）：** `false` 在首次定位时也不翻转；`'initial'`（`floatingTip` 默认值）仅在首次显示时翻转并锁定侧边，避免光标移动期间反复抖动。
+-   **锚点 `ResizeObserver` 与 `composedPath()` 外部点击：** 可见弹窗会同时观察锚点与内容的尺寸变化并自动重新定位。外部点击检测通过 `event.composedPath()` 判定，弹窗或锚点内部 Shadow DOM 控件的点击不会误触发 `clickElsewhere2Hide`。
+-   **可选焦点生命周期（`initialFocus`、`restoreFocus`、`dismissOnEscape`、`dismissOnFocusOut`、`syncAriaExpanded`、`role`、`ariaLabel`）：** 默认全部关闭以保持既有弹窗零漂移。需要交互式浮层/对话框时按需开启，或直接使用 [`jam.openMenu()`](../utils.zh.md#jamopenmenuanchor-items-options) 自动启用完整的 WAI-ARIA 菜单生命周期。
 
 ---
 

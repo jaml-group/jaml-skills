@@ -51,7 +51,7 @@ const notice = jam.notify(
 );
 ```
 
-For `jam.notify()` and `nutmeg.*`, a recognized JAML object selects `isCustom: true`. That skips automatic level icons, card titles and level decorations; the level still supplies its color. Global `NutmegNotify.styles` apply to plain notifications. Per-notification `styles`, native close/pin controls and the returned instance remain available for custom content. Choose custom content for its required purpose before compensating for those changed defaults. Do not invent an `actions` option: compose an actual action through the supported content contract.
+For `jam.notify()` and `nutmeg.*`, a recognized JAML object selects `isCustom: true`. That skips automatic level icons, card titles and level decorations; the level still supplies its color. Global `NutmegNotify.styles` apply to plain notifications. Per-notification `styles`, native close/pin controls, native `actions`, and the returned instance remain available. For standard inline action buttons (such as Undo or Retry) alongside plain text, prefer the native `actions?: NotifyAction[]` option so level icons, titles, and automatic focus-pause stay intact; reserve custom JAML content for richer layouts.
 
 ### Identity, lifetime and verification
 
@@ -215,8 +215,36 @@ Read-only. Current number of active notifications.
 | `shake`      | `boolean`            | `true`            | Shake the notification if it already exists (when `id` matches).                              |
 | `linkTo`     | `HTMLElement`        | —                 | Element to link the notification to. Requires the target element to have an `id`.             |
 | `closable`   | `boolean`            | `true`            | Show close button.                                                                            |
-| `click2Hide` | `boolean`            | `false`           | Opt into content-click dismissal, independent of hover-paused expiry.                         |
-| `pinnable`   | `boolean`            | `false`           | Show pin button.                                                                              |
+| `click2Hide`   | `boolean`            | `false`           | Opt into content-click dismissal, independent of hover-paused expiry.                                                                                |
+| `pinnable`     | `boolean`            | `false`           | Show pin button.                                                                                                                                     |
+| `actions`      | `NotifyAction[]`     | —                 | Native inline action buttons rendered in `slot="actions"` (`{ cap, icon?, color?, variant?, closeOnClick?, attrs?, onclick(notify, event) }`).       |
+| `pauseOnFocus` | `boolean`            | `true` if `actions` non-empty, else `false` | Pause auto-dismiss countdown while focus is inside the notification and resume on `focusout` outside it.                                   |
+
+---
+
+## Native action buttons and `pauseOnFocus`
+
+Pass `actions?: NotifyAction[]` in `NotifyOption` to render theme-styled action buttons inside `slot="actions"` without switching the notification into `isCustom: true` mode:
+
+```javascript
+nutmeg.info('Item archived', {
+    id: 'archive-item',
+    duration: 6000,
+    actions: [
+        {
+            cap: 'Undo',
+            color: 'primary',
+            onclick(notify) {
+                restoreArchivedItem();
+            }
+        }
+    ]
+});
+```
+
+-   Each `NotifyAction` accepts `{ cap, icon?, color?, variant?, closeOnClick?: boolean, attrs?, onclick: (notify, event) => void | boolean | Promise<void> }`. When `color` is supplied, the button uses `type: 'button'`; otherwise `type: 'button-ghost'`.
+-   Clicking an action stops propagation (never triggering `click2Hide`), calls `onclick(notify, event)`, and dismisses the notification unless `closeOnClick: false` or `onclick` synchronously returns `false`.
+-   Notifications carrying `actions` bypass consecutive equal-content deduplication and enable `pauseOnFocus` by default (`focusin` clears the expiry timer; `focusout` leaving the notification resumes `delayRemove()`). Pass `pauseOnFocus: true` on non-action notifications or `pauseOnFocus: false` to opt out.
 
 ---
 
@@ -272,6 +300,7 @@ Override via `NutmegNotify.config({ levels: { info: { icon: 'ℹ️', cap: 'Info
 | `label`             | Icon + cap header area (via `Templates.label`).                        |
 | `content` (default) | Notification body content.                                             |
 | `time`              | Timestamp display (card type only, auto-populated with relative time). |
+| `actions`           | Native action buttons container populated from `NotifyOption.actions`. |
 
 ---
 

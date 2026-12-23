@@ -16,15 +16,15 @@
 
 溢出边缘渐隐
 
-测量样式目标自身，只在仍有内容的物理边缘渐隐。默认渐隐长度为 1.5rem，listenScroll 为 true。设为 false 时保留初次、尺寸及浅层 DOM 子树内容变化测量，但不订阅滚动事件。将文本省略号改为 clip，不改变 overflow 或换行设置。 dynamic:true 时，size 为最大长度：起始边使用 size × min(1, p / threshold)，末尾使用 size × min(1, (1 - p) / threshold)，每个轴使用归一化物理进度。无溢出的边始终为零，默认仍为固定长度。 dynamic:true 且提供 distance 时，各边改用 size × min(1, edgeDistance / distance)，长度换算为 CSS 像素。因此无论内容长度如何，滚动固定距离即可达到完整渐隐；省略时保留 threshold 比例行为。
+测量样式目标自身（或 target 指定的滚动容器），只在仍有内容的物理边缘渐隐。默认渐隐长度为 1.5rem，listenScroll 为 true，yieldOnFocus 为 true（当被遮罩的滚动容器自身处于 :focus-visible 时临时清除 mask-image，避免裁切焦点轮廓）。listenScroll 设为 false 时保留初次、尺寸及浅层 DOM 子树内容变化测量，但不订阅滚动事件。将文本省略号改为 clip，不改变 overflow 或换行设置。dynamic:true 时，size 为最大长度：起始边使用 size × min(1, p / threshold)，末尾使用 size × min(1, (1 - p) / threshold)，每个轴使用归一化物理进度。无溢出的边始终为零，默认仍为固定长度。dynamic:true 且提供 distance 时，各边改用 size × min(1, edgeDistance / distance)，长度换算为 CSS 像素。因此无论内容长度如何，滚动固定距离即可达到完整渐隐；省略时保留 threshold 比例行为。
 
 与其他观察者共享目标观察器及至多一个滚动监听器。卸载元素释放本次订阅，移除样式插件时也移除遮罩样式；保留其他使用者；最后一个需要滚动的订阅移除后停止滚动监听。
 
 应用到实际裁剪文本框或滚动视口，并设置有界尺寸及裁剪或滚动方式。自动持有观察订阅，无需另加 interact.scrollWatcher。每个目标重置自身渐隐变量。
 
-遮罩影响整个目标，可能包括原生滚动条。listenScroll:false 不观察仅由滚动引起的变化。作为运行时样式应用到实际元素，或用 target 指定影子根中的滚动容器；不通过子目标、影子槽和 agent 样式菜单提供，不暴露公开回调接口。使用 target 时遮罩为固定长度：dynamic、threshold 和 distance 仅对元素自身生效，挂载时找不到 target 会抛出错误。 threshold 限制在 0–1；零表示溢出边立即使用完整长度，非有限值回退到 0.1。这是渐变距离比例，不是最小渐隐长度。 distance 为零或负值时，溢出边立即使用完整长度；换算结果非有限时回退到 threshold。使用 rem 或 px 等明确长度。
+遮罩影响整个目标，可能包括原生滚动条。listenScroll:false 不观察仅由滚动引起的变化。作为运行时样式应用到实际元素，或用 target 指定影子根中的滚动容器；不通过子目标、影子槽和 agent 样式菜单提供，不暴露公开回调接口。挂载时找不到 target 会抛出错误。threshold 限制在 0–1；零表示溢出边立即使用完整长度，非有限值回退到 0.1。这是渐变距离比例，不是最小渐隐长度。distance 为零或负值时，溢出边立即使用完整长度；换算结果非有限时回退到 threshold。使用 rem 或 px 等明确长度。
 
-位置参数顺序: `size` → `listenScroll` → `dynamic` → `threshold` → `distance` → `target`.
+位置参数顺序: `size` → `listenScroll` → `dynamic` → `threshold` → `distance` → `target` → `yieldOnFocus`.
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
@@ -34,6 +34,7 @@
 | `threshold` | `number` | `0.1` | 渐隐达到 size 所需的滚动比例，默认 0.1 |
 | `distance` | `numberOrString` | 未提供 | 可选固定渐变距离，如 3rem 或 48px；数值使用 rem；dynamic:true 时优先于 threshold<br>单位: `rem` |
 | `target` | `string` | 未提供 | 要遮罩的滚动容器选择器，替代元素自身，如用 ':host slot[name="tag"]' 指定影子根中的部分 |
+| `yieldOnFocus` | `boolean` | `true` | 当被遮罩的滚动容器自身匹配 :focus-visible 时清除 mask-image 以免裁切焦点环；默认 true |
 
 ```javascript jaml-playground
 export default {

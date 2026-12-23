@@ -50,6 +50,7 @@ type UpdatedCoords = {
 };
 
 type MoveCallback = (coords: UpdatedCoords, move: MelonMove) => void;
+type AutoFlip = boolean | 'initial';
 ```
 
 ---
@@ -73,7 +74,7 @@ new MelonMove(opt: ReadyOptions)
 | `allowOverflow` | `boolean`                          | `false`    | When `false`, the element is clamped inside the container.                                                                                     |
 | `position`      | `keyof typeof Position \| Coord`   | `'center'` | Preferred position relative to the target.                                                                                                     |
 | `debug`         | `boolean \| number`                | `false`    | Enable visual debug overlays. A number sets the display duration in ms.                                                                        |
-| `autoFlip`      | `boolean`                          | `true`     | Automatically flip to an opposite position when overflow is detected. On the first move, flipping is always attempted regardless of this flag. |
+| `autoFlip`      | `AutoFlip` (`boolean \| 'initial'`) | `true`     | `true` flips whenever overflow is detected; `'initial'` flips only on the first move and locks that side; `false` never flips. |
 | `oncontchange`  | `MoveCallback`                     | —          | Called when the container changes (via `set()`), triggering a re-position.                                                                     |
 
 ---

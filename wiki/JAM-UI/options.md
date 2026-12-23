@@ -35,7 +35,7 @@ Inherits all params from [AbstractOptionElement](./JAM-UI.md#section-3--abstract
 | Param       | Type                    | Default             | Description                                                              |
 | ----------- | ----------------------- | ------------------- | ------------------------------------------------------------------------ |
 | `type`      | `'radio' \| 'checkbox'` | —                   | Selection mode. Use `"radio"` or `"checkbox"` as the JAML type directly. |
-| `chooseAll` | `boolean`               | `true` for checkbox | Show a "select all" option at the top.                                   |
+| `chooseAll` | `boolean`               | `true` for checkbox when omitted | Show a "select all" option at the top. Explicit `chooseAll: false` suppresses it on checkbox lists; `radio` defaults to `false`. |
 | `rootConf`  | `GroupConfig`           | auto                | Root group configuration. Override to customize the root group.          |
 | `autoTip`   | `boolean`               | `false`             | Auto-generate tooltip with name and value for each option.               |
 

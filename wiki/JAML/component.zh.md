@@ -63,6 +63,7 @@ graph LR
 | Page、application、sidebar、drawer | `jaml.<builder>(layout, jamlOverride?)`                                 |
 | 主题面板                           | `jaml.themePanel(options?, jamlOverride?)`                              |
 | 标签页                             | `jaml.tabs(items, options?, jamlOverride?)`                             |
+| 动作菜单                           | `jaml.menu(items, options?, jamlOverride?)`                             |
 | 预览器                             | `jaml.previewer(resource, options?, jamlOverride?)`                     |
 | Git diff                           | `jaml.gitdiff(content, options?, jamlOverride?)`                        |
 | 思维导图                           | `jaml.mindmap(data?, options?, jamlOverride?)`                          |
@@ -399,6 +400,29 @@ jaml.application(
 ```
 
 启用 `saveState` 后，未命名的导航区与检查器区会获得由根节点派生的稳定 ID；已声明的子元素 ID 保持不变。无效的已存尺寸或不可用的存储会回退到声明尺寸。取消的拖拽以及移动端几何尺寸不会覆盖已提交的桌面偏好。切换模式时，构建器会保留已挂载的内容、编辑状态以及桌面宽度偏好。关闭面板不会销毁面板内容。请勿将该选项与第二个抽屉管理方、应用自定义的绝对定位、同一区域上的通用缩放插件或额外的焦点陷阱混用。对于单个非阻塞的停靠/浮层区域，普通的 `jaml.drawer` 依然适用；此处的应用模式专用于接管移动端模态导航与检查器行为。
+
+### 应用预设与 `panelControls`
+
+<a id="application-presets-and-panelcontrols"></a>
+
+在无 `frame` 且未启用 `responsive` 的 `jaml.application(...)` 上使用 `preset: 'workspace' | 'stage'`，即可由应用外壳开箱即用地托管 `sidebar` 与 `inspector` 的停靠/浮层切换：
+
+| 预设选项        | 类型                     | 默认值  | 契约                                                                                                                           |
+| --------------- | ------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `preset`        | `'workspace' \| 'stage'` | —       | `'workspace'` 在面板打开时默认同时固定侧边栏与检查器；`'stage'` 默认固定侧边栏、以浮层方式呈现检查器。                         |
+| `sidebarOpen`   | `boolean`                | `true`  | 侧边栏面板的初始展开状态，需配合 `preset` 使用。                                                                               |
+| `inspectorOpen` | `boolean`                | `false` | 检查器面板的初始展开状态，需配合 `preset` 使用。                                                                               |
+| `panelControls` | `boolean`                | `true`  | 是否向预设面板注入内置的固定与关闭按钮。当应用标题栏自行承载面板开关时设为 `panelControls: false`，以避免预留内置控件栏空间。 |
+
+### 声明式动作菜单（`jaml.menu`）
+
+<a id="declarative-action-menus-jamlmenu"></a>
+
+`jaml.menu(items, options?, jamlOverride?)` 用于构建符合 WAI-ARIA 规范的 `role="menu"` 动作菜单，内置 `ArrowUp`/`ArrowDown`/`Home`/`End` 游走聚焦、500 ms 首字母输入检索、分隔线（`'---'` 或 `{ type: 'divider' }`）、分组标题（`{ type: 'section', cap }`）、快捷键提示、勾选状态、危险项样式与嵌套 `submenu` 子菜单。
+
+-   **`MenuActionItem`：** `{ cap, icon?, description?, shortcut?, value?, danger?, disabled?, checked?, role?: 'menuitem' | 'menuitemcheckbox' | 'menuitemradio', submenu?, onclick?(item, event), attrs?, styles? }`。`onclick` 返回 `false` 时可阻止自动关闭弹窗。
+-   **`MenuOptions`：** `{ ariaLabel?, dense?: boolean, minWidth?: string, closeOnSelect?: boolean（默认 true）, onSelect?(item, event) }`。
+-   若需将菜单锚定到按钮或右键指针事件并自动管理弹窗聚焦生命周期与退役时的 `Model` 销毁，请调用 [`jam.openMenu(anchor, items, options?)`](../utils.zh.md#jamopenmenuanchor-items-options)。
 
 ### 复合应用宿主
 

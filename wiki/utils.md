@@ -320,9 +320,39 @@ jam.dropDown(this, this.ref.menu, { position: 'bottom' });
 
 Alias for `jam.closePopup()`. Closes the currently open dropdown.
 
+<a id="jamopenmenuanchor-items-options"></a>
+
+### `jam.openMenu(anchor, items, options?)`
+
+Open a declarative WAI-ARIA action menu built with [`jaml.menu()`](JAML/component.md#declarative-action-menus-jamlmenu) anchored to a trigger `HTMLElement` or a pointer `MouseEvent` (automatically selecting `PopupType.contextMenu` when `anchor.type === 'contextmenu'`, otherwise `PopupType.dropDown`).
+
+-   **Returns `MenuHandle`:** `{ close: () => void, popup: PapayaPopup, model: IModel }`. The helper automatically destroys the menu `Model` when the popup emits `contentretire` (including hide, replacement, or destruction).
+-   **`options` (`OpenMenuOptions`):** Combines `MenuOptions` (`ariaLabel`, `dense`, `minWidth`, `closeOnSelect`, `onSelect`) with `Partial<ShowPopupOption>` overrides. Defaults configure `role: 'menu'`, `fitViewport: 'shrink'`, `initialFocus: true`, `restoreFocus: true`, `dismissOnEscape: true`, `dismissOnFocusOut: true`, `syncAriaExpanded: !isContext`, `showArrow: false`, and `click2Hide: false`.
+
+```javascript jaml-playground
+export default {
+    type: 'button-ghost',
+    icon: '⋯',
+    styles: ['icon.chars'],
+    attrs: { 'aria-label': 'Item actions' },
+    onclick() {
+        jam.openMenu(
+            this,
+            [
+                { type: 'section', cap: 'Actions' },
+                { cap: 'Rename', shortcut: 'F2', onclick: () => nutmeg.info('Rename') },
+                '---',
+                { cap: 'Delete', danger: true, onclick: () => nutmeg.warn('Delete') }
+            ],
+            { ariaLabel: 'Item actions', align: ['right'] }
+        );
+    }
+};
+```
+
 ### Contextual action buttons
 
-Use native buttons inside `jam.dropDown` for commands such as Pin and Archive. A radio group represents a selection, so it is not the default owner for side-effect commands. `jam.popup` and `jam.dropDown` return no popup handle; `jam.closeDropDown()` closes the shared current popup.
+Prefer `jam.openMenu(anchor, items, options)` + `jaml.menu()` when you want a full accessible WAI-ARIA menu with keyboard navigation, Escape/focus restoration, and automatic model cleanup. For lightweight ad-hoc buttons inside `jam.dropDown` (which returns no popup handle; `jam.closeDropDown()` closes the shared current popup):
 
 ```javascript jaml-playground
 function actions() {
