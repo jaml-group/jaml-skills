@@ -224,23 +224,23 @@ const notify = NutmegNotify.appendNotify({
 
 <a id="notifyoption-fields"></a>
 
-| 字段         | 类型                 | 默认值            | 说明                                                                                     |
-| ------------ | -------------------- | ----------------- | ---------------------------------------------------------------------------------------- |
-| `content`    | `any`                | —                 | 正文文本、传入的 `Text`/`Element` 节点，或通过 `jam.notify()` / `nutmeg.*` 传入的 JAML。 |
-| `cap`        | `string`             | 级别默认值        | 标题/头部文本（在 `card` 类型中显示）。                                                  |
-| `icon`       | `string`             | 级别默认值        | 图标（Emoji 或文本）。                                                                   |
-| `level`      | `NotifyLevel`        | `'info'`          | 严重级别：`'debug'`、`'info'`、`'success'`、`'warn'`、`'error'`、`'hurray'`。            |
-| `type`       | `'banner' \| 'card'` | `defaultType`     | 展示样式。`'banner'` 较紧凑，`'card'` 带背景层次并展示图标、标题与内容。                 |
-| `duration`   | `number`             | `defaultDuration` | 自动关闭延迟时间（毫秒）。                                                               |
-| `id`         | `string`             | —                 | 唯一 ID。使用相同 ID 重复调用会更新现有通知。                                            |
-| `styles`     | `StyleOption[]`      | —                 | 应用于此通知的附加样式。                                                                 |
-| `shake`      | `boolean`            | `true`            | 当匹配到已有 `id` 时是否抖动提示。                                                       |
-| `linkTo`     | `HTMLElement`        | —                 | 要关联的目标元素。要求目标元素具备 `id`。                                                |
-| `closable`   | `boolean`            | `true`            | 显示关闭按钮。                                                                           |
-| `click2Hide`   | `boolean`            | `false`           | 开启点击内容关闭，独立于悬停暂停过期机制。                                                                                         |
-| `pinnable`     | `boolean`            | `false`           | 显示固定按钮。                                                                                                                     |
-| `actions`      | `NotifyAction[]`     | —                 | 在 `slot="actions"` 中渲染的原生操作按钮列表（`{ cap, icon?, color?, variant?, closeOnClick?, attrs?, onclick(notify, event) }`）。 |
-| `pauseOnFocus` | `boolean`            | 存在 `actions` 时为 `true`，否则 `false` | 焦点位于通知内部时暂停自动关闭倒计时，焦点移出通知后恢复倒计时。                                                                   |
+| 字段           | 类型                 | 默认值                                  | 说明                                                                                                                                         |
+| -------------- | -------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `content`      | `any`                | —                                       | 正文文本、传入的 `Text`/`Element` 节点，或通过 `jam.notify()` / `nutmeg.*` 传入的 JAML。                                                     |
+| `cap`          | `string`             | 级别默认值                              | 标题/头部文本（在 `card` 类型中显示）。                                                                                                      |
+| `icon`         | `string`             | 级别默认值                              | 图标（Emoji 或文本）。                                                                                                                       |
+| `level`        | `NotifyLevel`        | `'info'`                                | 严重级别：`'debug'`、`'info'`、`'success'`、`'warn'`、`'error'`、`'hurray'`。                                                                |
+| `type`         | `'banner' \| 'card'` | `defaultType`                           | 展示样式。`'banner'` 较紧凑，`'card'` 带背景层次并展示图标、标题与内容。                                                                     |
+| `duration`     | `number`             | `defaultDuration`                       | 自动关闭延迟时间（毫秒）。                                                                                                                   |
+| `id`           | `string`             | —                                       | 唯一 ID。使用相同 ID 重复调用会更新现有通知。                                                                                                |
+| `styles`       | `StyleOption[]`      | —                                       | 应用于此通知的附加样式。                                                                                                                     |
+| `shake`        | `boolean`            | `true`                                  | 当匹配到已有 `id` 时是否抖动提示。                                                                                                           |
+| `linkTo`       | `HTMLElement`        | —                                       | 要关联的目标元素。要求目标元素具备 `id`。                                                                                                    |
+| `closable`     | `boolean`            | `true`                                  | 显示关闭按钮。                                                                                                                               |
+| `click2Hide`   | `boolean`            | `false`                                 | 开启点击内容关闭，独立于悬停暂停过期机制。                                                                                                   |
+| `pinnable`     | `boolean`            | `false`                                 | 显示固定按钮。                                                                                                                               |
+| `actions`      | `NotifyAction[]`     | —                                       | 在 `slot="actions"` 中渲染的原生操作按钮列表（`{ cap, icon?, color?, variant?, closeOnClick?, attrs?, styles?, onclick(notify, event) }`）。 |
+| `pauseOnFocus` | `boolean`            | `actions` 非空时为 `true`，否则 `false` | 焦点位于通知内部时暂停自动关闭倒计时，焦点移出通知后恢复倒计时。                                                                             |
 
 ---
 
@@ -266,7 +266,7 @@ nutmeg.info('Item archived', {
 });
 ```
 
--   每个 `NotifyAction` 支持 `{ cap, icon?, color?, variant?, closeOnClick?: boolean, attrs?, onclick: (notify, event) => void | boolean | Promise<void> }`。传入 `color` 时使用 `type: 'button'`，否则使用 `type: 'button-ghost'`。
+-   每个 `NotifyAction` 支持 `{ cap, icon?, color?, variant?, closeOnClick?: boolean, attrs?, styles?: StyleOption[], onclick: (notify, event) => void | boolean | Promise<void> }`。传入 `color` 时使用 `type: 'button'`，否则使用 `type: 'button-ghost'`；提供 `icon` 时会自动附加实心图标样式，传入的 `styles` 会追加在其后（例如切换为 `Styles.icon.chars(...)`）。
 -   点击操作按钮会阻止冒泡（不触发 `click2Hide`），调用 `onclick(notify, event)`；除非设置了 `closeOnClick: false` 或 `onclick` 同步返回 `false`，否则完成后自动关闭通知。
 -   携带 `actions` 的通知不会与前一条相同内容的通知合并去重，并默认启用 `pauseOnFocus`（`focusin` 清除过期计时，`focusout` 移出通知后重新调用 `delayRemove()`）。也可显式传入 `pauseOnFocus: true` / `false` 覆盖默认行为。
 

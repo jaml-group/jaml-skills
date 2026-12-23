@@ -202,23 +202,23 @@ Read-only. Current number of active notifications.
 
 ## `NotifyOption` fields
 
-| Field        | Type                 | Default           | Description                                                                                   |
-| ------------ | -------------------- | ----------------- | --------------------------------------------------------------------------------------------- |
-| `content`    | `any`                | —                 | Body text, supplied Text/Element, or JAML through `jam.notify()` / `nutmeg.*`.                |
-| `cap`        | `string`             | Level default     | Title / header text (shown in card type).                                                     |
-| `icon`       | `string`             | Level default     | Icon (emoji or text).                                                                         |
-| `level`      | `NotifyLevel`        | `'info'`          | Severity level: `'debug'`, `'info'`, `'success'`, `'warn'`, `'error'`, `'hurray'`.            |
-| `type`       | `'banner' \| 'card'` | `defaultType`     | Display style. `'banner'` is compact, `'card'` shows icon+cap+content with background layers. |
-| `duration`   | `number`             | `defaultDuration` | Auto-dismiss delay in ms.                                                                     |
-| `id`         | `string`             | —                 | Unique ID. Repeated calls with the same ID update the existing notification.                  |
-| `styles`     | `StyleOption[]`      | —                 | Additional styles applied to this notification.                                               |
-| `shake`      | `boolean`            | `true`            | Shake the notification if it already exists (when `id` matches).                              |
-| `linkTo`     | `HTMLElement`        | —                 | Element to link the notification to. Requires the target element to have an `id`.             |
-| `closable`   | `boolean`            | `true`            | Show close button.                                                                            |
-| `click2Hide`   | `boolean`            | `false`           | Opt into content-click dismissal, independent of hover-paused expiry.                                                                                |
-| `pinnable`     | `boolean`            | `false`           | Show pin button.                                                                                                                                     |
-| `actions`      | `NotifyAction[]`     | —                 | Native inline action buttons rendered in `slot="actions"` (`{ cap, icon?, color?, variant?, closeOnClick?, attrs?, onclick(notify, event) }`).       |
-| `pauseOnFocus` | `boolean`            | `true` if `actions` non-empty, else `false` | Pause auto-dismiss countdown while focus is inside the notification and resume on `focusout` outside it.                                   |
+| Field          | Type                 | Default                                     | Description                                                                                                                                             |
+| -------------- | -------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `content`      | `any`                | —                                           | Body text, supplied Text/Element, or JAML through `jam.notify()` / `nutmeg.*`.                                                                          |
+| `cap`          | `string`             | Level default                               | Title / header text (shown in card type).                                                                                                               |
+| `icon`         | `string`             | Level default                               | Icon (emoji or text).                                                                                                                                   |
+| `level`        | `NotifyLevel`        | `'info'`                                    | Severity level: `'debug'`, `'info'`, `'success'`, `'warn'`, `'error'`, `'hurray'`.                                                                      |
+| `type`         | `'banner' \| 'card'` | `defaultType`                               | Display style. `'banner'` is compact, `'card'` shows icon+cap+content with background layers.                                                           |
+| `duration`     | `number`             | `defaultDuration`                           | Auto-dismiss delay in ms.                                                                                                                               |
+| `id`           | `string`             | —                                           | Unique ID. Repeated calls with the same ID update the existing notification.                                                                            |
+| `styles`       | `StyleOption[]`      | —                                           | Additional styles applied to this notification.                                                                                                         |
+| `shake`        | `boolean`            | `true`                                      | Shake the notification if it already exists (when `id` matches).                                                                                        |
+| `linkTo`       | `HTMLElement`        | —                                           | Element to link the notification to. Requires the target element to have an `id`.                                                                       |
+| `closable`     | `boolean`            | `true`                                      | Show close button.                                                                                                                                      |
+| `click2Hide`   | `boolean`            | `false`                                     | Opt into content-click dismissal, independent of hover-paused expiry.                                                                                   |
+| `pinnable`     | `boolean`            | `false`                                     | Show pin button.                                                                                                                                        |
+| `actions`      | `NotifyAction[]`     | —                                           | Native inline action buttons rendered in `slot="actions"` (`{ cap, icon?, color?, variant?, closeOnClick?, attrs?, styles?, onclick(notify, event) }`). |
+| `pauseOnFocus` | `boolean`            | `true` if `actions` non-empty, else `false` | Pause auto-dismiss countdown while focus is inside the notification and resume on `focusout` outside it.                                                |
 
 ---
 
@@ -242,7 +242,7 @@ nutmeg.info('Item archived', {
 });
 ```
 
--   Each `NotifyAction` accepts `{ cap, icon?, color?, variant?, closeOnClick?: boolean, attrs?, onclick: (notify, event) => void | boolean | Promise<void> }`. When `color` is supplied, the button uses `type: 'button'`; otherwise `type: 'button-ghost'`.
+-   Each `NotifyAction` accepts `{ cap, icon?, color?, variant?, closeOnClick?: boolean, attrs?, styles?: StyleOption[], onclick: (notify, event) => void | boolean | Promise<void> }`. When `color` is supplied, the button uses `type: 'button'`; otherwise `type: 'button-ghost'`. When `icon` is provided, solid icon styles are applied automatically and any `styles` append afterward (for example to switch to `Styles.icon.chars(...)`).
 -   Clicking an action stops propagation (never triggering `click2Hide`), calls `onclick(notify, event)`, and dismisses the notification unless `closeOnClick: false` or `onclick` synchronously returns `false`.
 -   Notifications carrying `actions` bypass consecutive equal-content deduplication and enable `pauseOnFocus` by default (`focusin` clears the expiry timer; `focusout` leaving the notification resumes `delayRemove()`). Pass `pauseOnFocus: true` on non-action notifications or `pauseOnFocus: false` to opt out.
 

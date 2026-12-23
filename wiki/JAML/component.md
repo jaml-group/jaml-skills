@@ -377,12 +377,14 @@ With `saveState`, unnamed navigation and inspector regions receive stable IDs de
 
 Use `preset: 'workspace' | 'stage'` on an unframed `jaml.application(...)` (without `responsive` or `frame`) when the shell should manage docked/overlay `sidebar` and `inspector` panels out of the box:
 
-| Preset option   | Type                     | Default                                | Contract                                                                                                                                                                  |
-| --------------- | ------------------------ | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `preset`        | `'workspace' \| 'stage'` | —                                      | `'workspace'` starts with both sidebar and inspector pinned when open; `'stage'` keeps sidebar pinned and inspector unpinned (overlay) by default.                       |
-| `sidebarOpen`   | `boolean`                | `true`                                 | Initial open state of the sidebar panel. Requires `preset`.                                                                                                               |
-| `inspectorOpen` | `boolean`                | `false`                                | Initial open state of the inspector panel. Requires `preset`.                                                                                                             |
-| `panelControls` | `boolean`                | `true`                                 | Injects built-in pin and close buttons into preset panels. Set `panelControls: false` when the application header owns panel toggles so no built-in control row is added. |
+| Preset option   | Type                     | Default | Contract                                                                                                                                                                  |
+| --------------- | ------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `preset`        | `'workspace' \| 'stage'` | —       | `'workspace'` starts with both sidebar and inspector pinned when open; `'stage'` keeps sidebar pinned and inspector unpinned (overlay) by default.                        |
+| `sidebarOpen`   | `boolean`                | `true`  | Initial open state of the sidebar panel. Requires `preset`.                                                                                                               |
+| `inspectorOpen` | `boolean`                | `false` | Initial open state of the inspector panel. Requires `preset`.                                                                                                             |
+| `panelControls` | `boolean`                | `true`  | Injects built-in pin and close buttons into preset panels. Set `panelControls: false` when the application header owns panel toggles so no built-in control row is added. |
+
+Preset applications expose a panel controller on the application root element (`rootEl.applicationLayout`) with `togglePanel(name)`, `setPanelOpen(name, open)`, and `setPanelPinned(name, pinned)` (where `name` is `'sidebar' | 'inspector'`). These preset panel methods are distinct from `application.responsive`'s `setSidebarFolded`, `setNavigationOpen`, and `setInspectorOpen`. When placing custom panel triggers in `header` (such as alongside `panelControls: false`), add `attrs: { 'jam-application-toggle': 'sidebar' | 'inspector' }` so the shell automatically synchronizes `aria-controls` and `aria-expanded`, returns focus to the trigger when closing the panel, and suppresses the floating sidebar edge toggle for `'sidebar'`.
 
 ### Declarative action menus (`jaml.menu`)
 

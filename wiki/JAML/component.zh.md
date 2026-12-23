@@ -407,12 +407,14 @@ jaml.application(
 
 在无 `frame` 且未启用 `responsive` 的 `jaml.application(...)` 上使用 `preset: 'workspace' | 'stage'`，即可由应用外壳开箱即用地托管 `sidebar` 与 `inspector` 的停靠/浮层切换：
 
-| 预设选项        | 类型                     | 默认值  | 契约                                                                                                                           |
-| --------------- | ------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `preset`        | `'workspace' \| 'stage'` | —       | `'workspace'` 在面板打开时默认同时固定侧边栏与检查器；`'stage'` 默认固定侧边栏、以浮层方式呈现检查器。                         |
-| `sidebarOpen`   | `boolean`                | `true`  | 侧边栏面板的初始展开状态，需配合 `preset` 使用。                                                                               |
-| `inspectorOpen` | `boolean`                | `false` | 检查器面板的初始展开状态，需配合 `preset` 使用。                                                                               |
+| 预设选项        | 类型                     | 默认值  | 契约                                                                                                                          |
+| --------------- | ------------------------ | ------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `preset`        | `'workspace' \| 'stage'` | —       | `'workspace'` 在面板打开时默认同时固定侧边栏与检查器；`'stage'` 默认固定侧边栏、以浮层方式呈现检查器。                        |
+| `sidebarOpen`   | `boolean`                | `true`  | 侧边栏面板的初始展开状态，需配合 `preset` 使用。                                                                              |
+| `inspectorOpen` | `boolean`                | `false` | 检查器面板的初始展开状态，需配合 `preset` 使用。                                                                              |
 | `panelControls` | `boolean`                | `true`  | 是否向预设面板注入内置的固定与关闭按钮。当应用标题栏自行承载面板开关时设为 `panelControls: false`，以避免预留内置控件栏空间。 |
+
+预设应用会在应用根节点暴露面板控制器（`rootEl.applicationLayout`），提供 `togglePanel(name)`、`setPanelOpen(name, open)` 与 `setPanelPinned(name, pinned)` 方法（`name` 为 `'sidebar' | 'inspector'`）；注意这些预设面板方法与 `application.responsive` 的 `setSidebarFolded`、`setNavigationOpen`、`setInspectorOpen` 不同。当在 `header` 中放置自定义面板开关（例如配合 `panelControls: false`）时，请为按钮添加 `attrs: { 'jam-application-toggle': 'sidebar' | 'inspector' }`，应用外壳会自动同步 `aria-controls` 与 `aria-expanded`、在关闭面板时将焦点归还给该触发按钮，并在提供 `'sidebar'` 触发器时隐藏默认的侧边栏边缘浮动按钮。
 
 ### 声明式动作菜单（`jaml.menu`）
 
