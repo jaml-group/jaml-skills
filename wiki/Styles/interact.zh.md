@@ -523,7 +523,7 @@ export default [
 
 平移和缩放内容表面。
 
-挂载时根据缩放范围和步长安装 Pear 平移和缩放行为。卸载宿主、拆卸样式或销毁宿主时移除两者；样式仍然应用时，重新挂载可再次安装它们。
+挂载时根据缩放范围和步长安装 Pear 平移和缩放行为。滚轮策略按全屏（always）→ 最近祖先 jam-wheel-policy → 实例 wheelPolicy 解析，滚轮输入按最近祖先 jam-wheel-input → 实例 wheelInput 解析；Ctrl/Cmd+滚轮在所有启用的策略下均执行缩放。卸载宿主、拆卸样式或销毁宿主时移除监听并恢复行内样式。
 
 用于空间内容；interact.zoomable 则在常规尺寸和展开尺寸之间切换类似窗口的宿主。
 
@@ -535,9 +535,9 @@ export default [
 | `maxScale` | `number` | `5` | 最大缩放比例 |
 | `scaleStep` | `number` | `0.01` | 缩放步长 |
 | `panMode` | `string` | `auto` | 平移模式：auto、scroll 或 transform<br>选项: `auto`, `scroll`, `transform` |
-| `wheelInput` | `string` | `auto` | 滚轮识别模式：auto、mouse 或 touchpad<br>选项: `auto`, `mouse`, `touchpad` |
+| `wheelInput` | `string` | `auto` | 滚轮识别模式：auto、mouse 或 touchpad（平移优先：无修饰键滚轮/双指滚动执行平移，捏合或 Ctrl/Cmd+滚轮缩放）；可由最近祖先 jam-wheel-input 覆盖<br>选项: `auto`, `mouse`, `touchpad` |
 | `fitOnResize` | `boolean` | `false` | 视口尺寸变化时自动重新适配上次 fit 区域，直至手动操作或调用相机定位 |
-| `wheelPolicy` | `string` | `always` | 选项: `always`, `modifier`, `focused` |
+| `wheelPolicy` | `string` | `always` | 滚轮接管策略：always（始终接管）、modifier（仅捏合或 Ctrl/Cmd+滚轮缩放）、focused（聚焦或按住修饰键时接管）或 none（禁用滚轮与捏合）；可由最近祖先 jam-wheel-policy 覆盖（全屏强制为 always）<br>选项: `always`, `modifier`, `focused`, `none` |
 
 使用 `PearPanNZoom` 实现拖拽平移以及以光标为中心的滚轮缩放。
 

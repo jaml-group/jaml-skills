@@ -32,14 +32,27 @@ new PearPanNZoom(el: HTMLElement, option: Partial<PearPanNZoom>)
 
 ## Instance Properties
 
-| Property    | Type           | Default            | Description                                                                  |
-| ----------- | -------------- | ------------------ | ---------------------------------------------------------------------------- | ----------- | ------------ |
-| `target`    | `HTMLElement`  | —                  | The element being transformed. Set by constructor.                           |
-| `parent`    | `HTMLElement`  | `el.parentElement` | The parent element that receives the wheel listener.                         |
-| `minScale`  | `number`       | `0.5`              | Minimum allowed scale.                                                       |
-| `maxScale`  | `number`       | `5.0`              | Maximum allowed scale.                                                       |
-| `scaleStep` | `number`       | `0.01`             | Zoom increment per wheel tick. Ctrl-drags reduce sensitivity (×0.25 factor). |
-| `state`     | `PanZoomState` | `'default'`        | Current state: `'default'`                                                   | `'panning'` | `'zooming'`. |
+| Property      | Type                                            | Default            | Description                                                                                                                                       |
+| ------------- | ----------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `target`      | `HTMLElement`                                   | —                  | The element being transformed. Set by constructor.                                                                                                |
+| `parent`      | `HTMLElement`                                   | `el.parentElement` | The parent element that receives pointer and wheel listeners.                                                                                     |
+| `minScale`    | `number`                                        | `0.5`              | Minimum allowed scale.                                                                                                                            |
+| `maxScale`    | `number`                                        | `5.0`              | Maximum allowed scale.                                                                                                                            |
+| `scaleStep`   | `number`                                        | `0.01`             | Zoom increment per wheel tick (`Ctrl`+wheel / pinch uses `1×`; `Cmd`+wheel and mouse wheel use `0.25×`).                                          |
+| `panMode`     | `'auto' \| 'scroll' \| 'transform'`             | `'auto'`           | Panning mechanism: `'auto'` chooses native scroll when the parent has `overflow: auto \| scroll`, otherwise CSS `transform`.                      |
+| `wheelInput`  | `'auto' \| 'mouse' \| 'touchpad'`               | `'auto'`           | Wheel classification mode. `'touchpad'` is pan-first: all unmodified wheel/two-finger scroll pans, while pinch or `Ctrl`/`Cmd`+wheel zooms.       |
+| `wheelPolicy` | `'always' \| 'modifier' \| 'focused' \| 'none'` | `'always'`         | Wheel capture policy: `'always'`, `'modifier'` (require pinch or `Ctrl`/`Cmd`+wheel), `'focused'` (focus inside parent or modifier), or `'none'`. |
+| `fitOnResize` | `boolean`                                       | `false`            | When `true`, refits the last `fit()` bounds on parent resize until manual input, `locateZoom()`, or `recover()`.                                  |
+| `state`       | `PanZoomState`                                  | `'default'`        | Current state: `'default'`, `'panning'`, or `'zooming'`.                                                                                          |
+
+### Inherited Surface Context (`jam-wheel-policy`, `jam-wheel-input`)
+
+Host containers can declare `jam-wheel-policy` (`"always" | "modifier" | "focused" | "none"`) and `jam-wheel-input` (`"auto" | "mouse" | "touchpad"`) as DOM attributes so embedded canvases adapt automatically without manual syncing when moved between surfaces:
+
+-   **Policy precedence (`getEffectiveWheelPolicy()`):** fullscreen (`'always'`) → nearest ancestor `[jam-wheel-policy]` (crossing Shadow DOM boundaries) → instance `wheelPolicy`.
+-   **Input precedence (`getEffectiveWheelInput()`):** nearest ancestor `[jam-wheel-input]` (crossing Shadow DOM boundaries) → instance `wheelInput`.
+-   **Scrollable transcript / document host:** Set `jam-wheel-policy="modifier"` on the scrolling host so mouse drag pans embedded canvases while unmodified two-finger scrolling always scrolls the host (even after clicking or dragging a canvas), and pinch / `Ctrl`/`Cmd`+wheel still zooms.
+-   **Dedicated canvas dock / modal host:** Set `jam-wheel-policy="always"` and `jam-wheel-input="touchpad"` so both mouse drag and unmodified two-finger scrolling pan the canvas (never misclassifying fast vertical trackpad flicks as zoom), while pinch and `Ctrl`/`Cmd`+wheel zoom consistently. A nested scrollable document container inside that dock can set `jam-wheel-policy="modifier"` to reclaim scrolling for its own inline canvases.
 
 ---
 
@@ -86,6 +99,15 @@ jam.unbindEvent(el, 'pannzoom', onPanZoom);
 ## Instance Methods
 
 ## Instance Methods
+
+### `getEffectiveWheelPolicy()` / `getEffectiveWheelInput()`
+
+Return the currently resolved wheel policy and wheel input mode after applying fullscreen precedence and nearest-ancestor `jam-wheel-policy` / `jam-wheel-input` attributes.
+
+```typescript signature
+getEffectiveWheelPolicy(): PanZoomWheelPolicy
+getEffectiveWheelInput(): PanZoomInput
+```
 
 ### `locateZoom(el?, targetScale?, duration?)`
 

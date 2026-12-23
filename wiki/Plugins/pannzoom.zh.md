@@ -38,14 +38,29 @@ new PearPanNZoom(el: HTMLElement, option: Partial<PearPanNZoom>)
 
 <a id="instance-properties"></a>
 
-| 属性        | 类型           | 默认值             | 说明                                                               |
-| ----------- | -------------- | ------------------ | ------------------------------------------------------------------ |
-| `target`    | `HTMLElement`  | —                  | 被变换的目标元素。由构造函数设置。                                 |
-| `parent`    | `HTMLElement`  | `el.parentElement` | 接收滚轮事件监听器的父元素。                                       |
-| `minScale`  | `number`       | `0.5`              | 允许的最小缩放比例。                                               |
-| `maxScale`  | `number`       | `5.0`              | 允许的最大缩放比例。                                               |
-| `scaleStep` | `number`       | `0.01`             | 每次滚轮刻度的缩放增量。按住 Ctrl 拖拽会降低灵敏度（×0.25 系数）。 |
-| `state`     | `PanZoomState` | `'default'`        | 当前状态：`'default'` \| `'panning'` \| `'zooming'`。              |
+| 属性          | 类型                                            | 默认值             | 说明                                                                                                                       |
+| ------------- | ----------------------------------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `target`      | `HTMLElement`                                   | —                  | 被变换的目标元素。由构造函数设置。                                                                                         |
+| `parent`      | `HTMLElement`                                   | `el.parentElement` | 接收指针与滚轮事件监听器的父元素。                                                                                         |
+| `minScale`    | `number`                                        | `0.5`              | 允许的最小缩放比例。                                                                                                       |
+| `maxScale`    | `number`                                        | `5.0`              | 允许的最大缩放比例。                                                                                                       |
+| `scaleStep`   | `number`                                        | `0.01`             | 每次滚轮刻度的缩放增量（`Ctrl`+滚轮 / 捏合按 `1×` 计，`Cmd`+滚轮与普通鼠标滚轮按 `0.25×` 计）。                            |
+| `panMode`     | `'auto' \| 'scroll' \| 'transform'`             | `'auto'`           | 平移机制：`'auto'` 在父元素为 `overflow: auto \| scroll` 时使用原生滚动，否则使用 CSS `transform`。                        |
+| `wheelInput`  | `'auto' \| 'mouse' \| 'touchpad'`               | `'auto'`           | 滚轮识别模式。`'touchpad'` 为平移优先：所有无修饰键滚轮与双指滚动均执行平移，仅捏合或 `Ctrl`/`Cmd`+滚轮执行缩放。          |
+| `wheelPolicy` | `'always' \| 'modifier' \| 'focused' \| 'none'` | `'always'`         | 滚轮接管策略：`'always'`（始终接管）、`'modifier'`（仅捏合或 `Ctrl`/`Cmd`+滚轮）、`'focused'`（聚焦或修饰键）或 `'none'`。 |
+| `fitOnResize` | `boolean`                                       | `false`            | 为 `true` 时，在父容器尺寸变化后自动重新适配上次 `fit()` 区域，直至手动手势、`locateZoom()` 或 `recover()`。               |
+| `state`       | `PanZoomState`                                  | `'default'`        | 当前状态：`'default'` \| `'panning'` \| `'zooming'`。                                                                      |
+
+### 继承式表面上下文（`jam-wheel-policy`、`jam-wheel-input`）
+
+<a id="inherited-surface-context"></a>
+
+宿主容器可在外层节点上声明 `jam-wheel-policy`（`"always" | "modifier" | "focused" | "none"`）与 `jam-wheel-input`（`"auto" | "mouse" | "touchpad"`）DOM 属性，使内嵌画布在不同表面之间移动时自动适配，无需手工同步状态：
+
+-   **策略优先级（`getEffectiveWheelPolicy()`）：** 全屏（`'always'`）→ 最近的祖先 `[jam-wheel-policy]`（可跨 Shadow DOM 边界）→ 实例 `wheelPolicy`。
+-   **输入优先级（`getEffectiveWheelInput()`）：** 最近的祖先 `[jam-wheel-input]`（可跨 Shadow DOM 边界）→ 实例 `wheelInput`。
+-   **可滚动正文/对话流宿主：** 在外层滚动容器设置 `jam-wheel-policy="modifier"`，让鼠标拖拽平移内嵌画布，同时无修饰键双指滚动始终顺畅滚动外层容器（即使点击或拖拽过画布），而捏合或 `Ctrl`/`Cmd`+滚轮仍可缩放。
+-   **独立画布停靠区/弹窗宿主：** 设置 `jam-wheel-policy="always"` 与 `jam-wheel-input="touchpad"`，使鼠标拖拽与无修饰键双指滚动均可平移画布（不会将快速纵向轻扫误判为缩放），捏合及 `Ctrl`/`Cmd`+滚轮统一缩放。若停靠区内包含可滚动文档标签页，可在该文档容器上设置 `jam-wheel-policy="modifier"` 覆盖外层 `'always'`，让双指滚动继续服务文档滚动。
 
 ---
 
@@ -98,6 +113,15 @@ jam.unbindEvent(el, 'pannzoom', onPanZoom);
 <a id="instance-methods"></a>
 
 <a id="instance-methods-1"></a>
+
+### `getEffectiveWheelPolicy()` / `getEffectiveWheelInput()`
+
+返回应用全屏优先规则及最近祖先 `jam-wheel-policy` / `jam-wheel-input` 属性后当前生效的滚轮策略与滚轮输入模式。
+
+```typescript signature
+getEffectiveWheelPolicy(): PanZoomWheelPolicy
+getEffectiveWheelInput(): PanZoomInput
+```
 
 ### `locateZoom(el?, targetScale?, duration?)`
 

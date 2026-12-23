@@ -521,7 +521,7 @@ Zoomable
 
 Pan and zoom a content surface.
 
-Installs Pear pan and zoom behavior on mount using the scale bounds/step. Unmount, style teardown or host destruction removes both; remount can install them again while the style remains applied.
+Installs Pear pan and zoom behavior on mount using the scale bounds/step. Resolves wheel capture from fullscreen ('always'), nearest ancestor jam-wheel-policy, then instance wheelPolicy; resolves wheel classification from nearest ancestor jam-wheel-input, then instance wheelInput. Ctrl/Cmd+wheel zooms consistently in every active policy. Unmount, style teardown or host destruction removes listeners and restores inline styles.
 
 Use for spatial content; interact.zoomable instead toggles a window-like host between normal and expanded size.
 
@@ -533,9 +533,9 @@ Positional order: `minScale` → `maxScale` → `scaleStep` → `panMode` → `w
 | `maxScale` | `number` | `5` | Maximum zoom scale |
 | `scaleStep` | `number` | `0.01` | Zoom step |
 | `panMode` | `string` | `auto` | Panning mode: auto, scroll, or transform<br>Options: `auto`, `scroll`, `transform` |
-| `wheelInput` | `string` | `auto` | Wheel classification mode: auto, mouse, or touchpad<br>Options: `auto`, `mouse`, `touchpad` |
+| `wheelInput` | `string` | `auto` | Wheel classification mode: auto, mouse, or touchpad (pan-first: unmodified wheel pans, pinch or Ctrl/Cmd+wheel zooms); overridable by nearest ancestor jam-wheel-input<br>Options: `auto`, `mouse`, `touchpad` |
 | `fitOnResize` | `boolean` | `false` | Re-fit the last fitted bounds when the viewport resizes, until manual input or camera navigation |
-| `wheelPolicy` | `string` | `always` | Options: `always`, `modifier`, `focused` |
+| `wheelPolicy` | `string` | `always` | Wheel capture policy: always, modifier (require pinch or Ctrl/Cmd), focused (require focus or Ctrl/Cmd), or none (disable wheel/pinch); overridable by nearest ancestor jam-wheel-policy (fullscreen forces always)<br>Options: `always`, `modifier`, `focused`, `none` |
 
 Pan via drag + cursor-aware zoom via mouse wheel using `PearPanNZoom`.
 

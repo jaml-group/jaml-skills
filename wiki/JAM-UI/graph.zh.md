@@ -27,7 +27,7 @@
 按场景需求选择最轻量的呈现方式：
 
 1. **独立 `graph`（简单绘图，无需节拍与平移缩放）：** 直接在 `text jamll-artifact` 或 `text jamll-content` 中输出 `{ type: 'graph', viewBox: '0 0 W H' }`，无需套用 `stage` 或编写 `@say`/`@cam`/`@beat`。`viewBox` 会自动写入 `--jam-graph-aspect` 并通过 `:host { display: block; width: 100%; aspect-ratio: var(--jam-graph-aspect, auto); }` 按原比例自适应填满容器宽度、零 HUD 干扰，同时支持 `look: 'crisp' | 'sketch'`、可选 `enter: 'draw'` 以及显式 `width`/`height` 覆写。
-2. **无节拍 `stage` 配 `hud: false`（可平移缩放，零控制栏）：** 当需要交互式平移与缩放、但不需要字幕或播控条时，使用 `{ type: 'stage', width, height, hud: false }`（`wheelPolicy` 默认 `'focused'`——单击/聚焦一次即可双指平移且不劫持常规页面滚动，全屏自动切为 `'always'`，并通过 `overscroll-behavior: contain` 避免横向轻扫触发浏览器前进/后退），彻底隐藏 `.jam-stage-presenter-hud`（`subtitleInset === 0`）。
+2. **无节拍 `stage` 配 `hud: false`（可平移缩放，零控制栏）：** 当需要交互式平移与缩放、但不需要字幕或播控条时，使用 `{ type: 'stage', width, height, hud: false }`（`wheelPolicy` 默认 `'focused'`，可由外层 `jam-wheel-policy` / `jam-wheel-input` 属性覆盖并在全屏自动切为 `'always'`，且非全屏设置 `overscroll-behavior-x: contain; overscroll-behavior-y: auto` 以保持纵向滚动链并避免横向轻扫触发浏览器前进/后退），彻底隐藏 `.jam-stage-presenter-hud`（`subtitleInset === 0`）。
 3. **导演编排 `stage`（`@say` / `@cam` / `@beat`）：** 当需要分步镜头聚焦、节奏化揭晓或同步旁白字幕时，再配合 [`stage`](./stage.zh.md) 与 [JAMLL 导演提示](../Plugins/markdown.zh.md#jamll-director-cues)。
 
 ## SVG 子元素（`graph-<tag>`）
