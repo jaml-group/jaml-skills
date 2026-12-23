@@ -229,15 +229,15 @@ particles
 
 Use configurable particle imagery or per-particle motion.
 
-Builds particle shapes in a sized canvas. onTick receives particle state, normalized progress, iteration, pointer information and the particle collection before each animated draw.
+Builds particle shapes in a sized canvas. Under `renderer: 'canvas'`, `onTick` receives particle state, normalized progress, iteration, pointer information, and the particle collection before each animated draw. Under `renderer: 'webgl'`, compatible particle configurations render and animate on the GPU via `motionMode`, `blinkDurationRange`, `pulseDurationRange`, `pointer*`, and `sceneRotation*Speed` without `onTick`.
 
-Give the host measurable width and height and use a browser with a 2D canvas context.
+Give the host measurable width and height and use a browser with a 2D canvas context (and WebGL when using `renderer: 'webgl'`).
 
 Initial setup builds the particles. Later resize notifications rebuild only when client width, client height or device pixel ratio changed; unchanged geometry preserves the animation. Dark-mode, accent-color and element-color changes force rebuilding. Rebuilds use the existing 100 ms debounce and cancel the previous animation; removal cancels pending work and releases the owner.
 
-Use layer.background.bubbles or layer.background.gradient for CSS-only imagery. Use layer.scroller.particles to move a repeating particle canvas, or onTick to update individual particles.
+Use `layer.background.bubbles` or `layer.background.gradient` for CSS-only imagery. Use `layer.scroller.particles` to scroll a repeating particle canvas, `onTick` for custom 2D per-particle updates, or `renderer: 'webgl'` for GPU-driven depth, motion, and pointer effects.
 
-Particle motion is enabled only when onTick is a function; duration and easing settings alone do not animate particles. Randomized rebuilding can change their arrangement.
+Under the default `renderer: 'canvas'`, per-particle animation runs only when `onTick` is a function (duration and easing settings alone do not animate particles), and WebGL-only parameters (`depth*`, `motion*`, `pointer*`, `sceneRotation*`, `blink*`, `pulse*`) are ignored. Setting `renderer: 'webgl'` animates on the GPU via `motionMode`, `blinkDurationRange`, `pulseDurationRange`, `pointer*`, and `sceneRotation*Speed` without `onTick`, but falls back to 2D `canvas` whenever `onTick` is a function, `gridGap` is defined, `distribution` is `'fill'`, or `blurRange` is nonzero. Randomized rebuilding can change particle arrangement.
 
 Positional order: `zIndex` → `dropShadow` → `boxShadow` → `mask` → `filter` → `padding` → `borderRadius` → `transform` → `border` → `clipPath` → `animation` → `opacity` → `css` → `depth` → `class` → `attrs` → `rotateX` → `rotateY` → `translateY` → `slot` → `content` → `entryAnimation` → `exitAnimation` → `renderer` → `countRange` → `sizeRange` → `blurRange` → `rotateRange` → `shape` → `shapes` → `distribution` → `hueRange` → `satuRange` → `lumiRange` → `alphaRange` → `circular` → `angleRange` → `radiusRange` → `factorRange` → `pixelRatio` → `depthRange` → `depthSteps` → `depthNearScale` → `depthFarScale` → `depthLength` → `depthVanishingPoint` → `depthFocusRange` → `depthBlurRange` → `depthBrightnessRange` → `motionMode` → `motionSpeedRange` → `motionAngleRange` → `motionNoiseStrength` → `motionNoiseScale` → `motionNoiseSpeed` → `motionOrbitSpeedRange` → `motionOrbitRadiusFactorRange` → `motionRadialSpeedRange` → `motionBoundaryMode` → `motionRotationXSpeedRange` → `motionRotationYSpeedRange` → `motionRotationZSpeedRange` → `motionWindStrength` → `motionWindGust` → `pointerMode` → `pointerRadius` → `pointerStrength` → `pointerDepthRange` → `pointerDepthFeather` → `pointerWindMode` → `pointerWindStrength` → `pointerWindRadius` → `pointerWindDepthRange` → `pointerWindDepthFeather` → `pointerWindSmoothing` → `pointerWindDecay` → `pointerTilt` → `pointerTiltFlipX` → `pointerTiltFlipY` → `pointerTiltMaxPitch` → `pointerTiltMaxYaw` → `pointerTiltSmoothing` → `pointerParallax` → `pointerParallaxFlipX` → `pointerParallaxFlipY` → `pointerParallaxStrength` → `pointerParallaxSmoothing` → `pointerClickMode` → `pointerClickRadius` → `pointerClickStrength` → `pointerClickDuration` → `pointerClickThickness` → `sceneRotationX` → `sceneRotationY` → `sceneRotationZ` → `sceneRotationXSpeed` → `sceneRotationYSpeed` → `sceneRotationZSpeed` → `allowOverflowY` → `allowOverflowX` → `gridType` → `gridGap` → `durationRange` → `blinkOpacityRange` → `blinkDurationRange` → `pulseScaleRange` → `pulseDurationRange` → `delayRange` → `animaEasing` → `animaDirection` → `frameRate` → `onTick`.
 
@@ -249,7 +249,7 @@ Additions and overrides:
 | --- | --- | --- | --- |
 | `class` | `string` | Not supplied | Class |
 | `content` | `any` | Not supplied | Content |
-| `renderer` | `string` | `canvas` | Options: `canvas`, `webgl` |
+| `renderer` | `string` | `canvas` | Rendering backend (`canvas` for 2D canvas; `webgl` for GPU particle rendering when compatible, otherwise falls back to `canvas`)<br>Options: `canvas`, `webgl` |
 | `countRange` | `array` | Not supplied | Count |
 | `sizeRange` | `array` | Not supplied | Size range |
 | `blurRange` | `array` | Not supplied | Blur range |
@@ -265,74 +265,74 @@ Additions and overrides:
 | `angleRange` | `array` | Not supplied | Angle range |
 | `radiusRange` | `array` | Not supplied | Radius range |
 | `factorRange` | `array` | Not supplied | Factor range |
-| `pixelRatio` | `number` | Not supplied |  |
-| `depthRange` | `array` | Not supplied |  |
-| `depthSteps` | `numberOrString` | Not supplied |  |
-| `depthNearScale` | `arrayOrNumber` | Not supplied |  |
-| `depthFarScale` | `arrayOrNumber` | Not supplied |  |
-| `depthLength` | `number` | Not supplied |  |
-| `depthVanishingPoint` | `number` | Not supplied |  |
-| `depthFocusRange` | `array` | Not supplied |  |
-| `depthBlurRange` | `array` | Not supplied |  |
-| `depthBrightnessRange` | `array` | Not supplied |  |
-| `motionMode` | `string` | `none` | Options: `none`, `drift`, `fall`, `float`, `orbit` |
-| `motionSpeedRange` | `array` | Not supplied |  |
-| `motionAngleRange` | `array` | Not supplied |  |
-| `motionNoiseStrength` | `number` | Not supplied |  |
-| `motionNoiseScale` | `number` | Not supplied |  |
-| `motionNoiseSpeed` | `number` | Not supplied |  |
-| `motionOrbitSpeedRange` | `array` | Not supplied |  |
-| `motionOrbitRadiusFactorRange` | `array` | Not supplied |  |
-| `motionRadialSpeedRange` | `array` | Not supplied |  |
-| `motionBoundaryMode` | `string` | Not supplied | Options: `none`, `wrap`, `fall`, `radial` |
-| `motionRotationXSpeedRange` | `array` | Not supplied |  |
-| `motionRotationYSpeedRange` | `array` | Not supplied |  |
-| `motionRotationZSpeedRange` | `array` | Not supplied |  |
-| `motionWindStrength` | `number` | Not supplied |  |
-| `motionWindGust` | `number` | Not supplied |  |
-| `pointerMode` | `string` | `none` | Options: `none`, `attract`, `repel`, `vortex` |
-| `pointerRadius` | `number` | Not supplied |  |
-| `pointerStrength` | `number` | Not supplied |  |
-| `pointerDepthRange` | `array` | Not supplied |  |
-| `pointerDepthFeather` | `number` | Not supplied |  |
-| `pointerWindMode` | `string` | `none` | Options: `none`, `global`, `local` |
-| `pointerWindStrength` | `number` | Not supplied |  |
-| `pointerWindRadius` | `number` | Not supplied |  |
-| `pointerWindDepthRange` | `array` | Not supplied |  |
-| `pointerWindDepthFeather` | `number` | Not supplied |  |
-| `pointerWindSmoothing` | `number` | Not supplied |  |
-| `pointerWindDecay` | `number` | Not supplied |  |
-| `pointerTilt` | `boolean` | `false` |  |
-| `pointerTiltFlipX` | `boolean` | `false` |  |
-| `pointerTiltFlipY` | `boolean` | `false` |  |
-| `pointerTiltMaxPitch` | `number` | Not supplied |  |
-| `pointerTiltMaxYaw` | `number` | Not supplied |  |
-| `pointerTiltSmoothing` | `number` | Not supplied |  |
-| `pointerParallax` | `boolean` | `false` |  |
-| `pointerParallaxFlipX` | `boolean` | `false` |  |
-| `pointerParallaxFlipY` | `boolean` | `false` |  |
-| `pointerParallaxStrength` | `number` | Not supplied |  |
-| `pointerParallaxSmoothing` | `number` | Not supplied |  |
-| `pointerClickMode` | `string` | `none` | Options: `none`, `ripple`, `burst` |
-| `pointerClickRadius` | `number` | Not supplied |  |
-| `pointerClickStrength` | `number` | Not supplied |  |
-| `pointerClickDuration` | `number` | Not supplied |  |
-| `pointerClickThickness` | `number` | Not supplied |  |
-| `sceneRotationX` | `number` | Not supplied |  |
-| `sceneRotationY` | `number` | Not supplied |  |
-| `sceneRotationZ` | `number` | Not supplied |  |
-| `sceneRotationXSpeed` | `number` | Not supplied |  |
-| `sceneRotationYSpeed` | `number` | Not supplied |  |
-| `sceneRotationZSpeed` | `number` | Not supplied |  |
+| `pixelRatio` | `number` | Not supplied | Canvas backing pixel ratio override (defaults to `window.devicePixelRatio`) |
+| `depthRange` | `array` | Not supplied | Normalized particle depth range `[far, near]` in `[0, 1]` (WebGL only; defaults to `[1, 1]`) |
+| `depthSteps` | `numberOrString` | Not supplied | Depth quantization step count or `continuous` (WebGL only; defaults to `continuous`) |
+| `depthNearScale` | `arrayOrNumber` | Not supplied | Near-plane field scale as a number or `[scaleX, scaleY]` relative to host size (WebGL only; defaults to `1`) |
+| `depthFarScale` | `arrayOrNumber` | Not supplied | Far-plane field scale as a number or `[scaleX, scaleY]` for perspective projection (WebGL only) |
+| `depthLength` | `number` | Not supplied | Depth extrusion factor controlling 3D perspective and parallax separation (WebGL only; defaults to `1`) |
+| `depthVanishingPoint` | `number` | Not supplied | Vertical vanishing point ratio for depth perspective projection (WebGL only) |
+| `depthFocusRange` | `array` | Not supplied | Normalized in-focus depth band `[start, end]` where depth blur is minimal (WebGL only; defaults to `[0, 1]`) |
+| `depthBlurRange` | `array` | Not supplied | Depth-of-field blur radius range `[min, max]` (px) applied outside `depthFocusRange` (WebGL only; defaults to `[0, 0]`) |
+| `depthBrightnessRange` | `array` | Not supplied | Brightness multiplier range `[far, near]` across depth (WebGL only; defaults to `[1, 1]`) |
+| `motionMode` | `string` | `none` | GPU procedural motion preset (`none`, `drift`, `fall`, `float`, `orbit`; WebGL only)<br>Options: `none`, `drift`, `fall`, `float`, `orbit` |
+| `motionSpeedRange` | `array` | Not supplied | Linear particle speed range `[min, max]` (px/s; WebGL only) |
+| `motionAngleRange` | `array` | Not supplied | Linear motion direction range `[min, max]` (degrees; WebGL only; defaults to `[90, 90]` for `fall` and `[0, 360]` otherwise) |
+| `motionNoiseStrength` | `number` | Not supplied | Procedural flow-field displacement strength (px; WebGL only) |
+| `motionNoiseScale` | `number` | Not supplied | Spatial frequency of the procedural flow-field noise (WebGL only; defaults to `0.004`) |
+| `motionNoiseSpeed` | `number` | Not supplied | Temporal evolution speed of the procedural flow-field noise (WebGL only; defaults to `0.25`) |
+| `motionOrbitSpeedRange` | `array` | Not supplied | Angular orbit speed range `[far, near]` (rad/s; WebGL only; defaults to `[6, 18]`) |
+| `motionOrbitRadiusFactorRange` | `array` | Not supplied | Orbit speed multiplier range `[inner, outer]` across circular radii (WebGL only; requires `circular: true`; defaults to `[1, 1]`) |
+| `motionRadialSpeedRange` | `array` | Not supplied | Radial expansion or contraction speed range `[inner, outer]` (WebGL only; requires `circular: true`; defaults to `[0, 0]`) |
+| `motionBoundaryMode` | `string` | Not supplied | Boundary handling for GPU particle motion (`none`, `wrap`, `fall`, `radial`; WebGL only)<br>Options: `none`, `wrap`, `fall`, `radial` |
+| `motionRotationXSpeedRange` | `array` | Not supplied | Per-particle X-axis tumble speed range `[min, max]` (deg/s; WebGL only) |
+| `motionRotationYSpeedRange` | `array` | Not supplied | Per-particle Y-axis tumble speed range `[min, max]` (deg/s; WebGL only) |
+| `motionRotationZSpeedRange` | `array` | Not supplied | Per-particle Z-axis spin speed range `[min, max]` (deg/s; WebGL only) |
+| `motionWindStrength` | `number` | Not supplied | Ambient horizontal wind drift strength (px/s; WebGL only; defaults to `0`) |
+| `motionWindGust` | `number` | Not supplied | Ambient wind gust variation amplitude (WebGL only) |
+| `pointerMode` | `string` | `none` | Pointer force interaction mode (`none`, `attract`, `repel`, `vortex`; WebGL only)<br>Options: `none`, `attract`, `repel`, `vortex` |
+| `pointerRadius` | `number` | Not supplied | Pointer force influence radius (px; WebGL only) |
+| `pointerStrength` | `number` | Not supplied | Pointer force displacement strength (px; WebGL only) |
+| `pointerDepthRange` | `array` | Not supplied | Normalized depth band `[start, end]` affected by pointer forces (WebGL only; defaults to `[0, 1]`) |
+| `pointerDepthFeather` | `number` | Not supplied | Feather width at the edges of `pointerDepthRange` in `[0, 1]` (WebGL only; defaults to `0.05`) |
+| `pointerWindMode` | `string` | `none` | Pointer velocity wind mode (`none`, `global`, `local`; WebGL only)<br>Options: `none`, `global`, `local` |
+| `pointerWindStrength` | `number` | Not supplied | Pointer velocity wind strength (px; WebGL only; defaults to `40`) |
+| `pointerWindRadius` | `number` | Not supplied | Influence radius for `local` pointer wind (px; WebGL only; defaults to `pointerRadius` or `180`) |
+| `pointerWindDepthRange` | `array` | Not supplied | Normalized depth band `[start, end]` affected by pointer wind (WebGL only; defaults to `[0, 1]`) |
+| `pointerWindDepthFeather` | `number` | Not supplied | Feather width at the edges of `pointerWindDepthRange` in `[0, 1]` (WebGL only; defaults to `0.05`) |
+| `pointerWindSmoothing` | `number` | Not supplied | Pointer wind acceleration smoothing time (ms; WebGL only; defaults to `80`) |
+| `pointerWindDecay` | `number` | Not supplied | Pointer wind decay time after pointer stops (ms; WebGL only; defaults to `600`) |
+| `pointerTilt` | `boolean` | `false` | Enable 3D scene pitch/yaw tilt following the pointer (WebGL only) |
+| `pointerTiltFlipX` | `boolean` | `false` | Invert horizontal yaw direction for `pointerTilt` (WebGL only) |
+| `pointerTiltFlipY` | `boolean` | `false` | Invert vertical pitch direction for `pointerTilt` (WebGL only) |
+| `pointerTiltMaxPitch` | `number` | Not supplied | Maximum vertical pitch angle for `pointerTilt` (degrees; WebGL only; defaults to `6`) |
+| `pointerTiltMaxYaw` | `number` | Not supplied | Maximum horizontal yaw angle for `pointerTilt` (degrees; WebGL only; defaults to `10`) |
+| `pointerTiltSmoothing` | `number` | Not supplied | Smoothing time constant for `pointerTilt` (ms; WebGL only; defaults to `120`) |
+| `pointerParallax` | `boolean` | `false` | Enable depth-based scene parallax shift following the pointer (WebGL only) |
+| `pointerParallaxFlipX` | `boolean` | `false` | Invert horizontal offset direction for `pointerParallax` (WebGL only) |
+| `pointerParallaxFlipY` | `boolean` | `false` | Invert vertical offset direction for `pointerParallax` (WebGL only) |
+| `pointerParallaxStrength` | `number` | Not supplied | Maximum offset magnitude for `pointerParallax` (px; WebGL only; defaults to `24`) |
+| `pointerParallaxSmoothing` | `number` | Not supplied | Smoothing time constant for `pointerParallax` (ms; WebGL only; defaults to `120`) |
+| `pointerClickMode` | `string` | `none` | Click shockwave interaction mode (`none`, `ripple`, `burst`; WebGL only)<br>Options: `none`, `ripple`, `burst` |
+| `pointerClickRadius` | `number` | Not supplied | Maximum expansion radius of a click ripple or burst (px; WebGL only; defaults to `320`) |
+| `pointerClickStrength` | `number` | Not supplied | Displacement strength of a click ripple or burst (px; WebGL only; defaults to `56`) |
+| `pointerClickDuration` | `number` | Not supplied | Duration of a click ripple or burst (ms; WebGL only; defaults to `900`) |
+| `pointerClickThickness` | `number` | Not supplied | Ring band width for a click ripple wave (px; WebGL only; defaults to `28`) |
+| `sceneRotationX` | `number` | Not supplied | Static scene X-axis rotation (degrees; WebGL only) |
+| `sceneRotationY` | `number` | Not supplied | Static scene Y-axis rotation (degrees; WebGL only) |
+| `sceneRotationZ` | `number` | Not supplied | Static scene Z-axis rotation (degrees; WebGL only) |
+| `sceneRotationXSpeed` | `number` | Not supplied | Continuous scene X-axis rotation speed (deg/s; WebGL only) |
+| `sceneRotationYSpeed` | `number` | Not supplied | Continuous scene Y-axis rotation speed (deg/s; WebGL only) |
+| `sceneRotationZSpeed` | `number` | Not supplied | Continuous scene Z-axis rotation speed (deg/s; WebGL only) |
 | `allowOverflowY` | `boolean` | Not supplied | Allow overflow on the Y axis |
 | `allowOverflowX` | `boolean` | Not supplied | Allow overflow on the X axis |
 | `gridType` | `string` | Not supplied | Grid type<br>Options: `honeycomb`, `square`, `isometric` |
 | `gridGap` | `numberOrString` | Not supplied | Grid spacing |
 | `durationRange` | `array` | Not supplied | Duration range |
-| `blinkOpacityRange` | `array` | Not supplied |  |
-| `blinkDurationRange` | `array` | Not supplied |  |
-| `pulseScaleRange` | `array` | Not supplied |  |
-| `pulseDurationRange` | `array` | Not supplied |  |
+| `blinkOpacityRange` | `array` | Not supplied | Per-particle opacity range `[min, max]` in `[0, 1]` for GPU blinking (WebGL only; defaults to `[0, 1]`) |
+| `blinkDurationRange` | `array` | Not supplied | Per-particle blink cycle duration range `[min, max]` (ms; WebGL only; positive values enable blinking) |
+| `pulseScaleRange` | `array` | Not supplied | Per-particle scale multiplier range `[min, max]` for GPU pulsing (WebGL only; defaults to `[0.8, 1.2]`) |
+| `pulseDurationRange` | `array` | Not supplied | Per-particle pulse cycle duration range `[min, max]` (ms; WebGL only; positive values enable pulsing) |
 | `delayRange` | `array` | Not supplied | Delay range |
 | `animaEasing` | `string` | Not supplied | Easing function<br>Options: `linear`, `ease`, `easeIn`, `easeOut`, `easeInOut`, `boing`, `urging`, `bouncing`, `decelerate`, `accelerate`, `smooth`, `sine`, `sineIn`, `sineOut`, `sineInOut`, `crisp`, `overshoot`, `runup`, `quartOut`, `velvet`, `gear`, `plateau` |
 | `animaDirection` | `string` | Not supplied | Animation direction<br>Options: `normal`, `reverse`, `alternate`, `alternate-reverse` |
@@ -368,13 +368,13 @@ Use a soft multicolor canvas backdrop.
 
 Draws large blurred triangles, squares and circles with overlapping accent-relative colors.
 
-Give the host measurable width and height and use a browser with a 2D canvas context.
+Give the host measurable width and height and use a browser with a 2D canvas context (and WebGL when using `renderer: 'webgl'`).
 
 Initial setup builds the particles. Later resize notifications rebuild only when client width, client height or device pixel ratio changed; unchanged geometry preserves the animation. Dark-mode, accent-color and element-color changes force rebuilding. Rebuilds use the existing 100 ms debounce and cancel the previous animation; removal cancels pending work and releases the owner.
 
-Use layer.background.bubbles or layer.background.gradient for CSS-only imagery. Use layer.scroller.particles to move a repeating particle canvas, or onTick to update individual particles.
+Use `layer.background.bubbles` or `layer.background.gradient` for CSS-only imagery. Use `layer.scroller.particles` to scroll a repeating particle canvas, `onTick` for custom 2D per-particle updates, or `renderer: 'webgl'` for GPU-driven depth, motion, and pointer effects.
 
-Particle motion is enabled only when onTick is a function; duration and easing settings alone do not animate particles. Randomized rebuilding can change their arrangement.
+Under the default `renderer: 'canvas'`, per-particle animation runs only when `onTick` is a function (duration and easing settings alone do not animate particles), and WebGL-only parameters (`depth*`, `motion*`, `pointer*`, `sceneRotation*`, `blink*`, `pulse*`) are ignored. Setting `renderer: 'webgl'` animates on the GPU via `motionMode`, `blinkDurationRange`, `pulseDurationRange`, `pointer*`, and `sceneRotation*Speed` without `onTick`, but falls back to 2D `canvas` whenever `onTick` is a function, `gridGap` is defined, `distribution` is `'fill'`, or `blurRange` is nonzero. Randomized rebuilding can change particle arrangement. Note that `layer.canvas.gradient` defaults `gridGap: '-20%'` and `blurRange: ['15%', '25%']`, so `renderer: 'webgl'` falls back to 2D `canvas` unless both defaults are overridden.
 
 Positional order: `zIndex` → `dropShadow` → `boxShadow` → `mask` → `filter` → `padding` → `borderRadius` → `transform` → `border` → `clipPath` → `animation` → `opacity` → `css` → `depth` → `class` → `attrs` → `rotateX` → `rotateY` → `translateY` → `slot` → `content` → `entryAnimation` → `exitAnimation` → `renderer` → `countRange` → `sizeRange` → `blurRange` → `rotateRange` → `shape` → `shapes` → `distribution` → `hueRange` → `satuRange` → `lumiRange` → `alphaRange` → `circular` → `angleRange` → `radiusRange` → `factorRange` → `pixelRatio` → `depthRange` → `depthSteps` → `depthNearScale` → `depthFarScale` → `depthLength` → `depthVanishingPoint` → `depthFocusRange` → `depthBlurRange` → `depthBrightnessRange` → `motionMode` → `motionSpeedRange` → `motionAngleRange` → `motionNoiseStrength` → `motionNoiseScale` → `motionNoiseSpeed` → `motionOrbitSpeedRange` → `motionOrbitRadiusFactorRange` → `motionRadialSpeedRange` → `motionBoundaryMode` → `motionRotationXSpeedRange` → `motionRotationYSpeedRange` → `motionRotationZSpeedRange` → `motionWindStrength` → `motionWindGust` → `pointerMode` → `pointerRadius` → `pointerStrength` → `pointerDepthRange` → `pointerDepthFeather` → `pointerWindMode` → `pointerWindStrength` → `pointerWindRadius` → `pointerWindDepthRange` → `pointerWindDepthFeather` → `pointerWindSmoothing` → `pointerWindDecay` → `pointerTilt` → `pointerTiltFlipX` → `pointerTiltFlipY` → `pointerTiltMaxPitch` → `pointerTiltMaxYaw` → `pointerTiltSmoothing` → `pointerParallax` → `pointerParallaxFlipX` → `pointerParallaxFlipY` → `pointerParallaxStrength` → `pointerParallaxSmoothing` → `pointerClickMode` → `pointerClickRadius` → `pointerClickStrength` → `pointerClickDuration` → `pointerClickThickness` → `sceneRotationX` → `sceneRotationY` → `sceneRotationZ` → `sceneRotationXSpeed` → `sceneRotationYSpeed` → `sceneRotationZSpeed` → `allowOverflowY` → `allowOverflowX` → `gridType` → `gridGap` → `durationRange` → `blinkOpacityRange` → `blinkDurationRange` → `pulseScaleRange` → `pulseDurationRange` → `delayRange` → `animaEasing` → `animaDirection` → `frameRate` → `onTick`.
 
@@ -386,7 +386,7 @@ Additions and overrides:
 | --- | --- | --- | --- |
 | `class` | `string` | Not supplied | Class |
 | `content` | `any` | Not supplied | Content |
-| `renderer` | `string` | `canvas` | Options: `canvas`, `webgl` |
+| `renderer` | `string` | `canvas` | Rendering backend (`canvas` for 2D canvas; `webgl` for GPU particle rendering when compatible, otherwise falls back to `canvas`)<br>Options: `canvas`, `webgl` |
 | `countRange` | `array` | `[10,10]` | Count |
 | `sizeRange` | `array` | `["32%","64%"]` | Size range |
 | `blurRange` | `array` | `["15%","25%"]` | Blur range |
@@ -402,74 +402,74 @@ Additions and overrides:
 | `angleRange` | `array` | Not supplied | Angle range |
 | `radiusRange` | `array` | Not supplied | Radius range |
 | `factorRange` | `array` | Not supplied | Factor range |
-| `pixelRatio` | `number` | Not supplied |  |
-| `depthRange` | `array` | Not supplied |  |
-| `depthSteps` | `numberOrString` | Not supplied |  |
-| `depthNearScale` | `arrayOrNumber` | Not supplied |  |
-| `depthFarScale` | `arrayOrNumber` | Not supplied |  |
-| `depthLength` | `number` | Not supplied |  |
-| `depthVanishingPoint` | `number` | Not supplied |  |
-| `depthFocusRange` | `array` | Not supplied |  |
-| `depthBlurRange` | `array` | Not supplied |  |
-| `depthBrightnessRange` | `array` | Not supplied |  |
-| `motionMode` | `string` | `none` | Options: `none`, `drift`, `fall`, `float`, `orbit` |
-| `motionSpeedRange` | `array` | Not supplied |  |
-| `motionAngleRange` | `array` | Not supplied |  |
-| `motionNoiseStrength` | `number` | Not supplied |  |
-| `motionNoiseScale` | `number` | Not supplied |  |
-| `motionNoiseSpeed` | `number` | Not supplied |  |
-| `motionOrbitSpeedRange` | `array` | Not supplied |  |
-| `motionOrbitRadiusFactorRange` | `array` | Not supplied |  |
-| `motionRadialSpeedRange` | `array` | Not supplied |  |
-| `motionBoundaryMode` | `string` | Not supplied | Options: `none`, `wrap`, `fall`, `radial` |
-| `motionRotationXSpeedRange` | `array` | Not supplied |  |
-| `motionRotationYSpeedRange` | `array` | Not supplied |  |
-| `motionRotationZSpeedRange` | `array` | Not supplied |  |
-| `motionWindStrength` | `number` | Not supplied |  |
-| `motionWindGust` | `number` | Not supplied |  |
-| `pointerMode` | `string` | `none` | Options: `none`, `attract`, `repel`, `vortex` |
-| `pointerRadius` | `number` | Not supplied |  |
-| `pointerStrength` | `number` | Not supplied |  |
-| `pointerDepthRange` | `array` | Not supplied |  |
-| `pointerDepthFeather` | `number` | Not supplied |  |
-| `pointerWindMode` | `string` | `none` | Options: `none`, `global`, `local` |
-| `pointerWindStrength` | `number` | Not supplied |  |
-| `pointerWindRadius` | `number` | Not supplied |  |
-| `pointerWindDepthRange` | `array` | Not supplied |  |
-| `pointerWindDepthFeather` | `number` | Not supplied |  |
-| `pointerWindSmoothing` | `number` | Not supplied |  |
-| `pointerWindDecay` | `number` | Not supplied |  |
-| `pointerTilt` | `boolean` | `false` |  |
-| `pointerTiltFlipX` | `boolean` | `false` |  |
-| `pointerTiltFlipY` | `boolean` | `false` |  |
-| `pointerTiltMaxPitch` | `number` | Not supplied |  |
-| `pointerTiltMaxYaw` | `number` | Not supplied |  |
-| `pointerTiltSmoothing` | `number` | Not supplied |  |
-| `pointerParallax` | `boolean` | `false` |  |
-| `pointerParallaxFlipX` | `boolean` | `false` |  |
-| `pointerParallaxFlipY` | `boolean` | `false` |  |
-| `pointerParallaxStrength` | `number` | Not supplied |  |
-| `pointerParallaxSmoothing` | `number` | Not supplied |  |
-| `pointerClickMode` | `string` | `none` | Options: `none`, `ripple`, `burst` |
-| `pointerClickRadius` | `number` | Not supplied |  |
-| `pointerClickStrength` | `number` | Not supplied |  |
-| `pointerClickDuration` | `number` | Not supplied |  |
-| `pointerClickThickness` | `number` | Not supplied |  |
-| `sceneRotationX` | `number` | Not supplied |  |
-| `sceneRotationY` | `number` | Not supplied |  |
-| `sceneRotationZ` | `number` | Not supplied |  |
-| `sceneRotationXSpeed` | `number` | Not supplied |  |
-| `sceneRotationYSpeed` | `number` | Not supplied |  |
-| `sceneRotationZSpeed` | `number` | Not supplied |  |
+| `pixelRatio` | `number` | Not supplied | Canvas backing pixel ratio override (defaults to `window.devicePixelRatio`) |
+| `depthRange` | `array` | Not supplied | Normalized particle depth range `[far, near]` in `[0, 1]` (WebGL only; defaults to `[1, 1]`) |
+| `depthSteps` | `numberOrString` | Not supplied | Depth quantization step count or `continuous` (WebGL only; defaults to `continuous`) |
+| `depthNearScale` | `arrayOrNumber` | Not supplied | Near-plane field scale as a number or `[scaleX, scaleY]` relative to host size (WebGL only; defaults to `1`) |
+| `depthFarScale` | `arrayOrNumber` | Not supplied | Far-plane field scale as a number or `[scaleX, scaleY]` for perspective projection (WebGL only) |
+| `depthLength` | `number` | Not supplied | Depth extrusion factor controlling 3D perspective and parallax separation (WebGL only; defaults to `1`) |
+| `depthVanishingPoint` | `number` | Not supplied | Vertical vanishing point ratio for depth perspective projection (WebGL only) |
+| `depthFocusRange` | `array` | Not supplied | Normalized in-focus depth band `[start, end]` where depth blur is minimal (WebGL only; defaults to `[0, 1]`) |
+| `depthBlurRange` | `array` | Not supplied | Depth-of-field blur radius range `[min, max]` (px) applied outside `depthFocusRange` (WebGL only; defaults to `[0, 0]`) |
+| `depthBrightnessRange` | `array` | Not supplied | Brightness multiplier range `[far, near]` across depth (WebGL only; defaults to `[1, 1]`) |
+| `motionMode` | `string` | `none` | GPU procedural motion preset (`none`, `drift`, `fall`, `float`, `orbit`; WebGL only)<br>Options: `none`, `drift`, `fall`, `float`, `orbit` |
+| `motionSpeedRange` | `array` | Not supplied | Linear particle speed range `[min, max]` (px/s; WebGL only) |
+| `motionAngleRange` | `array` | Not supplied | Linear motion direction range `[min, max]` (degrees; WebGL only; defaults to `[90, 90]` for `fall` and `[0, 360]` otherwise) |
+| `motionNoiseStrength` | `number` | Not supplied | Procedural flow-field displacement strength (px; WebGL only) |
+| `motionNoiseScale` | `number` | Not supplied | Spatial frequency of the procedural flow-field noise (WebGL only; defaults to `0.004`) |
+| `motionNoiseSpeed` | `number` | Not supplied | Temporal evolution speed of the procedural flow-field noise (WebGL only; defaults to `0.25`) |
+| `motionOrbitSpeedRange` | `array` | Not supplied | Angular orbit speed range `[far, near]` (rad/s; WebGL only; defaults to `[6, 18]`) |
+| `motionOrbitRadiusFactorRange` | `array` | Not supplied | Orbit speed multiplier range `[inner, outer]` across circular radii (WebGL only; requires `circular: true`; defaults to `[1, 1]`) |
+| `motionRadialSpeedRange` | `array` | Not supplied | Radial expansion or contraction speed range `[inner, outer]` (WebGL only; requires `circular: true`; defaults to `[0, 0]`) |
+| `motionBoundaryMode` | `string` | Not supplied | Boundary handling for GPU particle motion (`none`, `wrap`, `fall`, `radial`; WebGL only)<br>Options: `none`, `wrap`, `fall`, `radial` |
+| `motionRotationXSpeedRange` | `array` | Not supplied | Per-particle X-axis tumble speed range `[min, max]` (deg/s; WebGL only) |
+| `motionRotationYSpeedRange` | `array` | Not supplied | Per-particle Y-axis tumble speed range `[min, max]` (deg/s; WebGL only) |
+| `motionRotationZSpeedRange` | `array` | Not supplied | Per-particle Z-axis spin speed range `[min, max]` (deg/s; WebGL only) |
+| `motionWindStrength` | `number` | Not supplied | Ambient horizontal wind drift strength (px/s; WebGL only; defaults to `0`) |
+| `motionWindGust` | `number` | Not supplied | Ambient wind gust variation amplitude (WebGL only) |
+| `pointerMode` | `string` | `none` | Pointer force interaction mode (`none`, `attract`, `repel`, `vortex`; WebGL only)<br>Options: `none`, `attract`, `repel`, `vortex` |
+| `pointerRadius` | `number` | Not supplied | Pointer force influence radius (px; WebGL only) |
+| `pointerStrength` | `number` | Not supplied | Pointer force displacement strength (px; WebGL only) |
+| `pointerDepthRange` | `array` | Not supplied | Normalized depth band `[start, end]` affected by pointer forces (WebGL only; defaults to `[0, 1]`) |
+| `pointerDepthFeather` | `number` | Not supplied | Feather width at the edges of `pointerDepthRange` in `[0, 1]` (WebGL only; defaults to `0.05`) |
+| `pointerWindMode` | `string` | `none` | Pointer velocity wind mode (`none`, `global`, `local`; WebGL only)<br>Options: `none`, `global`, `local` |
+| `pointerWindStrength` | `number` | Not supplied | Pointer velocity wind strength (px; WebGL only; defaults to `40`) |
+| `pointerWindRadius` | `number` | Not supplied | Influence radius for `local` pointer wind (px; WebGL only; defaults to `pointerRadius` or `180`) |
+| `pointerWindDepthRange` | `array` | Not supplied | Normalized depth band `[start, end]` affected by pointer wind (WebGL only; defaults to `[0, 1]`) |
+| `pointerWindDepthFeather` | `number` | Not supplied | Feather width at the edges of `pointerWindDepthRange` in `[0, 1]` (WebGL only; defaults to `0.05`) |
+| `pointerWindSmoothing` | `number` | Not supplied | Pointer wind acceleration smoothing time (ms; WebGL only; defaults to `80`) |
+| `pointerWindDecay` | `number` | Not supplied | Pointer wind decay time after pointer stops (ms; WebGL only; defaults to `600`) |
+| `pointerTilt` | `boolean` | `false` | Enable 3D scene pitch/yaw tilt following the pointer (WebGL only) |
+| `pointerTiltFlipX` | `boolean` | `false` | Invert horizontal yaw direction for `pointerTilt` (WebGL only) |
+| `pointerTiltFlipY` | `boolean` | `false` | Invert vertical pitch direction for `pointerTilt` (WebGL only) |
+| `pointerTiltMaxPitch` | `number` | Not supplied | Maximum vertical pitch angle for `pointerTilt` (degrees; WebGL only; defaults to `6`) |
+| `pointerTiltMaxYaw` | `number` | Not supplied | Maximum horizontal yaw angle for `pointerTilt` (degrees; WebGL only; defaults to `10`) |
+| `pointerTiltSmoothing` | `number` | Not supplied | Smoothing time constant for `pointerTilt` (ms; WebGL only; defaults to `120`) |
+| `pointerParallax` | `boolean` | `false` | Enable depth-based scene parallax shift following the pointer (WebGL only) |
+| `pointerParallaxFlipX` | `boolean` | `false` | Invert horizontal offset direction for `pointerParallax` (WebGL only) |
+| `pointerParallaxFlipY` | `boolean` | `false` | Invert vertical offset direction for `pointerParallax` (WebGL only) |
+| `pointerParallaxStrength` | `number` | Not supplied | Maximum offset magnitude for `pointerParallax` (px; WebGL only; defaults to `24`) |
+| `pointerParallaxSmoothing` | `number` | Not supplied | Smoothing time constant for `pointerParallax` (ms; WebGL only; defaults to `120`) |
+| `pointerClickMode` | `string` | `none` | Click shockwave interaction mode (`none`, `ripple`, `burst`; WebGL only)<br>Options: `none`, `ripple`, `burst` |
+| `pointerClickRadius` | `number` | Not supplied | Maximum expansion radius of a click ripple or burst (px; WebGL only; defaults to `320`) |
+| `pointerClickStrength` | `number` | Not supplied | Displacement strength of a click ripple or burst (px; WebGL only; defaults to `56`) |
+| `pointerClickDuration` | `number` | Not supplied | Duration of a click ripple or burst (ms; WebGL only; defaults to `900`) |
+| `pointerClickThickness` | `number` | Not supplied | Ring band width for a click ripple wave (px; WebGL only; defaults to `28`) |
+| `sceneRotationX` | `number` | Not supplied | Static scene X-axis rotation (degrees; WebGL only) |
+| `sceneRotationY` | `number` | Not supplied | Static scene Y-axis rotation (degrees; WebGL only) |
+| `sceneRotationZ` | `number` | Not supplied | Static scene Z-axis rotation (degrees; WebGL only) |
+| `sceneRotationXSpeed` | `number` | Not supplied | Continuous scene X-axis rotation speed (deg/s; WebGL only) |
+| `sceneRotationYSpeed` | `number` | Not supplied | Continuous scene Y-axis rotation speed (deg/s; WebGL only) |
+| `sceneRotationZSpeed` | `number` | Not supplied | Continuous scene Z-axis rotation speed (deg/s; WebGL only) |
 | `allowOverflowY` | `boolean` | `true` | Allow overflow on the Y axis |
 | `allowOverflowX` | `boolean` | `true` | Allow overflow on the X axis |
 | `gridType` | `string` | Not supplied | Grid type<br>Options: `honeycomb`, `square`, `isometric` |
 | `gridGap` | `numberOrString` | `-20%` | Grid spacing |
 | `durationRange` | `array` | Not supplied | Duration range |
-| `blinkOpacityRange` | `array` | Not supplied |  |
-| `blinkDurationRange` | `array` | Not supplied |  |
-| `pulseScaleRange` | `array` | Not supplied |  |
-| `pulseDurationRange` | `array` | Not supplied |  |
+| `blinkOpacityRange` | `array` | Not supplied | Per-particle opacity range `[min, max]` in `[0, 1]` for GPU blinking (WebGL only; defaults to `[0, 1]`) |
+| `blinkDurationRange` | `array` | Not supplied | Per-particle blink cycle duration range `[min, max]` (ms; WebGL only; positive values enable blinking) |
+| `pulseScaleRange` | `array` | Not supplied | Per-particle scale multiplier range `[min, max]` for GPU pulsing (WebGL only; defaults to `[0.8, 1.2]`) |
+| `pulseDurationRange` | `array` | Not supplied | Per-particle pulse cycle duration range `[min, max]` (ms; WebGL only; positive values enable pulsing) |
 | `delayRange` | `array` | Not supplied | Delay range |
 | `animaEasing` | `string` | Not supplied | Easing function<br>Options: `linear`, `ease`, `easeIn`, `easeOut`, `easeInOut`, `boing`, `urging`, `bouncing`, `decelerate`, `accelerate`, `smooth`, `sine`, `sineIn`, `sineOut`, `sineInOut`, `crisp`, `overshoot`, `runup`, `quartOut`, `velvet`, `gear`, `plateau` |
 | `animaDirection` | `string` | Not supplied | Animation direction<br>Options: `normal`, `reverse`, `alternate`, `alternate-reverse` |
@@ -498,13 +498,13 @@ Use a dense sprinkle texture.
 
 Uses sprinkle-shaped particles with fill distribution and a small grid gap; appearance comes from the same particle renderer.
 
-Give the host measurable width and height and use a browser with a 2D canvas context.
+Give the host measurable width and height and use a browser with a 2D canvas context (and WebGL when using `renderer: 'webgl'`).
 
 Initial setup builds the particles. Later resize notifications rebuild only when client width, client height or device pixel ratio changed; unchanged geometry preserves the animation. Dark-mode, accent-color and element-color changes force rebuilding. Rebuilds use the existing 100 ms debounce and cancel the previous animation; removal cancels pending work and releases the owner.
 
-Use layer.background.bubbles or layer.background.gradient for CSS-only imagery. Use layer.scroller.particles to move a repeating particle canvas, or onTick to update individual particles.
+Use `layer.background.bubbles` or `layer.background.gradient` for CSS-only imagery. Use `layer.scroller.particles` to scroll a repeating particle canvas, `onTick` for custom 2D per-particle updates, or `renderer: 'webgl'` for GPU-driven depth, motion, and pointer effects.
 
-Particle motion is enabled only when onTick is a function; duration and easing settings alone do not animate particles. Randomized rebuilding can change their arrangement.
+Under the default `renderer: 'canvas'`, per-particle animation runs only when `onTick` is a function (duration and easing settings alone do not animate particles), and WebGL-only parameters (`depth*`, `motion*`, `pointer*`, `sceneRotation*`, `blink*`, `pulse*`) are ignored. Setting `renderer: 'webgl'` animates on the GPU via `motionMode`, `blinkDurationRange`, `pulseDurationRange`, `pointer*`, and `sceneRotation*Speed` without `onTick`, but falls back to 2D `canvas` whenever `onTick` is a function, `gridGap` is defined, `distribution` is `'fill'`, or `blurRange` is nonzero. Randomized rebuilding can change particle arrangement. Note that `layer.canvas.sprinkles` defaults `gridGap: 3` and `distribution: 'fill'`, so `renderer: 'webgl'` falls back to 2D `canvas` unless both defaults are overridden.
 
 Positional order: `zIndex` → `dropShadow` → `boxShadow` → `mask` → `filter` → `padding` → `borderRadius` → `transform` → `border` → `clipPath` → `animation` → `opacity` → `css` → `depth` → `class` → `attrs` → `rotateX` → `rotateY` → `translateY` → `slot` → `content` → `entryAnimation` → `exitAnimation` → `renderer` → `countRange` → `sizeRange` → `blurRange` → `rotateRange` → `shape` → `shapes` → `distribution` → `hueRange` → `satuRange` → `lumiRange` → `alphaRange` → `circular` → `angleRange` → `radiusRange` → `factorRange` → `pixelRatio` → `depthRange` → `depthSteps` → `depthNearScale` → `depthFarScale` → `depthLength` → `depthVanishingPoint` → `depthFocusRange` → `depthBlurRange` → `depthBrightnessRange` → `motionMode` → `motionSpeedRange` → `motionAngleRange` → `motionNoiseStrength` → `motionNoiseScale` → `motionNoiseSpeed` → `motionOrbitSpeedRange` → `motionOrbitRadiusFactorRange` → `motionRadialSpeedRange` → `motionBoundaryMode` → `motionRotationXSpeedRange` → `motionRotationYSpeedRange` → `motionRotationZSpeedRange` → `motionWindStrength` → `motionWindGust` → `pointerMode` → `pointerRadius` → `pointerStrength` → `pointerDepthRange` → `pointerDepthFeather` → `pointerWindMode` → `pointerWindStrength` → `pointerWindRadius` → `pointerWindDepthRange` → `pointerWindDepthFeather` → `pointerWindSmoothing` → `pointerWindDecay` → `pointerTilt` → `pointerTiltFlipX` → `pointerTiltFlipY` → `pointerTiltMaxPitch` → `pointerTiltMaxYaw` → `pointerTiltSmoothing` → `pointerParallax` → `pointerParallaxFlipX` → `pointerParallaxFlipY` → `pointerParallaxStrength` → `pointerParallaxSmoothing` → `pointerClickMode` → `pointerClickRadius` → `pointerClickStrength` → `pointerClickDuration` → `pointerClickThickness` → `sceneRotationX` → `sceneRotationY` → `sceneRotationZ` → `sceneRotationXSpeed` → `sceneRotationYSpeed` → `sceneRotationZSpeed` → `allowOverflowY` → `allowOverflowX` → `gridType` → `gridGap` → `durationRange` → `blinkOpacityRange` → `blinkDurationRange` → `pulseScaleRange` → `pulseDurationRange` → `delayRange` → `animaEasing` → `animaDirection` → `frameRate` → `onTick`.
 
@@ -516,7 +516,7 @@ Additions and overrides:
 | --- | --- | --- | --- |
 | `class` | `string` | Not supplied | Class |
 | `content` | `any` | Not supplied | Content |
-| `renderer` | `string` | `canvas` | Options: `canvas`, `webgl` |
+| `renderer` | `string` | `canvas` | Rendering backend (`canvas` for 2D canvas; `webgl` for GPU particle rendering when compatible, otherwise falls back to `canvas`)<br>Options: `canvas`, `webgl` |
 | `countRange` | `array` | Not supplied | Count |
 | `sizeRange` | `array` | `[12,12]` | Size range |
 | `blurRange` | `array` | Not supplied | Blur range |
@@ -532,74 +532,74 @@ Additions and overrides:
 | `angleRange` | `array` | Not supplied | Angle range |
 | `radiusRange` | `array` | Not supplied | Radius range |
 | `factorRange` | `array` | Not supplied | Factor range |
-| `pixelRatio` | `number` | Not supplied |  |
-| `depthRange` | `array` | Not supplied |  |
-| `depthSteps` | `numberOrString` | Not supplied |  |
-| `depthNearScale` | `arrayOrNumber` | Not supplied |  |
-| `depthFarScale` | `arrayOrNumber` | Not supplied |  |
-| `depthLength` | `number` | Not supplied |  |
-| `depthVanishingPoint` | `number` | Not supplied |  |
-| `depthFocusRange` | `array` | Not supplied |  |
-| `depthBlurRange` | `array` | Not supplied |  |
-| `depthBrightnessRange` | `array` | Not supplied |  |
-| `motionMode` | `string` | `none` | Options: `none`, `drift`, `fall`, `float`, `orbit` |
-| `motionSpeedRange` | `array` | Not supplied |  |
-| `motionAngleRange` | `array` | Not supplied |  |
-| `motionNoiseStrength` | `number` | Not supplied |  |
-| `motionNoiseScale` | `number` | Not supplied |  |
-| `motionNoiseSpeed` | `number` | Not supplied |  |
-| `motionOrbitSpeedRange` | `array` | Not supplied |  |
-| `motionOrbitRadiusFactorRange` | `array` | Not supplied |  |
-| `motionRadialSpeedRange` | `array` | Not supplied |  |
-| `motionBoundaryMode` | `string` | Not supplied | Options: `none`, `wrap`, `fall`, `radial` |
-| `motionRotationXSpeedRange` | `array` | Not supplied |  |
-| `motionRotationYSpeedRange` | `array` | Not supplied |  |
-| `motionRotationZSpeedRange` | `array` | Not supplied |  |
-| `motionWindStrength` | `number` | Not supplied |  |
-| `motionWindGust` | `number` | Not supplied |  |
-| `pointerMode` | `string` | `none` | Options: `none`, `attract`, `repel`, `vortex` |
-| `pointerRadius` | `number` | Not supplied |  |
-| `pointerStrength` | `number` | Not supplied |  |
-| `pointerDepthRange` | `array` | Not supplied |  |
-| `pointerDepthFeather` | `number` | Not supplied |  |
-| `pointerWindMode` | `string` | `none` | Options: `none`, `global`, `local` |
-| `pointerWindStrength` | `number` | Not supplied |  |
-| `pointerWindRadius` | `number` | Not supplied |  |
-| `pointerWindDepthRange` | `array` | Not supplied |  |
-| `pointerWindDepthFeather` | `number` | Not supplied |  |
-| `pointerWindSmoothing` | `number` | Not supplied |  |
-| `pointerWindDecay` | `number` | Not supplied |  |
-| `pointerTilt` | `boolean` | `false` |  |
-| `pointerTiltFlipX` | `boolean` | `false` |  |
-| `pointerTiltFlipY` | `boolean` | `false` |  |
-| `pointerTiltMaxPitch` | `number` | Not supplied |  |
-| `pointerTiltMaxYaw` | `number` | Not supplied |  |
-| `pointerTiltSmoothing` | `number` | Not supplied |  |
-| `pointerParallax` | `boolean` | `false` |  |
-| `pointerParallaxFlipX` | `boolean` | `false` |  |
-| `pointerParallaxFlipY` | `boolean` | `false` |  |
-| `pointerParallaxStrength` | `number` | Not supplied |  |
-| `pointerParallaxSmoothing` | `number` | Not supplied |  |
-| `pointerClickMode` | `string` | `none` | Options: `none`, `ripple`, `burst` |
-| `pointerClickRadius` | `number` | Not supplied |  |
-| `pointerClickStrength` | `number` | Not supplied |  |
-| `pointerClickDuration` | `number` | Not supplied |  |
-| `pointerClickThickness` | `number` | Not supplied |  |
-| `sceneRotationX` | `number` | Not supplied |  |
-| `sceneRotationY` | `number` | Not supplied |  |
-| `sceneRotationZ` | `number` | Not supplied |  |
-| `sceneRotationXSpeed` | `number` | Not supplied |  |
-| `sceneRotationYSpeed` | `number` | Not supplied |  |
-| `sceneRotationZSpeed` | `number` | Not supplied |  |
+| `pixelRatio` | `number` | Not supplied | Canvas backing pixel ratio override (defaults to `window.devicePixelRatio`) |
+| `depthRange` | `array` | Not supplied | Normalized particle depth range `[far, near]` in `[0, 1]` (WebGL only; defaults to `[1, 1]`) |
+| `depthSteps` | `numberOrString` | Not supplied | Depth quantization step count or `continuous` (WebGL only; defaults to `continuous`) |
+| `depthNearScale` | `arrayOrNumber` | Not supplied | Near-plane field scale as a number or `[scaleX, scaleY]` relative to host size (WebGL only; defaults to `1`) |
+| `depthFarScale` | `arrayOrNumber` | Not supplied | Far-plane field scale as a number or `[scaleX, scaleY]` for perspective projection (WebGL only) |
+| `depthLength` | `number` | Not supplied | Depth extrusion factor controlling 3D perspective and parallax separation (WebGL only; defaults to `1`) |
+| `depthVanishingPoint` | `number` | Not supplied | Vertical vanishing point ratio for depth perspective projection (WebGL only) |
+| `depthFocusRange` | `array` | Not supplied | Normalized in-focus depth band `[start, end]` where depth blur is minimal (WebGL only; defaults to `[0, 1]`) |
+| `depthBlurRange` | `array` | Not supplied | Depth-of-field blur radius range `[min, max]` (px) applied outside `depthFocusRange` (WebGL only; defaults to `[0, 0]`) |
+| `depthBrightnessRange` | `array` | Not supplied | Brightness multiplier range `[far, near]` across depth (WebGL only; defaults to `[1, 1]`) |
+| `motionMode` | `string` | `none` | GPU procedural motion preset (`none`, `drift`, `fall`, `float`, `orbit`; WebGL only)<br>Options: `none`, `drift`, `fall`, `float`, `orbit` |
+| `motionSpeedRange` | `array` | Not supplied | Linear particle speed range `[min, max]` (px/s; WebGL only) |
+| `motionAngleRange` | `array` | Not supplied | Linear motion direction range `[min, max]` (degrees; WebGL only; defaults to `[90, 90]` for `fall` and `[0, 360]` otherwise) |
+| `motionNoiseStrength` | `number` | Not supplied | Procedural flow-field displacement strength (px; WebGL only) |
+| `motionNoiseScale` | `number` | Not supplied | Spatial frequency of the procedural flow-field noise (WebGL only; defaults to `0.004`) |
+| `motionNoiseSpeed` | `number` | Not supplied | Temporal evolution speed of the procedural flow-field noise (WebGL only; defaults to `0.25`) |
+| `motionOrbitSpeedRange` | `array` | Not supplied | Angular orbit speed range `[far, near]` (rad/s; WebGL only; defaults to `[6, 18]`) |
+| `motionOrbitRadiusFactorRange` | `array` | Not supplied | Orbit speed multiplier range `[inner, outer]` across circular radii (WebGL only; requires `circular: true`; defaults to `[1, 1]`) |
+| `motionRadialSpeedRange` | `array` | Not supplied | Radial expansion or contraction speed range `[inner, outer]` (WebGL only; requires `circular: true`; defaults to `[0, 0]`) |
+| `motionBoundaryMode` | `string` | Not supplied | Boundary handling for GPU particle motion (`none`, `wrap`, `fall`, `radial`; WebGL only)<br>Options: `none`, `wrap`, `fall`, `radial` |
+| `motionRotationXSpeedRange` | `array` | Not supplied | Per-particle X-axis tumble speed range `[min, max]` (deg/s; WebGL only) |
+| `motionRotationYSpeedRange` | `array` | Not supplied | Per-particle Y-axis tumble speed range `[min, max]` (deg/s; WebGL only) |
+| `motionRotationZSpeedRange` | `array` | Not supplied | Per-particle Z-axis spin speed range `[min, max]` (deg/s; WebGL only) |
+| `motionWindStrength` | `number` | Not supplied | Ambient horizontal wind drift strength (px/s; WebGL only; defaults to `0`) |
+| `motionWindGust` | `number` | Not supplied | Ambient wind gust variation amplitude (WebGL only) |
+| `pointerMode` | `string` | `none` | Pointer force interaction mode (`none`, `attract`, `repel`, `vortex`; WebGL only)<br>Options: `none`, `attract`, `repel`, `vortex` |
+| `pointerRadius` | `number` | Not supplied | Pointer force influence radius (px; WebGL only) |
+| `pointerStrength` | `number` | Not supplied | Pointer force displacement strength (px; WebGL only) |
+| `pointerDepthRange` | `array` | Not supplied | Normalized depth band `[start, end]` affected by pointer forces (WebGL only; defaults to `[0, 1]`) |
+| `pointerDepthFeather` | `number` | Not supplied | Feather width at the edges of `pointerDepthRange` in `[0, 1]` (WebGL only; defaults to `0.05`) |
+| `pointerWindMode` | `string` | `none` | Pointer velocity wind mode (`none`, `global`, `local`; WebGL only)<br>Options: `none`, `global`, `local` |
+| `pointerWindStrength` | `number` | Not supplied | Pointer velocity wind strength (px; WebGL only; defaults to `40`) |
+| `pointerWindRadius` | `number` | Not supplied | Influence radius for `local` pointer wind (px; WebGL only; defaults to `pointerRadius` or `180`) |
+| `pointerWindDepthRange` | `array` | Not supplied | Normalized depth band `[start, end]` affected by pointer wind (WebGL only; defaults to `[0, 1]`) |
+| `pointerWindDepthFeather` | `number` | Not supplied | Feather width at the edges of `pointerWindDepthRange` in `[0, 1]` (WebGL only; defaults to `0.05`) |
+| `pointerWindSmoothing` | `number` | Not supplied | Pointer wind acceleration smoothing time (ms; WebGL only; defaults to `80`) |
+| `pointerWindDecay` | `number` | Not supplied | Pointer wind decay time after pointer stops (ms; WebGL only; defaults to `600`) |
+| `pointerTilt` | `boolean` | `false` | Enable 3D scene pitch/yaw tilt following the pointer (WebGL only) |
+| `pointerTiltFlipX` | `boolean` | `false` | Invert horizontal yaw direction for `pointerTilt` (WebGL only) |
+| `pointerTiltFlipY` | `boolean` | `false` | Invert vertical pitch direction for `pointerTilt` (WebGL only) |
+| `pointerTiltMaxPitch` | `number` | Not supplied | Maximum vertical pitch angle for `pointerTilt` (degrees; WebGL only; defaults to `6`) |
+| `pointerTiltMaxYaw` | `number` | Not supplied | Maximum horizontal yaw angle for `pointerTilt` (degrees; WebGL only; defaults to `10`) |
+| `pointerTiltSmoothing` | `number` | Not supplied | Smoothing time constant for `pointerTilt` (ms; WebGL only; defaults to `120`) |
+| `pointerParallax` | `boolean` | `false` | Enable depth-based scene parallax shift following the pointer (WebGL only) |
+| `pointerParallaxFlipX` | `boolean` | `false` | Invert horizontal offset direction for `pointerParallax` (WebGL only) |
+| `pointerParallaxFlipY` | `boolean` | `false` | Invert vertical offset direction for `pointerParallax` (WebGL only) |
+| `pointerParallaxStrength` | `number` | Not supplied | Maximum offset magnitude for `pointerParallax` (px; WebGL only; defaults to `24`) |
+| `pointerParallaxSmoothing` | `number` | Not supplied | Smoothing time constant for `pointerParallax` (ms; WebGL only; defaults to `120`) |
+| `pointerClickMode` | `string` | `none` | Click shockwave interaction mode (`none`, `ripple`, `burst`; WebGL only)<br>Options: `none`, `ripple`, `burst` |
+| `pointerClickRadius` | `number` | Not supplied | Maximum expansion radius of a click ripple or burst (px; WebGL only; defaults to `320`) |
+| `pointerClickStrength` | `number` | Not supplied | Displacement strength of a click ripple or burst (px; WebGL only; defaults to `56`) |
+| `pointerClickDuration` | `number` | Not supplied | Duration of a click ripple or burst (ms; WebGL only; defaults to `900`) |
+| `pointerClickThickness` | `number` | Not supplied | Ring band width for a click ripple wave (px; WebGL only; defaults to `28`) |
+| `sceneRotationX` | `number` | Not supplied | Static scene X-axis rotation (degrees; WebGL only) |
+| `sceneRotationY` | `number` | Not supplied | Static scene Y-axis rotation (degrees; WebGL only) |
+| `sceneRotationZ` | `number` | Not supplied | Static scene Z-axis rotation (degrees; WebGL only) |
+| `sceneRotationXSpeed` | `number` | Not supplied | Continuous scene X-axis rotation speed (deg/s; WebGL only) |
+| `sceneRotationYSpeed` | `number` | Not supplied | Continuous scene Y-axis rotation speed (deg/s; WebGL only) |
+| `sceneRotationZSpeed` | `number` | Not supplied | Continuous scene Z-axis rotation speed (deg/s; WebGL only) |
 | `allowOverflowY` | `boolean` | `true` | Allow overflow on the Y axis |
 | `allowOverflowX` | `boolean` | `true` | Allow overflow on the X axis |
 | `gridType` | `string` | Not supplied | Grid type<br>Options: `honeycomb`, `square`, `isometric` |
 | `gridGap` | `numberOrString` | `3` | Grid spacing |
 | `durationRange` | `array` | Not supplied | Duration range |
-| `blinkOpacityRange` | `array` | Not supplied |  |
-| `blinkDurationRange` | `array` | Not supplied |  |
-| `pulseScaleRange` | `array` | Not supplied |  |
-| `pulseDurationRange` | `array` | Not supplied |  |
+| `blinkOpacityRange` | `array` | Not supplied | Per-particle opacity range `[min, max]` in `[0, 1]` for GPU blinking (WebGL only; defaults to `[0, 1]`) |
+| `blinkDurationRange` | `array` | Not supplied | Per-particle blink cycle duration range `[min, max]` (ms; WebGL only; positive values enable blinking) |
+| `pulseScaleRange` | `array` | Not supplied | Per-particle scale multiplier range `[min, max]` for GPU pulsing (WebGL only; defaults to `[0.8, 1.2]`) |
+| `pulseDurationRange` | `array` | Not supplied | Per-particle pulse cycle duration range `[min, max]` (ms; WebGL only; positive values enable pulsing) |
 | `delayRange` | `array` | Not supplied | Delay range |
 | `animaEasing` | `string` | Not supplied | Easing function<br>Options: `linear`, `ease`, `easeIn`, `easeOut`, `easeInOut`, `boing`, `urging`, `bouncing`, `decelerate`, `accelerate`, `smooth`, `sine`, `sineIn`, `sineOut`, `sineInOut`, `crisp`, `overshoot`, `runup`, `quartOut`, `velvet`, `gear`, `plateau` |
 | `animaDirection` | `string` | Not supplied | Animation direction<br>Options: `normal`, `reverse`, `alternate`, `alternate-reverse` |
@@ -637,7 +637,7 @@ particles
 
 Use a repeating particle field behind host content.
 
-Creates two particle canvases that can travel as whole layers; per-particle onTick animation remains separate. scroll true enables infinite directional CSS cycling; fromStart changes the initial phase.
+Creates two particle canvases that can travel as whole layers; per-particle animation (2D `onTick` or GPU animation under `renderer: 'webgl'`) remains separate. `scroll: true` enables infinite directional CSS cycling; `fromStart` changes the initial phase.
 
 Give the host usable geometry and load the framework layer styles. Enable scroll explicitly and choose a direction with a matching cycle animation: up, down, left or right.
 
@@ -645,7 +645,7 @@ Owns two child layers; removal of the composed style removes their decorations. 
 
 Use for decorative movement. Choose a scrolling container for user-controlled content navigation; these styles do not change scrollTop or scrollLeft.
 
-scroll defaults to false. The style overrides each child animation with its cycle animation and does not itself add host clipping; choose host overflow deliberately.
+`scroll` defaults to `false`. The style overrides each child animation with its cycle animation and does not itself add host clipping; choose host `overflow` deliberately. Under the default `renderer: 'canvas'`, per-particle animation runs only when `onTick` is a function (duration and easing settings alone do not animate particles), and WebGL-only parameters (`depth*`, `motion*`, `pointer*`, `sceneRotation*`, `blink*`, `pulse*`) are ignored. Setting `renderer: 'webgl'` animates on the GPU via `motionMode`, `blinkDurationRange`, `pulseDurationRange`, `pointer*`, and `sceneRotation*Speed` without `onTick`, but falls back to 2D `canvas` whenever `onTick` is a function, `gridGap` is defined, `distribution` is `'fill'`, or `blurRange` is nonzero. Randomized rebuilding can change particle arrangement.
 
 Positional order: `zIndex` → `dropShadow` → `boxShadow` → `mask` → `filter` → `padding` → `borderRadius` → `transform` → `border` → `clipPath` → `animation` → `opacity` → `css` → `depth` → `class` → `attrs` → `rotateX` → `rotateY` → `translateY` → `slot` → `content` → `entryAnimation` → `exitAnimation` → `fromStart` → `direction` → `scroll` → `duration` → `easing` → `renderer` → `countRange` → `sizeRange` → `blurRange` → `rotateRange` → `shape` → `shapes` → `distribution` → `hueRange` → `satuRange` → `lumiRange` → `alphaRange` → `circular` → `angleRange` → `radiusRange` → `factorRange` → `pixelRatio` → `depthRange` → `depthSteps` → `depthNearScale` → `depthFarScale` → `depthLength` → `depthVanishingPoint` → `depthFocusRange` → `depthBlurRange` → `depthBrightnessRange` → `motionMode` → `motionSpeedRange` → `motionAngleRange` → `motionNoiseStrength` → `motionNoiseScale` → `motionNoiseSpeed` → `motionOrbitSpeedRange` → `motionOrbitRadiusFactorRange` → `motionRadialSpeedRange` → `motionBoundaryMode` → `motionRotationXSpeedRange` → `motionRotationYSpeedRange` → `motionRotationZSpeedRange` → `motionWindStrength` → `motionWindGust` → `pointerMode` → `pointerRadius` → `pointerStrength` → `pointerDepthRange` → `pointerDepthFeather` → `pointerWindMode` → `pointerWindStrength` → `pointerWindRadius` → `pointerWindDepthRange` → `pointerWindDepthFeather` → `pointerWindSmoothing` → `pointerWindDecay` → `pointerTilt` → `pointerTiltFlipX` → `pointerTiltFlipY` → `pointerTiltMaxPitch` → `pointerTiltMaxYaw` → `pointerTiltSmoothing` → `pointerParallax` → `pointerParallaxFlipX` → `pointerParallaxFlipY` → `pointerParallaxStrength` → `pointerParallaxSmoothing` → `pointerClickMode` → `pointerClickRadius` → `pointerClickStrength` → `pointerClickDuration` → `pointerClickThickness` → `sceneRotationX` → `sceneRotationY` → `sceneRotationZ` → `sceneRotationXSpeed` → `sceneRotationYSpeed` → `sceneRotationZSpeed` → `allowOverflowY` → `allowOverflowX` → `gridType` → `gridGap` → `durationRange` → `blinkOpacityRange` → `blinkDurationRange` → `pulseScaleRange` → `pulseDurationRange` → `delayRange` → `animaEasing` → `animaDirection` → `frameRate` → `onTick`.
 
@@ -663,7 +663,7 @@ Additions and overrides:
 | `scroll` | `boolean` | `false` | Scrolling |
 | `duration` | `numberOrString` | `10000` | Scroll duration |
 | `easing` | `string` | `linear` | Easing |
-| `renderer` | `string` | `canvas` | Options: `canvas`, `webgl` |
+| `renderer` | `string` | `canvas` | Rendering backend (`canvas` for 2D canvas; `webgl` for GPU particle rendering when compatible, otherwise falls back to `canvas`)<br>Options: `canvas`, `webgl` |
 | `countRange` | `array` | Not supplied | Count |
 | `sizeRange` | `array` | Not supplied | Size range |
 | `blurRange` | `array` | Not supplied | Blur range |
@@ -679,74 +679,74 @@ Additions and overrides:
 | `angleRange` | `array` | Not supplied | Angle range |
 | `radiusRange` | `array` | Not supplied | Radius range |
 | `factorRange` | `array` | Not supplied | Factor range |
-| `pixelRatio` | `number` | Not supplied |  |
-| `depthRange` | `array` | Not supplied |  |
-| `depthSteps` | `numberOrString` | Not supplied |  |
-| `depthNearScale` | `arrayOrNumber` | Not supplied |  |
-| `depthFarScale` | `arrayOrNumber` | Not supplied |  |
-| `depthLength` | `number` | Not supplied |  |
-| `depthVanishingPoint` | `number` | Not supplied |  |
-| `depthFocusRange` | `array` | Not supplied |  |
-| `depthBlurRange` | `array` | Not supplied |  |
-| `depthBrightnessRange` | `array` | Not supplied |  |
-| `motionMode` | `string` | `none` | Options: `none`, `drift`, `fall`, `float`, `orbit` |
-| `motionSpeedRange` | `array` | Not supplied |  |
-| `motionAngleRange` | `array` | Not supplied |  |
-| `motionNoiseStrength` | `number` | Not supplied |  |
-| `motionNoiseScale` | `number` | Not supplied |  |
-| `motionNoiseSpeed` | `number` | Not supplied |  |
-| `motionOrbitSpeedRange` | `array` | Not supplied |  |
-| `motionOrbitRadiusFactorRange` | `array` | Not supplied |  |
-| `motionRadialSpeedRange` | `array` | Not supplied |  |
-| `motionBoundaryMode` | `string` | Not supplied | Options: `none`, `wrap`, `fall`, `radial` |
-| `motionRotationXSpeedRange` | `array` | Not supplied |  |
-| `motionRotationYSpeedRange` | `array` | Not supplied |  |
-| `motionRotationZSpeedRange` | `array` | Not supplied |  |
-| `motionWindStrength` | `number` | Not supplied |  |
-| `motionWindGust` | `number` | Not supplied |  |
-| `pointerMode` | `string` | `none` | Options: `none`, `attract`, `repel`, `vortex` |
-| `pointerRadius` | `number` | Not supplied |  |
-| `pointerStrength` | `number` | Not supplied |  |
-| `pointerDepthRange` | `array` | Not supplied |  |
-| `pointerDepthFeather` | `number` | Not supplied |  |
-| `pointerWindMode` | `string` | `none` | Options: `none`, `global`, `local` |
-| `pointerWindStrength` | `number` | Not supplied |  |
-| `pointerWindRadius` | `number` | Not supplied |  |
-| `pointerWindDepthRange` | `array` | Not supplied |  |
-| `pointerWindDepthFeather` | `number` | Not supplied |  |
-| `pointerWindSmoothing` | `number` | Not supplied |  |
-| `pointerWindDecay` | `number` | Not supplied |  |
-| `pointerTilt` | `boolean` | `false` |  |
-| `pointerTiltFlipX` | `boolean` | `false` |  |
-| `pointerTiltFlipY` | `boolean` | `false` |  |
-| `pointerTiltMaxPitch` | `number` | Not supplied |  |
-| `pointerTiltMaxYaw` | `number` | Not supplied |  |
-| `pointerTiltSmoothing` | `number` | Not supplied |  |
-| `pointerParallax` | `boolean` | `false` |  |
-| `pointerParallaxFlipX` | `boolean` | `false` |  |
-| `pointerParallaxFlipY` | `boolean` | `false` |  |
-| `pointerParallaxStrength` | `number` | Not supplied |  |
-| `pointerParallaxSmoothing` | `number` | Not supplied |  |
-| `pointerClickMode` | `string` | `none` | Options: `none`, `ripple`, `burst` |
-| `pointerClickRadius` | `number` | Not supplied |  |
-| `pointerClickStrength` | `number` | Not supplied |  |
-| `pointerClickDuration` | `number` | Not supplied |  |
-| `pointerClickThickness` | `number` | Not supplied |  |
-| `sceneRotationX` | `number` | Not supplied |  |
-| `sceneRotationY` | `number` | Not supplied |  |
-| `sceneRotationZ` | `number` | Not supplied |  |
-| `sceneRotationXSpeed` | `number` | Not supplied |  |
-| `sceneRotationYSpeed` | `number` | Not supplied |  |
-| `sceneRotationZSpeed` | `number` | Not supplied |  |
+| `pixelRatio` | `number` | Not supplied | Canvas backing pixel ratio override (defaults to `window.devicePixelRatio`) |
+| `depthRange` | `array` | Not supplied | Normalized particle depth range `[far, near]` in `[0, 1]` (WebGL only; defaults to `[1, 1]`) |
+| `depthSteps` | `numberOrString` | Not supplied | Depth quantization step count or `continuous` (WebGL only; defaults to `continuous`) |
+| `depthNearScale` | `arrayOrNumber` | Not supplied | Near-plane field scale as a number or `[scaleX, scaleY]` relative to host size (WebGL only; defaults to `1`) |
+| `depthFarScale` | `arrayOrNumber` | Not supplied | Far-plane field scale as a number or `[scaleX, scaleY]` for perspective projection (WebGL only) |
+| `depthLength` | `number` | Not supplied | Depth extrusion factor controlling 3D perspective and parallax separation (WebGL only; defaults to `1`) |
+| `depthVanishingPoint` | `number` | Not supplied | Vertical vanishing point ratio for depth perspective projection (WebGL only) |
+| `depthFocusRange` | `array` | Not supplied | Normalized in-focus depth band `[start, end]` where depth blur is minimal (WebGL only; defaults to `[0, 1]`) |
+| `depthBlurRange` | `array` | Not supplied | Depth-of-field blur radius range `[min, max]` (px) applied outside `depthFocusRange` (WebGL only; defaults to `[0, 0]`) |
+| `depthBrightnessRange` | `array` | Not supplied | Brightness multiplier range `[far, near]` across depth (WebGL only; defaults to `[1, 1]`) |
+| `motionMode` | `string` | `none` | GPU procedural motion preset (`none`, `drift`, `fall`, `float`, `orbit`; WebGL only)<br>Options: `none`, `drift`, `fall`, `float`, `orbit` |
+| `motionSpeedRange` | `array` | Not supplied | Linear particle speed range `[min, max]` (px/s; WebGL only) |
+| `motionAngleRange` | `array` | Not supplied | Linear motion direction range `[min, max]` (degrees; WebGL only; defaults to `[90, 90]` for `fall` and `[0, 360]` otherwise) |
+| `motionNoiseStrength` | `number` | Not supplied | Procedural flow-field displacement strength (px; WebGL only) |
+| `motionNoiseScale` | `number` | Not supplied | Spatial frequency of the procedural flow-field noise (WebGL only; defaults to `0.004`) |
+| `motionNoiseSpeed` | `number` | Not supplied | Temporal evolution speed of the procedural flow-field noise (WebGL only; defaults to `0.25`) |
+| `motionOrbitSpeedRange` | `array` | Not supplied | Angular orbit speed range `[far, near]` (rad/s; WebGL only; defaults to `[6, 18]`) |
+| `motionOrbitRadiusFactorRange` | `array` | Not supplied | Orbit speed multiplier range `[inner, outer]` across circular radii (WebGL only; requires `circular: true`; defaults to `[1, 1]`) |
+| `motionRadialSpeedRange` | `array` | Not supplied | Radial expansion or contraction speed range `[inner, outer]` (WebGL only; requires `circular: true`; defaults to `[0, 0]`) |
+| `motionBoundaryMode` | `string` | Not supplied | Boundary handling for GPU particle motion (`none`, `wrap`, `fall`, `radial`; WebGL only)<br>Options: `none`, `wrap`, `fall`, `radial` |
+| `motionRotationXSpeedRange` | `array` | Not supplied | Per-particle X-axis tumble speed range `[min, max]` (deg/s; WebGL only) |
+| `motionRotationYSpeedRange` | `array` | Not supplied | Per-particle Y-axis tumble speed range `[min, max]` (deg/s; WebGL only) |
+| `motionRotationZSpeedRange` | `array` | Not supplied | Per-particle Z-axis spin speed range `[min, max]` (deg/s; WebGL only) |
+| `motionWindStrength` | `number` | Not supplied | Ambient horizontal wind drift strength (px/s; WebGL only; defaults to `0`) |
+| `motionWindGust` | `number` | Not supplied | Ambient wind gust variation amplitude (WebGL only) |
+| `pointerMode` | `string` | `none` | Pointer force interaction mode (`none`, `attract`, `repel`, `vortex`; WebGL only)<br>Options: `none`, `attract`, `repel`, `vortex` |
+| `pointerRadius` | `number` | Not supplied | Pointer force influence radius (px; WebGL only) |
+| `pointerStrength` | `number` | Not supplied | Pointer force displacement strength (px; WebGL only) |
+| `pointerDepthRange` | `array` | Not supplied | Normalized depth band `[start, end]` affected by pointer forces (WebGL only; defaults to `[0, 1]`) |
+| `pointerDepthFeather` | `number` | Not supplied | Feather width at the edges of `pointerDepthRange` in `[0, 1]` (WebGL only; defaults to `0.05`) |
+| `pointerWindMode` | `string` | `none` | Pointer velocity wind mode (`none`, `global`, `local`; WebGL only)<br>Options: `none`, `global`, `local` |
+| `pointerWindStrength` | `number` | Not supplied | Pointer velocity wind strength (px; WebGL only; defaults to `40`) |
+| `pointerWindRadius` | `number` | Not supplied | Influence radius for `local` pointer wind (px; WebGL only; defaults to `pointerRadius` or `180`) |
+| `pointerWindDepthRange` | `array` | Not supplied | Normalized depth band `[start, end]` affected by pointer wind (WebGL only; defaults to `[0, 1]`) |
+| `pointerWindDepthFeather` | `number` | Not supplied | Feather width at the edges of `pointerWindDepthRange` in `[0, 1]` (WebGL only; defaults to `0.05`) |
+| `pointerWindSmoothing` | `number` | Not supplied | Pointer wind acceleration smoothing time (ms; WebGL only; defaults to `80`) |
+| `pointerWindDecay` | `number` | Not supplied | Pointer wind decay time after pointer stops (ms; WebGL only; defaults to `600`) |
+| `pointerTilt` | `boolean` | `false` | Enable 3D scene pitch/yaw tilt following the pointer (WebGL only) |
+| `pointerTiltFlipX` | `boolean` | `false` | Invert horizontal yaw direction for `pointerTilt` (WebGL only) |
+| `pointerTiltFlipY` | `boolean` | `false` | Invert vertical pitch direction for `pointerTilt` (WebGL only) |
+| `pointerTiltMaxPitch` | `number` | Not supplied | Maximum vertical pitch angle for `pointerTilt` (degrees; WebGL only; defaults to `6`) |
+| `pointerTiltMaxYaw` | `number` | Not supplied | Maximum horizontal yaw angle for `pointerTilt` (degrees; WebGL only; defaults to `10`) |
+| `pointerTiltSmoothing` | `number` | Not supplied | Smoothing time constant for `pointerTilt` (ms; WebGL only; defaults to `120`) |
+| `pointerParallax` | `boolean` | `false` | Enable depth-based scene parallax shift following the pointer (WebGL only) |
+| `pointerParallaxFlipX` | `boolean` | `false` | Invert horizontal offset direction for `pointerParallax` (WebGL only) |
+| `pointerParallaxFlipY` | `boolean` | `false` | Invert vertical offset direction for `pointerParallax` (WebGL only) |
+| `pointerParallaxStrength` | `number` | Not supplied | Maximum offset magnitude for `pointerParallax` (px; WebGL only; defaults to `24`) |
+| `pointerParallaxSmoothing` | `number` | Not supplied | Smoothing time constant for `pointerParallax` (ms; WebGL only; defaults to `120`) |
+| `pointerClickMode` | `string` | `none` | Click shockwave interaction mode (`none`, `ripple`, `burst`; WebGL only)<br>Options: `none`, `ripple`, `burst` |
+| `pointerClickRadius` | `number` | Not supplied | Maximum expansion radius of a click ripple or burst (px; WebGL only; defaults to `320`) |
+| `pointerClickStrength` | `number` | Not supplied | Displacement strength of a click ripple or burst (px; WebGL only; defaults to `56`) |
+| `pointerClickDuration` | `number` | Not supplied | Duration of a click ripple or burst (ms; WebGL only; defaults to `900`) |
+| `pointerClickThickness` | `number` | Not supplied | Ring band width for a click ripple wave (px; WebGL only; defaults to `28`) |
+| `sceneRotationX` | `number` | Not supplied | Static scene X-axis rotation (degrees; WebGL only) |
+| `sceneRotationY` | `number` | Not supplied | Static scene Y-axis rotation (degrees; WebGL only) |
+| `sceneRotationZ` | `number` | Not supplied | Static scene Z-axis rotation (degrees; WebGL only) |
+| `sceneRotationXSpeed` | `number` | Not supplied | Continuous scene X-axis rotation speed (deg/s; WebGL only) |
+| `sceneRotationYSpeed` | `number` | Not supplied | Continuous scene Y-axis rotation speed (deg/s; WebGL only) |
+| `sceneRotationZSpeed` | `number` | Not supplied | Continuous scene Z-axis rotation speed (deg/s; WebGL only) |
 | `allowOverflowY` | `boolean` | Not supplied | Allow overflow on the Y axis |
 | `allowOverflowX` | `boolean` | Not supplied | Allow overflow on the X axis |
 | `gridType` | `string` | Not supplied | Grid type<br>Options: `honeycomb`, `square`, `isometric` |
 | `gridGap` | `numberOrString` | Not supplied | Grid spacing |
 | `durationRange` | `array` | Not supplied | Duration range |
-| `blinkOpacityRange` | `array` | Not supplied |  |
-| `blinkDurationRange` | `array` | Not supplied |  |
-| `pulseScaleRange` | `array` | Not supplied |  |
-| `pulseDurationRange` | `array` | Not supplied |  |
+| `blinkOpacityRange` | `array` | Not supplied | Per-particle opacity range `[min, max]` in `[0, 1]` for GPU blinking (WebGL only; defaults to `[0, 1]`) |
+| `blinkDurationRange` | `array` | Not supplied | Per-particle blink cycle duration range `[min, max]` (ms; WebGL only; positive values enable blinking) |
+| `pulseScaleRange` | `array` | Not supplied | Per-particle scale multiplier range `[min, max]` for GPU pulsing (WebGL only; defaults to `[0.8, 1.2]`) |
+| `pulseDurationRange` | `array` | Not supplied | Per-particle pulse cycle duration range `[min, max]` (ms; WebGL only; positive values enable pulsing) |
 | `delayRange` | `array` | Not supplied | Delay range |
 | `animaEasing` | `string` | Not supplied | Easing function<br>Options: `linear`, `ease`, `easeIn`, `easeOut`, `easeInOut`, `boing`, `urging`, `bouncing`, `decelerate`, `accelerate`, `smooth`, `sine`, `sineIn`, `sineOut`, `sineInOut`, `crisp`, `overshoot`, `runup`, `quartOut`, `velvet`, `gear`, `plateau` |
 | `animaDirection` | `string` | Not supplied | Animation direction<br>Options: `normal`, `reverse`, `alternate`, `alternate-reverse` |
@@ -771,7 +771,7 @@ Owns two child layers; removal of the composed style removes their decorations. 
 
 Use for decorative movement. Choose a scrolling container for user-controlled content navigation; these styles do not change scrollTop or scrollLeft.
 
-scroll defaults to false. The style overrides each child animation with its cycle animation and does not itself add host clipping; choose host overflow deliberately.
+`scroll` defaults to `false`. The style overrides each child animation with its cycle animation and does not itself add host clipping; choose host `overflow` deliberately. Under the default `renderer: 'canvas'`, per-particle animation runs only when `onTick` is a function (duration and easing settings alone do not animate particles), and WebGL-only parameters (`depth*`, `motion*`, `pointer*`, `sceneRotation*`, `blink*`, `pulse*`) are ignored. Setting `renderer: 'webgl'` animates on the GPU via `motionMode`, `blinkDurationRange`, `pulseDurationRange`, `pointer*`, and `sceneRotation*Speed` without `onTick`, but falls back to 2D `canvas` whenever `onTick` is a function, `gridGap` is defined, `distribution` is `'fill'`, or `blurRange` is nonzero. Randomized rebuilding can change particle arrangement. Note that `layer.scroller.bubbles` defaults `blurRange: [0, '5%']`, so `renderer: 'webgl'` falls back to 2D `canvas` unless `blurRange` is overridden to `[0, 0]`.
 
 Positional order: `zIndex` → `dropShadow` → `boxShadow` → `mask` → `filter` → `padding` → `borderRadius` → `transform` → `border` → `clipPath` → `animation` → `opacity` → `css` → `depth` → `class` → `attrs` → `rotateX` → `rotateY` → `translateY` → `slot` → `content` → `entryAnimation` → `exitAnimation` → `fromStart` → `direction` → `scroll` → `duration` → `easing` → `renderer` → `countRange` → `sizeRange` → `blurRange` → `rotateRange` → `shape` → `shapes` → `distribution` → `hueRange` → `satuRange` → `lumiRange` → `alphaRange` → `circular` → `angleRange` → `radiusRange` → `factorRange` → `pixelRatio` → `depthRange` → `depthSteps` → `depthNearScale` → `depthFarScale` → `depthLength` → `depthVanishingPoint` → `depthFocusRange` → `depthBlurRange` → `depthBrightnessRange` → `motionMode` → `motionSpeedRange` → `motionAngleRange` → `motionNoiseStrength` → `motionNoiseScale` → `motionNoiseSpeed` → `motionOrbitSpeedRange` → `motionOrbitRadiusFactorRange` → `motionRadialSpeedRange` → `motionBoundaryMode` → `motionRotationXSpeedRange` → `motionRotationYSpeedRange` → `motionRotationZSpeedRange` → `motionWindStrength` → `motionWindGust` → `pointerMode` → `pointerRadius` → `pointerStrength` → `pointerDepthRange` → `pointerDepthFeather` → `pointerWindMode` → `pointerWindStrength` → `pointerWindRadius` → `pointerWindDepthRange` → `pointerWindDepthFeather` → `pointerWindSmoothing` → `pointerWindDecay` → `pointerTilt` → `pointerTiltFlipX` → `pointerTiltFlipY` → `pointerTiltMaxPitch` → `pointerTiltMaxYaw` → `pointerTiltSmoothing` → `pointerParallax` → `pointerParallaxFlipX` → `pointerParallaxFlipY` → `pointerParallaxStrength` → `pointerParallaxSmoothing` → `pointerClickMode` → `pointerClickRadius` → `pointerClickStrength` → `pointerClickDuration` → `pointerClickThickness` → `sceneRotationX` → `sceneRotationY` → `sceneRotationZ` → `sceneRotationXSpeed` → `sceneRotationYSpeed` → `sceneRotationZSpeed` → `allowOverflowY` → `allowOverflowX` → `gridType` → `gridGap` → `durationRange` → `blinkOpacityRange` → `blinkDurationRange` → `pulseScaleRange` → `pulseDurationRange` → `delayRange` → `animaEasing` → `animaDirection` → `frameRate` → `onTick`.
 
@@ -790,7 +790,7 @@ Additions and overrides:
 | `scroll` | `boolean` | `false` | Scrolling |
 | `duration` | `numberOrString` | `10000` | Scroll duration |
 | `easing` | `string` | `linear` | Easing |
-| `renderer` | `string` | `canvas` | Options: `canvas`, `webgl` |
+| `renderer` | `string` | `canvas` | Rendering backend (`canvas` for 2D canvas; `webgl` for GPU particle rendering when compatible, otherwise falls back to `canvas`)<br>Options: `canvas`, `webgl` |
 | `countRange` | `array` | Not supplied | Count |
 | `sizeRange` | `array` | `["5%","10%"]` | Size range |
 | `blurRange` | `array` | `[0,"5%"]` | Blur range |
@@ -806,74 +806,74 @@ Additions and overrides:
 | `angleRange` | `array` | Not supplied | Angle range |
 | `radiusRange` | `array` | Not supplied | Radius range |
 | `factorRange` | `array` | `[0.9,1]` | Factor range |
-| `pixelRatio` | `number` | Not supplied |  |
-| `depthRange` | `array` | Not supplied |  |
-| `depthSteps` | `numberOrString` | Not supplied |  |
-| `depthNearScale` | `arrayOrNumber` | Not supplied |  |
-| `depthFarScale` | `arrayOrNumber` | Not supplied |  |
-| `depthLength` | `number` | Not supplied |  |
-| `depthVanishingPoint` | `number` | Not supplied |  |
-| `depthFocusRange` | `array` | Not supplied |  |
-| `depthBlurRange` | `array` | Not supplied |  |
-| `depthBrightnessRange` | `array` | Not supplied |  |
-| `motionMode` | `string` | `none` | Options: `none`, `drift`, `fall`, `float`, `orbit` |
-| `motionSpeedRange` | `array` | Not supplied |  |
-| `motionAngleRange` | `array` | Not supplied |  |
-| `motionNoiseStrength` | `number` | Not supplied |  |
-| `motionNoiseScale` | `number` | Not supplied |  |
-| `motionNoiseSpeed` | `number` | Not supplied |  |
-| `motionOrbitSpeedRange` | `array` | Not supplied |  |
-| `motionOrbitRadiusFactorRange` | `array` | Not supplied |  |
-| `motionRadialSpeedRange` | `array` | Not supplied |  |
-| `motionBoundaryMode` | `string` | Not supplied | Options: `none`, `wrap`, `fall`, `radial` |
-| `motionRotationXSpeedRange` | `array` | Not supplied |  |
-| `motionRotationYSpeedRange` | `array` | Not supplied |  |
-| `motionRotationZSpeedRange` | `array` | Not supplied |  |
-| `motionWindStrength` | `number` | Not supplied |  |
-| `motionWindGust` | `number` | Not supplied |  |
-| `pointerMode` | `string` | `none` | Options: `none`, `attract`, `repel`, `vortex` |
-| `pointerRadius` | `number` | Not supplied |  |
-| `pointerStrength` | `number` | Not supplied |  |
-| `pointerDepthRange` | `array` | Not supplied |  |
-| `pointerDepthFeather` | `number` | Not supplied |  |
-| `pointerWindMode` | `string` | `none` | Options: `none`, `global`, `local` |
-| `pointerWindStrength` | `number` | Not supplied |  |
-| `pointerWindRadius` | `number` | Not supplied |  |
-| `pointerWindDepthRange` | `array` | Not supplied |  |
-| `pointerWindDepthFeather` | `number` | Not supplied |  |
-| `pointerWindSmoothing` | `number` | Not supplied |  |
-| `pointerWindDecay` | `number` | Not supplied |  |
-| `pointerTilt` | `boolean` | `false` |  |
-| `pointerTiltFlipX` | `boolean` | `false` |  |
-| `pointerTiltFlipY` | `boolean` | `false` |  |
-| `pointerTiltMaxPitch` | `number` | Not supplied |  |
-| `pointerTiltMaxYaw` | `number` | Not supplied |  |
-| `pointerTiltSmoothing` | `number` | Not supplied |  |
-| `pointerParallax` | `boolean` | `false` |  |
-| `pointerParallaxFlipX` | `boolean` | `false` |  |
-| `pointerParallaxFlipY` | `boolean` | `false` |  |
-| `pointerParallaxStrength` | `number` | Not supplied |  |
-| `pointerParallaxSmoothing` | `number` | Not supplied |  |
-| `pointerClickMode` | `string` | `none` | Options: `none`, `ripple`, `burst` |
-| `pointerClickRadius` | `number` | Not supplied |  |
-| `pointerClickStrength` | `number` | Not supplied |  |
-| `pointerClickDuration` | `number` | Not supplied |  |
-| `pointerClickThickness` | `number` | Not supplied |  |
-| `sceneRotationX` | `number` | Not supplied |  |
-| `sceneRotationY` | `number` | Not supplied |  |
-| `sceneRotationZ` | `number` | Not supplied |  |
-| `sceneRotationXSpeed` | `number` | Not supplied |  |
-| `sceneRotationYSpeed` | `number` | Not supplied |  |
-| `sceneRotationZSpeed` | `number` | Not supplied |  |
+| `pixelRatio` | `number` | Not supplied | Canvas backing pixel ratio override (defaults to `window.devicePixelRatio`) |
+| `depthRange` | `array` | Not supplied | Normalized particle depth range `[far, near]` in `[0, 1]` (WebGL only; defaults to `[1, 1]`) |
+| `depthSteps` | `numberOrString` | Not supplied | Depth quantization step count or `continuous` (WebGL only; defaults to `continuous`) |
+| `depthNearScale` | `arrayOrNumber` | Not supplied | Near-plane field scale as a number or `[scaleX, scaleY]` relative to host size (WebGL only; defaults to `1`) |
+| `depthFarScale` | `arrayOrNumber` | Not supplied | Far-plane field scale as a number or `[scaleX, scaleY]` for perspective projection (WebGL only) |
+| `depthLength` | `number` | Not supplied | Depth extrusion factor controlling 3D perspective and parallax separation (WebGL only; defaults to `1`) |
+| `depthVanishingPoint` | `number` | Not supplied | Vertical vanishing point ratio for depth perspective projection (WebGL only) |
+| `depthFocusRange` | `array` | Not supplied | Normalized in-focus depth band `[start, end]` where depth blur is minimal (WebGL only; defaults to `[0, 1]`) |
+| `depthBlurRange` | `array` | Not supplied | Depth-of-field blur radius range `[min, max]` (px) applied outside `depthFocusRange` (WebGL only; defaults to `[0, 0]`) |
+| `depthBrightnessRange` | `array` | Not supplied | Brightness multiplier range `[far, near]` across depth (WebGL only; defaults to `[1, 1]`) |
+| `motionMode` | `string` | `none` | GPU procedural motion preset (`none`, `drift`, `fall`, `float`, `orbit`; WebGL only)<br>Options: `none`, `drift`, `fall`, `float`, `orbit` |
+| `motionSpeedRange` | `array` | Not supplied | Linear particle speed range `[min, max]` (px/s; WebGL only) |
+| `motionAngleRange` | `array` | Not supplied | Linear motion direction range `[min, max]` (degrees; WebGL only; defaults to `[90, 90]` for `fall` and `[0, 360]` otherwise) |
+| `motionNoiseStrength` | `number` | Not supplied | Procedural flow-field displacement strength (px; WebGL only) |
+| `motionNoiseScale` | `number` | Not supplied | Spatial frequency of the procedural flow-field noise (WebGL only; defaults to `0.004`) |
+| `motionNoiseSpeed` | `number` | Not supplied | Temporal evolution speed of the procedural flow-field noise (WebGL only; defaults to `0.25`) |
+| `motionOrbitSpeedRange` | `array` | Not supplied | Angular orbit speed range `[far, near]` (rad/s; WebGL only; defaults to `[6, 18]`) |
+| `motionOrbitRadiusFactorRange` | `array` | Not supplied | Orbit speed multiplier range `[inner, outer]` across circular radii (WebGL only; requires `circular: true`; defaults to `[1, 1]`) |
+| `motionRadialSpeedRange` | `array` | Not supplied | Radial expansion or contraction speed range `[inner, outer]` (WebGL only; requires `circular: true`; defaults to `[0, 0]`) |
+| `motionBoundaryMode` | `string` | Not supplied | Boundary handling for GPU particle motion (`none`, `wrap`, `fall`, `radial`; WebGL only)<br>Options: `none`, `wrap`, `fall`, `radial` |
+| `motionRotationXSpeedRange` | `array` | Not supplied | Per-particle X-axis tumble speed range `[min, max]` (deg/s; WebGL only) |
+| `motionRotationYSpeedRange` | `array` | Not supplied | Per-particle Y-axis tumble speed range `[min, max]` (deg/s; WebGL only) |
+| `motionRotationZSpeedRange` | `array` | Not supplied | Per-particle Z-axis spin speed range `[min, max]` (deg/s; WebGL only) |
+| `motionWindStrength` | `number` | Not supplied | Ambient horizontal wind drift strength (px/s; WebGL only; defaults to `0`) |
+| `motionWindGust` | `number` | Not supplied | Ambient wind gust variation amplitude (WebGL only) |
+| `pointerMode` | `string` | `none` | Pointer force interaction mode (`none`, `attract`, `repel`, `vortex`; WebGL only)<br>Options: `none`, `attract`, `repel`, `vortex` |
+| `pointerRadius` | `number` | Not supplied | Pointer force influence radius (px; WebGL only) |
+| `pointerStrength` | `number` | Not supplied | Pointer force displacement strength (px; WebGL only) |
+| `pointerDepthRange` | `array` | Not supplied | Normalized depth band `[start, end]` affected by pointer forces (WebGL only; defaults to `[0, 1]`) |
+| `pointerDepthFeather` | `number` | Not supplied | Feather width at the edges of `pointerDepthRange` in `[0, 1]` (WebGL only; defaults to `0.05`) |
+| `pointerWindMode` | `string` | `none` | Pointer velocity wind mode (`none`, `global`, `local`; WebGL only)<br>Options: `none`, `global`, `local` |
+| `pointerWindStrength` | `number` | Not supplied | Pointer velocity wind strength (px; WebGL only; defaults to `40`) |
+| `pointerWindRadius` | `number` | Not supplied | Influence radius for `local` pointer wind (px; WebGL only; defaults to `pointerRadius` or `180`) |
+| `pointerWindDepthRange` | `array` | Not supplied | Normalized depth band `[start, end]` affected by pointer wind (WebGL only; defaults to `[0, 1]`) |
+| `pointerWindDepthFeather` | `number` | Not supplied | Feather width at the edges of `pointerWindDepthRange` in `[0, 1]` (WebGL only; defaults to `0.05`) |
+| `pointerWindSmoothing` | `number` | Not supplied | Pointer wind acceleration smoothing time (ms; WebGL only; defaults to `80`) |
+| `pointerWindDecay` | `number` | Not supplied | Pointer wind decay time after pointer stops (ms; WebGL only; defaults to `600`) |
+| `pointerTilt` | `boolean` | `false` | Enable 3D scene pitch/yaw tilt following the pointer (WebGL only) |
+| `pointerTiltFlipX` | `boolean` | `false` | Invert horizontal yaw direction for `pointerTilt` (WebGL only) |
+| `pointerTiltFlipY` | `boolean` | `false` | Invert vertical pitch direction for `pointerTilt` (WebGL only) |
+| `pointerTiltMaxPitch` | `number` | Not supplied | Maximum vertical pitch angle for `pointerTilt` (degrees; WebGL only; defaults to `6`) |
+| `pointerTiltMaxYaw` | `number` | Not supplied | Maximum horizontal yaw angle for `pointerTilt` (degrees; WebGL only; defaults to `10`) |
+| `pointerTiltSmoothing` | `number` | Not supplied | Smoothing time constant for `pointerTilt` (ms; WebGL only; defaults to `120`) |
+| `pointerParallax` | `boolean` | `false` | Enable depth-based scene parallax shift following the pointer (WebGL only) |
+| `pointerParallaxFlipX` | `boolean` | `false` | Invert horizontal offset direction for `pointerParallax` (WebGL only) |
+| `pointerParallaxFlipY` | `boolean` | `false` | Invert vertical offset direction for `pointerParallax` (WebGL only) |
+| `pointerParallaxStrength` | `number` | Not supplied | Maximum offset magnitude for `pointerParallax` (px; WebGL only; defaults to `24`) |
+| `pointerParallaxSmoothing` | `number` | Not supplied | Smoothing time constant for `pointerParallax` (ms; WebGL only; defaults to `120`) |
+| `pointerClickMode` | `string` | `none` | Click shockwave interaction mode (`none`, `ripple`, `burst`; WebGL only)<br>Options: `none`, `ripple`, `burst` |
+| `pointerClickRadius` | `number` | Not supplied | Maximum expansion radius of a click ripple or burst (px; WebGL only; defaults to `320`) |
+| `pointerClickStrength` | `number` | Not supplied | Displacement strength of a click ripple or burst (px; WebGL only; defaults to `56`) |
+| `pointerClickDuration` | `number` | Not supplied | Duration of a click ripple or burst (ms; WebGL only; defaults to `900`) |
+| `pointerClickThickness` | `number` | Not supplied | Ring band width for a click ripple wave (px; WebGL only; defaults to `28`) |
+| `sceneRotationX` | `number` | Not supplied | Static scene X-axis rotation (degrees; WebGL only) |
+| `sceneRotationY` | `number` | Not supplied | Static scene Y-axis rotation (degrees; WebGL only) |
+| `sceneRotationZ` | `number` | Not supplied | Static scene Z-axis rotation (degrees; WebGL only) |
+| `sceneRotationXSpeed` | `number` | Not supplied | Continuous scene X-axis rotation speed (deg/s; WebGL only) |
+| `sceneRotationYSpeed` | `number` | Not supplied | Continuous scene Y-axis rotation speed (deg/s; WebGL only) |
+| `sceneRotationZSpeed` | `number` | Not supplied | Continuous scene Z-axis rotation speed (deg/s; WebGL only) |
 | `allowOverflowY` | `boolean` | Not supplied | Allow overflow on the Y axis |
 | `allowOverflowX` | `boolean` | Not supplied | Allow overflow on the X axis |
 | `gridType` | `string` | Not supplied | Grid type<br>Options: `honeycomb`, `square`, `isometric` |
 | `gridGap` | `numberOrString` | Not supplied | Grid spacing |
 | `durationRange` | `array` | Not supplied | Duration range |
-| `blinkOpacityRange` | `array` | Not supplied |  |
-| `blinkDurationRange` | `array` | Not supplied |  |
-| `pulseScaleRange` | `array` | Not supplied |  |
-| `pulseDurationRange` | `array` | Not supplied |  |
+| `blinkOpacityRange` | `array` | Not supplied | Per-particle opacity range `[min, max]` in `[0, 1]` for GPU blinking (WebGL only; defaults to `[0, 1]`) |
+| `blinkDurationRange` | `array` | Not supplied | Per-particle blink cycle duration range `[min, max]` (ms; WebGL only; positive values enable blinking) |
+| `pulseScaleRange` | `array` | Not supplied | Per-particle scale multiplier range `[min, max]` for GPU pulsing (WebGL only; defaults to `[0.8, 1.2]`) |
+| `pulseDurationRange` | `array` | Not supplied | Per-particle pulse cycle duration range `[min, max]` (ms; WebGL only; positive values enable pulsing) |
 | `delayRange` | `array` | Not supplied | Delay range |
 | `animaEasing` | `string` | Not supplied | Easing function<br>Options: `linear`, `ease`, `easeIn`, `easeOut`, `easeInOut`, `boing`, `urging`, `bouncing`, `decelerate`, `accelerate`, `smooth`, `sine`, `sineIn`, `sineOut`, `sineInOut`, `crisp`, `overshoot`, `runup`, `quartOut`, `velvet`, `gear`, `plateau` |
 | `animaDirection` | `string` | Not supplied | Animation direction<br>Options: `normal`, `reverse`, `alternate`, `alternate-reverse` |
@@ -997,57 +997,50 @@ export default jaml.wrapper({
 
 Mesh gradient
 
+Render an animated or interactive WebGL folded mesh gradient backdrop inside a canvas overlay layer.
+
+Draws a procedural multi-color WebGL shader field with optional folds, specular shine, grain, looping motion, and pointer deformation. Falls back to a CSS linear-gradient of the resolved palette when WebGL is unavailable or its context is lost.
+
+Give the host measurable width and height and use a browser with WebGL support (CSS gradient fallback renders if WebGL is unavailable).
+
+Initializes on mount, resizes via `ResizeObserver`, refreshes colors on theme changes (`darkmodechange`, `colorsetchange`, `accolorchange`), pauses offscreen, when hidden, or under reduced motion, and releases WebGL resources on unmount, destroy, or style removal.
+
+Pair with `filter.glass` (default `target: 'layers'`) to refract the mesh gradient layer behind sharp foreground content, or layer under cards and hero sections.
+
+Accepts up to 8 colors in `colors`; defaults to the active framework colorset. When `motionDuration` is `0`, the render loop sleeps at rest and wakes only during active pointer deformation until smoothed displacement settles.
+
 Positional order: `flow` → `zIndex` → `dropShadow` → `boxShadow` → `mask` → `filter` → `padding` → `borderRadius` → `transform` → `border` → `clipPath` → `animation` → `opacity` → `css` → `depth` → `class` → `attrs` → `rotateX` → `rotateY` → `translateY` → `slot` → `content` → `entryAnimation` → `exitAnimation` → `colors` → `seed` → `scale` → `rotation` → `warpStrength` → `foldStrength` → `foldCount` → `foldSpread` → `foldRadius` → `foldFalloff` → `pinchCenter` → `pinchStrength` → `shapeCenter` → `shapeSize` → `shapeFeather` → `randomness` → `shineStrength` → `lightAngle` → `grain` → `motionDuration` → `motionStrength` → `frameRate` → `pixelRatio` → `pointerStrength` → `pointerRadius` → `pointerSmoothing`.
+
+Common arguments: [layer.overlay](overlay.md#entry-layer-overlay).
+
+Additions and overrides:
 
 | Argument | Type | Default | Contract |
 | --- | --- | --- | --- |
 | `flow` | `string` | `mesh` | Color flow<br>Options: `mesh`, `silk`, `petals` |
-| `zIndex` | `number` | Not supplied |  |
-| `dropShadow` | `boolean` | `false` |  |
-| `boxShadow` | `string` | Not supplied |  |
-| `mask` | `string` | Not supplied |  |
-| `filter` | `string` | Not supplied |  |
-| `padding` | `string` | Not supplied |  |
-| `borderRadius` | `string` | Not supplied |  |
-| `transform` | `string` | Not supplied |  |
-| `border` | `string` | Not supplied |  |
-| `clipPath` | `string` | Not supplied |  |
-| `animation` | `string` | Not supplied |  |
-| `opacity` | `number` | Not supplied |  |
-| `css` | `dictionaryOrString` | Not supplied |  |
-| `depth` | `number` | Not supplied |  |
-| `class` | `string` | Not supplied |  |
-| `attrs` | `dictionary` | Not supplied |  |
-| `rotateX` | `number` | Not supplied |  |
-| `rotateY` | `number` | Not supplied |  |
-| `translateY` | `numberOrString` | Not supplied |  |
-| `slot` | `string` | Not supplied |  |
-| `content` | `any` | Not supplied |  |
-| `entryAnimation` | `string` | `fade-in 200ms ease-in-out both` |  |
-| `exitAnimation` | `string` | `fade-out 200ms ease-in-out both` |  |
 | `colors` | `array` | Not supplied | Palette (up to eight colors; defaults to the framework colorset) |
 | `seed` | `number` | Not supplied | Seed |
 | `scale` | `number` | Not supplied | Scale |
 | `rotation` | `number` | Not supplied | Rotation |
 | `warpStrength` | `number` | Not supplied | Warp strength |
 | `foldStrength` | `number` | Not supplied | Fold strength |
-| `foldCount` | `number` | Not supplied | Fold count |
-| `foldSpread` | `number` | Not supplied | Fold spread |
-| `foldRadius` | `number` | Not supplied | Fold radius |
+| `foldCount` | `number` | Not supplied | Fold count (1 to 12) |
+| `foldSpread` | `number` | Not supplied | Fold spread width (relative to the shorter side) |
+| `foldRadius` | `number` | Not supplied | Fold influence radius (relative to the shorter side) |
 | `foldFalloff` | `number` | Not supplied | Fold falloff |
-| `pinchCenter` | `array` | Not supplied | Pinch center |
+| `pinchCenter` | `array` | Not supplied | Pinch center (normalized coordinates) |
 | `pinchStrength` | `number` | Not supplied | Pinch strength |
-| `shapeCenter` | `array` | Not supplied | Shape center |
-| `shapeSize` | `array` | Not supplied | Shape size |
+| `shapeCenter` | `array` | Not supplied | Surface center (normalized coordinates) |
+| `shapeSize` | `array` | Not supplied | Surface size (relative to the shorter side; fills the canvas when omitted) |
 | `shapeFeather` | `number` | Not supplied | Shape feather |
 | `randomness` | `number` | Not supplied | Randomness |
 | `shineStrength` | `number` | Not supplied | Shine strength |
 | `lightAngle` | `number` | Not supplied | Light angle |
 | `grain` | `number` | Not supplied | Grain |
-| `motionDuration` | `number` | Not supplied | Motion duration |
+| `motionDuration` | `number` | Not supplied | Full animation cycle duration (ms; 0 for static) |
 | `motionStrength` | `number` | Not supplied | Motion strength |
 | `frameRate` | `number` | Not supplied | Frame rate |
 | `pixelRatio` | `number` | Not supplied | Pixel ratio |
 | `pointerStrength` | `number` | Not supplied | Pointer strength |
-| `pointerRadius` | `number` | Not supplied | Pointer radius |
-| `pointerSmoothing` | `number` | Not supplied | Pointer smoothing |
+| `pointerRadius` | `number` | Not supplied | Pointer influence radius (px) |
+| `pointerSmoothing` | `number` | Not supplied | Pointer smoothing time (ms) |

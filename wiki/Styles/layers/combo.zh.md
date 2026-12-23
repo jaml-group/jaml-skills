@@ -404,29 +404,6 @@ combo.masked 形式不会为此变体注入遮罩；需要时请显式配置 mas
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
-| `zIndex` | `number` | 未提供 |  |
-| `dropShadow` | `boolean` | `false` |  |
-| `boxShadow` | `string` | 未提供 |  |
-| `mask` | `string` | 未提供 |  |
-| `filter` | `string` | 未提供 |  |
-| `padding` | `string` | 未提供 |  |
-| `borderRadius` | `string` | 未提供 |  |
-| `transform` | `string` | 未提供 |  |
-| `border` | `string` | 未提供 |  |
-| `clipPath` | `string` | 未提供 |  |
-| `animation` | `string` | 未提供 |  |
-| `opacity` | `number` | 未提供 |  |
-| `css` | `dictionaryOrString` | 未提供 |  |
-| `depth` | `number` | 未提供 |  |
-| `class` | `string` | 未提供 |  |
-| `attrs` | `dictionary` | 未提供 |  |
-| `rotateX` | `number` | 未提供 |  |
-| `rotateY` | `number` | 未提供 |  |
-| `translateY` | `numberOrString` | 未提供 |  |
-| `slot` | `string` | 未提供 |  |
-| `content` | `any` | 未提供 |  |
-| `entryAnimation` | `string` | `fade-in 200ms ease-in-out both` |  |
-| `exitAnimation` | `string` | `fade-out 200ms ease-in-out both` |  |
 | `intense` | `number` | 未提供 | 光斑强度<br>支持简写<br>编辑提示（非运行时限制）: `{"step":0.05}` |
 | `spread` | `string` | `ambient` | 光斑分布预设<br>选项: `ambient`, `diagonal`, `corner` |
 

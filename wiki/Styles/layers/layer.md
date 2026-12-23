@@ -118,29 +118,8 @@ Additions and overrides:
 
 | Argument | Type | Default | Contract |
 | --- | --- | --- | --- |
-| `zIndex` | `number` | `0` |  |
-| `dropShadow` | `boolean` | `false` |  |
-| `boxShadow` | `string` | Not supplied |  |
-| `mask` | `string` | Not supplied |  |
-| `filter` | `string` | Not supplied |  |
-| `padding` | `string` | Not supplied |  |
-| `borderRadius` | `string` | Not supplied |  |
-| `transform` | `string` | Not supplied |  |
-| `border` | `string` | Not supplied |  |
-| `clipPath` | `string` | Not supplied |  |
-| `animation` | `string` | Not supplied |  |
-| `opacity` | `number` | Not supplied |  |
-| `css` | `dictionaryOrString` | Not supplied |  |
-| `depth` | `number` | Not supplied |  |
-| `class` | `string` | Not supplied |  |
-| `attrs` | `dictionary` | Not supplied |  |
-| `rotateX` | `number` | Not supplied |  |
-| `rotateY` | `number` | Not supplied |  |
-| `translateY` | `numberOrString` | Not supplied |  |
-| `slot` | `string` | Not supplied |  |
-| `content` | `any` | `<span class="jam-edge-fill" style="position:absolute;inset:0;clip-path:var(--jam-edge-shape);background:var(--jam-edge-fill)"></span><span class="jam-edge-ring" style="position:absolute;inset:0;clip-path:var(--jam-edge-ring);background:var(--jam-edge-stroke)"></span>` |  |
-| `entryAnimation` | `string` | `fade-in 200ms ease-in-out both` |  |
-| `exitAnimation` | `string` | `fade-out 200ms ease-in-out both` |  |
+| `zIndex` | `number` | `0` | Layer order |
+| `content` | `any` | `<span class="jam-edge-fill" style="position:absolute;inset:0;clip-path:var(--jam-edge-shape);background:var(--jam-edge-fill)"></span><span class="jam-edge-ring" style="position:absolute;inset:0;clip-path:var(--jam-edge-ring);background:var(--jam-edge-stroke)"></span>` | Text |
 | `shape` | `string` | `var(--jam-shape, none)` | Shape: the clip-path the fill follows; defaults to the host's --jam-shape |
 | `ring` | `string` | `var(--jam-shape-ring, polygon(0 0, 0 0, 0 0))` | Ring: the clip-path the stroke follows; defaults to the host's --jam-shape-ring |
 | `fill` | `string` | `transparent` | Fill color inside the shape |
@@ -174,29 +153,8 @@ Additions and overrides:
 
 | Argument | Type | Default | Contract |
 | --- | --- | --- | --- |
-| `zIndex` | `number` | `-1` |  |
-| `dropShadow` | `boolean` | `false` |  |
-| `boxShadow` | `string` | Not supplied |  |
-| `mask` | `string` | Not supplied |  |
-| `filter` | `string` | Not supplied |  |
-| `padding` | `string` | Not supplied |  |
-| `borderRadius` | `string` | Not supplied |  |
-| `transform` | `string` | Not supplied |  |
-| `border` | `string` | Not supplied |  |
-| `clipPath` | `string` | Not supplied |  |
-| `animation` | `string` | Not supplied |  |
-| `opacity` | `number` | Not supplied |  |
-| `css` | `dictionaryOrString` | Not supplied |  |
-| `depth` | `number` | Not supplied |  |
-| `class` | `string` | Not supplied |  |
-| `attrs` | `dictionary` | Not supplied |  |
-| `rotateX` | `number` | Not supplied |  |
-| `rotateY` | `number` | Not supplied |  |
-| `translateY` | `numberOrString` | Not supplied |  |
-| `slot` | `string` | Not supplied |  |
-| `content` | `any` | `<span class="jam-edge-fill" style="position:absolute;inset:0;clip-path:var(--jam-edge-shape);background:var(--jam-edge-fill)"></span><span class="jam-edge-ring" style="position:absolute;inset:0;clip-path:var(--jam-edge-ring);background:var(--jam-edge-stroke)"></span>` |  |
-| `entryAnimation` | `string` | `fade-in 200ms ease-in-out both` |  |
-| `exitAnimation` | `string` | `fade-out 200ms ease-in-out both` |  |
+| `zIndex` | `number` | `-1` | Layer order |
+| `content` | `any` | `<span class="jam-edge-fill" style="position:absolute;inset:0;clip-path:var(--jam-edge-shape);background:var(--jam-edge-fill)"></span><span class="jam-edge-ring" style="position:absolute;inset:0;clip-path:var(--jam-edge-ring);background:var(--jam-edge-stroke)"></span>` | Text |
 | `shape` | `string` | `var(--jam-shape, none)` | Shape: the clip-path the fill follows; defaults to the host's --jam-shape |
 | `ring` | `string` | `var(--jam-shape-ring, polygon(0 0, 0 0, 0 0))` | Ring: the clip-path the stroke follows; defaults to the host's --jam-shape-ring |
 | `fill` | `string` | `var(--jam-color-surface-default)` | Fill color inside the shape |

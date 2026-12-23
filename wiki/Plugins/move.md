@@ -63,19 +63,19 @@ new MelonMove(opt: ReadyOptions)
 
 ### ReadyOptions
 
-| Option          | Type                               | Default    | Description                                                                                                                                    |
-| --------------- | ---------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `object`        | `RectType \| HTMLElement`          | —          | The element to position. Required.                                                                                                             |
-| `desc`          | `string`                           | `'mm'`     | Debug identifier.                                                                                                                              |
-| `target`        | `RectType \| Coord \| HTMLElement` | —          | The snap target to position relative to.                                                                                                       |
-| `container`     | `RectType \| HTMLElement`          | —          | The containing boundary for overflow detection.                                                                                                |
-| `bias`          | `number`                           | `0`        | Gap (px) between the positioned element and the snap target.                                                                                   |
-| `followCursor`  | `boolean`                          | `false`    | When `true`, the snap target is treated as a dynamic cursor position.                                                                          |
-| `allowOverflow` | `boolean`                          | `false`    | When `false`, the element is clamped inside the container.                                                                                     |
-| `position`      | `keyof typeof Position \| Coord`   | `'center'` | Preferred position relative to the target.                                                                                                     |
-| `debug`         | `boolean \| number`                | `false`    | Enable visual debug overlays. A number sets the display duration in ms.                                                                        |
+| Option          | Type                                | Default    | Description                                                                                                                    |
+| --------------- | ----------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `object`        | `RectType \| HTMLElement`           | —          | The element to position. Required.                                                                                             |
+| `desc`          | `string`                            | `'mm'`     | Debug identifier.                                                                                                              |
+| `target`        | `RectType \| Coord \| HTMLElement`  | —          | The snap target to position relative to.                                                                                       |
+| `container`     | `RectType \| HTMLElement`           | —          | The containing boundary for overflow detection.                                                                                |
+| `bias`          | `number`                            | `0`        | Gap (px) between the positioned element and the snap target.                                                                   |
+| `followCursor`  | `boolean`                           | `false`    | When `true`, the snap target is treated as a dynamic cursor position.                                                          |
+| `allowOverflow` | `boolean`                           | `false`    | When `false`, the element is clamped inside the container.                                                                     |
+| `position`      | `keyof typeof Position \| Coord`    | `'center'` | Preferred position relative to the target.                                                                                     |
+| `debug`         | `boolean \| number`                 | `false`    | Enable visual debug overlays. A number sets the display duration in ms.                                                        |
 | `autoFlip`      | `AutoFlip` (`boolean \| 'initial'`) | `true`     | `true` flips whenever overflow is detected; `'initial'` flips only on the first move and locks that side; `false` never flips. |
-| `oncontchange`  | `MoveCallback`                     | —          | Called when the container changes (via `set()`), triggering a re-position.                                                                     |
+| `oncontchange`  | `MoveCallback`                      | —          | Called when the container changes (via `set()`), triggering a re-position.                                                     |
 
 ---
 

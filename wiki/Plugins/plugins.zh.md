@@ -187,16 +187,16 @@ Plugins.registerPlugin('global.highlight', {
 
 <a id="style-exposed-plugins"></a>
 
-| 插件                | 所属样式                                 | 全局入口 | 文档                           |
-| ------------------- | ---------------------------------------- | -------- | ------------------------------ |
-| `PearPanNZoom`      | `interact.panNZoom`                      | `pear.*` | [pannzoom](./pannzoom.zh.md)   |
-| `DamsonDragNDrop`   | `interact.movable`, `interact.resizable` | —        | [dragndrop](./dragndrop.zh.md) |
-| `PineappleParallax` | `hover.parallax`                         | —        | [parallax](./parallax.zh.md)   |
-| `MelonMove`         | `auto.moveAlong`, `hover.spotlight`      | —        | [move](./move.zh.md)           |
-| `SantolSortable`    | `interact.sortable`                      | —        | [sortable](./sortable.zh.md)   |
-| `SatsumaSelectable` / `SatsumaSelectionResize` | `interact.selectable`         | —        | [selectable](./selectable.zh.md) |
-| `SaigonScroll`      | `interact.virtualScroll`, `table.*`      | —        | [scroll](./scroll.zh.md)       |
-| `AvocadoAnimation`  | 在各类样式中用于缓动控制                 | —        | [animation](./animation.zh.md) |
+| 插件                | 所属样式                                 | 全局入口 | 文档                             |
+| ------------------- | ---------------------------------------- | -------- | -------------------------------- |
+| `PearPanNZoom`      | `interact.panNZoom`                      | `pear.*` | [pannzoom](./pannzoom.zh.md)     |
+| `DamsonDragNDrop`   | `interact.movable`, `interact.resizable` | —        | [dragndrop](./dragndrop.zh.md)   |
+| `PineappleParallax` | `hover.parallax`                         | —        | [parallax](./parallax.zh.md)     |
+| `MelonMove`         | `auto.moveAlong`, `hover.spotlight`      | —        | [move](./move.zh.md)             |
+| `SantolSortable`    | `interact.sortable`                      | —        | [sortable](./sortable.zh.md)     |
+| `SatsumaSelectable` | `interact.selectable`                    | —        | [selectable](./selectable.zh.md) |
+| `SaigonScroll`      | `interact.virtualScroll`, `table.*`      | —        | [scroll](./scroll.zh.md)         |
+| `AvocadoAnimation`  | 在各类样式中用于缓动控制                 | —        | [animation](./animation.zh.md)   |
 
 ### 全局单例
 

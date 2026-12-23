@@ -73,19 +73,31 @@ Positional order: `centerScale`.
 
 Glass diffusion
 
+Refract and frost a canvas backdrop layer or host element through a fluted or grid glass SVG filter.
+
+Generates static displacement, facet lighting, and feathered coverage maps sized to the host and applies an SVG `url(#...)` filter to each target. Maps rebuild only on resize, not on every animation frame.
+
+Give the host measurable width and height. By default `target` is `'layers'`, which filters only direct `:scope > .jam-layer-canvas` children; on ordinary elements without a canvas layer child it is a silent no-op unless `target: 'self'` is specified.
+
+Rebuilds filter maps on host resize and watches direct child additions or removals in `layers` mode. Unmount, destroy, or style removal removes the SVG filter definitions and restores each target's prior inline `filter`.
+
+Combine with `layer.canvas.meshgradient` or `layer.canvas.particles` under the default `target: 'layers'` so foreground content stays sharp while the canvas layer refracts behind it; use `target: 'self'` to refract the element itself.
+
+Defaults to `target: 'layers'`, so omitting `target` on an element without direct `.jam-layer-canvas` children produces no visible effect. Composes alongside existing inline filters using `var(--jam-filter, opacity(1))`.
+
 Positional order: `target` → `pattern` → `spacing` → `angle` → `refraction` → `blur` → `shine` → `seed` → `randomness` → `areaCenter` → `areaSize` → `areaFeather`.
 
-| Argument | Type | Contract |
-| --- | --- | --- |
-| `target` | `string` | Target<br>Options: `layers`, `self` |
-| `pattern` | `string` | Pattern<br>Options: `fluted`, `grid` |
-| `spacing` | `number` | Spacing |
-| `angle` | `number` | Angle |
-| `refraction` | `number` | Refraction |
-| `blur` | `number` | Blur |
-| `shine` | `number` | Facet shading |
-| `seed` | `number` | Seed |
-| `randomness` | `number` | Randomness |
-| `areaCenter` | `array` | Area center |
-| `areaSize` | `array` | Area size |
-| `areaFeather` | `number` | Area feather |
+| Argument | Type | Default | Contract |
+| --- | --- | --- | --- |
+| `target` | `string` | `layers` | Filter target (`layers` filters direct `.jam-layer-canvas` children; `self` filters the host element)<br>Options: `layers`, `self` |
+| `pattern` | `string` | `fluted` | Glass pattern<br>Options: `fluted`, `grid` |
+| `spacing` | `number` | `40` | Pattern rib or cell spacing (px) |
+| `angle` | `number` | `0` | Pattern angle (degrees) |
+| `refraction` | `number` | `0.8` | Refraction strength |
+| `blur` | `number` | `0.6` | Glass blur radius (px) |
+| `shine` | `number` | `0.25` | Facet shading strength |
+| `seed` | `number` | `1` | Random seed |
+| `randomness` | `number` | `0` | Facet random variation |
+| `areaCenter` | `array` | `[0.5,0.5]` | Glass region center (normalized coordinates) |
+| `areaSize` | `array` | `[1,1]` | Glass region size (normalized coordinates) |
+| `areaFeather` | `number` | `0.02` | Glass region edge feather |

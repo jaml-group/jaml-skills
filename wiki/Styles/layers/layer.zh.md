@@ -132,29 +132,8 @@
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
-| `zIndex` | `number` | `0` |  |
-| `dropShadow` | `boolean` | `false` |  |
-| `boxShadow` | `string` | 未提供 |  |
-| `mask` | `string` | 未提供 |  |
-| `filter` | `string` | 未提供 |  |
-| `padding` | `string` | 未提供 |  |
-| `borderRadius` | `string` | 未提供 |  |
-| `transform` | `string` | 未提供 |  |
-| `border` | `string` | 未提供 |  |
-| `clipPath` | `string` | 未提供 |  |
-| `animation` | `string` | 未提供 |  |
-| `opacity` | `number` | 未提供 |  |
-| `css` | `dictionaryOrString` | 未提供 |  |
-| `depth` | `number` | 未提供 |  |
-| `class` | `string` | 未提供 |  |
-| `attrs` | `dictionary` | 未提供 |  |
-| `rotateX` | `number` | 未提供 |  |
-| `rotateY` | `number` | 未提供 |  |
-| `translateY` | `numberOrString` | 未提供 |  |
-| `slot` | `string` | 未提供 |  |
-| `content` | `any` | `<span class="jam-edge-fill" style="position:absolute;inset:0;clip-path:var(--jam-edge-shape);background:var(--jam-edge-fill)"></span><span class="jam-edge-ring" style="position:absolute;inset:0;clip-path:var(--jam-edge-ring);background:var(--jam-edge-stroke)"></span>` |  |
-| `entryAnimation` | `string` | `fade-in 200ms ease-in-out both` |  |
-| `exitAnimation` | `string` | `fade-out 200ms ease-in-out both` |  |
+| `zIndex` | `number` | `0` | 层级 |
+| `content` | `any` | `<span class="jam-edge-fill" style="position:absolute;inset:0;clip-path:var(--jam-edge-shape);background:var(--jam-edge-fill)"></span><span class="jam-edge-ring" style="position:absolute;inset:0;clip-path:var(--jam-edge-ring);background:var(--jam-edge-stroke)"></span>` | 文本 |
 | `shape` | `string` | `var(--jam-shape, none)` | 形状：填充所跟随的 clip-path，默认取宿主的 --jam-shape |
 | `ring` | `string` | `var(--jam-shape-ring, polygon(0 0, 0 0, 0 0))` | 描边环：描边所跟随的 clip-path，默认取宿主的 --jam-shape-ring |
 | `fill` | `string` | `transparent` | 形状内的填充色 |
@@ -188,29 +167,8 @@
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
-| `zIndex` | `number` | `-1` |  |
-| `dropShadow` | `boolean` | `false` |  |
-| `boxShadow` | `string` | 未提供 |  |
-| `mask` | `string` | 未提供 |  |
-| `filter` | `string` | 未提供 |  |
-| `padding` | `string` | 未提供 |  |
-| `borderRadius` | `string` | 未提供 |  |
-| `transform` | `string` | 未提供 |  |
-| `border` | `string` | 未提供 |  |
-| `clipPath` | `string` | 未提供 |  |
-| `animation` | `string` | 未提供 |  |
-| `opacity` | `number` | 未提供 |  |
-| `css` | `dictionaryOrString` | 未提供 |  |
-| `depth` | `number` | 未提供 |  |
-| `class` | `string` | 未提供 |  |
-| `attrs` | `dictionary` | 未提供 |  |
-| `rotateX` | `number` | 未提供 |  |
-| `rotateY` | `number` | 未提供 |  |
-| `translateY` | `numberOrString` | 未提供 |  |
-| `slot` | `string` | 未提供 |  |
-| `content` | `any` | `<span class="jam-edge-fill" style="position:absolute;inset:0;clip-path:var(--jam-edge-shape);background:var(--jam-edge-fill)"></span><span class="jam-edge-ring" style="position:absolute;inset:0;clip-path:var(--jam-edge-ring);background:var(--jam-edge-stroke)"></span>` |  |
-| `entryAnimation` | `string` | `fade-in 200ms ease-in-out both` |  |
-| `exitAnimation` | `string` | `fade-out 200ms ease-in-out both` |  |
+| `zIndex` | `number` | `-1` | 层级 |
+| `content` | `any` | `<span class="jam-edge-fill" style="position:absolute;inset:0;clip-path:var(--jam-edge-shape);background:var(--jam-edge-fill)"></span><span class="jam-edge-ring" style="position:absolute;inset:0;clip-path:var(--jam-edge-ring);background:var(--jam-edge-stroke)"></span>` | 文本 |
 | `shape` | `string` | `var(--jam-shape, none)` | 形状：填充所跟随的 clip-path，默认取宿主的 --jam-shape |
 | `ring` | `string` | `var(--jam-shape-ring, polygon(0 0, 0 0, 0 0))` | 描边环：描边所跟随的 clip-path，默认取宿主的 --jam-shape-ring |
 | `fill` | `string` | `var(--jam-color-surface-default)` | 形状内的填充色 |

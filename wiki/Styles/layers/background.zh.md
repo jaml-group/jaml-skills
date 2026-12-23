@@ -603,29 +603,6 @@ export default [
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
-| `zIndex` | `number` | 未提供 |  |
-| `dropShadow` | `boolean` | `false` |  |
-| `boxShadow` | `string` | 未提供 |  |
-| `mask` | `string` | 未提供 |  |
-| `filter` | `string` | 未提供 |  |
-| `padding` | `string` | 未提供 |  |
-| `borderRadius` | `string` | 未提供 |  |
-| `transform` | `string` | 未提供 |  |
-| `border` | `string` | 未提供 |  |
-| `clipPath` | `string` | 未提供 |  |
-| `animation` | `string` | 未提供 |  |
-| `opacity` | `number` | 未提供 |  |
-| `css` | `dictionaryOrString` | 未提供 |  |
-| `depth` | `number` | 未提供 |  |
-| `class` | `string` | 未提供 |  |
-| `attrs` | `dictionary` | 未提供 |  |
-| `rotateX` | `number` | 未提供 |  |
-| `rotateY` | `number` | 未提供 |  |
-| `translateY` | `numberOrString` | 未提供 |  |
-| `slot` | `string` | 未提供 |  |
-| `content` | `any` | 未提供 |  |
-| `entryAnimation` | `string` | `fade-in 200ms ease-in-out both` |  |
-| `exitAnimation` | `string` | `fade-out 200ms ease-in-out both` |  |
 | `intense` | `number` | 未提供 | 光斑强度<br>支持简写<br>编辑提示（非运行时限制）: `{"step":0.05}` |
 | `spread` | `string` | `ambient` | 光斑分布预设<br>选项: `ambient`, `diagonal`, `corner` |
 
@@ -665,29 +642,10 @@ export default [
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
-| `zIndex` | `number` | 未提供 |  |
-| `dropShadow` | `boolean` | `false` |  |
-| `boxShadow` | `string` | 未提供 |  |
-| `mask` | `string` | 未提供 |  |
-| `filter` | `string` | 未提供 |  |
-| `padding` | `string` | 未提供 |  |
-| `borderRadius` | `string` | 未提供 |  |
-| `transform` | `string` | 未提供 |  |
-| `border` | `string` | 未提供 |  |
-| `clipPath` | `string` | 未提供 |  |
-| `animation` | `string` | 未提供 |  |
 | `opacity` | `number` | `0.24` | 装饰波浪带的透明度。<br>编辑提示（非运行时限制）: `{"step":0.05}` |
-| `css` | `dictionaryOrString` | 未提供 |  |
-| `depth` | `number` | 未提供 |  |
-| `class` | `string` | 未提供 |  |
-| `attrs` | `dictionary` | `{"aria-hidden":"true"}` |  |
-| `rotateX` | `number` | 未提供 |  |
-| `rotateY` | `number` | 未提供 |  |
-| `translateY` | `numberOrString` | 未提供 |  |
-| `slot` | `string` | 未提供 |  |
-| `content` | `any` | 未提供 |  |
-| `entryAnimation` | `string` | `none` |  |
-| `exitAnimation` | `string` | `none` |  |
+| `attrs` | `dictionary` | `{"aria-hidden":"true"}` | 属性 |
+| `entryAnimation` | `string` | `none` | 入场动画 |
+| `exitAnimation` | `string` | `none` | 出场动画 |
 | `variant` | `enum` | `ribbon` | 波浪轮廓预设：ribbon（层叠填充丝带）、horizon（舒展地平线弧带）或 topo（描边等高线）。<br>支持简写<br>选项: `ribbon`, `horizon`, `topo` |
 | `position` | `enum` | `bottom` | 波浪图形在图层中的位置：bottom、top 或 diagonal。<br>选项: `bottom`, `top`, `diagonal` |
 
@@ -877,29 +835,9 @@ export default [
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
-| `zIndex` | `number` | 未提供 |  |
-| `dropShadow` | `boolean` | `false` |  |
-| `boxShadow` | `string` | 未提供 |  |
-| `mask` | `string` | 未提供 |  |
-| `filter` | `string` | 未提供 |  |
-| `padding` | `string` | 未提供 |  |
-| `borderRadius` | `string` | 未提供 |  |
-| `transform` | `string` | 未提供 |  |
-| `border` | `string` | 未提供 |  |
-| `clipPath` | `string` | 未提供 |  |
-| `animation` | `string` | 未提供 |  |
-| `opacity` | `number` | 未提供 |  |
-| `css` | `dictionaryOrString` | 未提供 |  |
-| `depth` | `number` | 未提供 |  |
-| `class` | `string` | 未提供 |  |
-| `attrs` | `dictionary` | `{"aria-hidden":"true"}` |  |
-| `rotateX` | `number` | 未提供 |  |
-| `rotateY` | `number` | 未提供 |  |
-| `translateY` | `numberOrString` | 未提供 |  |
-| `slot` | `string` | 未提供 |  |
-| `content` | `any` | 未提供 |  |
-| `entryAnimation` | `string` | `none` |  |
-| `exitAnimation` | `string` | `none` |  |
+| `attrs` | `dictionary` | `{"aria-hidden":"true"}` | 属性 |
+| `entryAnimation` | `string` | `none` | 入场动画 |
+| `exitAnimation` | `string` | `none` | 出场动画 |
 | `edge` | `enum` | `top` | 刻度从此边向内延伸。<br>选项: `top`, `right`, `bottom`, `left` |
 | `gap` | `numberOrString` | `0.5rem` | 相邻两个小刻度起点之间的距离。<br>单位: `rem` |
 | `width` | `numberOrString` | `0.0625rem` | 刻度沿边缘的粗细，最多占满一个重复单元。<br>单位: `rem` |

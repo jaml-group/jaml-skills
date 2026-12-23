@@ -336,16 +336,7 @@ export default {
     styles: ['icon.chars'],
     attrs: { 'aria-label': 'Item actions' },
     onclick() {
-        jam.openMenu(
-            this,
-            [
-                { type: 'section', cap: 'Actions' },
-                { cap: 'Rename', shortcut: 'F2', onclick: () => nutmeg.info('Rename') },
-                '---',
-                { cap: 'Delete', danger: true, onclick: () => nutmeg.warn('Delete') }
-            ],
-            { ariaLabel: 'Item actions', align: ['right'] }
-        );
+        jam.openMenu(this, [{ type: 'section', cap: 'Actions' }, { cap: 'Rename', shortcut: 'F2', onclick: () => nutmeg.info('Rename') }, '---', { cap: 'Delete', danger: true, onclick: () => nutmeg.warn('Delete') }], { ariaLabel: 'Item actions', align: ['right'] });
     }
 };
 ```

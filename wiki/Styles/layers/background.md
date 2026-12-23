@@ -601,29 +601,6 @@ Additions and overrides:
 
 | Argument | Type | Default | Contract |
 | --- | --- | --- | --- |
-| `zIndex` | `number` | Not supplied |  |
-| `dropShadow` | `boolean` | `false` |  |
-| `boxShadow` | `string` | Not supplied |  |
-| `mask` | `string` | Not supplied |  |
-| `filter` | `string` | Not supplied |  |
-| `padding` | `string` | Not supplied |  |
-| `borderRadius` | `string` | Not supplied |  |
-| `transform` | `string` | Not supplied |  |
-| `border` | `string` | Not supplied |  |
-| `clipPath` | `string` | Not supplied |  |
-| `animation` | `string` | Not supplied |  |
-| `opacity` | `number` | Not supplied |  |
-| `css` | `dictionaryOrString` | Not supplied |  |
-| `depth` | `number` | Not supplied |  |
-| `class` | `string` | Not supplied |  |
-| `attrs` | `dictionary` | Not supplied |  |
-| `rotateX` | `number` | Not supplied |  |
-| `rotateY` | `number` | Not supplied |  |
-| `translateY` | `numberOrString` | Not supplied |  |
-| `slot` | `string` | Not supplied |  |
-| `content` | `any` | Not supplied |  |
-| `entryAnimation` | `string` | `fade-in 200ms ease-in-out both` |  |
-| `exitAnimation` | `string` | `fade-out 200ms ease-in-out both` |  |
 | `intense` | `number` | Not supplied | Orb opacity<br>Shorthand<br>Editor hints (not runtime limits): `{"step":0.05}` |
 | `spread` | `string` | `ambient` | Orb distribution preset<br>Options: `ambient`, `diagonal`, `corner` |
 
@@ -663,29 +640,10 @@ Additions and overrides:
 
 | Argument | Type | Default | Contract |
 | --- | --- | --- | --- |
-| `zIndex` | `number` | Not supplied |  |
-| `dropShadow` | `boolean` | `false` |  |
-| `boxShadow` | `string` | Not supplied |  |
-| `mask` | `string` | Not supplied |  |
-| `filter` | `string` | Not supplied |  |
-| `padding` | `string` | Not supplied |  |
-| `borderRadius` | `string` | Not supplied |  |
-| `transform` | `string` | Not supplied |  |
-| `border` | `string` | Not supplied |  |
-| `clipPath` | `string` | Not supplied |  |
-| `animation` | `string` | Not supplied |  |
 | `opacity` | `number` | `0.24` | Opacity of the decorative wave bands.<br>Editor hints (not runtime limits): `{"step":0.05}` |
-| `css` | `dictionaryOrString` | Not supplied |  |
-| `depth` | `number` | Not supplied |  |
-| `class` | `string` | Not supplied |  |
-| `attrs` | `dictionary` | `{"aria-hidden":"true"}` |  |
-| `rotateX` | `number` | Not supplied |  |
-| `rotateY` | `number` | Not supplied |  |
-| `translateY` | `numberOrString` | Not supplied |  |
-| `slot` | `string` | Not supplied |  |
-| `content` | `any` | Not supplied |  |
-| `entryAnimation` | `string` | `none` |  |
-| `exitAnimation` | `string` | `none` |  |
+| `attrs` | `dictionary` | `{"aria-hidden":"true"}` | Properties |
+| `entryAnimation` | `string` | `none` | Entry animation |
+| `exitAnimation` | `string` | `none` | Exit animation |
 | `variant` | `enum` | `ribbon` | Wave silhouette preset: ribbon (layered filled ribbons), horizon (broad horizon arcs), or topo (stroked topographic contours).<br>Shorthand<br>Options: `ribbon`, `horizon`, `topo` |
 | `position` | `enum` | `bottom` | Placement of the wave artwork inside the layer: bottom, top, or diagonal.<br>Options: `bottom`, `top`, `diagonal` |
 
@@ -875,29 +833,9 @@ Additions and overrides:
 
 | Argument | Type | Default | Contract |
 | --- | --- | --- | --- |
-| `zIndex` | `number` | Not supplied |  |
-| `dropShadow` | `boolean` | `false` |  |
-| `boxShadow` | `string` | Not supplied |  |
-| `mask` | `string` | Not supplied |  |
-| `filter` | `string` | Not supplied |  |
-| `padding` | `string` | Not supplied |  |
-| `borderRadius` | `string` | Not supplied |  |
-| `transform` | `string` | Not supplied |  |
-| `border` | `string` | Not supplied |  |
-| `clipPath` | `string` | Not supplied |  |
-| `animation` | `string` | Not supplied |  |
-| `opacity` | `number` | Not supplied |  |
-| `css` | `dictionaryOrString` | Not supplied |  |
-| `depth` | `number` | Not supplied |  |
-| `class` | `string` | Not supplied |  |
-| `attrs` | `dictionary` | `{"aria-hidden":"true"}` |  |
-| `rotateX` | `number` | Not supplied |  |
-| `rotateY` | `number` | Not supplied |  |
-| `translateY` | `numberOrString` | Not supplied |  |
-| `slot` | `string` | Not supplied |  |
-| `content` | `any` | Not supplied |  |
-| `entryAnimation` | `string` | `none` |  |
-| `exitAnimation` | `string` | `none` |  |
+| `attrs` | `dictionary` | `{"aria-hidden":"true"}` | Properties |
+| `entryAnimation` | `string` | `none` | Entry animation |
+| `exitAnimation` | `string` | `none` | Exit animation |
 | `edge` | `enum` | `top` | Edge from which the ticks extend inward.<br>Options: `top`, `right`, `bottom`, `left` |
 | `gap` | `numberOrString` | `0.5rem` | Distance from the start of one minor tick to the start of the next.<br>Unit: `rem` |
 | `width` | `numberOrString` | `0.0625rem` | Tick thickness along the edge, limited to one interval in each band.<br>Unit: `rem` |

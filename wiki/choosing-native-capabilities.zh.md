@@ -10,17 +10,17 @@
 
 <a id="selection-and-hover"></a>
 
-| 需求                        | 优先从这里开始                                                                   | 延伸阅读                                                                                                                  |
-| --------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| 单个布尔开/关设置           | 原生 `switch`，需要复选框外观时用 `switch-checkbox`                              | [布尔值与子类型](JAM-UI/switch.zh.md)                                                                                     |
-| 状态保留的标签页/面板工作区 | `jaml.tabs`                                                                      | [标签移除与保留面板](JAML/tabs.zh.md)                                                                                     |
-| 可视化单选/多选值           | 原生 `radio`、`buttongroup-radio` 或合适的复选框子类型                           | [选项归属](JAM-UI/options.zh.md)、[按钮组](JAM-UI/button-group.zh.md)                                                     |
+| 需求                           | 优先从这里开始                                                                   | 延伸阅读                                                                                                                  |
+| ------------------------------ | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| 单个布尔开/关设置              | 原生 `switch`，需要复选框外观时用 `switch-checkbox`                              | [布尔值与子类型](JAM-UI/switch.zh.md)                                                                                     |
+| 状态保留的标签页/面板工作区    | `jaml.tabs`                                                                      | [标签移除与保留面板](JAML/tabs.zh.md)                                                                                     |
+| 可视化单选/多选值              | 原生 `radio`、`buttongroup-radio` 或合适的复选框子类型                           | [选项归属](JAM-UI/options.zh.md)、[按钮组](JAM-UI/button-group.zh.md)                                                     |
 | 画布/图谱或元素集合的框选/点选 | `style interact.selectable` + `AbstractElement.selected`（`.jam-selected`）      | [选择插件与选项](Plugins/selectable.zh.md)、[interact.selectable](Styles/interact.zh.md#entry-interact-selectable)        |
-| 备选的选中态视觉处理        | `style check.frame`、`check.shade`、`check.underscore`、`check.pipe`             | [选中样式与示例](Styles/check.zh.md)                                                                                      |
-| 悬停项的临时高亮            | `style hover.frame`、`hover.shade`、`hover.crosshair`                            | [悬停样式与共享定位器注意事项](Styles/hover.zh.md)                                                                        |
-| 原生表格行的临时高亮        | `style table.hoverhighlight` 或 `table.hovermarker`                              | [行高亮](Styles/table-style.zh.md#entry-table-hoverhighlight)、[行标记](Styles/table-style.zh.md#entry-table-hovermarker) |
-| 固定环绕单个宿主的边角括号  | `style layer.crosshair`                                                          | [宿主装饰](Styles/layers/crosshair.zh.md)                                                                                 |
-| 装饰性指针跟随动效          | `style layer.follower.spotlight`、`layer.follower.edge`、`layer.follower.shadow` | [跟随层示例](Styles/layers/follower.zh.md)及其激活前提条件                                                                |
+| 备选的选中态视觉处理           | `style check.frame`、`check.shade`、`check.underscore`、`check.pipe`             | [选中样式与示例](Styles/check.zh.md)                                                                                      |
+| 悬停项的临时高亮               | `style hover.frame`、`hover.shade`、`hover.crosshair`                            | [悬停样式与共享定位器注意事项](Styles/hover.zh.md)                                                                        |
+| 原生表格行的临时高亮           | `style table.hoverhighlight` 或 `table.hovermarker`                              | [行高亮](Styles/table-style.zh.md#entry-table-hoverhighlight)、[行标记](Styles/table-style.zh.md#entry-table-hovermarker) |
+| 固定环绕单个宿主的边角括号     | `style layer.crosshair`                                                          | [宿主装饰](Styles/layers/crosshair.zh.md)                                                                                 |
+| 装饰性指针跟随动效             | `style layer.follower.spotlight`、`layer.follower.edge`、`layer.follower.shadow` | [跟随层示例](Styles/layers/follower.zh.md)及其激活前提条件                                                                |
 
 将选择状态保留在原生选项归属方中。普通的 `buttongroup-radio` 拥有选中值与选中状态，并已自带选中态的视觉呈现；仅在需要不同的选中态视觉处理时再使用 `check.*` 样式。需要选择功能时请显式选用 `buttongroup-radio`，因为普通 `buttongroup` 没有选择模式。若需完整的标签页交互，请使用[原生标签页](JAML/tabs.zh.md)，它负责键盘导航、标签/面板语义以及保留状态的切换。
 
@@ -39,10 +39,11 @@ export default {
 如果只需要由值驱动的视图切换、而不需要标签/面板的生命周期归属，可使用 `buttongroup-radio`；`check.underscore` 只是可选的视觉处理。当目标面板本身必须保持存活状态时，使用 `jaml.tabs`。优先发布选中值，让内容通过[状态绑定与显隐控制](JAML/state-and-data.zh.md#selection-and-content)进行消费；直接的事件驱动控制依然受支持。对于多选场景，请保留复选框归属方自身的反馈：生成的 check 契约描述的是单个定位器，而非为每个选中项各生成一个标记。
 
 按集合模型选择归属方：
-- 对二维画布、图谱、时间轴及需要点选/框选、成组拖动或 `SatsumaSelectionResize` 的元素区域（约 100–300 个可见 DOM 节点），使用 `interact.selectable` + `selected`（`.jam-selected`、`selectedchange`、`selectionchange`；平移优先画布可设 `marquee: 'shift' | 'meta' | false`，并通过 `--jam-selected-*` 定制选中环）。
-- 对分段单选筛选条与视图切换，使用 `buttongroup-ghostradio` / `buttongroup-radio` + `check.accent`。
-- 对虚拟化或超大规模（千行以上）集合，使用 `tree-radio` 或 `table`，让数据模型持有行选中状态。
-- 对相互独立的布尔开/关，使用 `switch` / `switch-button`。
+
+-   对二维画布、图谱、时间轴及需要点选/框选、成组拖动或成组缩放（`resize?: boolean | SelectionResizeOption`）的元素区域（约 100–300 个可见 DOM 节点），使用 `interact.selectable` + `selected`（`.jam-selected`、`selectedchange`、`selectionchange`；平移优先画布可设 `marquee: 'shift' | 'meta' | false`，并通过 `--jam-selected-*` 定制选中环）。
+-   对分段单选筛选条与视图切换，使用 `buttongroup-ghostradio` / `buttongroup-radio` + `check.accent`。
+-   对虚拟化或超大规模（千行以上）集合，使用 `tree-radio` 或 `table`，让数据模型持有行选中状态。
+-   对相互独立的布尔开/关，使用 `switch` / `switch-button`。
 
 ## 装饰性活动状态与实际进度
 
@@ -141,20 +142,20 @@ Drawer 服务于单个相对于宿主的保留面板并选择停靠/浮层模式
 
 对于元素尺寸追踪，优先使用[共享 `passiveresize`](JAM-UI/JAM-UI.zh.md#shared-passive-resize)：在更新后的运行时中，JAML `on.passiveresize` 或成对的 `jam.bindEvent`/`jam.unbindEvent` 订阅可提供延迟的 content-box 通知，并在 `event.detail` 中附带原生测量结果。仅当需要原生触发时机、不同的观察盒模型或原生批处理时，才直接持有 `ResizeObserver`。替换已有观察器前，请先阅读所链接的运行时与清理前提条件。
 
-| 需求                   | 能力                                                                                            | 归属边界                                                                                            |
-| ---------------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| 委托式悬停说明         | `plugin popup.tip`、`popup.floatingTip`                                                         | 标注目标/内容与浮层生命周期；检查目标匹配行为。                                                     |
-| 原生标题旁的帮助提示   | `plugin popup.helper`                                                                           | 选择由标题激活或单独提供可聚焦的帮助标签。                                                          |
-| 报告操作结果           | 普通 [`nutmeg.*` / `jam.notify`](JAM-UI/notify.zh.md#choose-the-notification-content)           | Nutmeg 拥有呈现与关闭；应用拥有结果语义、文案与稳定 ID。纯文本通知无需额外包裹容器/标签体。         |
-| 在操作控件旁确认       | [`jam.popup`](utils.zh.md#jampopuptarget-content-option-type) 配合 [Papaya](JAM-UI/popup.zh.md) | 选择锚定与激活/关闭策略；必要信息应保留在临时反馈之外。                                             |
-| 含恢复操作或指标的通知 | [`nutmeg.*` + `actions?: NotifyAction[]`](JAM-UI/notify.zh.md#native-action-buttons-and-pauseonfocus) 或[结构化通知内容](JAM-UI/notify.zh.md#structured-or-interactive-content) | 原生 `actions` 保留级别图标/标题并默认在聚焦时暂停倒计时（`pauseOnFocus`）；复杂布局再使用自定义 JAML。业务截止时间与防过期操作保护仍归应用所有。 |
-| 下拉或右键动作菜单     | [`jam.openMenu()`](utils.zh.md#jamopenmenuanchor-items-options) + [`jaml.menu()`](JAML/component.zh.md#declarative-action-menus-jamlmenu)                                | 提供 WAI-ARIA `role="menu"`、键盘导航、快捷键、子菜单、视口收缩、焦点恢复与退役时自动销毁 `Model`。                                                  |
-| 通知强调外观           | `style notify.bigicon`                                                                          | 仅限视觉呈现；派发、生命周期与关闭归通知归属方所有。                                                |
-| 响应直接子元素变更     | `plugin observe.child`                                                                          | 仅观察变更；不要重复承担组件构建归属权。                                                            |
-| 响应子元素可见性变化   | `plugin observe.intersection`                                                                   | 可见性回调；自定义添加/移除钩子需自行管理观察状态。                                                 |
-| 悬停项上的业务操作     | [`Plugins.shortcut({ selector, optionsGetter })`](Plugins/shortcut.zh.md#entry-shortcut)        | 应用拥有操作逻辑与目标选择；插件拥有悬停浮层。必须为关键操作提供明确的键盘/触控路径。               |
-| 上下文网页搜索操作     | `plugin shortcut.search`                                                                        | 悬停浮层操作，并非键盘快捷键注册；请查阅其搜索源与查询限制。                                        |
-| 组件级焦点隔离键盘快捷键 | [`interact.keyScope`](Styles/interact.zh.md#entry-interact-keyscope) + `bindKey`               | 作用域容器负责焦点隔离与跨 Shadow DOM 的可编辑目标跳过；按钮/开关负责按键激活，无需 `window` 监听。 |
+| 需求                     | 能力                                                                                                                                                                            | 归属边界                                                                                                                                          |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 委托式悬停说明           | `plugin popup.tip`、`popup.floatingTip`                                                                                                                                         | 标注目标/内容与浮层生命周期；检查目标匹配行为。                                                                                                   |
+| 原生标题旁的帮助提示     | `plugin popup.helper`                                                                                                                                                           | 选择由标题激活或单独提供可聚焦的帮助标签。                                                                                                        |
+| 报告操作结果             | 普通 [`nutmeg.*` / `jam.notify`](JAM-UI/notify.zh.md#choose-the-notification-content)                                                                                           | Nutmeg 拥有呈现与关闭；应用拥有结果语义、文案与稳定 ID。纯文本通知无需额外包裹容器/标签体。                                                       |
+| 在操作控件旁确认         | [`jam.popup`](utils.zh.md#jampopuptarget-content-option-type) 配合 [Papaya](JAM-UI/popup.zh.md)                                                                                 | 选择锚定与激活/关闭策略；必要信息应保留在临时反馈之外。                                                                                           |
+| 含恢复操作或指标的通知   | [`nutmeg.*` + `actions?: NotifyAction[]`](JAM-UI/notify.zh.md#native-action-buttons-and-pauseonfocus) 或[结构化通知内容](JAM-UI/notify.zh.md#structured-or-interactive-content) | 原生 `actions` 保留级别图标/标题并默认在聚焦时暂停倒计时（`pauseOnFocus`）；复杂布局再使用自定义 JAML。业务截止时间与防过期操作保护仍归应用所有。 |
+| 下拉或右键动作菜单       | [`jam.openMenu()`](utils.zh.md#jamopenmenuanchor-items-options) + [`jaml.menu()`](JAML/component.zh.md#declarative-action-menus-jamlmenu)                                       | 提供 WAI-ARIA `role="menu"`、键盘导航、快捷键、子菜单、视口收缩、焦点恢复与退役时自动销毁 `Model`。                                               |
+| 通知强调外观             | `style notify.bigicon`                                                                                                                                                          | 仅限视觉呈现；派发、生命周期与关闭归通知归属方所有。                                                                                              |
+| 响应直接子元素变更       | `plugin observe.child`                                                                                                                                                          | 仅观察变更；不要重复承担组件构建归属权。                                                                                                          |
+| 响应子元素可见性变化     | `plugin observe.intersection`                                                                                                                                                   | 可见性回调；自定义添加/移除钩子需自行管理观察状态。                                                                                               |
+| 悬停项上的业务操作       | [`Plugins.shortcut({ selector, optionsGetter })`](Plugins/shortcut.zh.md#entry-shortcut)                                                                                        | 应用拥有操作逻辑与目标选择；插件拥有悬停浮层。必须为关键操作提供明确的键盘/触控路径。                                                             |
+| 上下文网页搜索操作       | `plugin shortcut.search`                                                                                                                                                        | 悬停浮层操作，并非键盘快捷键注册；请查阅其搜索源与查询限制。                                                                                      |
+| 组件级焦点隔离键盘快捷键 | [`interact.keyScope`](Styles/interact.zh.md#entry-interact-keyscope) + `bindKey`                                                                                                | 作用域容器负责焦点隔离与跨 Shadow DOM 的可编辑目标跳过；按钮/开关负责按键激活，无需 `window` 监听。                                               |
 
 对于显示期间会动态增减的建议列表或选项，请先选用[带 `moreSteady` 的浮层边缘锚定](JAM-UI/popup.zh.md#dynamic-content-and-edge-anchoring)，而不是自行编写基于定时的定位修补。当前开发版的 flyout 配置已默认启用该能力；请阅读尺寸变更示例与定位要求。若组件本身已拥有 flyout，应直接配置该 flyout，而非再创建一个竞争浮层。
 

@@ -36,12 +36,12 @@
 
 继承自 [AbstractOptionElement](./JAM-UI.zh.md#section-3--abstractoptionelement) 的全部参数，包括 `data`、`dataUrl`、`value`、`defaultValue`、`allKeys`、`perGroup`、`template` 和 `keyword`。
 
-| 参数        | 类型                    | 默认值            | 说明                                                        |
-| ----------- | ----------------------- | ----------------- | ----------------------------------------------------------- |
-| `type`      | `'radio' \| 'checkbox'` | —                 | 选择模式。直接将 `"radio"` 或 `"checkbox"` 用作 JAML 类型。 |
+| 参数        | 类型                    | 默认值                | 说明                                                                                               |
+| ----------- | ----------------------- | --------------------- | -------------------------------------------------------------------------------------------------- |
+| `type`      | `'radio' \| 'checkbox'` | —                     | 选择模式。直接将 `"radio"` 或 `"checkbox"` 用作 JAML 类型。                                        |
 | `chooseAll` | `boolean`               | 复选框省略时为 `true` | 在顶部显示“全选”选项。显式传入 `chooseAll: false` 可在复选框列表中隐藏全选；单选框默认为 `false`。 |
-| `rootConf`  | `GroupConfig`           | 自动              | 根分组配置。可通过覆盖此项自定义根分组。                    |
-| `autoTip`   | `boolean`               | `false`           | 为每个选项自动生成包含名称与值的悬浮提示。                  |
+| `rootConf`  | `GroupConfig`           | 自动                  | 根分组配置。可通过覆盖此项自定义根分组。                                                           |
+| `autoTip`   | `boolean`               | `false`               | 为每个选项自动生成包含名称与值的悬浮提示。                                                         |
 
 ---
 

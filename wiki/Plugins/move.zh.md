@@ -71,19 +71,19 @@ new MelonMove(opt: ReadyOptions)
 
 ### ReadyOptions
 
-| 选项            | 类型                               | 默认值     | 说明                                                                               |
-| --------------- | ---------------------------------- | ---------- | ---------------------------------------------------------------------------------- |
-| `object`        | `RectType \| HTMLElement`          | —          | 需要定位的元素。必填。                                                             |
-| `desc`          | `string`                           | `'mm'`     | 调试标识符。                                                                       |
-| `target`        | `RectType \| Coord \| HTMLElement` | —          | 定位所相对的吸附目标。                                                             |
-| `container`     | `RectType \| HTMLElement`          | —          | 用于溢出检测的容器边界。                                                           |
-| `bias`          | `number`                           | `0`        | 被定位元素与吸附目标之间的间距（单位：px）。                                       |
-| `followCursor`  | `boolean`                          | `false`    | 为 `true` 时，将吸附目标视为动态光标位置。                                         |
-| `allowOverflow` | `boolean`                          | `false`    | 为 `false` 时，将元素限制在容器内部。                                              |
-| `position`      | `keyof typeof Position \| Coord`   | `'center'` | 相对于目标的首选位置。                                                             |
-| `debug`         | `boolean \| number`                | `false`    | 启用可视化调试覆盖层。传入数字时表示显示持续时间（毫秒）。                         |
+| 选项            | 类型                                 | 默认值     | 说明                                                                                              |
+| --------------- | ------------------------------------ | ---------- | ------------------------------------------------------------------------------------------------- |
+| `object`        | `RectType \| HTMLElement`            | —          | 需要定位的元素。必填。                                                                            |
+| `desc`          | `string`                             | `'mm'`     | 调试标识符。                                                                                      |
+| `target`        | `RectType \| Coord \| HTMLElement`   | —          | 定位所相对的吸附目标。                                                                            |
+| `container`     | `RectType \| HTMLElement`            | —          | 用于溢出检测的容器边界。                                                                          |
+| `bias`          | `number`                             | `0`        | 被定位元素与吸附目标之间的间距（单位：px）。                                                      |
+| `followCursor`  | `boolean`                            | `false`    | 为 `true` 时，将吸附目标视为动态光标位置。                                                        |
+| `allowOverflow` | `boolean`                            | `false`    | 为 `false` 时，将元素限制在容器内部。                                                             |
+| `position`      | `keyof typeof Position \| Coord`     | `'center'` | 相对于目标的首选位置。                                                                            |
+| `debug`         | `boolean \| number`                  | `false`    | 启用可视化调试覆盖层。传入数字时表示显示持续时间（毫秒）。                                        |
 | `autoFlip`      | `AutoFlip`（`boolean \| 'initial'`） | `true`     | `true` 在每次检测到溢出时自动翻转；`'initial'` 仅在首次移动时翻转并锁定该方向；`false` 永不翻转。 |
-| `oncontchange`  | `MoveCallback`                     | —          | 当容器发生变化（通过 `set()`）时调用，触发重新定位。                               |
+| `oncontchange`  | `MoveCallback`                       | —          | 当容器发生变化（通过 `set()`）时调用，触发重新定位。                                              |
 
 ---
 

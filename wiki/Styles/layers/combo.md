@@ -404,29 +404,6 @@ Additions and overrides:
 
 | Argument | Type | Default | Contract |
 | --- | --- | --- | --- |
-| `zIndex` | `number` | Not supplied |  |
-| `dropShadow` | `boolean` | `false` |  |
-| `boxShadow` | `string` | Not supplied |  |
-| `mask` | `string` | Not supplied |  |
-| `filter` | `string` | Not supplied |  |
-| `padding` | `string` | Not supplied |  |
-| `borderRadius` | `string` | Not supplied |  |
-| `transform` | `string` | Not supplied |  |
-| `border` | `string` | Not supplied |  |
-| `clipPath` | `string` | Not supplied |  |
-| `animation` | `string` | Not supplied |  |
-| `opacity` | `number` | Not supplied |  |
-| `css` | `dictionaryOrString` | Not supplied |  |
-| `depth` | `number` | Not supplied |  |
-| `class` | `string` | Not supplied |  |
-| `attrs` | `dictionary` | Not supplied |  |
-| `rotateX` | `number` | Not supplied |  |
-| `rotateY` | `number` | Not supplied |  |
-| `translateY` | `numberOrString` | Not supplied |  |
-| `slot` | `string` | Not supplied |  |
-| `content` | `any` | Not supplied |  |
-| `entryAnimation` | `string` | `fade-in 200ms ease-in-out both` |  |
-| `exitAnimation` | `string` | `fade-out 200ms ease-in-out both` |  |
 | `intense` | `number` | Not supplied | Orb opacity<br>Shorthand<br>Editor hints (not runtime limits): `{"step":0.05}` |
 | `spread` | `string` | `ambient` | Orb distribution preset<br>Options: `ambient`, `diagonal`, `corner` |
 

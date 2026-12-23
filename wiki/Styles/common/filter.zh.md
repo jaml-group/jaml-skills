@@ -75,19 +75,31 @@ export default [
 
 磨砂玻璃折射
 
+通过条纹或网格磨砂玻璃 SVG 滤镜，对画布背景层或宿主元素施加折射与柔化效果。
+
+按宿主尺寸生成静态置换贴图、棱面光影与羽化遮罩，并将 SVG `url(#...)` 滤镜应用到目标元素。贴图仅在尺寸变化时重建，不在动画逐帧中重复生成。
+
+宿主需具备可测量的宽高。默认 `target` 为 `'layers'`，仅过滤直接子级 `:scope > .jam-layer-canvas`；在没有画布子层的普通元素上默认无视觉效果，需显式设置 `target: 'self'`。
+
+宿主尺寸变化时重建滤镜贴图，在 `layers` 模式下同时监听直接子节点的增删。卸载、销毁或移除样式时会移除 SVG 滤镜定义并恢复各目标原有的内联 `filter`。
+
+默认 `target: 'layers'` 适合与 `layer.canvas.meshgradient` 或 `layer.canvas.particles` 组合，使前景内容保持清晰而仅折射画布背景层；需要折射元素本身时使用 `target: 'self'`。
+
+由于默认 `target: 'layers'`，若宿主下没有直接 `.jam-layer-canvas` 子节点且未指定 `target: 'self'`，则不会产生可见效果。会通过 `var(--jam-filter, opacity(1))` 与已有内联滤镜叠加。
+
 位置参数顺序: `target` → `pattern` → `spacing` → `angle` → `refraction` → `blur` → `shine` → `seed` → `randomness` → `areaCenter` → `areaSize` → `areaFeather`.
 
-| 参数 | 类型 | 契约 |
-| --- | --- | --- |
-| `target` | `string` | 作用目标<br>选项: `layers`, `self` |
-| `pattern` | `string` | 玻璃纹理<br>选项: `fluted`, `grid` |
-| `spacing` | `number` | 纹理间距（像素） |
-| `angle` | `number` | 纹理角度 |
-| `refraction` | `number` | 折射强度 |
-| `blur` | `number` | 玻璃模糊（像素） |
-| `shine` | `number` | 棱面明暗强度 |
-| `seed` | `number` | 随机种子 |
-| `randomness` | `number` | 棱面随机变化 |
-| `areaCenter` | `array` | 玻璃中心（归一化坐标） |
-| `areaSize` | `array` | 玻璃区域大小（归一化坐标） |
-| `areaFeather` | `number` | 玻璃区域边缘过渡 |
+| 参数 | 类型 | 默认值 | 契约 |
+| --- | --- | --- | --- |
+| `target` | `string` | `layers` | 作用目标（`layers` 仅过滤直接子级 `.jam-layer-canvas`；`self` 过滤宿主本身）<br>选项: `layers`, `self` |
+| `pattern` | `string` | `fluted` | 玻璃纹理<br>选项: `fluted`, `grid` |
+| `spacing` | `number` | `40` | 纹理间距（像素） |
+| `angle` | `number` | `0` | 纹理角度（度） |
+| `refraction` | `number` | `0.8` | 折射强度 |
+| `blur` | `number` | `0.6` | 玻璃模糊（像素） |
+| `shine` | `number` | `0.25` | 棱面明暗强度 |
+| `seed` | `number` | `1` | 随机种子 |
+| `randomness` | `number` | `0` | 棱面随机变化 |
+| `areaCenter` | `array` | `[0.5,0.5]` | 玻璃中心（归一化坐标） |
+| `areaSize` | `array` | `[1,1]` | 玻璃区域大小（归一化坐标） |
+| `areaFeather` | `number` | `0.02` | 玻璃区域边缘过渡 |

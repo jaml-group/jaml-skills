@@ -320,7 +320,7 @@ export default [
 
 可用环形粒子效果提供装饰性的活动反馈。
 
-在尺寸调整设置过程中，按配置的内外半径创建 canvas 粒子效果；粒子动画与 spin 旋转分别运行。
+在尺寸调整设置过程中，按配置的内外半径创建环形粒子效果；粒子动画（2D 画布的 `onTick` 或 `renderer: 'webgl'` 下的 GPU 动画）与 `spin` 旋转分别运行。
 
 位置参数顺序: `outer` → `mid` → `inner` → `size` → `width` → `spin` → `duration` → `delay` → `easing` → `animateDeg` → `fixedBackground` → `radialMask` → `zIndex` → `dropShadow` → `boxShadow` → `mask` → `filter` → `padding` → `borderRadius` → `transform` → `border` → `clipPath` → `animation` → `opacity` → `css` → `depth` → `class` → `attrs` → `rotateX` → `rotateY` → `translateY` → `slot` → `content` → `entryAnimation` → `exitAnimation` → `renderer` → `countRange` → `sizeRange` → `blurRange` → `rotateRange` → `shape` → `shapes` → `distribution` → `hueRange` → `satuRange` → `lumiRange` → `alphaRange` → `circular` → `angleRange` → `radiusRange` → `factorRange` → `pixelRatio` → `depthRange` → `depthSteps` → `depthNearScale` → `depthFarScale` → `depthLength` → `depthVanishingPoint` → `depthFocusRange` → `depthBlurRange` → `depthBrightnessRange` → `motionMode` → `motionSpeedRange` → `motionAngleRange` → `motionNoiseStrength` → `motionNoiseScale` → `motionNoiseSpeed` → `motionOrbitSpeedRange` → `motionOrbitRadiusFactorRange` → `motionRadialSpeedRange` → `motionBoundaryMode` → `motionRotationXSpeedRange` → `motionRotationYSpeedRange` → `motionRotationZSpeedRange` → `motionWindStrength` → `motionWindGust` → `pointerMode` → `pointerRadius` → `pointerStrength` → `pointerDepthRange` → `pointerDepthFeather` → `pointerWindMode` → `pointerWindStrength` → `pointerWindRadius` → `pointerWindDepthRange` → `pointerWindDepthFeather` → `pointerWindSmoothing` → `pointerWindDecay` → `pointerTilt` → `pointerTiltFlipX` → `pointerTiltFlipY` → `pointerTiltMaxPitch` → `pointerTiltMaxYaw` → `pointerTiltSmoothing` → `pointerParallax` → `pointerParallaxFlipX` → `pointerParallaxFlipY` → `pointerParallaxStrength` → `pointerParallaxSmoothing` → `pointerClickMode` → `pointerClickRadius` → `pointerClickStrength` → `pointerClickDuration` → `pointerClickThickness` → `sceneRotationX` → `sceneRotationY` → `sceneRotationZ` → `sceneRotationXSpeed` → `sceneRotationYSpeed` → `sceneRotationZSpeed` → `allowOverflowY` → `allowOverflowX` → `gridType` → `gridGap` → `durationRange` → `blinkOpacityRange` → `blinkDurationRange` → `pulseScaleRange` → `pulseDurationRange` → `delayRange` → `animaEasing` → `animaDirection` → `frameRate` → `onTick`.
 
@@ -344,7 +344,7 @@ export default [
 | `radialMask` | `arrayOrString` | 未提供 | 径向遮罩<br>径向遮罩,由[有,无,有,无]的长度数组组成,长度支持任意单位 |
 | `class` | `string` | 未提供 | 类 |
 | `content` | `any` | 未提供 | 内容 |
-| `renderer` | `string` | `canvas` | 选项: `canvas`, `webgl` |
+| `renderer` | `string` | `canvas` | 渲染后端（`canvas` 为 2D 画布；`webgl` 在参数兼容时使用 GPU 粒子渲染，否则自动回退至 `canvas`）<br>选项: `canvas`, `webgl` |
 | `countRange` | `array` | 未提供 | 个数 |
 | `sizeRange` | `array` | 未提供 | 尺寸范围 |
 | `blurRange` | `array` | 未提供 | 模糊范围 |
@@ -360,74 +360,74 @@ export default [
 | `angleRange` | `array` | 未提供 | 角度范围 |
 | `radiusRange` | `array` | 未提供 | 半径范围 |
 | `factorRange` | `array` | 未提供 | 因子范围 |
-| `pixelRatio` | `number` | 未提供 |  |
-| `depthRange` | `array` | 未提供 |  |
-| `depthSteps` | `numberOrString` | 未提供 |  |
-| `depthNearScale` | `arrayOrNumber` | 未提供 |  |
-| `depthFarScale` | `arrayOrNumber` | 未提供 |  |
-| `depthLength` | `number` | 未提供 |  |
-| `depthVanishingPoint` | `number` | 未提供 |  |
-| `depthFocusRange` | `array` | 未提供 |  |
-| `depthBlurRange` | `array` | 未提供 |  |
-| `depthBrightnessRange` | `array` | 未提供 |  |
-| `motionMode` | `string` | `none` | 选项: `none`, `drift`, `fall`, `float`, `orbit` |
-| `motionSpeedRange` | `array` | 未提供 |  |
-| `motionAngleRange` | `array` | 未提供 |  |
-| `motionNoiseStrength` | `number` | 未提供 |  |
-| `motionNoiseScale` | `number` | 未提供 |  |
-| `motionNoiseSpeed` | `number` | 未提供 |  |
-| `motionOrbitSpeedRange` | `array` | 未提供 |  |
-| `motionOrbitRadiusFactorRange` | `array` | 未提供 |  |
-| `motionRadialSpeedRange` | `array` | 未提供 |  |
-| `motionBoundaryMode` | `string` | 未提供 | 选项: `none`, `wrap`, `fall`, `radial` |
-| `motionRotationXSpeedRange` | `array` | 未提供 |  |
-| `motionRotationYSpeedRange` | `array` | 未提供 |  |
-| `motionRotationZSpeedRange` | `array` | 未提供 |  |
-| `motionWindStrength` | `number` | 未提供 |  |
-| `motionWindGust` | `number` | 未提供 |  |
-| `pointerMode` | `string` | `none` | 选项: `none`, `attract`, `repel`, `vortex` |
-| `pointerRadius` | `number` | 未提供 |  |
-| `pointerStrength` | `number` | 未提供 |  |
-| `pointerDepthRange` | `array` | 未提供 |  |
-| `pointerDepthFeather` | `number` | 未提供 |  |
-| `pointerWindMode` | `string` | `none` | 选项: `none`, `global`, `local` |
-| `pointerWindStrength` | `number` | 未提供 |  |
-| `pointerWindRadius` | `number` | 未提供 |  |
-| `pointerWindDepthRange` | `array` | 未提供 |  |
-| `pointerWindDepthFeather` | `number` | 未提供 |  |
-| `pointerWindSmoothing` | `number` | 未提供 |  |
-| `pointerWindDecay` | `number` | 未提供 |  |
-| `pointerTilt` | `boolean` | `false` |  |
-| `pointerTiltFlipX` | `boolean` | `false` |  |
-| `pointerTiltFlipY` | `boolean` | `false` |  |
-| `pointerTiltMaxPitch` | `number` | 未提供 |  |
-| `pointerTiltMaxYaw` | `number` | 未提供 |  |
-| `pointerTiltSmoothing` | `number` | 未提供 |  |
-| `pointerParallax` | `boolean` | `false` |  |
-| `pointerParallaxFlipX` | `boolean` | `false` |  |
-| `pointerParallaxFlipY` | `boolean` | `false` |  |
-| `pointerParallaxStrength` | `number` | 未提供 |  |
-| `pointerParallaxSmoothing` | `number` | 未提供 |  |
-| `pointerClickMode` | `string` | `none` | 选项: `none`, `ripple`, `burst` |
-| `pointerClickRadius` | `number` | 未提供 |  |
-| `pointerClickStrength` | `number` | 未提供 |  |
-| `pointerClickDuration` | `number` | 未提供 |  |
-| `pointerClickThickness` | `number` | 未提供 |  |
-| `sceneRotationX` | `number` | 未提供 |  |
-| `sceneRotationY` | `number` | 未提供 |  |
-| `sceneRotationZ` | `number` | 未提供 |  |
-| `sceneRotationXSpeed` | `number` | 未提供 |  |
-| `sceneRotationYSpeed` | `number` | 未提供 |  |
-| `sceneRotationZSpeed` | `number` | 未提供 |  |
+| `pixelRatio` | `number` | 未提供 | 画布渲染像素比例覆盖值（默认跟随 `window.devicePixelRatio`） |
+| `depthRange` | `array` | 未提供 | 归一化粒子深度范围 `[远, 近]`，取值 `[0, 1]`（仅 WebGL；默认 `[1, 1]`） |
+| `depthSteps` | `numberOrString` | 未提供 | 深度分层数量或 `continuous` 连续深度（仅 WebGL；默认 `continuous`） |
+| `depthNearScale` | `arrayOrNumber` | 未提供 | 近平面粒子场缩放比例，支持单值或 `[scaleX, scaleY]`（仅 WebGL；默认 `1`） |
+| `depthFarScale` | `arrayOrNumber` | 未提供 | 远平面粒子场透视缩放比例，支持单值或 `[scaleX, scaleY]`（仅 WebGL） |
+| `depthLength` | `number` | 未提供 | 深度纵深系数，控制三维透视与视差分离度（仅 WebGL；默认 `1`） |
+| `depthVanishingPoint` | `number` | 未提供 | 深度透视投影的纵向灭点比例（仅 WebGL） |
+| `depthFocusRange` | `array` | 未提供 | 归一化景深清晰区间 `[start, end]`，区间内模糊最小（仅 WebGL；默认 `[0, 1]`） |
+| `depthBlurRange` | `array` | 未提供 | 景深外模糊半径范围 `[min, max]`（像素，仅 WebGL；默认 `[0, 0]`） |
+| `depthBrightnessRange` | `array` | 未提供 | 按深度插值的亮度倍率范围 `[远, 近]`（仅 WebGL；默认 `[1, 1]`） |
+| `motionMode` | `string` | `none` | GPU 程序化运动预设（`none`、`drift`、`fall`、`float`、`orbit`；仅 WebGL）<br>选项: `none`, `drift`, `fall`, `float`, `orbit` |
+| `motionSpeedRange` | `array` | 未提供 | 线性运动速度范围 `[min, max]`（像素/秒；仅 WebGL） |
+| `motionAngleRange` | `array` | 未提供 | 线性运动方向角度范围 `[min, max]`（度；仅 WebGL；`fall` 默认 `[90, 90]`，其余默认 `[0, 360]`） |
+| `motionNoiseStrength` | `number` | 未提供 | 程序化噪点流场位移强度（像素；仅 WebGL） |
+| `motionNoiseScale` | `number` | 未提供 | 程序化噪点流场的空间频率（仅 WebGL；默认 `0.004`） |
+| `motionNoiseSpeed` | `number` | 未提供 | 程序化噪点流场随时间演化的速度（仅 WebGL；默认 `0.25`） |
+| `motionOrbitSpeedRange` | `array` | 未提供 | 公转角速度范围 `[远, 近]`（弧度/秒；仅 WebGL；默认 `[6, 18]`） |
+| `motionOrbitRadiusFactorRange` | `array` | 未提供 | 按环形半径插值的公转速度倍率范围 `[内, 外]`（仅 WebGL；需 `circular: true`；默认 `[1, 1]`） |
+| `motionRadialSpeedRange` | `array` | 未提供 | 径向扩散或收缩速度范围 `[内, 外]`（仅 WebGL；需 `circular: true`；默认 `[0, 0]`） |
+| `motionBoundaryMode` | `string` | 未提供 | GPU 粒子运动边界处理模式（`none`、`wrap`、`fall`、`radial`；仅 WebGL）<br>选项: `none`, `wrap`, `fall`, `radial` |
+| `motionRotationXSpeedRange` | `array` | 未提供 | 单个粒子绕 X 轴翻滚角速度范围 `[min, max]`（度/秒；仅 WebGL） |
+| `motionRotationYSpeedRange` | `array` | 未提供 | 单个粒子绕 Y 轴翻滚角速度范围 `[min, max]`（度/秒；仅 WebGL） |
+| `motionRotationZSpeedRange` | `array` | 未提供 | 单个粒子绕 Z 轴自转角速度范围 `[min, max]`（度/秒；仅 WebGL） |
+| `motionWindStrength` | `number` | 未提供 | 环境水平风力漂移强度（像素/秒；仅 WebGL；默认 `0`） |
+| `motionWindGust` | `number` | 未提供 | 环境阵风扰动幅度（仅 WebGL） |
+| `pointerMode` | `string` | `none` | 指针力场交互模式（`none`、`attract`、`repel`、`vortex`；仅 WebGL）<br>选项: `none`, `attract`, `repel`, `vortex` |
+| `pointerRadius` | `number` | 未提供 | 指针力场影响半径（像素；仅 WebGL） |
+| `pointerStrength` | `number` | 未提供 | 指针力场位移强度（像素；仅 WebGL） |
+| `pointerDepthRange` | `array` | 未提供 | 受指针力场影响的归一化深度区间 `[start, end]`（仅 WebGL；默认 `[0, 1]`） |
+| `pointerDepthFeather` | `number` | 未提供 | `pointerDepthRange` 边界羽化宽度，取值 `[0, 1]`（仅 WebGL；默认 `0.05`） |
+| `pointerWindMode` | `string` | `none` | 指针速度风场模式（`none`、`global`、`local`；仅 WebGL）<br>选项: `none`, `global`, `local` |
+| `pointerWindStrength` | `number` | 未提供 | 指针速度风场强度（像素；仅 WebGL；默认 `40`） |
+| `pointerWindRadius` | `number` | 未提供 | `local` 指针风场影响半径（像素；仅 WebGL；默认沿用 `pointerRadius` 或 `180`） |
+| `pointerWindDepthRange` | `array` | 未提供 | 受指针风场影响的归一化深度区间 `[start, end]`（仅 WebGL；默认 `[0, 1]`） |
+| `pointerWindDepthFeather` | `number` | 未提供 | `pointerWindDepthRange` 边界羽化宽度，取值 `[0, 1]`（仅 WebGL；默认 `0.05`） |
+| `pointerWindSmoothing` | `number` | 未提供 | 指针风场加速平滑时间（毫秒；仅 WebGL；默认 `80`） |
+| `pointerWindDecay` | `number` | 未提供 | 指针停止后的风场衰减时间（毫秒；仅 WebGL；默认 `600`） |
+| `pointerTilt` | `boolean` | `false` | 启用跟随指针的三维场景俯仰/偏航倾斜（仅 WebGL） |
+| `pointerTiltFlipX` | `boolean` | `false` | 反转 `pointerTilt` 的水平偏航方向（仅 WebGL） |
+| `pointerTiltFlipY` | `boolean` | `false` | 反转 `pointerTilt` 的垂直俯仰方向（仅 WebGL） |
+| `pointerTiltMaxPitch` | `number` | 未提供 | `pointerTilt` 最大垂直俯仰角度（度；仅 WebGL；默认 `6`） |
+| `pointerTiltMaxYaw` | `number` | 未提供 | `pointerTilt` 最大水平偏航角度（度；仅 WebGL；默认 `10`） |
+| `pointerTiltSmoothing` | `number` | 未提供 | `pointerTilt` 平滑时间常数（毫秒；仅 WebGL；默认 `120`） |
+| `pointerParallax` | `boolean` | `false` | 启用跟随指针的按深度视差位移（仅 WebGL） |
+| `pointerParallaxFlipX` | `boolean` | `false` | 反转 `pointerParallax` 的水平位移方向（仅 WebGL） |
+| `pointerParallaxFlipY` | `boolean` | `false` | 反转 `pointerParallax` 的垂直位移方向（仅 WebGL） |
+| `pointerParallaxStrength` | `number` | 未提供 | `pointerParallax` 最大位移幅度（像素；仅 WebGL；默认 `24`） |
+| `pointerParallaxSmoothing` | `number` | 未提供 | `pointerParallax` 平滑时间常数（毫秒；仅 WebGL；默认 `120`） |
+| `pointerClickMode` | `string` | `none` | 点击冲击波交互模式（`none`、`ripple`、`burst`；仅 WebGL）<br>选项: `none`, `ripple`, `burst` |
+| `pointerClickRadius` | `number` | 未提供 | 点击涟漪或爆发的最大扩散半径（像素；仅 WebGL；默认 `320`） |
+| `pointerClickStrength` | `number` | 未提供 | 点击涟漪或爆发的位移强度（像素；仅 WebGL；默认 `56`） |
+| `pointerClickDuration` | `number` | 未提供 | 点击涟漪或爆发的持续时间（毫秒；仅 WebGL；默认 `900`） |
+| `pointerClickThickness` | `number` | 未提供 | 点击涟漪波环厚度（像素；仅 WebGL；默认 `28`） |
+| `sceneRotationX` | `number` | 未提供 | 场景绕 X 轴的静态旋转角度（度；仅 WebGL） |
+| `sceneRotationY` | `number` | 未提供 | 场景绕 Y 轴的静态旋转角度（度；仅 WebGL） |
+| `sceneRotationZ` | `number` | 未提供 | 场景绕 Z 轴的静态旋转角度（度；仅 WebGL） |
+| `sceneRotationXSpeed` | `number` | 未提供 | 场景绕 X 轴的持续旋转角速度（度/秒；仅 WebGL） |
+| `sceneRotationYSpeed` | `number` | 未提供 | 场景绕 Y 轴的持续旋转角速度（度/秒；仅 WebGL） |
+| `sceneRotationZSpeed` | `number` | 未提供 | 场景绕 Z 轴的持续旋转角速度（度/秒；仅 WebGL） |
 | `allowOverflowY` | `boolean` | 未提供 | 允许 Y 轴溢出 |
 | `allowOverflowX` | `boolean` | 未提供 | 允许 X 轴溢出 |
 | `gridType` | `string` | 未提供 | 网格类型<br>选项: `honeycomb`, `square`, `isometric` |
 | `gridGap` | `numberOrString` | 未提供 | 网格间距 |
 | `durationRange` | `array` | 未提供 | 持续时间范围 |
-| `blinkOpacityRange` | `array` | 未提供 |  |
-| `blinkDurationRange` | `array` | 未提供 |  |
-| `pulseScaleRange` | `array` | 未提供 |  |
-| `pulseDurationRange` | `array` | 未提供 |  |
+| `blinkOpacityRange` | `array` | 未提供 | GPU 闪烁的粒子不透明度范围 `[min, max]`，取值 `[0, 1]`（仅 WebGL；默认 `[0, 1]`） |
+| `blinkDurationRange` | `array` | 未提供 | GPU 闪烁周期时长范围 `[min, max]`（毫秒；仅 WebGL；正值启用闪烁） |
+| `pulseScaleRange` | `array` | 未提供 | GPU 脉冲缩放倍率范围 `[min, max]`（仅 WebGL；默认 `[0.8, 1.2]`） |
+| `pulseDurationRange` | `array` | 未提供 | GPU 脉冲周期时长范围 `[min, max]`（毫秒；仅 WebGL；正值启用脉冲） |
 | `delayRange` | `array` | 未提供 | 延迟时间范围 |
 | `animaEasing` | `string` | 未提供 | 缓动函数<br>选项: `linear`, `ease`, `easeIn`, `easeOut`, `easeInOut`, `boing`, `urging`, `bouncing`, `decelerate`, `accelerate`, `smooth`, `sine`, `sineIn`, `sineOut`, `sineInOut`, `crisp`, `overshoot`, `runup`, `quartOut`, `velvet`, `gear`, `plateau` |
 | `animaDirection` | `string` | 未提供 | 动画方向<br>选项: `normal`, `reverse`, `alternate`, `alternate-reverse` |
