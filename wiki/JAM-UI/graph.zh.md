@@ -54,6 +54,53 @@
 -   **可复用母题与自动交错分组（`jam-motif`、`jam-stage-draw-group`）：** 带有 `jam-motif="<name>"`、`jam-stage-draw-group="true"` 或包含任意可绘制 SVG 后代的 `<g>` 分组（除非显式设置 `jam-stage-draw-group="false"` 退出），均会自动以交错复合组方式逐笔绘制及反向回擦子描边。在多场景 [`stage-scene`](./stage.zh.md#zero-coordinate-storytelling-and-poc-primitives) 中复用角色、道具或图标时，优先使用 `@declare` 母题工厂函数返回 `{ type: 'graph-g', 'jam-motif': '<name>', components: [...] }`，而非 `<defs><symbol>` 配 `<use>`：每次调用都会展开真实可绘制几何体，支持逐笔落笔/回擦、按场景参数化姿态与配色，以及跨场景图元一致性校验，且不受 `<use>` Shadow DOM 隔离限制。
 -   **样式与可选语义 `tone`：** 可直接使用任意标准 SVG 样式——Jam-UI CSS 主题变量（`var(--jam-color-primary-default)`、`var(--jam-color-fg-default)`、`var(--jam-color-surface-default)`、`var(--jam-color-outline-subtle)`）会自动适配亮/暗主题，而字面 CSS 颜色（HSL、RGB、十六进制）在亮/暗模式下保持固定。可选的 `tone` 简写（`'primary'`、`'crimson'`/`'danger'`、`'forest'`/`'success'`、`'amber'`/`'warning'`、`'ocean'`/`'info'`、`'violet'`、`'warm'`、`'slate'`/`'neutral'`）按标签提供主题自适应默认值：`text`/`tspan` 仅设置 `fill`；`line`/`polyline` 设置 `stroke`（`stroke-width: 2.5`）与 `fill: 'none'`；其余几何图形设置 `stroke`（`stroke-width: 2.5`，圆头圆角连接）及半透明填充（`fill-opacity: 0.20`–`0.24`，`slate`/`neutral` 为 `0.9`）；任何显式指定的 `fill`、`fillOpacity`、`stroke` 或 `strokeWidth` 均优先生效（包括在 `@set` 修改 `tone` 时）。
 
+## 紧凑 JAMLL 图形数据行
+
+<a id="compact-jamll-graph-data-lines"></a>
+
+在 JAMLL 围栏块（`text jamll-artifact`、`text jamll-content`、`text jamll-playground` 或 `text jamll-patch`）中，`graph`、`stage-scene` 及 SVG 容器父级（`graph-g`、`graph-defs`、`graph-clipPath`、`graph-mask`、`graph-symbol`、`graph-pattern`、`graph-marker`、`graph-filter`）支持缩进的 `| ` 严格 JSON **位置元组数据行**，且可与常规元素记录及 `@say`/`@beat`/`@cam`/`@reveal` 导演提示自由混排。图形数据行直接作为字面 JSON 解析（绕过 JavaScript 求值），逐行流式挂载并展开为原生 `graph-*` SVG 子元素，完整支持 `ref`、`id`、`enter: 'draw'`、`tone`、`jamll-patch`（`@set`、`@replace`、`@data <ref> append|replace`）以及 `jam.agent.inspectSvg()`，可将绘图 token 消耗降低约 30%–43%。
+
+| 元组格式                                                                            | 展开目标                                                             | 说明                                                                                          |
+| ----------------------------------------------------------------------------------- | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `\| ["rect", x, y, width, height, opts?]`                                           | `graph-rect`                                                         | 有限数字；`width`/`height >= 0`。                                                             |
+| `\| ["circle", cx, cy, r, opts?]`                                                   | `graph-circle`                                                       | 有限数字；`r >= 0`。                                                                          |
+| `\| ["ellipse", cx, cy, rx, ry, opts?]`                                             | `graph-ellipse`                                                      | 有限数字；`rx`/`ry >= 0`。                                                                    |
+| `\| ["line", x1, y1, x2, y2, opts?]`                                                | `graph-line`                                                         | 有限数字。                                                                                    |
+| `\| ["path", d, opts?]`                                                             | `graph-path`                                                         | 非空 SVG 路径 `d` 字符串。                                                                    |
+| `\| ["polygon", points, opts?]` / `\| ["polyline", points, opts?]`                  | `graph-polygon` / `graph-polyline`                                   | 非空 `"x,y ..."` 字符串或 `[[x, y], ...]` 坐标对数组。                                        |
+| `\| ["text", x, y, textContent, opts?]`                                             | `graph-text`                                                         | 字符串或有限数字 `textContent`。                                                              |
+| `\| ["use", "#id", x?, y?, opts?]`                                                  | `graph-use`                                                          | 仅限本地 `#id` 片段；支持 2–5 项（`["use", "#id", opts]` 或 `["use", "#id", x, y, opts?]`）。 |
+| `\| ["arrow", x1, y1, x2, y2, opts?]`                                               | `graph-arrow`                                                        | 基于 Lychee 的 SVG 箭头，支持 `tone`、`stroke`、`enter: "draw"` 等。                          |
+| `\| ["dots", [[cx, cy, r?, fillOpacity?], ...], sharedOpts?]`                       | 多个 `graph-circle`（`sharedOpts` 含 `ref`/`id` 时包一层 `graph-g`） | 默认半径为 `sharedOpts.r ?? 2`；提供 `ref`/`id` 时整体作为可补丁分组挂载。                    |
+| `\| ["lines", [[x1, y1, x2, y2], ...], sharedOpts?]`                                | 多个 `graph-line`（`sharedOpts` 含 `ref`/`id` 时包一层 `graph-g`）   | 适合多条平行线段复用描边与裁切属性。                                                          |
+| `\| ["linearGradient", id, "x1 y1 x2 y2", [[offset, color, opacity?], ...], opts?]` | `graph-linearGradient` + `graph-stop`                                | 坐标亦支持四元数组 `[x1, y1, x2, y2]`。                                                       |
+| `\| ["radialGradient", id, "cx cy r", [[offset, color, opacity?], ...], opts?]`     | `graph-radialGradient` + `graph-stop`                                | 支持 3 项（`cx cy r`）或 5 项（`cx cy r fx fy`）字符串或数组坐标。                            |
+| `\| ["blur", id, stdDeviation, opts?]`                                              | `graph-filter` + `graph-feGaussianBlur`                              | `stdDeviation` 支持非负数值或 `"x y"` 双值字符串；`opts` 作用于 `<filter>`。                  |
+| `\| ["<safeTag>", opts?]`                                                           | `graph-<safeTag>`                                                    | 其余白名单 SVG 标签的通用写法（如 `feDropShadow`、`title`、`desc`、`stop`）。                 |
+
+与选项/表格数据行剥离不支持键并打印警告不同，`graph` 数据行采用**严格校验**（抛出 `JamllDataError`）：拒绝非数组行、非白名单标签（`script`、`foreignObject`、`iframe`、`image`、`animate`）、任意 `on*` 事件属性、原型与生命周期键（`__proto__`、`innerHTML`、`components`、`vars`、`type`）、非本地 `href` 或外部 `url(...)` 引用、错误元组长度以及非有限或负尺寸数值。
+
+### 紧凑绘图编写规范
+
+<a id="compact-authoring-practices"></a>
+
+将数据行与以下四条结构习惯配合使用，可同时压低首轮输出 token 并让后续局部修订更精准：
+
+1. **在 `graph-g` 上提取共享样式：** 将共用的 `fill`、`stroke`、`strokeWidth` 与 `strokeOpacity` 提升到外层 `{ type: 'graph-g', ... }`，避免在每个子图元上重复书写表现键。
+2. **合批同类装饰几何体：** 无需独立 `ref` 或逐条交错绘制的散点与平行线段，优先使用 `| ["dots", ...]`、`| ["lines", ...]`，或合并为单条 `| ["path", "M...L...M...L..."]`。
+3. **首版即为关键部件分配语义 `ref`：** 在首轮产物中为主要图形或分组标注清晰 `ref`（如 `blade`、`guard`、`wing-l`），后续改动即可通过 `text jamll-patch`（`@set`、`@replace`、`@data <ref> replace`）精准修补，无需整图重写。
+4. **用 `@declare` 工厂复用多图元母题：** 多分镜故事中的重复角色、道具或图标通过 `@declare function ...` 返回 `{ type: 'graph-g', 'jam-motif': '<name>', components: [...] }` 统一复用。
+
+```text jamll-artifact
+{ type: 'graph', ref: 'badge-emblem', viewBox: '0 0 320 140' }
+  { type: 'graph-defs' }
+    | ["linearGradient", "emblem-gold", "0% 0% 100% 100%", [["0%", "hsl(45 100% 89%)"], ["100%", "hsl(41 67% 34%)"]]]
+    | ["blur", "emblem-shadow", 3]
+  | ["rect", 16, 16, 288, 108, {"rx": 14, "fill": "var(--jam-color-surface-higher)", "stroke": "var(--jam-color-outline-subtle)", "strokeWidth": 1.5}]
+  | ["path", "M 64 70 L 160 28 L 256 70 L 160 112 Z", {"ref": "shield", "fill": "url(#emblem-gold)", "enter": "draw", "drawMs": 420}]
+  | ["dots", [[48, 36, 2.5, 0.8], [272, 36, 2.5, 0.8], [272, 104, 2, 0.7]], {"ref": "sparkles", "fill": "hsl(43 88% 69%)"}]
+```
+
 ## 逐笔绘制入场动画（`enter: 'draw'`）
 
 <a id="draw-in-animation-enter-draw"></a>
