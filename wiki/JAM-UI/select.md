@@ -129,5 +129,5 @@ The application must publish option data to `categoryList` in this component’s
 
 For a select without a visible caption, provide an accessible name through host `attrs` in the updated development runtime. See [native-agent naming](JAM-UI.md#naming-native-input-agents) for the bounded forwarding contract and a direct `oninit` fallback for older bundles.
 
--   The `jam-selected` CSS class is toggled when a choice is selected.
+-   The `jam-has-value` CSS class is toggled when a choice is selected.
 -   In multi-select mode (`"select-checkbox"`), the `<select>` element gets the native `multiple` attribute and the placeholder is automatically hidden.

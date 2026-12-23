@@ -579,6 +579,130 @@ export default [
 ];
 ```
 
+### `background.mesh`
+
+<a id="entry-layer-background-mesh"></a>
+
+弥散光斑
+
+在独立装饰背景图层上绘制柔和的多光斑强调色弥散渐变。
+
+向装饰图层添加 background-mesh 类，叠加三组基于强调色派生的径向渐变；通过 spread（ambient、diagonal 或 corner）控制排布，通过 intense 调节透明度。
+
+使用具有可用几何尺寸的宿主，并加载框架图层样式。图层尺寸和堆叠取决于宿主及所选变体。
+
+创建独立的子图层；撤销其样式所有权时移除所创建的图层，而不是宿主。
+
+通过图层自身的参数或 css 配置该图层。再次应用图层样式会创建另一个子节点，而不是更新第一个图层。
+
+位置参数顺序: `zIndex` → `dropShadow` → `boxShadow` → `mask` → `filter` → `padding` → `borderRadius` → `transform` → `border` → `clipPath` → `animation` → `opacity` → `css` → `depth` → `class` → `attrs` → `rotateX` → `rotateY` → `translateY` → `slot` → `content` → `entryAnimation` → `exitAnimation` → `intense` → `spread`.
+
+公共参数: [layer.overlay](overlay.zh.md#entry-layer-overlay).
+
+新增与覆盖:
+
+| 参数 | 类型 | 默认值 | 契约 |
+| --- | --- | --- | --- |
+| `zIndex` | `number` | 未提供 |  |
+| `dropShadow` | `boolean` | `false` |  |
+| `boxShadow` | `string` | 未提供 |  |
+| `mask` | `string` | 未提供 |  |
+| `filter` | `string` | 未提供 |  |
+| `padding` | `string` | 未提供 |  |
+| `borderRadius` | `string` | 未提供 |  |
+| `transform` | `string` | 未提供 |  |
+| `border` | `string` | 未提供 |  |
+| `clipPath` | `string` | 未提供 |  |
+| `animation` | `string` | 未提供 |  |
+| `opacity` | `number` | 未提供 |  |
+| `css` | `dictionaryOrString` | 未提供 |  |
+| `depth` | `number` | 未提供 |  |
+| `class` | `string` | 未提供 |  |
+| `attrs` | `dictionary` | 未提供 |  |
+| `rotateX` | `number` | 未提供 |  |
+| `rotateY` | `number` | 未提供 |  |
+| `translateY` | `numberOrString` | 未提供 |  |
+| `slot` | `string` | 未提供 |  |
+| `content` | `any` | 未提供 |  |
+| `entryAnimation` | `string` | `fade-in 200ms ease-in-out both` |  |
+| `exitAnimation` | `string` | `fade-out 200ms ease-in-out both` |  |
+| `intense` | `number` | 未提供 | 光斑强度<br>支持简写<br>编辑提示（非运行时限制）: `{"step":0.05}` |
+| `spread` | `string` | `ambient` | 光斑分布预设<br>选项: `ambient`, `diagonal`, `corner` |
+
+位于独立装饰图层上的柔和多光斑强调色弥散渐变。
+
+```javascript jaml-playground
+export default [
+    {
+        type: 'card',
+        styles: ['layer.background.mesh(intense:0.32;spread:diagonal)'],
+        components: [{ type: 'label', cap: 'Mesh layer' }]
+    }
+];
+```
+
+### `background.wave`
+
+<a id="entry-layer-background-wave"></a>
+
+波浪纹饰
+
+在头图卡片、幻灯片或区块背景后方添加适配主题的装饰性 SVG 波浪纹饰。
+
+向独立子图层追加非交互式 SVG（aria-hidden），绘制三条随强调色派生的波浪路径并自适应图层尺寸。入场与离场动画默认关闭。
+
+宿主需要有实际的布局尺寸，并加载框架图层样式表。
+
+创建包含波浪 SVG 的独立装饰性子图层。撤销样式时移除该 SVG 及其图层。
+
+搭配纯色或弥散渐变背景与清晰可读的前景文本；可通过通用 css 或 zIndex 参数微调位置与层级。
+
+位置参数顺序: `zIndex` → `dropShadow` → `boxShadow` → `mask` → `filter` → `padding` → `borderRadius` → `transform` → `border` → `clipPath` → `animation` → `opacity` → `css` → `depth` → `class` → `attrs` → `rotateX` → `rotateY` → `translateY` → `slot` → `content` → `entryAnimation` → `exitAnimation` → `variant` → `position`.
+
+公共参数: [layer.overlay](overlay.zh.md#entry-layer-overlay).
+
+新增与覆盖:
+
+| 参数 | 类型 | 默认值 | 契约 |
+| --- | --- | --- | --- |
+| `zIndex` | `number` | 未提供 |  |
+| `dropShadow` | `boolean` | `false` |  |
+| `boxShadow` | `string` | 未提供 |  |
+| `mask` | `string` | 未提供 |  |
+| `filter` | `string` | 未提供 |  |
+| `padding` | `string` | 未提供 |  |
+| `borderRadius` | `string` | 未提供 |  |
+| `transform` | `string` | 未提供 |  |
+| `border` | `string` | 未提供 |  |
+| `clipPath` | `string` | 未提供 |  |
+| `animation` | `string` | 未提供 |  |
+| `opacity` | `number` | `0.24` | 装饰波浪带的透明度。<br>编辑提示（非运行时限制）: `{"step":0.05}` |
+| `css` | `dictionaryOrString` | 未提供 |  |
+| `depth` | `number` | 未提供 |  |
+| `class` | `string` | 未提供 |  |
+| `attrs` | `dictionary` | `{"aria-hidden":"true"}` |  |
+| `rotateX` | `number` | 未提供 |  |
+| `rotateY` | `number` | 未提供 |  |
+| `translateY` | `numberOrString` | 未提供 |  |
+| `slot` | `string` | 未提供 |  |
+| `content` | `any` | 未提供 |  |
+| `entryAnimation` | `string` | `none` |  |
+| `exitAnimation` | `string` | `none` |  |
+| `variant` | `enum` | `ribbon` | 波浪轮廓预设：ribbon（层叠填充丝带）、horizon（舒展地平线弧带）或 topo（描边等高线）。<br>支持简写<br>选项: `ribbon`, `horizon`, `topo` |
+| `position` | `enum` | `bottom` | 波浪图形在图层中的位置：bottom、top 或 diagonal。<br>选项: `bottom`, `top`, `diagonal` |
+
+装饰性 SVG 波浪纹饰（`ribbon`、`horizon` 或 `topo`），支持 `bottom`、`top` 或 `diagonal` 位置排布。
+
+```javascript jaml-playground
+export default [
+    {
+        type: 'card',
+        styles: ['layer.background.wave(ribbon;position:bottom;opacity:0.24)'],
+        components: [{ type: 'label', cap: 'Wave layer' }]
+    }
+];
+```
+
 ## `layer.background.dots`
 
 <a id="entry-layer-background-dots"></a>

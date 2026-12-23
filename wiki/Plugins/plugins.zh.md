@@ -14,6 +14,7 @@
 | -------------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
 | 拖动或调整卡片尺寸         | 在 `styles` 中使用 [`interact.movable` / `interact.resizable`](../Styles/interact.zh.md)    | 托管拖拽初始化与清理；需要命令式控制时可直接使用 [Damson](./dragndrop.zh.md) |
 | 重新排序子元素             | 在 `styles` 中使用 [`interact.sortable`](./sortable.zh.md)                                  | 托管排序与清理；仅使用 `movable` 不会对集合重新排序                          |
+| 选择画布或图谱元素         | 在 `styles` 中使用 [`interact.selectable`](./selectable.zh.md)                              | 托管 `.selected`（`.jam-selected`）、可选框选、成组移动与组缩放              |
 | 平移/缩放视口              | 在 `styles` 中使用 [`interact.panNZoom`](./pannzoom.zh.md)                                  | 协调外部视口时可直接调用底层引擎 API                                         |
 | 悬停景深或指针跟随效果     | [`hover.parallax`](./parallax.zh.md)、[`auto.moveAlong`](./move.zh.md)                      | 选用样式文档中列出的参数；引擎选项不会自动成为样式选项                       |
 | 限制可见滚动行数           | [`interact.virtualScroll`](../Styles/interact.zh.md#interactvirtualscroll)                  | 选择方案前请先阅读行高与滚动契约                                             |
@@ -193,6 +194,7 @@ Plugins.registerPlugin('global.highlight', {
 | `PineappleParallax` | `hover.parallax`                         | —        | [parallax](./parallax.zh.md)   |
 | `MelonMove`         | `auto.moveAlong`, `hover.spotlight`      | —        | [move](./move.zh.md)           |
 | `SantolSortable`    | `interact.sortable`                      | —        | [sortable](./sortable.zh.md)   |
+| `SatsumaSelectable` / `SatsumaSelectionResize` | `interact.selectable`         | —        | [selectable](./selectable.zh.md) |
 | `SaigonScroll`      | `interact.virtualScroll`, `table.*`      | —        | [scroll](./scroll.zh.md)       |
 | `AvocadoAnimation`  | 在各类样式中用于缓动控制                 | —        | [animation](./animation.zh.md) |
 

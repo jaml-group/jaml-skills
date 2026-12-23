@@ -136,7 +136,7 @@ export default [
 
 scroll 默认为 false。此样式用循环动画覆盖每个子节点的动画，本身不添加宿主裁剪；请明确选择宿主 overflow。
 
-位置参数顺序: `zIndex` → `dropShadow` → `boxShadow` → `mask` → `filter` → `padding` → `borderRadius` → `transform` → `border` → `clipPath` → `animation` → `opacity` → `css` → `depth` → `class` → `attrs` → `rotateX` → `rotateY` → `translateY` → `slot` → `content` → `entryAnimation` → `exitAnimation` → `fromStart` → `direction` → `scroll` → `duration` → `easing` → `countRange` → `sizeRange` → `blurRange` → `rotateRange` → `shape` → `shapes` → `distribution` → `hueRange` → `satuRange` → `lumiRange` → `alphaRange` → `circular` → `angleRange` → `radiusRange` → `factorRange` → `allowOverflowY` → `allowOverflowX` → `gridType` → `gridGap` → `durationRange` → `delayRange` → `animaEasing` → `animaDirection` → `frameRate` → `onTick`.
+位置参数顺序: `zIndex` → `dropShadow` → `boxShadow` → `mask` → `filter` → `padding` → `borderRadius` → `transform` → `border` → `clipPath` → `animation` → `opacity` → `css` → `depth` → `class` → `attrs` → `rotateX` → `rotateY` → `translateY` → `slot` → `content` → `entryAnimation` → `exitAnimation` → `fromStart` → `direction` → `scroll` → `duration` → `easing` → `renderer` → `countRange` → `sizeRange` → `blurRange` → `rotateRange` → `shape` → `shapes` → `distribution` → `hueRange` → `satuRange` → `lumiRange` → `alphaRange` → `circular` → `angleRange` → `radiusRange` → `factorRange` → `pixelRatio` → `depthRange` → `depthSteps` → `depthNearScale` → `depthFarScale` → `depthLength` → `depthVanishingPoint` → `depthFocusRange` → `depthBlurRange` → `depthBrightnessRange` → `motionMode` → `motionSpeedRange` → `motionAngleRange` → `motionNoiseStrength` → `motionNoiseScale` → `motionNoiseSpeed` → `motionOrbitSpeedRange` → `motionOrbitRadiusFactorRange` → `motionRadialSpeedRange` → `motionBoundaryMode` → `motionRotationXSpeedRange` → `motionRotationYSpeedRange` → `motionRotationZSpeedRange` → `motionWindStrength` → `motionWindGust` → `pointerMode` → `pointerRadius` → `pointerStrength` → `pointerDepthRange` → `pointerDepthFeather` → `pointerWindMode` → `pointerWindStrength` → `pointerWindRadius` → `pointerWindDepthRange` → `pointerWindDepthFeather` → `pointerWindSmoothing` → `pointerWindDecay` → `pointerTilt` → `pointerTiltFlipX` → `pointerTiltFlipY` → `pointerTiltMaxPitch` → `pointerTiltMaxYaw` → `pointerTiltSmoothing` → `pointerParallax` → `pointerParallaxFlipX` → `pointerParallaxFlipY` → `pointerParallaxStrength` → `pointerParallaxSmoothing` → `pointerClickMode` → `pointerClickRadius` → `pointerClickStrength` → `pointerClickDuration` → `pointerClickThickness` → `sceneRotationX` → `sceneRotationY` → `sceneRotationZ` → `sceneRotationXSpeed` → `sceneRotationYSpeed` → `sceneRotationZSpeed` → `allowOverflowY` → `allowOverflowX` → `gridType` → `gridGap` → `durationRange` → `blinkOpacityRange` → `blinkDurationRange` → `pulseScaleRange` → `pulseDurationRange` → `delayRange` → `animaEasing` → `animaDirection` → `frameRate` → `onTick`.
 
 公共参数: [layer.overlay](overlay.zh.md#entry-layer-overlay).
 
@@ -152,6 +152,7 @@ scroll 默认为 false。此样式用循环动画覆盖每个子节点的动画�
 | `scroll` | `boolean` | `false` | 滚动 |
 | `duration` | `numberOrString` | `10000` | 滚动时间 |
 | `easing` | `string` | `linear` | 缓动 |
+| `renderer` | `string` | `canvas` | 选项: `canvas`, `webgl` |
 | `countRange` | `array` | 未提供 | 个数 |
 | `sizeRange` | `array` | 未提供 | 尺寸范围 |
 | `blurRange` | `array` | 未提供 | 模糊范围 |
@@ -167,11 +168,74 @@ scroll 默认为 false。此样式用循环动画覆盖每个子节点的动画�
 | `angleRange` | `array` | 未提供 | 角度范围 |
 | `radiusRange` | `array` | 未提供 | 半径范围 |
 | `factorRange` | `array` | 未提供 | 因子范围 |
+| `pixelRatio` | `number` | 未提供 |  |
+| `depthRange` | `array` | 未提供 |  |
+| `depthSteps` | `numberOrString` | 未提供 |  |
+| `depthNearScale` | `arrayOrNumber` | 未提供 |  |
+| `depthFarScale` | `arrayOrNumber` | 未提供 |  |
+| `depthLength` | `number` | 未提供 |  |
+| `depthVanishingPoint` | `number` | 未提供 |  |
+| `depthFocusRange` | `array` | 未提供 |  |
+| `depthBlurRange` | `array` | 未提供 |  |
+| `depthBrightnessRange` | `array` | 未提供 |  |
+| `motionMode` | `string` | `none` | 选项: `none`, `drift`, `fall`, `float`, `orbit` |
+| `motionSpeedRange` | `array` | 未提供 |  |
+| `motionAngleRange` | `array` | 未提供 |  |
+| `motionNoiseStrength` | `number` | 未提供 |  |
+| `motionNoiseScale` | `number` | 未提供 |  |
+| `motionNoiseSpeed` | `number` | 未提供 |  |
+| `motionOrbitSpeedRange` | `array` | 未提供 |  |
+| `motionOrbitRadiusFactorRange` | `array` | 未提供 |  |
+| `motionRadialSpeedRange` | `array` | 未提供 |  |
+| `motionBoundaryMode` | `string` | 未提供 | 选项: `none`, `wrap`, `fall`, `radial` |
+| `motionRotationXSpeedRange` | `array` | 未提供 |  |
+| `motionRotationYSpeedRange` | `array` | 未提供 |  |
+| `motionRotationZSpeedRange` | `array` | 未提供 |  |
+| `motionWindStrength` | `number` | 未提供 |  |
+| `motionWindGust` | `number` | 未提供 |  |
+| `pointerMode` | `string` | `none` | 选项: `none`, `attract`, `repel`, `vortex` |
+| `pointerRadius` | `number` | 未提供 |  |
+| `pointerStrength` | `number` | 未提供 |  |
+| `pointerDepthRange` | `array` | 未提供 |  |
+| `pointerDepthFeather` | `number` | 未提供 |  |
+| `pointerWindMode` | `string` | `none` | 选项: `none`, `global`, `local` |
+| `pointerWindStrength` | `number` | 未提供 |  |
+| `pointerWindRadius` | `number` | 未提供 |  |
+| `pointerWindDepthRange` | `array` | 未提供 |  |
+| `pointerWindDepthFeather` | `number` | 未提供 |  |
+| `pointerWindSmoothing` | `number` | 未提供 |  |
+| `pointerWindDecay` | `number` | 未提供 |  |
+| `pointerTilt` | `boolean` | `false` |  |
+| `pointerTiltFlipX` | `boolean` | `false` |  |
+| `pointerTiltFlipY` | `boolean` | `false` |  |
+| `pointerTiltMaxPitch` | `number` | 未提供 |  |
+| `pointerTiltMaxYaw` | `number` | 未提供 |  |
+| `pointerTiltSmoothing` | `number` | 未提供 |  |
+| `pointerParallax` | `boolean` | `false` |  |
+| `pointerParallaxFlipX` | `boolean` | `false` |  |
+| `pointerParallaxFlipY` | `boolean` | `false` |  |
+| `pointerParallaxStrength` | `number` | 未提供 |  |
+| `pointerParallaxSmoothing` | `number` | 未提供 |  |
+| `pointerClickMode` | `string` | `none` | 选项: `none`, `ripple`, `burst` |
+| `pointerClickRadius` | `number` | 未提供 |  |
+| `pointerClickStrength` | `number` | 未提供 |  |
+| `pointerClickDuration` | `number` | 未提供 |  |
+| `pointerClickThickness` | `number` | 未提供 |  |
+| `sceneRotationX` | `number` | 未提供 |  |
+| `sceneRotationY` | `number` | 未提供 |  |
+| `sceneRotationZ` | `number` | 未提供 |  |
+| `sceneRotationXSpeed` | `number` | 未提供 |  |
+| `sceneRotationYSpeed` | `number` | 未提供 |  |
+| `sceneRotationZSpeed` | `number` | 未提供 |  |
 | `allowOverflowY` | `boolean` | 未提供 | 允许 Y 轴溢出 |
 | `allowOverflowX` | `boolean` | 未提供 | 允许 X 轴溢出 |
 | `gridType` | `string` | 未提供 | 网格类型<br>选项: `honeycomb`, `square`, `isometric` |
 | `gridGap` | `numberOrString` | 未提供 | 网格间距 |
 | `durationRange` | `array` | 未提供 | 持续时间范围 |
+| `blinkOpacityRange` | `array` | 未提供 |  |
+| `blinkDurationRange` | `array` | 未提供 |  |
+| `pulseScaleRange` | `array` | 未提供 |  |
+| `pulseDurationRange` | `array` | 未提供 |  |
 | `delayRange` | `array` | 未提供 | 延迟时间范围 |
 | `animaEasing` | `string` | 未提供 | 缓动函数<br>选项: `linear`, `ease`, `easeIn`, `easeOut`, `easeInOut`, `boing`, `urging`, `bouncing`, `decelerate`, `accelerate`, `smooth`, `sine`, `sineIn`, `sineOut`, `sineInOut`, `crisp`, `overshoot`, `runup`, `quartOut`, `velvet`, `gear`, `plateau` |
 | `animaDirection` | `string` | 未提供 | 动画方向<br>选项: `normal`, `reverse`, `alternate`, `alternate-reverse` |
@@ -208,7 +272,7 @@ export default [
 
 scroll 默认为 false。此样式用循环动画覆盖每个子节点的动画，本身不添加宿主裁剪；请明确选择宿主 overflow。
 
-位置参数顺序: `zIndex` → `dropShadow` → `boxShadow` → `mask` → `filter` → `padding` → `borderRadius` → `transform` → `border` → `clipPath` → `animation` → `opacity` → `css` → `depth` → `class` → `attrs` → `rotateX` → `rotateY` → `translateY` → `slot` → `content` → `entryAnimation` → `exitAnimation` → `fromStart` → `direction` → `scroll` → `duration` → `easing` → `countRange` → `sizeRange` → `blurRange` → `rotateRange` → `shape` → `shapes` → `distribution` → `hueRange` → `satuRange` → `lumiRange` → `alphaRange` → `circular` → `angleRange` → `radiusRange` → `factorRange` → `allowOverflowY` → `allowOverflowX` → `gridType` → `gridGap` → `durationRange` → `delayRange` → `animaEasing` → `animaDirection` → `frameRate` → `onTick`.
+位置参数顺序: `zIndex` → `dropShadow` → `boxShadow` → `mask` → `filter` → `padding` → `borderRadius` → `transform` → `border` → `clipPath` → `animation` → `opacity` → `css` → `depth` → `class` → `attrs` → `rotateX` → `rotateY` → `translateY` → `slot` → `content` → `entryAnimation` → `exitAnimation` → `fromStart` → `direction` → `scroll` → `duration` → `easing` → `renderer` → `countRange` → `sizeRange` → `blurRange` → `rotateRange` → `shape` → `shapes` → `distribution` → `hueRange` → `satuRange` → `lumiRange` → `alphaRange` → `circular` → `angleRange` → `radiusRange` → `factorRange` → `pixelRatio` → `depthRange` → `depthSteps` → `depthNearScale` → `depthFarScale` → `depthLength` → `depthVanishingPoint` → `depthFocusRange` → `depthBlurRange` → `depthBrightnessRange` → `motionMode` → `motionSpeedRange` → `motionAngleRange` → `motionNoiseStrength` → `motionNoiseScale` → `motionNoiseSpeed` → `motionOrbitSpeedRange` → `motionOrbitRadiusFactorRange` → `motionRadialSpeedRange` → `motionBoundaryMode` → `motionRotationXSpeedRange` → `motionRotationYSpeedRange` → `motionRotationZSpeedRange` → `motionWindStrength` → `motionWindGust` → `pointerMode` → `pointerRadius` → `pointerStrength` → `pointerDepthRange` → `pointerDepthFeather` → `pointerWindMode` → `pointerWindStrength` → `pointerWindRadius` → `pointerWindDepthRange` → `pointerWindDepthFeather` → `pointerWindSmoothing` → `pointerWindDecay` → `pointerTilt` → `pointerTiltFlipX` → `pointerTiltFlipY` → `pointerTiltMaxPitch` → `pointerTiltMaxYaw` → `pointerTiltSmoothing` → `pointerParallax` → `pointerParallaxFlipX` → `pointerParallaxFlipY` → `pointerParallaxStrength` → `pointerParallaxSmoothing` → `pointerClickMode` → `pointerClickRadius` → `pointerClickStrength` → `pointerClickDuration` → `pointerClickThickness` → `sceneRotationX` → `sceneRotationY` → `sceneRotationZ` → `sceneRotationXSpeed` → `sceneRotationYSpeed` → `sceneRotationZSpeed` → `allowOverflowY` → `allowOverflowX` → `gridType` → `gridGap` → `durationRange` → `blinkOpacityRange` → `blinkDurationRange` → `pulseScaleRange` → `pulseDurationRange` → `delayRange` → `animaEasing` → `animaDirection` → `frameRate` → `onTick`.
 
 公共参数: [layer.overlay](overlay.zh.md#entry-layer-overlay).
 
@@ -225,6 +289,7 @@ scroll 默认为 false。此样式用循环动画覆盖每个子节点的动画�
 | `scroll` | `boolean` | `false` | 滚动 |
 | `duration` | `numberOrString` | `10000` | 滚动时间 |
 | `easing` | `string` | `linear` | 缓动 |
+| `renderer` | `string` | `canvas` | 选项: `canvas`, `webgl` |
 | `countRange` | `array` | 未提供 | 个数 |
 | `sizeRange` | `array` | `["5%","10%"]` | 尺寸范围 |
 | `blurRange` | `array` | `[0,"5%"]` | 模糊范围 |
@@ -240,11 +305,74 @@ scroll 默认为 false。此样式用循环动画覆盖每个子节点的动画�
 | `angleRange` | `array` | 未提供 | 角度范围 |
 | `radiusRange` | `array` | 未提供 | 半径范围 |
 | `factorRange` | `array` | `[0.9,1]` | 因子范围 |
+| `pixelRatio` | `number` | 未提供 |  |
+| `depthRange` | `array` | 未提供 |  |
+| `depthSteps` | `numberOrString` | 未提供 |  |
+| `depthNearScale` | `arrayOrNumber` | 未提供 |  |
+| `depthFarScale` | `arrayOrNumber` | 未提供 |  |
+| `depthLength` | `number` | 未提供 |  |
+| `depthVanishingPoint` | `number` | 未提供 |  |
+| `depthFocusRange` | `array` | 未提供 |  |
+| `depthBlurRange` | `array` | 未提供 |  |
+| `depthBrightnessRange` | `array` | 未提供 |  |
+| `motionMode` | `string` | `none` | 选项: `none`, `drift`, `fall`, `float`, `orbit` |
+| `motionSpeedRange` | `array` | 未提供 |  |
+| `motionAngleRange` | `array` | 未提供 |  |
+| `motionNoiseStrength` | `number` | 未提供 |  |
+| `motionNoiseScale` | `number` | 未提供 |  |
+| `motionNoiseSpeed` | `number` | 未提供 |  |
+| `motionOrbitSpeedRange` | `array` | 未提供 |  |
+| `motionOrbitRadiusFactorRange` | `array` | 未提供 |  |
+| `motionRadialSpeedRange` | `array` | 未提供 |  |
+| `motionBoundaryMode` | `string` | 未提供 | 选项: `none`, `wrap`, `fall`, `radial` |
+| `motionRotationXSpeedRange` | `array` | 未提供 |  |
+| `motionRotationYSpeedRange` | `array` | 未提供 |  |
+| `motionRotationZSpeedRange` | `array` | 未提供 |  |
+| `motionWindStrength` | `number` | 未提供 |  |
+| `motionWindGust` | `number` | 未提供 |  |
+| `pointerMode` | `string` | `none` | 选项: `none`, `attract`, `repel`, `vortex` |
+| `pointerRadius` | `number` | 未提供 |  |
+| `pointerStrength` | `number` | 未提供 |  |
+| `pointerDepthRange` | `array` | 未提供 |  |
+| `pointerDepthFeather` | `number` | 未提供 |  |
+| `pointerWindMode` | `string` | `none` | 选项: `none`, `global`, `local` |
+| `pointerWindStrength` | `number` | 未提供 |  |
+| `pointerWindRadius` | `number` | 未提供 |  |
+| `pointerWindDepthRange` | `array` | 未提供 |  |
+| `pointerWindDepthFeather` | `number` | 未提供 |  |
+| `pointerWindSmoothing` | `number` | 未提供 |  |
+| `pointerWindDecay` | `number` | 未提供 |  |
+| `pointerTilt` | `boolean` | `false` |  |
+| `pointerTiltFlipX` | `boolean` | `false` |  |
+| `pointerTiltFlipY` | `boolean` | `false` |  |
+| `pointerTiltMaxPitch` | `number` | 未提供 |  |
+| `pointerTiltMaxYaw` | `number` | 未提供 |  |
+| `pointerTiltSmoothing` | `number` | 未提供 |  |
+| `pointerParallax` | `boolean` | `false` |  |
+| `pointerParallaxFlipX` | `boolean` | `false` |  |
+| `pointerParallaxFlipY` | `boolean` | `false` |  |
+| `pointerParallaxStrength` | `number` | 未提供 |  |
+| `pointerParallaxSmoothing` | `number` | 未提供 |  |
+| `pointerClickMode` | `string` | `none` | 选项: `none`, `ripple`, `burst` |
+| `pointerClickRadius` | `number` | 未提供 |  |
+| `pointerClickStrength` | `number` | 未提供 |  |
+| `pointerClickDuration` | `number` | 未提供 |  |
+| `pointerClickThickness` | `number` | 未提供 |  |
+| `sceneRotationX` | `number` | 未提供 |  |
+| `sceneRotationY` | `number` | 未提供 |  |
+| `sceneRotationZ` | `number` | 未提供 |  |
+| `sceneRotationXSpeed` | `number` | 未提供 |  |
+| `sceneRotationYSpeed` | `number` | 未提供 |  |
+| `sceneRotationZSpeed` | `number` | 未提供 |  |
 | `allowOverflowY` | `boolean` | 未提供 | 允许 Y 轴溢出 |
 | `allowOverflowX` | `boolean` | 未提供 | 允许 X 轴溢出 |
 | `gridType` | `string` | 未提供 | 网格类型<br>选项: `honeycomb`, `square`, `isometric` |
 | `gridGap` | `numberOrString` | 未提供 | 网格间距 |
 | `durationRange` | `array` | 未提供 | 持续时间范围 |
+| `blinkOpacityRange` | `array` | 未提供 |  |
+| `blinkDurationRange` | `array` | 未提供 |  |
+| `pulseScaleRange` | `array` | 未提供 |  |
+| `pulseDurationRange` | `array` | 未提供 |  |
 | `delayRange` | `array` | 未提供 | 延迟时间范围 |
 | `animaEasing` | `string` | 未提供 | 缓动函数<br>选项: `linear`, `ease`, `easeIn`, `easeOut`, `easeInOut`, `boing`, `urging`, `bouncing`, `decelerate`, `accelerate`, `smooth`, `sine`, `sineIn`, `sineOut`, `sineInOut`, `crisp`, `overshoot`, `runup`, `quartOut`, `velvet`, `gear`, `plateau` |
 | `animaDirection` | `string` | 未提供 | 动画方向<br>选项: `normal`, `reverse`, `alternate`, `alternate-reverse` |

@@ -15,6 +15,7 @@
 | 单个布尔开/关设置           | 原生 `switch`，需要复选框外观时用 `switch-checkbox`                              | [布尔值与子类型](JAM-UI/switch.zh.md)                                                                                     |
 | 状态保留的标签页/面板工作区 | `jaml.tabs`                                                                      | [标签移除与保留面板](JAML/tabs.zh.md)                                                                                     |
 | 可视化单选/多选值           | 原生 `radio`、`buttongroup-radio` 或合适的复选框子类型                           | [选项归属](JAM-UI/options.zh.md)、[按钮组](JAM-UI/button-group.zh.md)                                                     |
+| 画布/图谱或元素集合的框选/点选 | `style interact.selectable` + `AbstractElement.selected`（`.jam-selected`）      | [选择插件与选项](Plugins/selectable.zh.md)、[interact.selectable](Styles/interact.zh.md#entry-interact-selectable)        |
 | 备选的选中态视觉处理        | `style check.frame`、`check.shade`、`check.underscore`、`check.pipe`             | [选中样式与示例](Styles/check.zh.md)                                                                                      |
 | 悬停项的临时高亮            | `style hover.frame`、`hover.shade`、`hover.crosshair`                            | [悬停样式与共享定位器注意事项](Styles/hover.zh.md)                                                                        |
 | 原生表格行的临时高亮        | `style table.hoverhighlight` 或 `table.hovermarker`                              | [行高亮](Styles/table-style.zh.md#entry-table-hoverhighlight)、[行标记](Styles/table-style.zh.md#entry-table-hovermarker) |
@@ -36,6 +37,12 @@ export default {
 ```
 
 如果只需要由值驱动的视图切换、而不需要标签/面板的生命周期归属，可使用 `buttongroup-radio`；`check.underscore` 只是可选的视觉处理。当目标面板本身必须保持存活状态时，使用 `jaml.tabs`。优先发布选中值，让内容通过[状态绑定与显隐控制](JAML/state-and-data.zh.md#selection-and-content)进行消费；直接的事件驱动控制依然受支持。对于多选场景，请保留复选框归属方自身的反馈：生成的 check 契约描述的是单个定位器，而非为每个选中项各生成一个标记。
+
+按集合模型选择归属方：
+- 对二维画布、图谱、时间轴及需要点选/框选、成组拖动或 `SatsumaSelectionResize` 的元素区域（约 100–300 个可见 DOM 节点），使用 `interact.selectable` + `selected`（`.jam-selected`、`selectedchange`、`selectionchange`；平移优先画布可设 `marquee: 'shift' | 'meta' | false`，并通过 `--jam-selected-*` 定制选中环）。
+- 对分段单选筛选条与视图切换，使用 `buttongroup-ghostradio` / `buttongroup-radio` + `check.accent`。
+- 对虚拟化或超大规模（千行以上）集合，使用 `tree-radio` 或 `table`，让数据模型持有行选中状态。
+- 对相互独立的布尔开/关，使用 `switch` / `switch-button`。
 
 ## 装饰性活动状态与实际进度
 

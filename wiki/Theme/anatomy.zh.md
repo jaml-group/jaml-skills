@@ -166,7 +166,7 @@
 <a id="select-and-date-picker--jam-select-jam-datepicker"></a>
 
 -   部件：`labelslot`、`iconslot`、`capslot`、`agent`（原生 `<select>` 或 `<input type='date'>`）。
--   `jam-select.jam-selected` 标记已选定值；`[type='checkbox']` 使其支持多选。
+-   `jam-select.jam-has-value` 标记已选定值；`[type='checkbox']` 使其支持多选。
 
 ### 标签与徽章 —— `jam-tags`、`jam-badge`
 

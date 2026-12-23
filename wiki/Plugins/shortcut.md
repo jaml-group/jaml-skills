@@ -10,9 +10,26 @@ Action shortcuts
 
 Offer application-defined actions on a hovered surface or from a button.
 
-Pass an object to Plugins.shortcut({ selector, triggerSelector?, optionsGetter, container?, allowOverflow?, class? }). selector matches the hovered surface. triggerSelector optionally matches a native or Jam-UI button whose activation opens the same popup. optionsGetter(target) receives the hovered surface or the activated button and returns the action ElementOption array. container resolves the popup host. Without an options provider no popup is created.
+Pass an object to Plugins.shortcut({ selector, triggerSelector?, optionsGetter, container?, allowOverflow?, position?, align?, alignWithCursor?, dynamic?, autoFlip?, edgePadding?, class? }). selector matches the hovered surface. triggerSelector optionally matches a native or Jam-UI button whose activation opens the same popup. Placement options forward to both hover and trigger activation (trigger activation always uses click, alignWithCursor: false, dynamic: false). optionsGetter(target) receives the hovered surface or the activated button and returns the action ElementOption array. container resolves the popup host. Without an options provider no popup is created.
 
 A direct trigger uses the button's native activation with mouse, Enter, Space or touch. Focus moves to the first enabled action. Escape or a completed command returns focus to the trigger when focus is still inside the popup and the trigger is available. Keep providers and actions application-owned and encode external query values. Unplug removes the owned listeners and popup.
+
+Positional order: `selector` → `triggerSelector` → `optionsGetter` → `container` → `allowOverflow` → `position` → `align` → `alignWithCursor` → `dynamic` → `autoFlip` → `edgePadding` → `class`.
+
+| Argument | Type | Contract |
+| --- | --- | --- |
+| `selector` | `string` | Selector matching hovered surfaces that open the shortcut popup. |
+| `triggerSelector` | `string` | Optional selector matching a native or Jam-UI button whose activation opens the same shortcut popup. |
+| `optionsGetter` | `function` | Provider receiving the hovered surface or activated trigger button and returning an ElementOption array. |
+| `container` | `functionOrAny` | Popup container element, selector, or resolver function. |
+| `allowOverflow` | `boolean` | Allow the popup to overflow container bounds. |
+| `position` | `string` | Preferred popup placement side relative to the target (for example top, bottom, left, or right). |
+| `align` | `arrayOrString` | Popup alignment along the cross axis (for example left, right, center, or an edge pair). |
+| `alignWithCursor` | `boolean` | Anchor hover popups to the pointer position; set false to anchor directly to the matched surface. |
+| `dynamic` | `boolean` | Track pointer movement while hovering over the matched surface. |
+| `autoFlip` | `boolean` | Flip to the opposite side when the preferred side overflows the container. |
+| `edgePadding` | `numberOrString` | Minimum clearance from container edges. |
+| `class` | `string` | Additional CSS class applied to the shortcut popup. |
 
 ```javascript jaml-playground
 export default {

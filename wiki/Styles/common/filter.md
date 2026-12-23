@@ -66,3 +66,26 @@ Positional order: `centerScale`.
 | Argument | Type | Default | Contract |
 | --- | --- | --- | --- |
 | `centerScale` | `number` | `0.94` | Vertical scale at the center. Use a finite number greater than 0 and at most 1. The default is 0.94. At 1 the wrapper renders flat. |
+
+## `filter.glass`
+
+<a id="entry-filter-glass"></a>
+
+Glass diffusion
+
+Positional order: `target` → `pattern` → `spacing` → `angle` → `refraction` → `blur` → `shine` → `seed` → `randomness` → `areaCenter` → `areaSize` → `areaFeather`.
+
+| Argument | Type | Contract |
+| --- | --- | --- |
+| `target` | `string` | Target<br>Options: `layers`, `self` |
+| `pattern` | `string` | Pattern<br>Options: `fluted`, `grid` |
+| `spacing` | `number` | Spacing |
+| `angle` | `number` | Angle |
+| `refraction` | `number` | Refraction |
+| `blur` | `number` | Blur |
+| `shine` | `number` | Facet shading |
+| `seed` | `number` | Seed |
+| `randomness` | `number` | Randomness |
+| `areaCenter` | `array` | Area center |
+| `areaSize` | `array` | Area size |
+| `areaFeather` | `number` | Area feather |

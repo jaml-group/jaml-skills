@@ -452,6 +452,39 @@ export default [
 ];
 ```
 
+### `mesh`
+
+<a id="entry-background-mesh"></a>
+
+Mesh glow
+
+Paint a soft multi-orb accent mesh gradient without adding DOM.
+
+Adds the background-mesh class, layering three accent-derived radial gradients positioned by spread (ambient, diagonal, or corner) with intensity controlled via intense.
+
+Pair with a base surface background and readable foreground role; use layer.background.mesh when the mesh should sit on an isolated decorative layer.
+
+Writes background-image through the background-mesh class; coordinate with other background-image styles.
+
+Positional order: `intense` → `spread`.
+
+| Argument | Type | Default | Contract |
+| --- | --- | --- | --- |
+| `intense` | `number` | Not supplied | Orb opacity<br>Shorthand<br>Editor hints (not runtime limits): `{"step":0.05}` |
+| `spread` | `string` | `ambient` | Orb distribution preset<br>Options: `ambient`, `diagonal`, `corner` |
+
+Soft multi-orb accent mesh gradient. Use `intense` (shorthand) to tune opacity and `spread` (`ambient`, `diagonal`, or `corner`) to shift orb placement.
+
+```javascript jaml-playground
+export default [
+    {
+        type: 'card',
+        styles: ['background.mesh(intense:0.32;spread:diagonal)'],
+        components: [{ type: 'label', cap: 'Mesh glow' }]
+    }
+];
+```
+
 ## `background.dots`
 
 <a id="entry-background-dots"></a>

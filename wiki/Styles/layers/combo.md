@@ -378,6 +378,58 @@ Additions and overrides:
 | `gapY` | `string` | Not supplied | Y-axis gap |
 | `size` | `string` | Not supplied | Width |
 
+## `layer.combo.masked.mesh`
+
+<a id="entry-layer-combo-masked-mesh"></a>
+
+Mesh glow
+
+Paint a soft multi-orb accent mesh gradient on a combo decorative layer.
+
+Adds the background-mesh class to the combo layer, layering three accent-derived radial gradients positioned by spread (ambient, diagonal, or corner) with intensity controlled via intense.
+
+Use a host with usable geometry and load the framework layer styles. Layer dimensions and stacking depend on the host and the chosen variant.
+
+Creates a separate child layer; reverting its style ownership removes the created layer rather than the host.
+
+Configure one layer through its own arguments or css. Applying another layer style creates another child rather than updating the first layer.
+
+The combo.masked form does not inject a mask for this variant; configure mask explicitly when needed. The direct masked path retains combo-layer classes; the background full-size geometry and background-host marker are not added by that path. Configure layer css geometry explicitly where required.
+
+Positional order: `zIndex` → `dropShadow` → `boxShadow` → `mask` → `filter` → `padding` → `borderRadius` → `transform` → `border` → `clipPath` → `animation` → `opacity` → `css` → `depth` → `class` → `attrs` → `rotateX` → `rotateY` → `translateY` → `slot` → `content` → `entryAnimation` → `exitAnimation` → `intense` → `spread`.
+
+Common arguments: [layer.overlay](overlay.md#entry-layer-overlay).
+
+Additions and overrides:
+
+| Argument | Type | Default | Contract |
+| --- | --- | --- | --- |
+| `zIndex` | `number` | Not supplied |  |
+| `dropShadow` | `boolean` | `false` |  |
+| `boxShadow` | `string` | Not supplied |  |
+| `mask` | `string` | Not supplied |  |
+| `filter` | `string` | Not supplied |  |
+| `padding` | `string` | Not supplied |  |
+| `borderRadius` | `string` | Not supplied |  |
+| `transform` | `string` | Not supplied |  |
+| `border` | `string` | Not supplied |  |
+| `clipPath` | `string` | Not supplied |  |
+| `animation` | `string` | Not supplied |  |
+| `opacity` | `number` | Not supplied |  |
+| `css` | `dictionaryOrString` | Not supplied |  |
+| `depth` | `number` | Not supplied |  |
+| `class` | `string` | Not supplied |  |
+| `attrs` | `dictionary` | Not supplied |  |
+| `rotateX` | `number` | Not supplied |  |
+| `rotateY` | `number` | Not supplied |  |
+| `translateY` | `numberOrString` | Not supplied |  |
+| `slot` | `string` | Not supplied |  |
+| `content` | `any` | Not supplied |  |
+| `entryAnimation` | `string` | `fade-in 200ms ease-in-out both` |  |
+| `exitAnimation` | `string` | `fade-out 200ms ease-in-out both` |  |
+| `intense` | `number` | Not supplied | Orb opacity<br>Shorthand<br>Editor hints (not runtime limits): `{"step":0.05}` |
+| `spread` | `string` | `ambient` | Orb distribution preset<br>Options: `ambient`, `diagonal`, `corner` |
+
 ## `layer.combo.masked.size`
 
 <a id="entry-layer-combo-masked-size"></a>

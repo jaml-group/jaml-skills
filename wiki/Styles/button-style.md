@@ -63,6 +63,27 @@ export default [
 ];
 ```
 
+### `button.solid`
+
+<a id="entry-button-solid"></a>
+
+Solid filled button
+
+Paint a button with a theme semantic role or custom solid fill without overriding primary CTA ordering.
+
+Adds jam-button-solid and writes --jam-button-background-color, hover/active background colors, --jam-button-border-color, and --jam-button-color. Semantic roles map to sys.color.{role}.default/strong/heavy and sys.color.on.{role}; CSS color values derive darkened hover/active/border states via color-mix() and compute readable contrast ink when color is omitted. Overrides the primary fill when composed with button-cta.
+
+Unrecognized role names fall back to primary. Supply explicit color when passing dynamic CSS expressions that cannot be resolved at apply time.
+
+Positional order: `bg` → `color`.
+
+| Argument | Type | Default | Contract |
+| --- | --- | --- | --- |
+| `bg` | `string` | `primary` | Semantic theme color role (primary, secondary, tertiary, quaternary, or accent) or a CSS color value; defaults to primary.<br>Shorthand |
+| `color` | `string` | Not supplied | Optional explicit foreground text color; defaults to the matching semantic on-color token for roles or an auto-contrasted light/dark ink for CSS color values. |
+
+Applies a solid button fill from a theme role (`primary`, `secondary`, `tertiary`, `quaternary`) or a CSS color value, with automatic readable foreground ink.
+
 ### `button.close`
 
 <a id="entry-button-close"></a>

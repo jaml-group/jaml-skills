@@ -344,11 +344,12 @@ Creates a remove button; a synchronous onremove result of false vetoes removal, 
 
 An asynchronous promise is not awaited as a veto. Keep application data and persistence synchronized in the callback.
 
-Positional order: `onremove`.
+Positional order: `onremove` → `label`.
 
 | Argument | Type | Contract |
 | --- | --- | --- |
 | `onremove` | `function` | Removal callback |
+| `label` | `functionOrString` | Tooltip and accessible remove-button name: string or (host) => string. Defaults to translated Remove; refreshed on locale change. |
 
 Adds the `jam-removable` CSS class and a remove button. The button stops event propagation and calls the `onremove` callback (if provided).
 
@@ -658,3 +659,37 @@ Positional order: `autoFocus` → `allowEditable` → `ring`.
 | `autoFocus` | `boolean` | `false` | Focus the scope host after mount repaint (default false). Keep false for inline widgets inside multi-pane or chat apps. |
 | `allowEditable` | `boolean` | `false` | Allow scoped bindKey shortcuts even when focus is inside an editable control within the scope (default false). |
 | `ring` | `boolean` | `true` | Show the theme active focus-within outline on the scope host whenever focus is inside the scope (default true; set false when providing a custom focus cue). |
+
+## `interact.selectable`
+
+<a id="entry-interact-selectable"></a>
+
+Spatial and item selection
+
+Manage click selection, optional marquee box selection, group drag movement, and group resize on a container's matching elements through native .selected (.jam-selected) state.
+
+Installs a SatsumaSelectable controller on mount. Toggles AbstractElement.selected (.jam-selected class and selectedchange event) on matched elements and emits selectionchange on the host. Supports single-click, Shift/Cmd/Ctrl additive selection (when multiple:true), optional toggle-off on plain click, optional Escape cancellation, and group dragging across both per-item interact.movable and DamsonDragNDrop.delegate items. When marquee claims an empty-canvas drag, it calls claimPanZoomEvent so ancestor PearPanNZoom stays idle; when marquee is false or requires a modifier, plain empty-canvas drags pass through to pan-zoom.
+
+Mount installs SatsumaSelectable and adds .jam-selectable (plus jam-selectable-marquee='false' when marquee:false to preserve touch scrolling). Unmount, style removal, or host destruction cancels active gestures, removes resize handles and listeners, and restores host attributes.
+
+Use for 2D canvases, diagrams, timelines, and multi-select element surfaces. Customize selection visuals with --jam-selected-outline, --jam-selected-outline-offset, --jam-selected-focus-outline, and --jam-selected-focus-outline-offset. Prefer buttongroup-ghostradio + check.accent for segmented filters, tree-radio/table for virtualized row collections, and switch-button for independent toggles.
+
+Operates on connected, visible DOM elements via querySelectorAll; virtualized or 1,000+ item collections should keep selection in their data model (e.g. tree-radio or table) instead. Bulk drag-reordering of selected SantolSortable cards is deferred.
+
+Positional order: `enabled` → `selector` → `hit` → `marquee` → `multiple` → `toggle` → `move` → `resize` → `avoid` → `acceptItem` → `syncAria` → `rovingTabIndex` → `change`.
+
+| Argument | Type | Default | Contract |
+| --- | --- | --- | --- |
+| `enabled` | `boolean` | `true` | Enable or disable selection gestures on the host (default true). |
+| `selector` | `string` | `:scope > *` | CSS selector for selectable descendants (default ':scope > *'). |
+| `hit` | `string` | `touch` | Marquee hit mode: 'touch' (any intersection, default) or 'contain' (fully enclosed).<br>Options: `contain`, `touch` |
+| `marquee` | `booleanOrString` | `true` | Empty-canvas marquee drag mode: true (default), false (click-only), 'shift', or 'meta' (Cmd/Ctrl) for pan-first canvases. |
+| `multiple` | `boolean` | `true` | Allow multi-item selection via marquee or Shift/Cmd/Ctrl+click (default true; set false for single-select). |
+| `toggle` | `boolean` | `false` | Allow plain-clicking the sole selected item to deselect it (default false). |
+| `move` | `boolean` | `true` | Move all selected movable or delegated-drag items together when dragging one (default true). |
+| `resize` | `dictionaryOrBoolean` | `false` | Show group selection bounds and resize handles (boolean or SelectionResizeOption, default false). |
+| `avoid` | `string` | Not supplied | CSS selector for descendant controls whose native interaction is preserved. |
+| `acceptItem` | `function` | Not supplied | Optional (element, event) => boolean predicate to filter item clicks (e.g. excluding invisible proximity halos). |
+| `syncAria` | `booleanOrString` | `false` | Synchronize selection state to ARIA attributes: false (default), true (role-aware), 'aria-selected', or 'aria-pressed'. |
+| `rovingTabIndex` | `boolean` | `false` | Maintain roving tabIndex (0 on active/first selected item, -1 on peers; default false). |
+| `change` | `function` | Not supplied | Callback receiving { selected, added, removed, originalEvent } after selection commits. |

@@ -69,6 +69,27 @@ export default [
 ];
 ```
 
+### `button.solid`
+
+<a id="entry-button-solid"></a>
+
+实心填充按钮
+
+以主题语义色或自定义纯色填充按钮，且不干扰主 CTA 在操作栏中的排序。
+
+添加 jam-button-solid 类并写入按钮背景、悬停/按下背景、边框及前景文字变量。语义角色映射到 sys.color.{role}.default/strong/heavy 与 sys.color.on.{role}；CSS 颜色值通过 color-mix() 推导悬停、按下和边框色，并在省略 color 时自动计算高对比度前景色。与 button-cta 组合时可覆盖主强调填充色。
+
+未识别的角色名回退为 primary。若传入在应用阶段无法解析的动态 CSS 颜色表达式，建议显式指定 color。
+
+位置参数顺序: `bg` → `color`.
+
+| 参数 | 类型 | 默认值 | 契约 |
+| --- | --- | --- | --- |
+| `bg` | `string` | `primary` | 主题语义色角色（primary、secondary、tertiary、quaternary 或 accent）或 CSS 颜色值；默认 primary。<br>支持简写 |
+| `color` | `string` | 未提供 | 可选的显式前景文字颜色；省略时，语义角色使用对应的 on-color 令牌，CSS 颜色值自动推导可读的深浅对比文字色。 |
+
+按主题语义色（`primary`、`secondary`、`tertiary`、`quaternary`）或 CSS 颜色值为按钮应用实心填充，并自动匹配可读的前景文字色。
+
 ### `button.close`
 
 <a id="entry-button-close"></a>

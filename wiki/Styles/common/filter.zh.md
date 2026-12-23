@@ -68,3 +68,26 @@ export default [
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
 | `centerScale` | `number` | `0.94` | 中央的纵向缩放比例。使用大于 0 且不超过 1 的有限数值。默认为 0.94，设为 1 时包装元素保持平直。 |
+
+## `filter.glass`
+
+<a id="entry-filter-glass"></a>
+
+磨砂玻璃折射
+
+位置参数顺序: `target` → `pattern` → `spacing` → `angle` → `refraction` → `blur` → `shine` → `seed` → `randomness` → `areaCenter` → `areaSize` → `areaFeather`.
+
+| 参数 | 类型 | 契约 |
+| --- | --- | --- |
+| `target` | `string` | 作用目标<br>选项: `layers`, `self` |
+| `pattern` | `string` | 玻璃纹理<br>选项: `fluted`, `grid` |
+| `spacing` | `number` | 纹理间距（像素） |
+| `angle` | `number` | 纹理角度 |
+| `refraction` | `number` | 折射强度 |
+| `blur` | `number` | 玻璃模糊（像素） |
+| `shine` | `number` | 棱面明暗强度 |
+| `seed` | `number` | 随机种子 |
+| `randomness` | `number` | 棱面随机变化 |
+| `areaCenter` | `array` | 玻璃中心（归一化坐标） |
+| `areaSize` | `array` | 玻璃区域大小（归一化坐标） |
+| `areaFeather` | `number` | 玻璃区域边缘过渡 |

@@ -12,6 +12,7 @@ Plugins attach behavior to an element through `plug(el)` and release their owned
 | ------------------------------------------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | Move or resize a card                             | [`interact.movable` / `interact.resizable`](../Styles/interact.md) in `styles`    | Owns the drag setup; use [Damson](./dragndrop.md) directly for imperative control                  |
 | Reorder children                                  | [`interact.sortable`](./sortable.md) in `styles`                                  | Owns ordering and teardown; movable alone does not reorder the collection                          |
+| Select canvas or diagram items                    | [`interact.selectable`](./selectable.md) in `styles`                              | Owns `.selected` (`.jam-selected`), optional marquee, group move, and `SatsumaSelectionResize`     |
 | Pan/zoom a viewport                               | [`interact.panNZoom`](./pannzoom.md) in `styles`                                  | Use the engine API when coordinating an external viewport                                          |
 | Hover depth or pointer-following treatment        | [`hover.parallax`](./parallax.md), [`auto.moveAlong`](./move.md)                  | Select the style's documented args; an engine option is not automatically a style option           |
 | Limit visible scroll rows                         | [`interact.virtualScroll`](../Styles/interact.md#interactvirtualscroll)           | Read the row sizing and scrolling contract before choosing a strategy                              |
@@ -173,6 +174,7 @@ These are the underlying engines used by styles and global APIs. Documented for 
 | `PineappleParallax` | `hover.parallax`                         | —        | [parallax](./parallax.md)   |
 | `MelonMove`         | `auto.moveAlong`, `hover.spotlight`      | —        | [move](./move.md)           |
 | `SantolSortable`    | `interact.sortable`                      | —        | [sortable](./sortable.md)   |
+| `SatsumaSelectable` / `SatsumaSelectionResize` | `interact.selectable`         | —        | [selectable](./selectable.md) |
 | `SaigonScroll`      | `interact.virtualScroll`, `table.*`      | —        | [scroll](./scroll.md)       |
 | `AvocadoAnimation`  | Used across styles for easing            | —        | [animation](./animation.md) |
 

@@ -13,6 +13,7 @@ Read the relevant section below, then follow its owning guide. Use the [style in
 | One boolean on/off setting                | Native `switch`, or `switch-checkbox` for a checkbox appearance                  | [Boolean value and subtypes](JAM-UI/switch.md)                                                                                 |
 | Retained tab/panel workspace              | `jaml.tabs`                                                                      | [Tab removal and retained panes](JAML/tabs.md)                                                                                 |
 | A visibly selected value                  | Native `radio`, `buttongroup-radio`, or the appropriate checkbox subtype         | [Option ownership](JAM-UI/options.md), [button groups](JAM-UI/button-group.md)                                                 |
+| Spatial/canvas or multi-item DOM selection | `style interact.selectable` + `AbstractElement.selected` (`.jam-selected`)       | [Selection plugin & options](Plugins/selectable.md), [interact.selectable](Styles/interact.md#entry-interact-selectable)       |
 | An alternative checked-state treatment    | `style check.frame`, `check.shade`, `check.underscore`, `check.pipe`             | [Check styles and examples](Styles/check.md)                                                                                   |
 | Temporary highlight of the hovered item   | `style hover.frame`, `hover.shade`, `hover.crosshair`                            | [Hover styles and shared-locator caveats](Styles/hover.md)                                                                     |
 | Temporary highlight of a native table row | `style table.hoverhighlight` or `table.hovermarker`                              | [Row highlight](Styles/table-style.md#entry-table-hoverhighlight), [row marker](Styles/table-style.md#entry-table-hovermarker) |
@@ -34,6 +35,12 @@ export default {
 ```
 
 For value-driven view selection without tab/panel lifetime ownership, use `buttongroup-radio`; `check.underscore` is an optional visual treatment. Use `jaml.tabs` when the destination panels themselves must remain retained. Prefer publishing the selected value and letting content consume it through [state bindings and visibility](JAML/state-and-data.md#selection-and-content). Direct event-driven control remains supported. For multiple selection, preserve the checkbox owner's feedback: the generated check contract describes a single locator, not one marker for every selected item.
+
+Choose the selection owner by collection model:
+- Use `interact.selectable` + `selected` (`.jam-selected`, `selectedchange`, `selectionchange`) for 2D canvases, diagrams, timelines, and multi-select element regions (~100–300 visible DOM nodes) needing click/marquee selection, group drag, or `SatsumaSelectionResize` (`marquee: 'shift' | 'meta' | false` on pan-first canvases; customize rings with `--jam-selected-*`).
+- Use `buttongroup-ghostradio` / `buttongroup-radio` + `check.accent` for segmented single-select filter strips and view switches.
+- Use `tree-radio` or `table` for virtualized or large (1,000+ row) collections where selection belongs to the row data model.
+- Use `switch` / `switch-button` for independent binary toggles.
 
 ## Decorative activity and actual progress
 

@@ -239,7 +239,7 @@ Use layer.background.bubbles or layer.background.gradient for CSS-only imagery. 
 
 Particle motion is enabled only when onTick is a function; duration and easing settings alone do not animate particles. Randomized rebuilding can change their arrangement.
 
-Positional order: `zIndex` → `dropShadow` → `boxShadow` → `mask` → `filter` → `padding` → `borderRadius` → `transform` → `border` → `clipPath` → `animation` → `opacity` → `css` → `depth` → `class` → `attrs` → `rotateX` → `rotateY` → `translateY` → `slot` → `content` → `entryAnimation` → `exitAnimation` → `countRange` → `sizeRange` → `blurRange` → `rotateRange` → `shape` → `shapes` → `distribution` → `hueRange` → `satuRange` → `lumiRange` → `alphaRange` → `circular` → `angleRange` → `radiusRange` → `factorRange` → `allowOverflowY` → `allowOverflowX` → `gridType` → `gridGap` → `durationRange` → `delayRange` → `animaEasing` → `animaDirection` → `frameRate` → `onTick`.
+Positional order: `zIndex` → `dropShadow` → `boxShadow` → `mask` → `filter` → `padding` → `borderRadius` → `transform` → `border` → `clipPath` → `animation` → `opacity` → `css` → `depth` → `class` → `attrs` → `rotateX` → `rotateY` → `translateY` → `slot` → `content` → `entryAnimation` → `exitAnimation` → `renderer` → `countRange` → `sizeRange` → `blurRange` → `rotateRange` → `shape` → `shapes` → `distribution` → `hueRange` → `satuRange` → `lumiRange` → `alphaRange` → `circular` → `angleRange` → `radiusRange` → `factorRange` → `pixelRatio` → `depthRange` → `depthSteps` → `depthNearScale` → `depthFarScale` → `depthLength` → `depthVanishingPoint` → `depthFocusRange` → `depthBlurRange` → `depthBrightnessRange` → `motionMode` → `motionSpeedRange` → `motionAngleRange` → `motionNoiseStrength` → `motionNoiseScale` → `motionNoiseSpeed` → `motionOrbitSpeedRange` → `motionOrbitRadiusFactorRange` → `motionRadialSpeedRange` → `motionBoundaryMode` → `motionRotationXSpeedRange` → `motionRotationYSpeedRange` → `motionRotationZSpeedRange` → `motionWindStrength` → `motionWindGust` → `pointerMode` → `pointerRadius` → `pointerStrength` → `pointerDepthRange` → `pointerDepthFeather` → `pointerWindMode` → `pointerWindStrength` → `pointerWindRadius` → `pointerWindDepthRange` → `pointerWindDepthFeather` → `pointerWindSmoothing` → `pointerWindDecay` → `pointerTilt` → `pointerTiltFlipX` → `pointerTiltFlipY` → `pointerTiltMaxPitch` → `pointerTiltMaxYaw` → `pointerTiltSmoothing` → `pointerParallax` → `pointerParallaxFlipX` → `pointerParallaxFlipY` → `pointerParallaxStrength` → `pointerParallaxSmoothing` → `pointerClickMode` → `pointerClickRadius` → `pointerClickStrength` → `pointerClickDuration` → `pointerClickThickness` → `sceneRotationX` → `sceneRotationY` → `sceneRotationZ` → `sceneRotationXSpeed` → `sceneRotationYSpeed` → `sceneRotationZSpeed` → `allowOverflowY` → `allowOverflowX` → `gridType` → `gridGap` → `durationRange` → `blinkOpacityRange` → `blinkDurationRange` → `pulseScaleRange` → `pulseDurationRange` → `delayRange` → `animaEasing` → `animaDirection` → `frameRate` → `onTick`.
 
 Common arguments: [layer.overlay](overlay.md#entry-layer-overlay).
 
@@ -249,6 +249,7 @@ Additions and overrides:
 | --- | --- | --- | --- |
 | `class` | `string` | Not supplied | Class |
 | `content` | `any` | Not supplied | Content |
+| `renderer` | `string` | `canvas` | Options: `canvas`, `webgl` |
 | `countRange` | `array` | Not supplied | Count |
 | `sizeRange` | `array` | Not supplied | Size range |
 | `blurRange` | `array` | Not supplied | Blur range |
@@ -264,11 +265,74 @@ Additions and overrides:
 | `angleRange` | `array` | Not supplied | Angle range |
 | `radiusRange` | `array` | Not supplied | Radius range |
 | `factorRange` | `array` | Not supplied | Factor range |
+| `pixelRatio` | `number` | Not supplied |  |
+| `depthRange` | `array` | Not supplied |  |
+| `depthSteps` | `numberOrString` | Not supplied |  |
+| `depthNearScale` | `arrayOrNumber` | Not supplied |  |
+| `depthFarScale` | `arrayOrNumber` | Not supplied |  |
+| `depthLength` | `number` | Not supplied |  |
+| `depthVanishingPoint` | `number` | Not supplied |  |
+| `depthFocusRange` | `array` | Not supplied |  |
+| `depthBlurRange` | `array` | Not supplied |  |
+| `depthBrightnessRange` | `array` | Not supplied |  |
+| `motionMode` | `string` | `none` | Options: `none`, `drift`, `fall`, `float`, `orbit` |
+| `motionSpeedRange` | `array` | Not supplied |  |
+| `motionAngleRange` | `array` | Not supplied |  |
+| `motionNoiseStrength` | `number` | Not supplied |  |
+| `motionNoiseScale` | `number` | Not supplied |  |
+| `motionNoiseSpeed` | `number` | Not supplied |  |
+| `motionOrbitSpeedRange` | `array` | Not supplied |  |
+| `motionOrbitRadiusFactorRange` | `array` | Not supplied |  |
+| `motionRadialSpeedRange` | `array` | Not supplied |  |
+| `motionBoundaryMode` | `string` | Not supplied | Options: `none`, `wrap`, `fall`, `radial` |
+| `motionRotationXSpeedRange` | `array` | Not supplied |  |
+| `motionRotationYSpeedRange` | `array` | Not supplied |  |
+| `motionRotationZSpeedRange` | `array` | Not supplied |  |
+| `motionWindStrength` | `number` | Not supplied |  |
+| `motionWindGust` | `number` | Not supplied |  |
+| `pointerMode` | `string` | `none` | Options: `none`, `attract`, `repel`, `vortex` |
+| `pointerRadius` | `number` | Not supplied |  |
+| `pointerStrength` | `number` | Not supplied |  |
+| `pointerDepthRange` | `array` | Not supplied |  |
+| `pointerDepthFeather` | `number` | Not supplied |  |
+| `pointerWindMode` | `string` | `none` | Options: `none`, `global`, `local` |
+| `pointerWindStrength` | `number` | Not supplied |  |
+| `pointerWindRadius` | `number` | Not supplied |  |
+| `pointerWindDepthRange` | `array` | Not supplied |  |
+| `pointerWindDepthFeather` | `number` | Not supplied |  |
+| `pointerWindSmoothing` | `number` | Not supplied |  |
+| `pointerWindDecay` | `number` | Not supplied |  |
+| `pointerTilt` | `boolean` | `false` |  |
+| `pointerTiltFlipX` | `boolean` | `false` |  |
+| `pointerTiltFlipY` | `boolean` | `false` |  |
+| `pointerTiltMaxPitch` | `number` | Not supplied |  |
+| `pointerTiltMaxYaw` | `number` | Not supplied |  |
+| `pointerTiltSmoothing` | `number` | Not supplied |  |
+| `pointerParallax` | `boolean` | `false` |  |
+| `pointerParallaxFlipX` | `boolean` | `false` |  |
+| `pointerParallaxFlipY` | `boolean` | `false` |  |
+| `pointerParallaxStrength` | `number` | Not supplied |  |
+| `pointerParallaxSmoothing` | `number` | Not supplied |  |
+| `pointerClickMode` | `string` | `none` | Options: `none`, `ripple`, `burst` |
+| `pointerClickRadius` | `number` | Not supplied |  |
+| `pointerClickStrength` | `number` | Not supplied |  |
+| `pointerClickDuration` | `number` | Not supplied |  |
+| `pointerClickThickness` | `number` | Not supplied |  |
+| `sceneRotationX` | `number` | Not supplied |  |
+| `sceneRotationY` | `number` | Not supplied |  |
+| `sceneRotationZ` | `number` | Not supplied |  |
+| `sceneRotationXSpeed` | `number` | Not supplied |  |
+| `sceneRotationYSpeed` | `number` | Not supplied |  |
+| `sceneRotationZSpeed` | `number` | Not supplied |  |
 | `allowOverflowY` | `boolean` | Not supplied | Allow overflow on the Y axis |
 | `allowOverflowX` | `boolean` | Not supplied | Allow overflow on the X axis |
 | `gridType` | `string` | Not supplied | Grid type<br>Options: `honeycomb`, `square`, `isometric` |
 | `gridGap` | `numberOrString` | Not supplied | Grid spacing |
 | `durationRange` | `array` | Not supplied | Duration range |
+| `blinkOpacityRange` | `array` | Not supplied |  |
+| `blinkDurationRange` | `array` | Not supplied |  |
+| `pulseScaleRange` | `array` | Not supplied |  |
+| `pulseDurationRange` | `array` | Not supplied |  |
 | `delayRange` | `array` | Not supplied | Delay range |
 | `animaEasing` | `string` | Not supplied | Easing function<br>Options: `linear`, `ease`, `easeIn`, `easeOut`, `easeInOut`, `boing`, `urging`, `bouncing`, `decelerate`, `accelerate`, `smooth`, `sine`, `sineIn`, `sineOut`, `sineInOut`, `crisp`, `overshoot`, `runup`, `quartOut`, `velvet`, `gear`, `plateau` |
 | `animaDirection` | `string` | Not supplied | Animation direction<br>Options: `normal`, `reverse`, `alternate`, `alternate-reverse` |
@@ -312,7 +376,7 @@ Use layer.background.bubbles or layer.background.gradient for CSS-only imagery. 
 
 Particle motion is enabled only when onTick is a function; duration and easing settings alone do not animate particles. Randomized rebuilding can change their arrangement.
 
-Positional order: `zIndex` → `dropShadow` → `boxShadow` → `mask` → `filter` → `padding` → `borderRadius` → `transform` → `border` → `clipPath` → `animation` → `opacity` → `css` → `depth` → `class` → `attrs` → `rotateX` → `rotateY` → `translateY` → `slot` → `content` → `entryAnimation` → `exitAnimation` → `countRange` → `sizeRange` → `blurRange` → `rotateRange` → `shape` → `shapes` → `distribution` → `hueRange` → `satuRange` → `lumiRange` → `alphaRange` → `circular` → `angleRange` → `radiusRange` → `factorRange` → `allowOverflowY` → `allowOverflowX` → `gridType` → `gridGap` → `durationRange` → `delayRange` → `animaEasing` → `animaDirection` → `frameRate` → `onTick`.
+Positional order: `zIndex` → `dropShadow` → `boxShadow` → `mask` → `filter` → `padding` → `borderRadius` → `transform` → `border` → `clipPath` → `animation` → `opacity` → `css` → `depth` → `class` → `attrs` → `rotateX` → `rotateY` → `translateY` → `slot` → `content` → `entryAnimation` → `exitAnimation` → `renderer` → `countRange` → `sizeRange` → `blurRange` → `rotateRange` → `shape` → `shapes` → `distribution` → `hueRange` → `satuRange` → `lumiRange` → `alphaRange` → `circular` → `angleRange` → `radiusRange` → `factorRange` → `pixelRatio` → `depthRange` → `depthSteps` → `depthNearScale` → `depthFarScale` → `depthLength` → `depthVanishingPoint` → `depthFocusRange` → `depthBlurRange` → `depthBrightnessRange` → `motionMode` → `motionSpeedRange` → `motionAngleRange` → `motionNoiseStrength` → `motionNoiseScale` → `motionNoiseSpeed` → `motionOrbitSpeedRange` → `motionOrbitRadiusFactorRange` → `motionRadialSpeedRange` → `motionBoundaryMode` → `motionRotationXSpeedRange` → `motionRotationYSpeedRange` → `motionRotationZSpeedRange` → `motionWindStrength` → `motionWindGust` → `pointerMode` → `pointerRadius` → `pointerStrength` → `pointerDepthRange` → `pointerDepthFeather` → `pointerWindMode` → `pointerWindStrength` → `pointerWindRadius` → `pointerWindDepthRange` → `pointerWindDepthFeather` → `pointerWindSmoothing` → `pointerWindDecay` → `pointerTilt` → `pointerTiltFlipX` → `pointerTiltFlipY` → `pointerTiltMaxPitch` → `pointerTiltMaxYaw` → `pointerTiltSmoothing` → `pointerParallax` → `pointerParallaxFlipX` → `pointerParallaxFlipY` → `pointerParallaxStrength` → `pointerParallaxSmoothing` → `pointerClickMode` → `pointerClickRadius` → `pointerClickStrength` → `pointerClickDuration` → `pointerClickThickness` → `sceneRotationX` → `sceneRotationY` → `sceneRotationZ` → `sceneRotationXSpeed` → `sceneRotationYSpeed` → `sceneRotationZSpeed` → `allowOverflowY` → `allowOverflowX` → `gridType` → `gridGap` → `durationRange` → `blinkOpacityRange` → `blinkDurationRange` → `pulseScaleRange` → `pulseDurationRange` → `delayRange` → `animaEasing` → `animaDirection` → `frameRate` → `onTick`.
 
 Common arguments: [layer.overlay](overlay.md#entry-layer-overlay).
 
@@ -322,6 +386,7 @@ Additions and overrides:
 | --- | --- | --- | --- |
 | `class` | `string` | Not supplied | Class |
 | `content` | `any` | Not supplied | Content |
+| `renderer` | `string` | `canvas` | Options: `canvas`, `webgl` |
 | `countRange` | `array` | `[10,10]` | Count |
 | `sizeRange` | `array` | `["32%","64%"]` | Size range |
 | `blurRange` | `array` | `["15%","25%"]` | Blur range |
@@ -337,11 +402,74 @@ Additions and overrides:
 | `angleRange` | `array` | Not supplied | Angle range |
 | `radiusRange` | `array` | Not supplied | Radius range |
 | `factorRange` | `array` | Not supplied | Factor range |
+| `pixelRatio` | `number` | Not supplied |  |
+| `depthRange` | `array` | Not supplied |  |
+| `depthSteps` | `numberOrString` | Not supplied |  |
+| `depthNearScale` | `arrayOrNumber` | Not supplied |  |
+| `depthFarScale` | `arrayOrNumber` | Not supplied |  |
+| `depthLength` | `number` | Not supplied |  |
+| `depthVanishingPoint` | `number` | Not supplied |  |
+| `depthFocusRange` | `array` | Not supplied |  |
+| `depthBlurRange` | `array` | Not supplied |  |
+| `depthBrightnessRange` | `array` | Not supplied |  |
+| `motionMode` | `string` | `none` | Options: `none`, `drift`, `fall`, `float`, `orbit` |
+| `motionSpeedRange` | `array` | Not supplied |  |
+| `motionAngleRange` | `array` | Not supplied |  |
+| `motionNoiseStrength` | `number` | Not supplied |  |
+| `motionNoiseScale` | `number` | Not supplied |  |
+| `motionNoiseSpeed` | `number` | Not supplied |  |
+| `motionOrbitSpeedRange` | `array` | Not supplied |  |
+| `motionOrbitRadiusFactorRange` | `array` | Not supplied |  |
+| `motionRadialSpeedRange` | `array` | Not supplied |  |
+| `motionBoundaryMode` | `string` | Not supplied | Options: `none`, `wrap`, `fall`, `radial` |
+| `motionRotationXSpeedRange` | `array` | Not supplied |  |
+| `motionRotationYSpeedRange` | `array` | Not supplied |  |
+| `motionRotationZSpeedRange` | `array` | Not supplied |  |
+| `motionWindStrength` | `number` | Not supplied |  |
+| `motionWindGust` | `number` | Not supplied |  |
+| `pointerMode` | `string` | `none` | Options: `none`, `attract`, `repel`, `vortex` |
+| `pointerRadius` | `number` | Not supplied |  |
+| `pointerStrength` | `number` | Not supplied |  |
+| `pointerDepthRange` | `array` | Not supplied |  |
+| `pointerDepthFeather` | `number` | Not supplied |  |
+| `pointerWindMode` | `string` | `none` | Options: `none`, `global`, `local` |
+| `pointerWindStrength` | `number` | Not supplied |  |
+| `pointerWindRadius` | `number` | Not supplied |  |
+| `pointerWindDepthRange` | `array` | Not supplied |  |
+| `pointerWindDepthFeather` | `number` | Not supplied |  |
+| `pointerWindSmoothing` | `number` | Not supplied |  |
+| `pointerWindDecay` | `number` | Not supplied |  |
+| `pointerTilt` | `boolean` | `false` |  |
+| `pointerTiltFlipX` | `boolean` | `false` |  |
+| `pointerTiltFlipY` | `boolean` | `false` |  |
+| `pointerTiltMaxPitch` | `number` | Not supplied |  |
+| `pointerTiltMaxYaw` | `number` | Not supplied |  |
+| `pointerTiltSmoothing` | `number` | Not supplied |  |
+| `pointerParallax` | `boolean` | `false` |  |
+| `pointerParallaxFlipX` | `boolean` | `false` |  |
+| `pointerParallaxFlipY` | `boolean` | `false` |  |
+| `pointerParallaxStrength` | `number` | Not supplied |  |
+| `pointerParallaxSmoothing` | `number` | Not supplied |  |
+| `pointerClickMode` | `string` | `none` | Options: `none`, `ripple`, `burst` |
+| `pointerClickRadius` | `number` | Not supplied |  |
+| `pointerClickStrength` | `number` | Not supplied |  |
+| `pointerClickDuration` | `number` | Not supplied |  |
+| `pointerClickThickness` | `number` | Not supplied |  |
+| `sceneRotationX` | `number` | Not supplied |  |
+| `sceneRotationY` | `number` | Not supplied |  |
+| `sceneRotationZ` | `number` | Not supplied |  |
+| `sceneRotationXSpeed` | `number` | Not supplied |  |
+| `sceneRotationYSpeed` | `number` | Not supplied |  |
+| `sceneRotationZSpeed` | `number` | Not supplied |  |
 | `allowOverflowY` | `boolean` | `true` | Allow overflow on the Y axis |
 | `allowOverflowX` | `boolean` | `true` | Allow overflow on the X axis |
 | `gridType` | `string` | Not supplied | Grid type<br>Options: `honeycomb`, `square`, `isometric` |
 | `gridGap` | `numberOrString` | `-20%` | Grid spacing |
 | `durationRange` | `array` | Not supplied | Duration range |
+| `blinkOpacityRange` | `array` | Not supplied |  |
+| `blinkDurationRange` | `array` | Not supplied |  |
+| `pulseScaleRange` | `array` | Not supplied |  |
+| `pulseDurationRange` | `array` | Not supplied |  |
 | `delayRange` | `array` | Not supplied | Delay range |
 | `animaEasing` | `string` | Not supplied | Easing function<br>Options: `linear`, `ease`, `easeIn`, `easeOut`, `easeInOut`, `boing`, `urging`, `bouncing`, `decelerate`, `accelerate`, `smooth`, `sine`, `sineIn`, `sineOut`, `sineInOut`, `crisp`, `overshoot`, `runup`, `quartOut`, `velvet`, `gear`, `plateau` |
 | `animaDirection` | `string` | Not supplied | Animation direction<br>Options: `normal`, `reverse`, `alternate`, `alternate-reverse` |
@@ -378,7 +506,7 @@ Use layer.background.bubbles or layer.background.gradient for CSS-only imagery. 
 
 Particle motion is enabled only when onTick is a function; duration and easing settings alone do not animate particles. Randomized rebuilding can change their arrangement.
 
-Positional order: `zIndex` → `dropShadow` → `boxShadow` → `mask` → `filter` → `padding` → `borderRadius` → `transform` → `border` → `clipPath` → `animation` → `opacity` → `css` → `depth` → `class` → `attrs` → `rotateX` → `rotateY` → `translateY` → `slot` → `content` → `entryAnimation` → `exitAnimation` → `countRange` → `sizeRange` → `blurRange` → `rotateRange` → `shape` → `shapes` → `distribution` → `hueRange` → `satuRange` → `lumiRange` → `alphaRange` → `circular` → `angleRange` → `radiusRange` → `factorRange` → `allowOverflowY` → `allowOverflowX` → `gridType` → `gridGap` → `durationRange` → `delayRange` → `animaEasing` → `animaDirection` → `frameRate` → `onTick`.
+Positional order: `zIndex` → `dropShadow` → `boxShadow` → `mask` → `filter` → `padding` → `borderRadius` → `transform` → `border` → `clipPath` → `animation` → `opacity` → `css` → `depth` → `class` → `attrs` → `rotateX` → `rotateY` → `translateY` → `slot` → `content` → `entryAnimation` → `exitAnimation` → `renderer` → `countRange` → `sizeRange` → `blurRange` → `rotateRange` → `shape` → `shapes` → `distribution` → `hueRange` → `satuRange` → `lumiRange` → `alphaRange` → `circular` → `angleRange` → `radiusRange` → `factorRange` → `pixelRatio` → `depthRange` → `depthSteps` → `depthNearScale` → `depthFarScale` → `depthLength` → `depthVanishingPoint` → `depthFocusRange` → `depthBlurRange` → `depthBrightnessRange` → `motionMode` → `motionSpeedRange` → `motionAngleRange` → `motionNoiseStrength` → `motionNoiseScale` → `motionNoiseSpeed` → `motionOrbitSpeedRange` → `motionOrbitRadiusFactorRange` → `motionRadialSpeedRange` → `motionBoundaryMode` → `motionRotationXSpeedRange` → `motionRotationYSpeedRange` → `motionRotationZSpeedRange` → `motionWindStrength` → `motionWindGust` → `pointerMode` → `pointerRadius` → `pointerStrength` → `pointerDepthRange` → `pointerDepthFeather` → `pointerWindMode` → `pointerWindStrength` → `pointerWindRadius` → `pointerWindDepthRange` → `pointerWindDepthFeather` → `pointerWindSmoothing` → `pointerWindDecay` → `pointerTilt` → `pointerTiltFlipX` → `pointerTiltFlipY` → `pointerTiltMaxPitch` → `pointerTiltMaxYaw` → `pointerTiltSmoothing` → `pointerParallax` → `pointerParallaxFlipX` → `pointerParallaxFlipY` → `pointerParallaxStrength` → `pointerParallaxSmoothing` → `pointerClickMode` → `pointerClickRadius` → `pointerClickStrength` → `pointerClickDuration` → `pointerClickThickness` → `sceneRotationX` → `sceneRotationY` → `sceneRotationZ` → `sceneRotationXSpeed` → `sceneRotationYSpeed` → `sceneRotationZSpeed` → `allowOverflowY` → `allowOverflowX` → `gridType` → `gridGap` → `durationRange` → `blinkOpacityRange` → `blinkDurationRange` → `pulseScaleRange` → `pulseDurationRange` → `delayRange` → `animaEasing` → `animaDirection` → `frameRate` → `onTick`.
 
 Common arguments: [layer.overlay](overlay.md#entry-layer-overlay).
 
@@ -388,6 +516,7 @@ Additions and overrides:
 | --- | --- | --- | --- |
 | `class` | `string` | Not supplied | Class |
 | `content` | `any` | Not supplied | Content |
+| `renderer` | `string` | `canvas` | Options: `canvas`, `webgl` |
 | `countRange` | `array` | Not supplied | Count |
 | `sizeRange` | `array` | `[12,12]` | Size range |
 | `blurRange` | `array` | Not supplied | Blur range |
@@ -403,11 +532,74 @@ Additions and overrides:
 | `angleRange` | `array` | Not supplied | Angle range |
 | `radiusRange` | `array` | Not supplied | Radius range |
 | `factorRange` | `array` | Not supplied | Factor range |
+| `pixelRatio` | `number` | Not supplied |  |
+| `depthRange` | `array` | Not supplied |  |
+| `depthSteps` | `numberOrString` | Not supplied |  |
+| `depthNearScale` | `arrayOrNumber` | Not supplied |  |
+| `depthFarScale` | `arrayOrNumber` | Not supplied |  |
+| `depthLength` | `number` | Not supplied |  |
+| `depthVanishingPoint` | `number` | Not supplied |  |
+| `depthFocusRange` | `array` | Not supplied |  |
+| `depthBlurRange` | `array` | Not supplied |  |
+| `depthBrightnessRange` | `array` | Not supplied |  |
+| `motionMode` | `string` | `none` | Options: `none`, `drift`, `fall`, `float`, `orbit` |
+| `motionSpeedRange` | `array` | Not supplied |  |
+| `motionAngleRange` | `array` | Not supplied |  |
+| `motionNoiseStrength` | `number` | Not supplied |  |
+| `motionNoiseScale` | `number` | Not supplied |  |
+| `motionNoiseSpeed` | `number` | Not supplied |  |
+| `motionOrbitSpeedRange` | `array` | Not supplied |  |
+| `motionOrbitRadiusFactorRange` | `array` | Not supplied |  |
+| `motionRadialSpeedRange` | `array` | Not supplied |  |
+| `motionBoundaryMode` | `string` | Not supplied | Options: `none`, `wrap`, `fall`, `radial` |
+| `motionRotationXSpeedRange` | `array` | Not supplied |  |
+| `motionRotationYSpeedRange` | `array` | Not supplied |  |
+| `motionRotationZSpeedRange` | `array` | Not supplied |  |
+| `motionWindStrength` | `number` | Not supplied |  |
+| `motionWindGust` | `number` | Not supplied |  |
+| `pointerMode` | `string` | `none` | Options: `none`, `attract`, `repel`, `vortex` |
+| `pointerRadius` | `number` | Not supplied |  |
+| `pointerStrength` | `number` | Not supplied |  |
+| `pointerDepthRange` | `array` | Not supplied |  |
+| `pointerDepthFeather` | `number` | Not supplied |  |
+| `pointerWindMode` | `string` | `none` | Options: `none`, `global`, `local` |
+| `pointerWindStrength` | `number` | Not supplied |  |
+| `pointerWindRadius` | `number` | Not supplied |  |
+| `pointerWindDepthRange` | `array` | Not supplied |  |
+| `pointerWindDepthFeather` | `number` | Not supplied |  |
+| `pointerWindSmoothing` | `number` | Not supplied |  |
+| `pointerWindDecay` | `number` | Not supplied |  |
+| `pointerTilt` | `boolean` | `false` |  |
+| `pointerTiltFlipX` | `boolean` | `false` |  |
+| `pointerTiltFlipY` | `boolean` | `false` |  |
+| `pointerTiltMaxPitch` | `number` | Not supplied |  |
+| `pointerTiltMaxYaw` | `number` | Not supplied |  |
+| `pointerTiltSmoothing` | `number` | Not supplied |  |
+| `pointerParallax` | `boolean` | `false` |  |
+| `pointerParallaxFlipX` | `boolean` | `false` |  |
+| `pointerParallaxFlipY` | `boolean` | `false` |  |
+| `pointerParallaxStrength` | `number` | Not supplied |  |
+| `pointerParallaxSmoothing` | `number` | Not supplied |  |
+| `pointerClickMode` | `string` | `none` | Options: `none`, `ripple`, `burst` |
+| `pointerClickRadius` | `number` | Not supplied |  |
+| `pointerClickStrength` | `number` | Not supplied |  |
+| `pointerClickDuration` | `number` | Not supplied |  |
+| `pointerClickThickness` | `number` | Not supplied |  |
+| `sceneRotationX` | `number` | Not supplied |  |
+| `sceneRotationY` | `number` | Not supplied |  |
+| `sceneRotationZ` | `number` | Not supplied |  |
+| `sceneRotationXSpeed` | `number` | Not supplied |  |
+| `sceneRotationYSpeed` | `number` | Not supplied |  |
+| `sceneRotationZSpeed` | `number` | Not supplied |  |
 | `allowOverflowY` | `boolean` | `true` | Allow overflow on the Y axis |
 | `allowOverflowX` | `boolean` | `true` | Allow overflow on the X axis |
 | `gridType` | `string` | Not supplied | Grid type<br>Options: `honeycomb`, `square`, `isometric` |
 | `gridGap` | `numberOrString` | `3` | Grid spacing |
 | `durationRange` | `array` | Not supplied | Duration range |
+| `blinkOpacityRange` | `array` | Not supplied |  |
+| `blinkDurationRange` | `array` | Not supplied |  |
+| `pulseScaleRange` | `array` | Not supplied |  |
+| `pulseDurationRange` | `array` | Not supplied |  |
 | `delayRange` | `array` | Not supplied | Delay range |
 | `animaEasing` | `string` | Not supplied | Easing function<br>Options: `linear`, `ease`, `easeIn`, `easeOut`, `easeInOut`, `boing`, `urging`, `bouncing`, `decelerate`, `accelerate`, `smooth`, `sine`, `sineIn`, `sineOut`, `sineInOut`, `crisp`, `overshoot`, `runup`, `quartOut`, `velvet`, `gear`, `plateau` |
 | `animaDirection` | `string` | Not supplied | Animation direction<br>Options: `normal`, `reverse`, `alternate`, `alternate-reverse` |
@@ -455,7 +647,7 @@ Use for decorative movement. Choose a scrolling container for user-controlled co
 
 scroll defaults to false. The style overrides each child animation with its cycle animation and does not itself add host clipping; choose host overflow deliberately.
 
-Positional order: `zIndex` → `dropShadow` → `boxShadow` → `mask` → `filter` → `padding` → `borderRadius` → `transform` → `border` → `clipPath` → `animation` → `opacity` → `css` → `depth` → `class` → `attrs` → `rotateX` → `rotateY` → `translateY` → `slot` → `content` → `entryAnimation` → `exitAnimation` → `fromStart` → `direction` → `scroll` → `duration` → `easing` → `countRange` → `sizeRange` → `blurRange` → `rotateRange` → `shape` → `shapes` → `distribution` → `hueRange` → `satuRange` → `lumiRange` → `alphaRange` → `circular` → `angleRange` → `radiusRange` → `factorRange` → `allowOverflowY` → `allowOverflowX` → `gridType` → `gridGap` → `durationRange` → `delayRange` → `animaEasing` → `animaDirection` → `frameRate` → `onTick`.
+Positional order: `zIndex` → `dropShadow` → `boxShadow` → `mask` → `filter` → `padding` → `borderRadius` → `transform` → `border` → `clipPath` → `animation` → `opacity` → `css` → `depth` → `class` → `attrs` → `rotateX` → `rotateY` → `translateY` → `slot` → `content` → `entryAnimation` → `exitAnimation` → `fromStart` → `direction` → `scroll` → `duration` → `easing` → `renderer` → `countRange` → `sizeRange` → `blurRange` → `rotateRange` → `shape` → `shapes` → `distribution` → `hueRange` → `satuRange` → `lumiRange` → `alphaRange` → `circular` → `angleRange` → `radiusRange` → `factorRange` → `pixelRatio` → `depthRange` → `depthSteps` → `depthNearScale` → `depthFarScale` → `depthLength` → `depthVanishingPoint` → `depthFocusRange` → `depthBlurRange` → `depthBrightnessRange` → `motionMode` → `motionSpeedRange` → `motionAngleRange` → `motionNoiseStrength` → `motionNoiseScale` → `motionNoiseSpeed` → `motionOrbitSpeedRange` → `motionOrbitRadiusFactorRange` → `motionRadialSpeedRange` → `motionBoundaryMode` → `motionRotationXSpeedRange` → `motionRotationYSpeedRange` → `motionRotationZSpeedRange` → `motionWindStrength` → `motionWindGust` → `pointerMode` → `pointerRadius` → `pointerStrength` → `pointerDepthRange` → `pointerDepthFeather` → `pointerWindMode` → `pointerWindStrength` → `pointerWindRadius` → `pointerWindDepthRange` → `pointerWindDepthFeather` → `pointerWindSmoothing` → `pointerWindDecay` → `pointerTilt` → `pointerTiltFlipX` → `pointerTiltFlipY` → `pointerTiltMaxPitch` → `pointerTiltMaxYaw` → `pointerTiltSmoothing` → `pointerParallax` → `pointerParallaxFlipX` → `pointerParallaxFlipY` → `pointerParallaxStrength` → `pointerParallaxSmoothing` → `pointerClickMode` → `pointerClickRadius` → `pointerClickStrength` → `pointerClickDuration` → `pointerClickThickness` → `sceneRotationX` → `sceneRotationY` → `sceneRotationZ` → `sceneRotationXSpeed` → `sceneRotationYSpeed` → `sceneRotationZSpeed` → `allowOverflowY` → `allowOverflowX` → `gridType` → `gridGap` → `durationRange` → `blinkOpacityRange` → `blinkDurationRange` → `pulseScaleRange` → `pulseDurationRange` → `delayRange` → `animaEasing` → `animaDirection` → `frameRate` → `onTick`.
 
 Common arguments: [layer.overlay](overlay.md#entry-layer-overlay).
 
@@ -471,6 +663,7 @@ Additions and overrides:
 | `scroll` | `boolean` | `false` | Scrolling |
 | `duration` | `numberOrString` | `10000` | Scroll duration |
 | `easing` | `string` | `linear` | Easing |
+| `renderer` | `string` | `canvas` | Options: `canvas`, `webgl` |
 | `countRange` | `array` | Not supplied | Count |
 | `sizeRange` | `array` | Not supplied | Size range |
 | `blurRange` | `array` | Not supplied | Blur range |
@@ -486,11 +679,74 @@ Additions and overrides:
 | `angleRange` | `array` | Not supplied | Angle range |
 | `radiusRange` | `array` | Not supplied | Radius range |
 | `factorRange` | `array` | Not supplied | Factor range |
+| `pixelRatio` | `number` | Not supplied |  |
+| `depthRange` | `array` | Not supplied |  |
+| `depthSteps` | `numberOrString` | Not supplied |  |
+| `depthNearScale` | `arrayOrNumber` | Not supplied |  |
+| `depthFarScale` | `arrayOrNumber` | Not supplied |  |
+| `depthLength` | `number` | Not supplied |  |
+| `depthVanishingPoint` | `number` | Not supplied |  |
+| `depthFocusRange` | `array` | Not supplied |  |
+| `depthBlurRange` | `array` | Not supplied |  |
+| `depthBrightnessRange` | `array` | Not supplied |  |
+| `motionMode` | `string` | `none` | Options: `none`, `drift`, `fall`, `float`, `orbit` |
+| `motionSpeedRange` | `array` | Not supplied |  |
+| `motionAngleRange` | `array` | Not supplied |  |
+| `motionNoiseStrength` | `number` | Not supplied |  |
+| `motionNoiseScale` | `number` | Not supplied |  |
+| `motionNoiseSpeed` | `number` | Not supplied |  |
+| `motionOrbitSpeedRange` | `array` | Not supplied |  |
+| `motionOrbitRadiusFactorRange` | `array` | Not supplied |  |
+| `motionRadialSpeedRange` | `array` | Not supplied |  |
+| `motionBoundaryMode` | `string` | Not supplied | Options: `none`, `wrap`, `fall`, `radial` |
+| `motionRotationXSpeedRange` | `array` | Not supplied |  |
+| `motionRotationYSpeedRange` | `array` | Not supplied |  |
+| `motionRotationZSpeedRange` | `array` | Not supplied |  |
+| `motionWindStrength` | `number` | Not supplied |  |
+| `motionWindGust` | `number` | Not supplied |  |
+| `pointerMode` | `string` | `none` | Options: `none`, `attract`, `repel`, `vortex` |
+| `pointerRadius` | `number` | Not supplied |  |
+| `pointerStrength` | `number` | Not supplied |  |
+| `pointerDepthRange` | `array` | Not supplied |  |
+| `pointerDepthFeather` | `number` | Not supplied |  |
+| `pointerWindMode` | `string` | `none` | Options: `none`, `global`, `local` |
+| `pointerWindStrength` | `number` | Not supplied |  |
+| `pointerWindRadius` | `number` | Not supplied |  |
+| `pointerWindDepthRange` | `array` | Not supplied |  |
+| `pointerWindDepthFeather` | `number` | Not supplied |  |
+| `pointerWindSmoothing` | `number` | Not supplied |  |
+| `pointerWindDecay` | `number` | Not supplied |  |
+| `pointerTilt` | `boolean` | `false` |  |
+| `pointerTiltFlipX` | `boolean` | `false` |  |
+| `pointerTiltFlipY` | `boolean` | `false` |  |
+| `pointerTiltMaxPitch` | `number` | Not supplied |  |
+| `pointerTiltMaxYaw` | `number` | Not supplied |  |
+| `pointerTiltSmoothing` | `number` | Not supplied |  |
+| `pointerParallax` | `boolean` | `false` |  |
+| `pointerParallaxFlipX` | `boolean` | `false` |  |
+| `pointerParallaxFlipY` | `boolean` | `false` |  |
+| `pointerParallaxStrength` | `number` | Not supplied |  |
+| `pointerParallaxSmoothing` | `number` | Not supplied |  |
+| `pointerClickMode` | `string` | `none` | Options: `none`, `ripple`, `burst` |
+| `pointerClickRadius` | `number` | Not supplied |  |
+| `pointerClickStrength` | `number` | Not supplied |  |
+| `pointerClickDuration` | `number` | Not supplied |  |
+| `pointerClickThickness` | `number` | Not supplied |  |
+| `sceneRotationX` | `number` | Not supplied |  |
+| `sceneRotationY` | `number` | Not supplied |  |
+| `sceneRotationZ` | `number` | Not supplied |  |
+| `sceneRotationXSpeed` | `number` | Not supplied |  |
+| `sceneRotationYSpeed` | `number` | Not supplied |  |
+| `sceneRotationZSpeed` | `number` | Not supplied |  |
 | `allowOverflowY` | `boolean` | Not supplied | Allow overflow on the Y axis |
 | `allowOverflowX` | `boolean` | Not supplied | Allow overflow on the X axis |
 | `gridType` | `string` | Not supplied | Grid type<br>Options: `honeycomb`, `square`, `isometric` |
 | `gridGap` | `numberOrString` | Not supplied | Grid spacing |
 | `durationRange` | `array` | Not supplied | Duration range |
+| `blinkOpacityRange` | `array` | Not supplied |  |
+| `blinkDurationRange` | `array` | Not supplied |  |
+| `pulseScaleRange` | `array` | Not supplied |  |
+| `pulseDurationRange` | `array` | Not supplied |  |
 | `delayRange` | `array` | Not supplied | Delay range |
 | `animaEasing` | `string` | Not supplied | Easing function<br>Options: `linear`, `ease`, `easeIn`, `easeOut`, `easeInOut`, `boing`, `urging`, `bouncing`, `decelerate`, `accelerate`, `smooth`, `sine`, `sineIn`, `sineOut`, `sineInOut`, `crisp`, `overshoot`, `runup`, `quartOut`, `velvet`, `gear`, `plateau` |
 | `animaDirection` | `string` | Not supplied | Animation direction<br>Options: `normal`, `reverse`, `alternate`, `alternate-reverse` |
@@ -517,7 +773,7 @@ Use for decorative movement. Choose a scrolling container for user-controlled co
 
 scroll defaults to false. The style overrides each child animation with its cycle animation and does not itself add host clipping; choose host overflow deliberately.
 
-Positional order: `zIndex` → `dropShadow` → `boxShadow` → `mask` → `filter` → `padding` → `borderRadius` → `transform` → `border` → `clipPath` → `animation` → `opacity` → `css` → `depth` → `class` → `attrs` → `rotateX` → `rotateY` → `translateY` → `slot` → `content` → `entryAnimation` → `exitAnimation` → `fromStart` → `direction` → `scroll` → `duration` → `easing` → `countRange` → `sizeRange` → `blurRange` → `rotateRange` → `shape` → `shapes` → `distribution` → `hueRange` → `satuRange` → `lumiRange` → `alphaRange` → `circular` → `angleRange` → `radiusRange` → `factorRange` → `allowOverflowY` → `allowOverflowX` → `gridType` → `gridGap` → `durationRange` → `delayRange` → `animaEasing` → `animaDirection` → `frameRate` → `onTick`.
+Positional order: `zIndex` → `dropShadow` → `boxShadow` → `mask` → `filter` → `padding` → `borderRadius` → `transform` → `border` → `clipPath` → `animation` → `opacity` → `css` → `depth` → `class` → `attrs` → `rotateX` → `rotateY` → `translateY` → `slot` → `content` → `entryAnimation` → `exitAnimation` → `fromStart` → `direction` → `scroll` → `duration` → `easing` → `renderer` → `countRange` → `sizeRange` → `blurRange` → `rotateRange` → `shape` → `shapes` → `distribution` → `hueRange` → `satuRange` → `lumiRange` → `alphaRange` → `circular` → `angleRange` → `radiusRange` → `factorRange` → `pixelRatio` → `depthRange` → `depthSteps` → `depthNearScale` → `depthFarScale` → `depthLength` → `depthVanishingPoint` → `depthFocusRange` → `depthBlurRange` → `depthBrightnessRange` → `motionMode` → `motionSpeedRange` → `motionAngleRange` → `motionNoiseStrength` → `motionNoiseScale` → `motionNoiseSpeed` → `motionOrbitSpeedRange` → `motionOrbitRadiusFactorRange` → `motionRadialSpeedRange` → `motionBoundaryMode` → `motionRotationXSpeedRange` → `motionRotationYSpeedRange` → `motionRotationZSpeedRange` → `motionWindStrength` → `motionWindGust` → `pointerMode` → `pointerRadius` → `pointerStrength` → `pointerDepthRange` → `pointerDepthFeather` → `pointerWindMode` → `pointerWindStrength` → `pointerWindRadius` → `pointerWindDepthRange` → `pointerWindDepthFeather` → `pointerWindSmoothing` → `pointerWindDecay` → `pointerTilt` → `pointerTiltFlipX` → `pointerTiltFlipY` → `pointerTiltMaxPitch` → `pointerTiltMaxYaw` → `pointerTiltSmoothing` → `pointerParallax` → `pointerParallaxFlipX` → `pointerParallaxFlipY` → `pointerParallaxStrength` → `pointerParallaxSmoothing` → `pointerClickMode` → `pointerClickRadius` → `pointerClickStrength` → `pointerClickDuration` → `pointerClickThickness` → `sceneRotationX` → `sceneRotationY` → `sceneRotationZ` → `sceneRotationXSpeed` → `sceneRotationYSpeed` → `sceneRotationZSpeed` → `allowOverflowY` → `allowOverflowX` → `gridType` → `gridGap` → `durationRange` → `blinkOpacityRange` → `blinkDurationRange` → `pulseScaleRange` → `pulseDurationRange` → `delayRange` → `animaEasing` → `animaDirection` → `frameRate` → `onTick`.
 
 Common arguments: [layer.overlay](overlay.md#entry-layer-overlay).
 
@@ -534,6 +790,7 @@ Additions and overrides:
 | `scroll` | `boolean` | `false` | Scrolling |
 | `duration` | `numberOrString` | `10000` | Scroll duration |
 | `easing` | `string` | `linear` | Easing |
+| `renderer` | `string` | `canvas` | Options: `canvas`, `webgl` |
 | `countRange` | `array` | Not supplied | Count |
 | `sizeRange` | `array` | `["5%","10%"]` | Size range |
 | `blurRange` | `array` | `[0,"5%"]` | Blur range |
@@ -549,11 +806,74 @@ Additions and overrides:
 | `angleRange` | `array` | Not supplied | Angle range |
 | `radiusRange` | `array` | Not supplied | Radius range |
 | `factorRange` | `array` | `[0.9,1]` | Factor range |
+| `pixelRatio` | `number` | Not supplied |  |
+| `depthRange` | `array` | Not supplied |  |
+| `depthSteps` | `numberOrString` | Not supplied |  |
+| `depthNearScale` | `arrayOrNumber` | Not supplied |  |
+| `depthFarScale` | `arrayOrNumber` | Not supplied |  |
+| `depthLength` | `number` | Not supplied |  |
+| `depthVanishingPoint` | `number` | Not supplied |  |
+| `depthFocusRange` | `array` | Not supplied |  |
+| `depthBlurRange` | `array` | Not supplied |  |
+| `depthBrightnessRange` | `array` | Not supplied |  |
+| `motionMode` | `string` | `none` | Options: `none`, `drift`, `fall`, `float`, `orbit` |
+| `motionSpeedRange` | `array` | Not supplied |  |
+| `motionAngleRange` | `array` | Not supplied |  |
+| `motionNoiseStrength` | `number` | Not supplied |  |
+| `motionNoiseScale` | `number` | Not supplied |  |
+| `motionNoiseSpeed` | `number` | Not supplied |  |
+| `motionOrbitSpeedRange` | `array` | Not supplied |  |
+| `motionOrbitRadiusFactorRange` | `array` | Not supplied |  |
+| `motionRadialSpeedRange` | `array` | Not supplied |  |
+| `motionBoundaryMode` | `string` | Not supplied | Options: `none`, `wrap`, `fall`, `radial` |
+| `motionRotationXSpeedRange` | `array` | Not supplied |  |
+| `motionRotationYSpeedRange` | `array` | Not supplied |  |
+| `motionRotationZSpeedRange` | `array` | Not supplied |  |
+| `motionWindStrength` | `number` | Not supplied |  |
+| `motionWindGust` | `number` | Not supplied |  |
+| `pointerMode` | `string` | `none` | Options: `none`, `attract`, `repel`, `vortex` |
+| `pointerRadius` | `number` | Not supplied |  |
+| `pointerStrength` | `number` | Not supplied |  |
+| `pointerDepthRange` | `array` | Not supplied |  |
+| `pointerDepthFeather` | `number` | Not supplied |  |
+| `pointerWindMode` | `string` | `none` | Options: `none`, `global`, `local` |
+| `pointerWindStrength` | `number` | Not supplied |  |
+| `pointerWindRadius` | `number` | Not supplied |  |
+| `pointerWindDepthRange` | `array` | Not supplied |  |
+| `pointerWindDepthFeather` | `number` | Not supplied |  |
+| `pointerWindSmoothing` | `number` | Not supplied |  |
+| `pointerWindDecay` | `number` | Not supplied |  |
+| `pointerTilt` | `boolean` | `false` |  |
+| `pointerTiltFlipX` | `boolean` | `false` |  |
+| `pointerTiltFlipY` | `boolean` | `false` |  |
+| `pointerTiltMaxPitch` | `number` | Not supplied |  |
+| `pointerTiltMaxYaw` | `number` | Not supplied |  |
+| `pointerTiltSmoothing` | `number` | Not supplied |  |
+| `pointerParallax` | `boolean` | `false` |  |
+| `pointerParallaxFlipX` | `boolean` | `false` |  |
+| `pointerParallaxFlipY` | `boolean` | `false` |  |
+| `pointerParallaxStrength` | `number` | Not supplied |  |
+| `pointerParallaxSmoothing` | `number` | Not supplied |  |
+| `pointerClickMode` | `string` | `none` | Options: `none`, `ripple`, `burst` |
+| `pointerClickRadius` | `number` | Not supplied |  |
+| `pointerClickStrength` | `number` | Not supplied |  |
+| `pointerClickDuration` | `number` | Not supplied |  |
+| `pointerClickThickness` | `number` | Not supplied |  |
+| `sceneRotationX` | `number` | Not supplied |  |
+| `sceneRotationY` | `number` | Not supplied |  |
+| `sceneRotationZ` | `number` | Not supplied |  |
+| `sceneRotationXSpeed` | `number` | Not supplied |  |
+| `sceneRotationYSpeed` | `number` | Not supplied |  |
+| `sceneRotationZSpeed` | `number` | Not supplied |  |
 | `allowOverflowY` | `boolean` | Not supplied | Allow overflow on the Y axis |
 | `allowOverflowX` | `boolean` | Not supplied | Allow overflow on the X axis |
 | `gridType` | `string` | Not supplied | Grid type<br>Options: `honeycomb`, `square`, `isometric` |
 | `gridGap` | `numberOrString` | Not supplied | Grid spacing |
 | `durationRange` | `array` | Not supplied | Duration range |
+| `blinkOpacityRange` | `array` | Not supplied |  |
+| `blinkDurationRange` | `array` | Not supplied |  |
+| `pulseScaleRange` | `array` | Not supplied |  |
+| `pulseDurationRange` | `array` | Not supplied |  |
 | `delayRange` | `array` | Not supplied | Delay range |
 | `animaEasing` | `string` | Not supplied | Easing function<br>Options: `linear`, `ease`, `easeIn`, `easeOut`, `easeInOut`, `boing`, `urging`, `bouncing`, `decelerate`, `accelerate`, `smooth`, `sine`, `sineIn`, `sineOut`, `sineInOut`, `crisp`, `overshoot`, `runup`, `quartOut`, `velvet`, `gear`, `plateau` |
 | `animaDirection` | `string` | Not supplied | Animation direction<br>Options: `normal`, `reverse`, `alternate`, `alternate-reverse` |
@@ -670,3 +990,64 @@ export default jaml.wrapper({
     ]
 });
 ```
+
+## `layer.canvas.meshgradient`
+
+<a id="entry-layer-canvas-meshgradient"></a>
+
+Mesh gradient
+
+Positional order: `flow` → `zIndex` → `dropShadow` → `boxShadow` → `mask` → `filter` → `padding` → `borderRadius` → `transform` → `border` → `clipPath` → `animation` → `opacity` → `css` → `depth` → `class` → `attrs` → `rotateX` → `rotateY` → `translateY` → `slot` → `content` → `entryAnimation` → `exitAnimation` → `colors` → `seed` → `scale` → `rotation` → `warpStrength` → `foldStrength` → `foldCount` → `foldSpread` → `foldRadius` → `foldFalloff` → `pinchCenter` → `pinchStrength` → `shapeCenter` → `shapeSize` → `shapeFeather` → `randomness` → `shineStrength` → `lightAngle` → `grain` → `motionDuration` → `motionStrength` → `frameRate` → `pixelRatio` → `pointerStrength` → `pointerRadius` → `pointerSmoothing`.
+
+| Argument | Type | Default | Contract |
+| --- | --- | --- | --- |
+| `flow` | `string` | `mesh` | Color flow<br>Options: `mesh`, `silk`, `petals` |
+| `zIndex` | `number` | Not supplied |  |
+| `dropShadow` | `boolean` | `false` |  |
+| `boxShadow` | `string` | Not supplied |  |
+| `mask` | `string` | Not supplied |  |
+| `filter` | `string` | Not supplied |  |
+| `padding` | `string` | Not supplied |  |
+| `borderRadius` | `string` | Not supplied |  |
+| `transform` | `string` | Not supplied |  |
+| `border` | `string` | Not supplied |  |
+| `clipPath` | `string` | Not supplied |  |
+| `animation` | `string` | Not supplied |  |
+| `opacity` | `number` | Not supplied |  |
+| `css` | `dictionaryOrString` | Not supplied |  |
+| `depth` | `number` | Not supplied |  |
+| `class` | `string` | Not supplied |  |
+| `attrs` | `dictionary` | Not supplied |  |
+| `rotateX` | `number` | Not supplied |  |
+| `rotateY` | `number` | Not supplied |  |
+| `translateY` | `numberOrString` | Not supplied |  |
+| `slot` | `string` | Not supplied |  |
+| `content` | `any` | Not supplied |  |
+| `entryAnimation` | `string` | `fade-in 200ms ease-in-out both` |  |
+| `exitAnimation` | `string` | `fade-out 200ms ease-in-out both` |  |
+| `colors` | `array` | Not supplied | Palette (up to eight colors; defaults to the framework colorset) |
+| `seed` | `number` | Not supplied | Seed |
+| `scale` | `number` | Not supplied | Scale |
+| `rotation` | `number` | Not supplied | Rotation |
+| `warpStrength` | `number` | Not supplied | Warp strength |
+| `foldStrength` | `number` | Not supplied | Fold strength |
+| `foldCount` | `number` | Not supplied | Fold count |
+| `foldSpread` | `number` | Not supplied | Fold spread |
+| `foldRadius` | `number` | Not supplied | Fold radius |
+| `foldFalloff` | `number` | Not supplied | Fold falloff |
+| `pinchCenter` | `array` | Not supplied | Pinch center |
+| `pinchStrength` | `number` | Not supplied | Pinch strength |
+| `shapeCenter` | `array` | Not supplied | Shape center |
+| `shapeSize` | `array` | Not supplied | Shape size |
+| `shapeFeather` | `number` | Not supplied | Shape feather |
+| `randomness` | `number` | Not supplied | Randomness |
+| `shineStrength` | `number` | Not supplied | Shine strength |
+| `lightAngle` | `number` | Not supplied | Light angle |
+| `grain` | `number` | Not supplied | Grain |
+| `motionDuration` | `number` | Not supplied | Motion duration |
+| `motionStrength` | `number` | Not supplied | Motion strength |
+| `frameRate` | `number` | Not supplied | Frame rate |
+| `pixelRatio` | `number` | Not supplied | Pixel ratio |
+| `pointerStrength` | `number` | Not supplied | Pointer strength |
+| `pointerRadius` | `number` | Not supplied | Pointer radius |
+| `pointerSmoothing` | `number` | Not supplied | Pointer smoothing |

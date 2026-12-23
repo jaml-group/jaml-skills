@@ -142,7 +142,7 @@ When a theme paints a region with an accent fill itself, rather than through `wi
 ### Select and date picker — `jam-select`, `jam-datepicker`
 
 -   Parts: `labelslot`, `iconslot`, `capslot`, `agent` (native `<select>` or `<input type='date'>`).
--   `jam-select.jam-selected` marks a chosen value; `[type='checkbox']` makes it multiple.
+-   `jam-select.jam-has-value` marks a chosen value; `[type='checkbox']` makes it multiple.
 
 ### Tags and badge — `jam-tags`, `jam-badge`
 

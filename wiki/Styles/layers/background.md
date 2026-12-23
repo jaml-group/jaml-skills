@@ -577,6 +577,130 @@ export default [
 ];
 ```
 
+### `background.mesh`
+
+<a id="entry-layer-background-mesh"></a>
+
+Mesh glow
+
+Paint a soft multi-orb accent mesh gradient on a separate decorative background layer.
+
+Adds the background-mesh class to the decorative layer, layering three accent-derived radial gradients positioned by spread (ambient, diagonal, or corner) with intensity controlled via intense.
+
+Use a host with usable geometry and load the framework layer styles. Layer dimensions and stacking depend on the host and the chosen variant.
+
+Creates a separate child layer; reverting its style ownership removes the created layer rather than the host.
+
+Configure one layer through its own arguments or css. Applying another layer style creates another child rather than updating the first layer.
+
+Positional order: `zIndex` → `dropShadow` → `boxShadow` → `mask` → `filter` → `padding` → `borderRadius` → `transform` → `border` → `clipPath` → `animation` → `opacity` → `css` → `depth` → `class` → `attrs` → `rotateX` → `rotateY` → `translateY` → `slot` → `content` → `entryAnimation` → `exitAnimation` → `intense` → `spread`.
+
+Common arguments: [layer.overlay](overlay.md#entry-layer-overlay).
+
+Additions and overrides:
+
+| Argument | Type | Default | Contract |
+| --- | --- | --- | --- |
+| `zIndex` | `number` | Not supplied |  |
+| `dropShadow` | `boolean` | `false` |  |
+| `boxShadow` | `string` | Not supplied |  |
+| `mask` | `string` | Not supplied |  |
+| `filter` | `string` | Not supplied |  |
+| `padding` | `string` | Not supplied |  |
+| `borderRadius` | `string` | Not supplied |  |
+| `transform` | `string` | Not supplied |  |
+| `border` | `string` | Not supplied |  |
+| `clipPath` | `string` | Not supplied |  |
+| `animation` | `string` | Not supplied |  |
+| `opacity` | `number` | Not supplied |  |
+| `css` | `dictionaryOrString` | Not supplied |  |
+| `depth` | `number` | Not supplied |  |
+| `class` | `string` | Not supplied |  |
+| `attrs` | `dictionary` | Not supplied |  |
+| `rotateX` | `number` | Not supplied |  |
+| `rotateY` | `number` | Not supplied |  |
+| `translateY` | `numberOrString` | Not supplied |  |
+| `slot` | `string` | Not supplied |  |
+| `content` | `any` | Not supplied |  |
+| `entryAnimation` | `string` | `fade-in 200ms ease-in-out both` |  |
+| `exitAnimation` | `string` | `fade-out 200ms ease-in-out both` |  |
+| `intense` | `number` | Not supplied | Orb opacity<br>Shorthand<br>Editor hints (not runtime limits): `{"step":0.05}` |
+| `spread` | `string` | `ambient` | Orb distribution preset<br>Options: `ambient`, `diagonal`, `corner` |
+
+Soft multi-orb accent mesh gradient on an isolated decorative layer.
+
+```javascript jaml-playground
+export default [
+    {
+        type: 'card',
+        styles: ['layer.background.mesh(intense:0.32;spread:diagonal)'],
+        components: [{ type: 'label', cap: 'Mesh layer' }]
+    }
+];
+```
+
+### `background.wave`
+
+<a id="entry-layer-background-wave"></a>
+
+Wave bands
+
+Add decorative theme-aware SVG wave bands behind a hero card, slide, or section surface.
+
+Appends a non-interactive SVG (aria-hidden) with three accent-tinted wave paths sized to the layer box. Entry and exit animation default to none.
+
+Use a host with a laid-out box and load the framework layer stylesheet.
+
+Creates a separate decorative child layer containing the wave SVG. Reverting the style removes the SVG and its layer.
+
+Combine with a solid or mesh background surface and readable foreground text; use the common css or zIndex arguments to fine-tune placement.
+
+Positional order: `zIndex` → `dropShadow` → `boxShadow` → `mask` → `filter` → `padding` → `borderRadius` → `transform` → `border` → `clipPath` → `animation` → `opacity` → `css` → `depth` → `class` → `attrs` → `rotateX` → `rotateY` → `translateY` → `slot` → `content` → `entryAnimation` → `exitAnimation` → `variant` → `position`.
+
+Common arguments: [layer.overlay](overlay.md#entry-layer-overlay).
+
+Additions and overrides:
+
+| Argument | Type | Default | Contract |
+| --- | --- | --- | --- |
+| `zIndex` | `number` | Not supplied |  |
+| `dropShadow` | `boolean` | `false` |  |
+| `boxShadow` | `string` | Not supplied |  |
+| `mask` | `string` | Not supplied |  |
+| `filter` | `string` | Not supplied |  |
+| `padding` | `string` | Not supplied |  |
+| `borderRadius` | `string` | Not supplied |  |
+| `transform` | `string` | Not supplied |  |
+| `border` | `string` | Not supplied |  |
+| `clipPath` | `string` | Not supplied |  |
+| `animation` | `string` | Not supplied |  |
+| `opacity` | `number` | `0.24` | Opacity of the decorative wave bands.<br>Editor hints (not runtime limits): `{"step":0.05}` |
+| `css` | `dictionaryOrString` | Not supplied |  |
+| `depth` | `number` | Not supplied |  |
+| `class` | `string` | Not supplied |  |
+| `attrs` | `dictionary` | `{"aria-hidden":"true"}` |  |
+| `rotateX` | `number` | Not supplied |  |
+| `rotateY` | `number` | Not supplied |  |
+| `translateY` | `numberOrString` | Not supplied |  |
+| `slot` | `string` | Not supplied |  |
+| `content` | `any` | Not supplied |  |
+| `entryAnimation` | `string` | `none` |  |
+| `exitAnimation` | `string` | `none` |  |
+| `variant` | `enum` | `ribbon` | Wave silhouette preset: ribbon (layered filled ribbons), horizon (broad horizon arcs), or topo (stroked topographic contours).<br>Shorthand<br>Options: `ribbon`, `horizon`, `topo` |
+| `position` | `enum` | `bottom` | Placement of the wave artwork inside the layer: bottom, top, or diagonal.<br>Options: `bottom`, `top`, `diagonal` |
+
+Decorative SVG wave bands (`ribbon`, `horizon`, or `topo`) positioned at `bottom`, `top`, or `diagonal`.
+
+```javascript jaml-playground
+export default [
+    {
+        type: 'card',
+        styles: ['layer.background.wave(ribbon;position:bottom;opacity:0.24)'],
+        components: [{ type: 'label', cap: 'Wave layer' }]
+    }
+];
+```
+
 ## `layer.background.dots`
 
 <a id="entry-layer-background-dots"></a>

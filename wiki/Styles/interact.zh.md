@@ -346,11 +346,12 @@ export default [
 
 不会等待异步 promise 来决定是否阻止移除。应在回调中同步应用数据和持久化状态。
 
-位置参数顺序: `onremove`.
+位置参数顺序: `onremove` → `label`.
 
 | 参数 | 类型 | 契约 |
 | --- | --- | --- |
 | `onremove` | `function` | 移除回调 |
+| `label` | `functionOrString` | 移除按钮的提示文字与无障碍名称：字符串或 (host) => string；默认使用本地化的移除文本，并在语言切换时自动更新。 |
 
 添加 `jam-removable` CSS 类及一个移除按钮。该按钮会阻止事件冒泡并调用 `onremove` 回调（若已提供）。
 
@@ -662,3 +663,37 @@ export default {
 | `autoFocus` | `boolean` | `false` | 挂载重绘后自动聚焦作用域宿主（默认 false）。多面板或对话流中的内联视图应保持 false。 |
 | `allowEditable` | `boolean` | `false` | 允许焦点位于作用域内的可编辑控件时仍触发 bindKey 快捷键（默认 false）。 |
 | `ring` | `boolean` | `true` | 当焦点位于作用域内时，在作用域宿主上显示主题 focus-within 激活轮廓（默认 true；提供自定义焦点提示时可设为 false）。 |
+
+## `interact.selectable`
+
+<a id="entry-interact-selectable"></a>
+
+空间与元素选择
+
+通过原生的 .selected（.jam-selected）状态，在容器匹配元素上统一管理点击选择、可选框选、成组拖动与成组缩放。
+
+挂载时安装 SatsumaSelectable 控制器，在匹配元素上切换 AbstractElement.selected（.jam-selected 类与 selectedchange 事件）并在宿主派发 selectionchange。支持单击、Shift/Cmd/Ctrl 增量多选（multiple:true 时）、可选单击反选、Escape 取消，以及跨 interact.movable 与 DamsonDragNDrop.delegate 元素的成组拖动。框选接管空白处拖动时会调用 claimPanZoomEvent 防止与外层 PearPanNZoom 冲突；当 marquee 为 false 或需要修饰键时，普通空白拖动直接透传给平移缩放。
+
+挂载时安装 SatsumaSelectable 并添加 .jam-selectable（marquee:false 时同时标记 jam-selectable-marquee='false' 以保留触摸滚动）。卸载、移除样式或销毁宿主时会取消进行中的手势、清理缩放手柄与监听器，并恢复宿主属性。
+
+适用于二维画布、图谱、时间轴及多选元素区域。可通过 --jam-selected-outline、--jam-selected-outline-offset、--jam-selected-focus-outline 与 --jam-selected-focus-outline-offset 定制选中外观。分段筛选请优先使用 buttongroup-ghostradio + check.accent，虚拟化列表/树请使用 tree-radio/table，独立开关请使用 switch-button。
+
+基于 querySelectorAll 作用于已连接且可见的 DOM 元素；虚拟化或超过千级节点的集合应在数据模型层维护选择（如 tree-radio 或 table）。SantolSortable 多选卡片的批量拖拽重排暂缓支持。
+
+位置参数顺序: `enabled` → `selector` → `hit` → `marquee` → `multiple` → `toggle` → `move` → `resize` → `avoid` → `acceptItem` → `syncAria` → `rovingTabIndex` → `change`.
+
+| 参数 | 类型 | 默认值 | 契约 |
+| --- | --- | --- | --- |
+| `enabled` | `boolean` | `true` | 启用或禁用宿主上的选择手势（默认 true）。 |
+| `selector` | `string` | `:scope > *` | 可选后代元素的 CSS 选择器（默认 ':scope > *'）。 |
+| `hit` | `string` | `touch` | 框选命中模式：'touch'（相交即选中，默认）或 'contain'（完全包含）。<br>选项: `contain`, `touch` |
+| `marquee` | `booleanOrString` | `true` | 空白处框选手势模式：true（默认）、false（仅点击）、'shift' 或 'meta'（Cmd/Ctrl），用于平移优先的画布。 |
+| `multiple` | `boolean` | `true` | 允许通过框选或 Shift/Cmd/Ctrl+点击进行多选（默认 true；设为 false 启用单选）。 |
+| `toggle` | `boolean` | `false` | 允许普通点击当前唯一选中项将其取消选中（默认 false）。 |
+| `move` | `boolean` | `true` | 拖动选中项时同步移动其余选中的可拖动或委托拖动元素（默认 true）。 |
+| `resize` | `dictionaryOrBoolean` | `false` | 显示多选边界框与组缩放手柄（布尔值或 SelectionResizeOption，默认 false）。 |
+| `avoid` | `string` | 未提供 | 保留原有交互的后代控件选择器。 |
+| `acceptItem` | `function` | 未提供 | 可选的 (element, event) => boolean 判定函数，用于过滤项点击（如排除不可见邻近热区）。 |
+| `syncAria` | `booleanOrString` | `false` | 将选中状态同步至 ARIA 属性：false（默认）、true（按角色自动选择）、'aria-selected' 或 'aria-pressed'。 |
+| `rovingTabIndex` | `boolean` | `false` | 维护游走 tabIndex（当前/首个选中项为 0，其余为 -1；默认 false）。 |
+| `change` | `function` | 未提供 | 选择提交后的回调，接收 { selected, added, removed, originalEvent }。 |

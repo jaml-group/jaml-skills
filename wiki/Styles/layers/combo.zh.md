@@ -378,6 +378,58 @@ combo.masked 形式不会为此变体注入遮罩；需要时应显式配置 mas
 | `gapY` | `string` | 未提供 | Y轴间距 |
 | `size` | `string` | 未提供 | 宽度 |
 
+## `layer.combo.masked.mesh`
+
+<a id="entry-layer-combo-masked-mesh"></a>
+
+弥散光斑
+
+在组合装饰图层上绘制柔和的多光斑强调色弥散渐变。
+
+向组合图层添加 background-mesh 类，叠加三组基于强调色派生的径向渐变；通过 spread（ambient、diagonal 或 corner）控制排布，通过 intense 调节透明度。
+
+使用具有可用几何尺寸的宿主，并加载框架图层样式。图层尺寸和堆叠取决于宿主及所选变体。
+
+创建独立的子图层；撤销其样式所有权时移除所创建的图层，而不是宿主。
+
+通过图层自身的参数或 css 配置该图层。再次应用图层样式会创建另一个子节点，而不是更新第一个图层。
+
+combo.masked 形式不会为此变体注入遮罩；需要时请显式配置 mask。直接使用 masked 路径会保留 combo-layer 类；该路径不添加背景的全尺寸几何设置和 background-host 标记。必要时显式配置图层 css 几何属性。
+
+位置参数顺序: `zIndex` → `dropShadow` → `boxShadow` → `mask` → `filter` → `padding` → `borderRadius` → `transform` → `border` → `clipPath` → `animation` → `opacity` → `css` → `depth` → `class` → `attrs` → `rotateX` → `rotateY` → `translateY` → `slot` → `content` → `entryAnimation` → `exitAnimation` → `intense` → `spread`.
+
+公共参数: [layer.overlay](overlay.zh.md#entry-layer-overlay).
+
+新增与覆盖:
+
+| 参数 | 类型 | 默认值 | 契约 |
+| --- | --- | --- | --- |
+| `zIndex` | `number` | 未提供 |  |
+| `dropShadow` | `boolean` | `false` |  |
+| `boxShadow` | `string` | 未提供 |  |
+| `mask` | `string` | 未提供 |  |
+| `filter` | `string` | 未提供 |  |
+| `padding` | `string` | 未提供 |  |
+| `borderRadius` | `string` | 未提供 |  |
+| `transform` | `string` | 未提供 |  |
+| `border` | `string` | 未提供 |  |
+| `clipPath` | `string` | 未提供 |  |
+| `animation` | `string` | 未提供 |  |
+| `opacity` | `number` | 未提供 |  |
+| `css` | `dictionaryOrString` | 未提供 |  |
+| `depth` | `number` | 未提供 |  |
+| `class` | `string` | 未提供 |  |
+| `attrs` | `dictionary` | 未提供 |  |
+| `rotateX` | `number` | 未提供 |  |
+| `rotateY` | `number` | 未提供 |  |
+| `translateY` | `numberOrString` | 未提供 |  |
+| `slot` | `string` | 未提供 |  |
+| `content` | `any` | 未提供 |  |
+| `entryAnimation` | `string` | `fade-in 200ms ease-in-out both` |  |
+| `exitAnimation` | `string` | `fade-out 200ms ease-in-out both` |  |
+| `intense` | `number` | 未提供 | 光斑强度<br>支持简写<br>编辑提示（非运行时限制）: `{"step":0.05}` |
+| `spread` | `string` | `ambient` | 光斑分布预设<br>选项: `ambient`, `diagonal`, `corner` |
+
 ## `layer.combo.masked.size`
 
 <a id="entry-layer-combo-masked-size"></a>

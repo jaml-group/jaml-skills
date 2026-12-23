@@ -10,9 +10,26 @@
 
 通过悬停目标或按钮提供应用定义的操作。
 
-向 Plugins.shortcut({ selector, triggerSelector?, optionsGetter, container?, allowOverflow?, class? }) 传入对象。selector 匹配悬停目标。可选的 triggerSelector 匹配用于打开同一弹出层的原生或 Jam-UI 按钮。optionsGetter(target) 接收悬停目标或激活的按钮并返回操作的 ElementOption 数组。container 解析弹出层宿主。没有选项提供函数时不会创建弹出层。
+向 Plugins.shortcut({ selector, triggerSelector?, optionsGetter, container?, allowOverflow?, position?, align?, alignWithCursor?, dynamic?, autoFlip?, edgePadding?, class? }) 传入对象。selector 匹配悬停目标。可选的 triggerSelector 匹配用于打开同一弹出层的原生或 Jam-UI 按钮。定位参数同时作用于悬停与按钮触发（按钮触发固定为 click、alignWithCursor: false、dynamic: false）。optionsGetter(target) 接收悬停目标或激活的按钮并返回操作的 ElementOption 数组。container 解析弹出层宿主。没有选项提供函数时不会创建弹出层。
 
 直接触发使用按钮的原生激活行为，支持鼠标、Enter、空格和触摸。焦点移到第一个可用操作。按 Escape 或执行操作后，若焦点仍在弹出层中且触发按钮可用，焦点会返回该按钮。选项提供函数和操作由应用拥有，外部查询值应编码。卸载会移除监听器和弹出层。
+
+位置参数顺序: `selector` → `triggerSelector` → `optionsGetter` → `container` → `allowOverflow` → `position` → `align` → `alignWithCursor` → `dynamic` → `autoFlip` → `edgePadding` → `class`.
+
+| 参数 | 类型 | 契约 |
+| --- | --- | --- |
+| `selector` | `string` | 匹配悬停时弹出快捷操作栏的目标选择器。 |
+| `triggerSelector` | `string` | 可选选择器，匹配通过点击或键盘激活即可打开同一快捷弹出层的原生或 Jam-UI 按钮。 |
+| `optionsGetter` | `function` | 接收悬停目标或触发按钮并返回操作项 ElementOption 数组的函数。 |
+| `container` | `functionOrAny` | 弹出层容器元素、选择器或解析函数。 |
+| `allowOverflow` | `boolean` | 允许弹出层超出容器边界。 |
+| `position` | `string` | 弹出层相对于目标的首选方位（如 top、bottom、left、right）。 |
+| `align` | `arrayOrString` | 弹出层在交叉轴上的对齐方式（如 left、right、center 或边对齐组合）。 |
+| `alignWithCursor` | `boolean` | 悬停弹出层是否对齐指针位置；设为 false 时直接锚定到匹配目标元素。 |
+| `dynamic` | `boolean` | 悬停在目标区域内时是否随指针动态移动。 |
+| `autoFlip` | `boolean` | 首选方位超出容器边界时自动翻转到对侧。 |
+| `edgePadding` | `numberOrString` | 与容器边缘保持的最小留白。 |
+| `class` | `string` | 附加到快捷弹出层的 CSS 类名。 |
 
 ```javascript jaml-playground
 export default {

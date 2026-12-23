@@ -456,6 +456,39 @@ export default [
 ];
 ```
 
+### `mesh`
+
+<a id="entry-background-mesh"></a>
+
+弥散光斑
+
+绘制柔和的多光斑强调色弥散渐变背景，不添加额外 DOM。
+
+添加 background-mesh 类，叠加三组基于强调色派生的径向渐变；通过 spread（ambient、diagonal 或 corner）控制光斑排布，通过 intense 调节透明度。
+
+搭配基础表面背景色与清晰可读的前景色角色；需要将弥散光斑置于独立装饰图层时，请使用 layer.background.mesh。
+
+该样式通过 background-mesh 类写入 background-image；与其他 background-image 样式组合时需注意协调。
+
+位置参数顺序: `intense` → `spread`.
+
+| 参数 | 类型 | 默认值 | 契约 |
+| --- | --- | --- | --- |
+| `intense` | `number` | 未提供 | 光斑强度<br>支持简写<br>编辑提示（非运行时限制）: `{"step":0.05}` |
+| `spread` | `string` | `ambient` | 光斑分布预设<br>选项: `ambient`, `diagonal`, `corner` |
+
+柔和的多光斑强调色弥散渐变。使用 `intense`（简写参数）调节透明度，使用 `spread`（`ambient`、`diagonal` 或 `corner`）调整光斑分布。
+
+```javascript jaml-playground
+export default [
+    {
+        type: 'card',
+        styles: ['background.mesh(intense:0.32;spread:diagonal)'],
+        components: [{ type: 'label', cap: 'Mesh glow' }]
+    }
+];
+```
+
 ## `background.dots`
 
 <a id="entry-background-dots"></a>

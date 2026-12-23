@@ -149,5 +149,5 @@
 
 对于没有可见标题的 `select`，请在更新后的开发运行时中通过宿主 `attrs` 提供无障碍名称。有关受限转发契约以及旧版构建包中通过 `oninit` 直接处理的回退方案，请参阅[原生输入代理命名](JAM-UI.zh.md#naming-native-input-agents)。
 
--   当选中某个选项时，会切换 `jam-selected` CSS 类。
+-   当选中某个选项时，会切换 `jam-has-value` CSS 类。
 -   在多选模式（`"select-checkbox"`）下，`<select>` 元素会获得原生 `multiple` 属性，且占位项会自动隐藏。
