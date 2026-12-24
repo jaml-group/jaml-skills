@@ -12,6 +12,7 @@ import { inspectNativeAuthoring } from '../../jam-archify/assets/native-authorin
 import { createComparisonViewer } from '../../jam-archify/assets/compare-viewer.jaml.mjs';
 import { runCli, checkUpdateNotice } from '../../jam-archify/bin/jam-archify.mjs';
 import { snapshotNativeArchitecture, compareNativeArchitectures } from '../../jam-archify/scripts/archify-architecture-compare.mjs';
+import { edgeLabel } from '../../jam-archify/assets/diagram-builders.mjs';
 import { importWorkflowJsonToJaml, importMermaidToJaml, importToNativeJaml } from '../../jam-archify/scripts/archify-workflow-import.mjs';
 import { watchJamlArtifact } from '../../jam-archify/scripts/archify-watch.mjs';
 
@@ -152,6 +153,32 @@ test('workflow and Mermaid compatibility importer emits valid editable native JA
     assert.equal(_wf.nodes.length, 3);
     assert.equal(_wf.edges.length, 2);
     assert.match(_wf.source, /createDiagramViewer/);
+    assert.equal(_wf.connections[0].labelOffsetY, -24);
+
+    // Lifecycle semantic kinds, widened horizontal LR column gap, and trimmed edgeLabel halo
+    const _traj = importWorkflowJsonToJaml({
+        id: 'traj',
+        title: 'Trajectory',
+        nodes: [
+            { id: 'draft', label: '1. Draft', kind: 'start' },
+            { id: 'polish', label: '2. Polish', kind: 'active' },
+            { id: 'done', label: '3. Done', kind: 'success' }
+        ],
+        edges: [
+            { id: 'e1', from: 'draft', to: 'polish', label: 'Refine visuals', variant: 'emphasis' },
+            { id: 'e2', from: 'polish', to: 'done', label: 'New illustration', variant: 'success' }
+        ]
+    });
+    assert.deepEqual(
+        _traj.nodes.map((n) => n.kind),
+        ['start', 'active', 'success']
+    );
+    assert.equal(_traj.edges[1].variant, 'success');
+    const _laneNodes = _traj.canvas.components[1].components.filter((c) => c.archify);
+    const _colPitch = Number.parseFloat(_laneNodes[1].style.left) - Number.parseFloat(_laneNodes[0].style.left);
+    assert.ok(_colPitch - 240 >= 140, `Expected horizontal colGap >= 140px, got ${_colPitch - 240}`);
+    assert.equal(_traj.connections[0].labelOffsetY, -24);
+    assert.equal(edgeLabel({ id: 'lbl', text: 'Refine visuals' }).style.boxShadow, '0 0 0 var(--jam-border-width-xs) var(--jam-color-surface-higher)');
 
     const _mmdFlow = importToNativeJaml('flowchart LR\n  A[Client] --> B[Gateway]\n  B -->|gRPC| C[(Postgres)]', { id: 'flow-test' });
     assert.equal(_mmdFlow.format, 'mermaid');

@@ -617,7 +617,7 @@ export function edgeLabel({ id, text, variant = 'default', maxWidth = 176 }) {
             background: 'var(--jam-color-surface-higher)',
             border: `var(--jam-border-width-xs) solid color-mix(in srgb, ${_variantColor} 32%, var(--jam-color-outline-subtle))`,
             borderRadius: 'var(--jam-border-radius-s)',
-            boxShadow: '0 0 0 var(--jam-border-width-m) var(--jam-color-surface-higher)',
+            boxShadow: '0 0 0 var(--jam-border-width-xs) var(--jam-color-surface-higher)',
             zIndex: 6,
             maxWidth: `${maxWidth}px`,
             pointerEvents: 'none'

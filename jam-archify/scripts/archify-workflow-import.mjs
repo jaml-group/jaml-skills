@@ -24,6 +24,16 @@ function uniqueId(base, used) {
     return _id;
 }
 
+const VALID_NODE_KINDS = new Set(['frontend', 'backend', 'database', 'cloud', 'security', 'messagebus', 'external', 'start', 'active', 'waiting', 'decision', 'success', 'failure', 'neutral']);
+const VALID_EDGE_VARIANTS = new Set(['default', 'emphasis', 'success', 'warning', 'warn', 'security', 'error', 'failure', 'dashed', 'return']);
+
+function estimateEdgeLabelWidth(text, maxWidth = 210) {
+    if (!text) {
+        return 0;
+    }
+    return Math.min(maxWidth, Math.ceil(String(text).length * 7.2) + 20);
+}
+
 /**
  * Convert legacy Archify workflow JSON (schema v1 or v2) to editable native JAML source + descriptor.
  */
@@ -36,12 +46,13 @@ export function importWorkflowJsonToJaml(spec, { id = 'imported-workflow', title
     const _usedNodeIds = new Set();
     const _nodeIdMap = new Map();
 
-    const _lanes = Array.isArray(spec.lanes) && spec.lanes.length
-        ? spec.lanes.map((lane, index) => ({
-              id: safeId(lane.id || `lane-${index + 1}`, `lane-${index + 1}`),
-              label: String(lane.label || lane.name || `Lane ${index + 1}`).trim()
-          }))
-        : [{ id: 'main', label: 'Main flow' }];
+    const _lanes =
+        Array.isArray(spec.lanes) && spec.lanes.length
+            ? spec.lanes.map((lane, index) => ({
+                  id: safeId(lane.id || `lane-${index + 1}`, `lane-${index + 1}`),
+                  label: String(lane.label || lane.name || `Lane ${index + 1}`).trim()
+              }))
+            : [{ id: 'main', label: 'Main flow' }];
     const _laneMap = new Map(_lanes.map((lane, idx) => [lane.id, { ...lane, index: idx, nodes: [] }]));
 
     const _nodes = spec.nodes.map((node, index) => {
@@ -49,9 +60,8 @@ export function importWorkflowJsonToJaml(spec, { id = 'imported-workflow', title
         const _semId = uniqueId(_origId, _usedNodeIds);
         _nodeIdMap.set(_origId, _semId);
         const _laneId = node.lane && _laneMap.has(safeId(node.lane)) ? safeId(node.lane) : _lanes[0].id;
-        const _kind = ['frontend', 'backend', 'database', 'cloud', 'security', 'messagebus', 'external'].includes(node.kind || node.type)
-            ? (node.kind || node.type)
-            : 'backend';
+        const _rawKind = node.kind || node.type;
+        const _kind = VALID_NODE_KINDS.has(_rawKind) ? _rawKind : 'backend';
         const _record = {
             id: _semId,
             nativeId: `${_prefix}-${_semId}`,
@@ -75,7 +85,7 @@ export function importWorkflowJsonToJaml(spec, { id = 'imported-workflow', title
             throw new TypeError(`Workflow edge ${index} references unknown node: ${edge.from ?? edge.source} -> ${edge.to ?? edge.target}`);
         }
         const _edgeId = uniqueId(edge.id || `${_from}-to-${_to}`, _usedEdgeIds);
-        const _variant = ['default', 'emphasis', 'security', 'dashed'].includes(edge.variant) ? edge.variant : edge.dashed ? 'dashed' : 'default';
+        const _variant = VALID_EDGE_VARIANTS.has(edge.variant) ? edge.variant : edge.dashed ? 'dashed' : 'default';
         _edges.push({
             id: _edgeId,
             from: _from,
@@ -88,7 +98,8 @@ export function importWorkflowJsonToJaml(spec, { id = 'imported-workflow', title
     const _laneHeight = 190;
     const _nodeWidth = 240;
     const _nodeHeight = 108;
-    const _colGap = 76;
+    const _maxLabelWidth = _edges.reduce((max, edge) => Math.max(max, estimateEdgeLabelWidth(edge.label)), 0);
+    const _colGap = Math.max(140, _maxLabelWidth + 56);
     const _laneGap = 24;
     const _maxCols = Math.max(1, ...[..._laneMap.values()].map((lane) => lane.nodes.length));
     const _canvasWidth = Math.max(960, 80 + _maxCols * (_nodeWidth + _colGap));
@@ -112,10 +123,7 @@ export function importWorkflowJsonToJaml(spec, { id = 'imported-workflow', title
                 },
                 styles: ['color.default', 'background.higher', 'border.subtle', 'border(radius:m)', 'shadow.s'],
                 style: { display: 'flex', flexDirection: 'column', position: 'absolute', left: `${24 + col * (_nodeWidth + _colGap)}px`, top: '48px', width: `${_nodeWidth}px`, height: `${_nodeHeight}px`, padding: '14px 16px', gap: '6px' },
-                components: [
-                    { type: 'label', cap: node.label, style: { padding: '0', fontSize: '16px', fontWeight: 650, lineHeight: 1.3 } },
-                    ...(node.detail ? [{ type: 'label', cap: node.detail, attrs: { 'data-archify-detail': '' }, style: { padding: '0', fontSize: '13px', opacity: 0.8, lineHeight: 1.4 } }] : [])
-                ]
+                components: [{ type: 'label', cap: node.label, style: { padding: '0', fontSize: '16px', fontWeight: 650, lineHeight: 1.3 } }, ...(node.detail ? [{ type: 'label', cap: node.detail, attrs: { 'data-archify-detail': '' }, style: { padding: '0', fontSize: '13px', opacity: 0.8, lineHeight: 1.4 } }] : [])]
             }))
         ];
         _laneComponents.push({
@@ -132,7 +140,7 @@ export function importWorkflowJsonToJaml(spec, { id = 'imported-workflow', title
         id: edge.id,
         from: `#${_prefix}-${edge.from}`,
         to: `#${_prefix}-${edge.to}`,
-        ...(edge.label ? { labelTarget: `#${_prefix}-edge-${edge.id}`, labelOffsetY: -18 } : {}),
+        ...(edge.label ? { labelTarget: `#${_prefix}-edge-${edge.id}`, labelOffsetY: -24 } : {}),
         ...(edge.variant === 'dashed' ? { type: 'dashed' } : {}),
         archify: { variant: edge.variant }
     }));
@@ -164,11 +172,7 @@ export function importWorkflowJsonToJaml(spec, { id = 'imported-workflow', title
             }
         ],
         style: { display: 'block', position: 'relative', width: `${_canvasWidth}px`, height: `${_canvasHeight}px`, flex: 'none' },
-        components: [
-            { type: 'label', cap: _title, style: { position: 'absolute', left: '32px', top: '28px', fontSize: '22px', fontWeight: 650, padding: '0' } },
-            ..._laneComponents,
-            ..._edgeLabels
-        ]
+        components: [{ type: 'label', cap: _title, style: { position: 'absolute', left: '32px', top: '28px', fontSize: '22px', fontWeight: 650, padding: '0' } }, ..._laneComponents, ..._edgeLabels]
     };
 
     const _source = [
@@ -316,7 +320,7 @@ export function importMermaidToJaml(mermaidText, { id = 'mermaid-import', title,
             if (_current) {
                 const _attr = line.match(/^([A-Za-z0-9_()-]+)\s+([A-Za-z0-9_-]+)(?:\s+(PK|FK|UK))?(?:\s+"([^"]+)")?/i);
                 if (_attr) {
-                    _current.attributes.push({ type: _attr[1], name: _attr[2], ...( _attr[3] ? { key: _attr[3].toLowerCase() } : {}), ...(_attr[4] ? { comment: _attr[4] } : {}) });
+                    _current.attributes.push({ type: _attr[1], name: _attr[2], ...(_attr[3] ? { key: _attr[3].toLowerCase() } : {}), ...(_attr[4] ? { comment: _attr[4] } : {}) });
                 }
                 continue;
             }
@@ -324,8 +328,12 @@ export function importMermaidToJaml(mermaidText, { id = 'mermaid-import', title,
             if (_rel) {
                 const _from = safeId(_rel[1]);
                 const _to = safeId(_rel[3]);
-                if (!_entities.has(_from)) { _entities.set(_from, { id: _from, label: _rel[1], attributes: [] }); }
-                if (!_entities.has(_to)) { _entities.set(_to, { id: _to, label: _rel[3], attributes: [] }); }
+                if (!_entities.has(_from)) {
+                    _entities.set(_from, { id: _from, label: _rel[1], attributes: [] });
+                }
+                if (!_entities.has(_to)) {
+                    _entities.set(_to, { id: _to, label: _rel[3], attributes: [] });
+                }
                 _relations.push({ from: _from, to: _to, cardinality: _rel[2], label: _rel[4].replace(/^"|"$/g, '').trim() });
             }
         }
@@ -360,8 +368,12 @@ export function importMermaidToJaml(mermaidText, { id = 'mermaid-import', title,
             if (_rel) {
                 const _from = safeId(_rel[1]);
                 const _to = safeId(_rel[3]);
-                if (!_types.has(_from)) { _types.set(_from, { id: _from, label: _rel[1], kind: 'class', members: [] }); }
-                if (!_types.has(_to)) { _types.set(_to, { id: _to, label: _rel[3], kind: 'class', members: [] }); }
+                if (!_types.has(_from)) {
+                    _types.set(_from, { id: _from, label: _rel[1], kind: 'class', members: [] });
+                }
+                if (!_types.has(_to)) {
+                    _types.set(_to, { id: _to, label: _rel[3], kind: 'class', members: [] });
+                }
                 _relations.push({ from: _from, to: _to, symbol: _rel[2], label: (_rel[4] || '').trim() });
             }
         }
@@ -413,10 +425,13 @@ export function importToNativeJaml(rawText, { filename = '', id, title, viewerIm
             id: typeof item === 'string' ? item : item.id || `item-${idx + 1}`,
             label: typeof item === 'string' ? item : item.label || item.id || `Item ${idx + 1}`,
             detail: Array.isArray(item.attributes)
-                ? item.attributes.map((a) => `${a.name}: ${a.type}`).slice(0, 3).join(' · ')
+                ? item.attributes
+                      .map((a) => `${a.name}: ${a.type}`)
+                      .slice(0, 3)
+                      .join(' · ')
                 : Array.isArray(item.members)
-                    ? item.members.slice(0, 3).join(' · ')
-                    : ''
+                  ? item.members.slice(0, 3).join(' · ')
+                  : ''
         })),
         edges: _rels.map((rel, idx) => ({
             id: `rel-${idx + 1}`,
@@ -435,4 +450,3 @@ export function importToNativeJaml(rawText, { filename = '', id, title, viewerIm
         result: _parsed
     };
 }
-
