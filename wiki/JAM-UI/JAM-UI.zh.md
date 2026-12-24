@@ -45,6 +45,7 @@ AbstractElement
 | `progress`        | `PeachProgress`           | [progress](./progress.zh.md)         |
 | `select`          | `SugarcaneSelect`         | [select](./select.zh.md)             |
 | `shortcuts`       | `SafouShortcuts`          | [shortcuts](./shortcuts.zh.md)       |
+| `showcase`        | `SequoiaShowcase`         | [showcase](./showcase.zh.md)         |
 | `stage`           | `StarfruitStage`          | [stage](./stage.zh.md)               |
 | `steps`           | `ShaddockSteps`           | [steps](./steps.zh.md)               |
 | `switch`          | `SunflowerSwitch`         | [switch](./switch.zh.md)             |

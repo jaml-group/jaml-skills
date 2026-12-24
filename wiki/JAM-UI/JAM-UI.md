@@ -43,6 +43,7 @@ Each element type is used as the `"type"` value in JAML. Click through to the in
 | `progress`        | `PeachProgress`           | [progress](./progress.md)         |
 | `select`          | `SugarcaneSelect`         | [select](./select.md)             |
 | `shortcuts`       | `SafouShortcuts`          | [shortcuts](./shortcuts.md)       |
+| `showcase`        | `SequoiaShowcase`         | [showcase](./showcase.md)         |
 | `stage`           | `StarfruitStage`          | [stage](./stage.md)               |
 | `steps`           | `ShaddockSteps`           | [steps](./steps.md)               |
 | `switch`          | `SunflowerSwitch`         | [switch](./switch.md)             |

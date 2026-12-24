@@ -71,9 +71,10 @@ Generated from the [element catalog](references/JAM-UI/JAM-UI.md); entries witho
 -   [`input`, `code`](references/JAM-UI/input.md) · [`label`](references/JAM-UI/label.md) · [`list`](references/JAM-UI/list.md) · [`locator`](references/JAM-UI/locator.md)
 -   [`map`](references/JAM-UI/map.md) · [`map3d`](references/JAM-UI/map-3d.md) · [`notify`](references/JAM-UI/notify.md) · [`option`](references/JAM-UI/option.md)
 -   [`options`, `checkbox`, `radio`](references/JAM-UI/options.md) · [`popup`](references/JAM-UI/popup.md) · [`progress`](references/JAM-UI/progress.md) · [`select`](references/JAM-UI/select.md)
--   [`shortcuts`](references/JAM-UI/shortcuts.md) · [`stage`](references/JAM-UI/stage.md) · [`steps`](references/JAM-UI/steps.md) · [`switch`](references/JAM-UI/switch.md)
--   [`table`](references/JAM-UI/table.md) · [`tags`](references/JAM-UI/tags.md) · [`timepicker`](references/JAM-UI/timepicker.md) · [`tree`](references/JAM-UI/tree.md)
--   [`wrapper`](references/JAM-UI/wrapper.md) · [`data`](references/JAML/state-and-data.md#shared-data-owner) · [`divider`, `hr`, `placeholder`, `tag`, `textarea`, `vr`, `unknown`](references/JAM-UI/JAM-UI.md#representers) · [`vanilla`](references/JAM-UI/vanilla.md)
+-   [`shortcuts`](references/JAM-UI/shortcuts.md) · [`showcase`](references/JAM-UI/showcase.md) · [`stage`](references/JAM-UI/stage.md) · [`steps`](references/JAM-UI/steps.md)
+-   [`switch`](references/JAM-UI/switch.md) · [`table`](references/JAM-UI/table.md) · [`tags`](references/JAM-UI/tags.md) · [`timepicker`](references/JAM-UI/timepicker.md)
+-   [`tree`](references/JAM-UI/tree.md) · [`wrapper`](references/JAM-UI/wrapper.md) · [`data`](references/JAML/state-and-data.md#shared-data-owner) · [`divider`, `hr`, `placeholder`, `tag`, `textarea`, `vr`, `unknown`](references/JAM-UI/JAM-UI.md#representers)
+-   [`vanilla`](references/JAM-UI/vanilla.md)
 
 <!-- generated-element-doc-map:end -->
 
