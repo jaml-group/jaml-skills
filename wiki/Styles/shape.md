@@ -47,4 +47,4 @@ Positional order: `corners` → `cut` → `width` → `clip`.
 | `corners` | `string` | `tl tr br bl` | Cut corners: space-separated tl, tr, br and bl; all four by default |
 | `cut` | `string` | `0.625rem` | Cut size along each edge |
 | `width` | `string` | `var(--jam-border-width-xs)` | Stroke width of the published ring |
-| `clip` | `boolean` | `false` | Also clip the host to the shape |
+| `clip` | `boolean` | `false` | Also clip the host to the shape<br>Editor hints (not runtime limits): `{"control":"toggle","group":"geometry"}` |

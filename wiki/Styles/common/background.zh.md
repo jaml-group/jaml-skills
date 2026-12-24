@@ -35,7 +35,7 @@
 | `size` | `arrayOrString` | 尺寸<br>`{"cssKey":"backgroundSize"}` |
 | `repeat` | `arrayOrString` | 重复<br>`{"cssKey":"backgroundRepeat"}` |
 | `attachment` | `string` | 背景附着方式<br>`{"cssKey":"backgroundAttachment"}` |
-| `color` | `string` | 背景色<br>`{"cssKey":"backgroundColor"}` |
+| `color` | `string` | 背景色<br>`{"cssKey":"backgroundColor"}`<br>编辑提示（非运行时限制）: `{"control":"color","tokenBucket":"sys","group":"paint"}` |
 | `background` | `arrayOrString` | 背景色<br>支持简写<br>`{"cssKey":"background"}` |
 
 基础背景，支持颜色、图片、尺寸、位置与平铺。
@@ -203,7 +203,7 @@ export default [
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
-| `deg` | `number` | `166` | 角度<br>单位: `deg` |
+| `deg` | `number` | `166` | 角度<br>单位: `deg`<br>编辑提示（非运行时限制）: `{"control":"angle","unit":"deg","step":1,"group":"gradient"}` |
 
 带有柔和微光角度的边角渐变。
 
@@ -235,7 +235,7 @@ export default [
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
-| `deg` | `number` | `-15` | 角度<br>单位: `deg` |
+| `deg` | `number` | `-15` | 角度<br>单位: `deg`<br>编辑提示（非运行时限制）: `{"control":"angle","unit":"deg","step":1,"group":"gradient"}` |
 
 浅角度的极光质感渐变。
 

@@ -138,10 +138,10 @@
 | `ring` | `string` | `var(--jam-shape-ring, polygon(0 0, 0 0, 0 0))` | 描边环：描边所跟随的 clip-path，默认取宿主的 --jam-shape-ring |
 | `fill` | `string` | `transparent` | 形状内的填充色 |
 | `stroke` | `string` | `var(--jam-ac-color)` | 描边环的颜色 |
-| `color` | `string` | `hsla(var(--jam-ac-h), var(--jam-ac-s), var(--jam-ac-l), 0.45)` | 发光或阴影颜色 |
-| `blur` | `string` | `0.5rem` | 发光或阴影的模糊半径 |
-| `offsetX` | `string` | `0rem` | 阴影水平偏移 |
-| `offsetY` | `string` | `0rem` | 阴影垂直偏移 |
+| `color` | `string` | `hsla(var(--jam-ac-h), var(--jam-ac-s), var(--jam-ac-l), 0.45)` | 发光或阴影颜色<br>编辑提示（非运行时限制）: `{"control":"color","tokenBucket":"sys","group":"paint"}` |
+| `blur` | `string` | `0.5rem` | 发光或阴影的模糊半径<br>编辑提示（非运行时限制）: `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
+| `offsetX` | `string` | `0rem` | 阴影水平偏移<br>编辑提示（非运行时限制）: `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
+| `offsetY` | `string` | `0rem` | 阴影垂直偏移<br>编辑提示（非运行时限制）: `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
 
 ## `layer.shade`
 
@@ -173,10 +173,10 @@
 | `ring` | `string` | `var(--jam-shape-ring, polygon(0 0, 0 0, 0 0))` | 描边环：描边所跟随的 clip-path，默认取宿主的 --jam-shape-ring |
 | `fill` | `string` | `var(--jam-color-surface-default)` | 形状内的填充色 |
 | `stroke` | `string` | `transparent` | 描边环的颜色 |
-| `color` | `string` | `hsla(var(--jam-ac-h), calc(var(--jam-ac-s) * 0.5), 10%, calc(var(--jam-lumi-a-base) + var(--jam-lumi-a-dev) * 24))` | 发光或阴影颜色 |
-| `blur` | `string` | `1rem` | 发光或阴影的模糊半径 |
-| `offsetX` | `string` | `0rem` | 阴影水平偏移 |
-| `offsetY` | `string` | `0.375rem` | 阴影垂直偏移 |
+| `color` | `string` | `hsla(var(--jam-ac-h), calc(var(--jam-ac-s) * 0.5), 10%, calc(var(--jam-lumi-a-base) + var(--jam-lumi-a-dev) * 24))` | 发光或阴影颜色<br>编辑提示（非运行时限制）: `{"control":"color","tokenBucket":"sys","group":"paint"}` |
+| `blur` | `string` | `1rem` | 发光或阴影的模糊半径<br>编辑提示（非运行时限制）: `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
+| `offsetX` | `string` | `0rem` | 阴影水平偏移<br>编辑提示（非运行时限制）: `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
+| `offsetY` | `string` | `0.375rem` | 阴影垂直偏移<br>编辑提示（非运行时限制）: `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
 
 ## `layer.progress`
 

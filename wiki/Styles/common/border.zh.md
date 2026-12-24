@@ -30,26 +30,26 @@
 
 | 参数 | 类型 | 契约 |
 | --- | --- | --- |
-| `width` | `string` | 边框宽度<br>`{"cssKey":"borderWidth"}` |
-| `topWidth` | `string` | 上边框宽度<br>`{"cssKey":"borderTopWidth"}` |
-| `rightWidth` | `string` | 右边框宽度<br>`{"cssKey":"borderRightWidth"}` |
-| `bottomWidth` | `string` | 下边框宽度<br>`{"cssKey":"borderBottomWidth"}` |
-| `leftWidth` | `string` | 左边框宽度<br>`{"cssKey":"borderLeftWidth"}` |
+| `width` | `string` | 边框宽度<br>`{"cssKey":"borderWidth"}`<br>编辑提示（非运行时限制）: `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
+| `topWidth` | `string` | 上边框宽度<br>`{"cssKey":"borderTopWidth"}`<br>编辑提示（非运行时限制）: `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
+| `rightWidth` | `string` | 右边框宽度<br>`{"cssKey":"borderRightWidth"}`<br>编辑提示（非运行时限制）: `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
+| `bottomWidth` | `string` | 下边框宽度<br>`{"cssKey":"borderBottomWidth"}`<br>编辑提示（非运行时限制）: `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
+| `leftWidth` | `string` | 左边框宽度<br>`{"cssKey":"borderLeftWidth"}`<br>编辑提示（非运行时限制）: `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
 | `style` | `string` | 边框样式<br>选项: `none` — 无, `solid` — 实线, `dashed` — 虚线, `dotted` — 点线, `double` — 双线, `groove` — 3D 凹槽, `ridge` — 3D 凸脊, `inset` — 3D 内嵌, `outset` — 3D 外凸<br>`{"cssKey":"borderStyle"}` |
 | `topStyle` | `string` | 上边框样式<br>选项: `none` — 无, `solid` — 实线, `dashed` — 虚线, `dotted` — 点线, `double` — 双线, `groove` — 3D 凹槽, `ridge` — 3D 凸脊, `inset` — 3D 内嵌, `outset` — 3D 外凸<br>`{"cssKey":"borderTopStyle"}` |
 | `rightStyle` | `string` | 右边框样式<br>选项: `none` — 无, `solid` — 实线, `dashed` — 虚线, `dotted` — 点线, `double` — 双线, `groove` — 3D 凹槽, `ridge` — 3D 凸脊, `inset` — 3D 内嵌, `outset` — 3D 外凸<br>`{"cssKey":"borderRightStyle"}` |
 | `bottomStyle` | `string` | 下边框样式<br>选项: `none` — 无, `solid` — 实线, `dashed` — 虚线, `dotted` — 点线, `double` — 双线, `groove` — 3D 凹槽, `ridge` — 3D 凸脊, `inset` — 3D 内嵌, `outset` — 3D 外凸<br>`{"cssKey":"borderBottomStyle"}` |
 | `leftStyle` | `string` | 左边框样式<br>选项: `none` — 无, `solid` — 实线, `dashed` — 虚线, `dotted` — 点线, `double` — 双线, `groove` — 3D 凹槽, `ridge` — 3D 凸脊, `inset` — 3D 内嵌, `outset` — 3D 外凸<br>`{"cssKey":"borderLeftStyle"}` |
-| `radius` | `string` | 圆角半径<br>`{"cssKey":"borderRadius"}` |
-| `topLeftRadius` | `string` | 左上角半径<br>`{"cssKey":"borderTopLeftRadius"}` |
-| `topRightRadius` | `string` | 右上角半径<br>`{"cssKey":"borderTopRightRadius"}` |
-| `bottomRightRadius` | `string` | 右下角半径<br>`{"cssKey":"borderBottomRightRadius"}` |
-| `bottomLeftRadius` | `string` | 左下角半径<br>`{"cssKey":"borderBottomLeftRadius"}` |
-| `color` | `string` | 边框颜色<br>`{"cssKey":"borderColor"}` |
-| `topColor` | `string` | 上边框颜色<br>`{"cssKey":"borderTopColor"}` |
-| `rightColor` | `string` | 右边框颜色<br>`{"cssKey":"borderRightColor"}` |
-| `bottomColor` | `string` | 下边框颜色<br>`{"cssKey":"borderBottomColor"}` |
-| `leftColor` | `string` | 左边框颜色<br>`{"cssKey":"borderLeftColor"}` |
+| `radius` | `string` | 圆角半径<br>`{"cssKey":"borderRadius"}`<br>编辑提示（非运行时限制）: `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
+| `topLeftRadius` | `string` | 左上角半径<br>`{"cssKey":"borderTopLeftRadius"}`<br>编辑提示（非运行时限制）: `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
+| `topRightRadius` | `string` | 右上角半径<br>`{"cssKey":"borderTopRightRadius"}`<br>编辑提示（非运行时限制）: `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
+| `bottomRightRadius` | `string` | 右下角半径<br>`{"cssKey":"borderBottomRightRadius"}`<br>编辑提示（非运行时限制）: `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
+| `bottomLeftRadius` | `string` | 左下角半径<br>`{"cssKey":"borderBottomLeftRadius"}`<br>编辑提示（非运行时限制）: `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
+| `color` | `string` | 边框颜色<br>`{"cssKey":"borderColor"}`<br>编辑提示（非运行时限制）: `{"control":"color","tokenBucket":"sys","group":"paint"}` |
+| `topColor` | `string` | 上边框颜色<br>`{"cssKey":"borderTopColor"}`<br>编辑提示（非运行时限制）: `{"control":"color","tokenBucket":"sys","group":"paint"}` |
+| `rightColor` | `string` | 右边框颜色<br>`{"cssKey":"borderRightColor"}`<br>编辑提示（非运行时限制）: `{"control":"color","tokenBucket":"sys","group":"paint"}` |
+| `bottomColor` | `string` | 下边框颜色<br>`{"cssKey":"borderBottomColor"}`<br>编辑提示（非运行时限制）: `{"control":"color","tokenBucket":"sys","group":"paint"}` |
+| `leftColor` | `string` | 左边框颜色<br>`{"cssKey":"borderLeftColor"}`<br>编辑提示（非运行时限制）: `{"control":"color","tokenBucket":"sys","group":"paint"}` |
 | `border` | `string` | 边框<br>支持简写<br>`{"cssKey":"border"}` |
 | `image` | `string` | 边框图片 |
 | `imageSource` | `string` | 图片源<br>`{"cssKey":"borderImageSource"}` |
@@ -258,7 +258,7 @@ border.faint 和 border.muted 设置 xs 宽度的实线轮廓角色边框。
 
 | 参数 | 类型 | 契约 |
 | --- | --- | --- |
-| `value` | `string` | 边框宽度 |
+| `value` | `string` | 边框宽度<br>编辑提示（非运行时限制）: `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
 
 ## `border.higher`
 
@@ -298,7 +298,7 @@ background.lowest 选择 surface.lowest 填充变量；border.lowest 使用 surf
 
 | 参数 | 类型 | 契约 |
 | --- | --- | --- |
-| `value` | `string` | 圆角半径 |
+| `value` | `string` | 圆角半径<br>编辑提示（非运行时限制）: `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
 
 ## `border.subtle`
 

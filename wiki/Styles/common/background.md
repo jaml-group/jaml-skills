@@ -33,7 +33,7 @@ Positional order: `image` → `position` → `size` → `repeat` → `attachment
 | `size` | `arrayOrString` | Dimensions<br>`{"cssKey":"backgroundSize"}` |
 | `repeat` | `arrayOrString` | Repeat<br>`{"cssKey":"backgroundRepeat"}` |
 | `attachment` | `string` | Attachment<br>`{"cssKey":"backgroundAttachment"}` |
-| `color` | `string` | Background color<br>`{"cssKey":"backgroundColor"}` |
+| `color` | `string` | Background color<br>`{"cssKey":"backgroundColor"}`<br>Editor hints (not runtime limits): `{"control":"color","tokenBucket":"sys","group":"paint"}` |
 | `background` | `arrayOrString` | Background color<br>Shorthand<br>`{"cssKey":"background"}` |
 
 Base background with color, image, size, position, and repeat.
@@ -199,7 +199,7 @@ Positional order: `deg`.
 
 | Argument | Type | Default | Contract |
 | --- | --- | --- | --- |
-| `deg` | `number` | `166` | Angle<br>Unit: `deg` |
+| `deg` | `number` | `166` | Angle<br>Unit: `deg`<br>Editor hints (not runtime limits): `{"control":"angle","unit":"deg","step":1,"group":"gradient"}` |
 
 Corner gradient with a subtle highlight angle.
 
@@ -231,7 +231,7 @@ Positional order: `deg`.
 
 | Argument | Type | Default | Contract |
 | --- | --- | --- | --- |
-| `deg` | `number` | `-15` | Angle<br>Unit: `deg` |
+| `deg` | `number` | `-15` | Angle<br>Unit: `deg`<br>Editor hints (not runtime limits): `{"control":"angle","unit":"deg","step":1,"group":"gradient"}` |
 
 Aurora-like gradient with a shallow angle.
 

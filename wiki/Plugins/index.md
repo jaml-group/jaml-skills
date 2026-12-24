@@ -17,6 +17,10 @@ The entries below are registered plugin families. For underlying behavior engine
 - [router-plugins](router-plugins.md) — URL-driven root and nested content outlets.
 - [shortcut](shortcut.md) — Application-defined hover actions; not keyboard-shortcut registration.
 - [show-more](show-more.md) — Reveal another batch of existing native rows.
+- [showcaseCallouts](showcaseCallouts.md)
+- [showcaseLighting](showcaseLighting.md)
+- [showcaseMaterials](showcaseMaterials.md)
+- [showcaseStage](showcaseStage.md)
 - [subRouter](subRouter.md) — A nested outlet beneath the parent or global router.
 - [terrainLabels](terrainLabels.md)
 - [terrainMaterial](terrainMaterial.md)

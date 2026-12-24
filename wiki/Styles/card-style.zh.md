@@ -192,8 +192,8 @@ export default {
 | `h` | `numberOrString` | 色相 |
 | `s` | `numberOrString` | 饱和度 |
 | `l` | `numberOrString` | 亮度 |
-| `a` | `numberOrString` | 透明度 |
-| `color` | `string` | 颜色<br>支持简写 |
+| `a` | `numberOrString` | 透明度<br>编辑提示（非运行时限制）: `{"control":"slider","min":0,"max":1,"step":0.01,"group":"paint"}` |
+| `color` | `string` | 颜色<br>支持简写<br>编辑提示（非运行时限制）: `{"control":"color","tokenBucket":"sys","group":"paint"}` |
 
 ## `card.inline`
 
@@ -296,8 +296,8 @@ color.strong 使用 strong 前景色变量；嵌套的 color.accent 使用 prima
 | `h` | `numberOrString` | 色相 |
 | `s` | `numberOrString` | 饱和度 |
 | `l` | `numberOrString` | 亮度 |
-| `a` | `numberOrString` | 透明度 |
-| `color` | `string` | 颜色<br>支持简写 |
+| `a` | `numberOrString` | 透明度<br>编辑提示（非运行时限制）: `{"control":"slider","min":0,"max":1,"step":0.01,"group":"paint"}` |
+| `color` | `string` | 颜色<br>支持简写<br>编辑提示（非运行时限制）: `{"control":"color","tokenBucket":"sys","group":"paint"}` |
 
 ## `card.capslot.layout`
 
@@ -423,8 +423,8 @@ color.strong 使用 strong 前景色变量；嵌套的 color.accent 使用 prima
 | `h` | `numberOrString` | 色相 |
 | `s` | `numberOrString` | 饱和度 |
 | `l` | `numberOrString` | 亮度 |
-| `a` | `numberOrString` | 透明度 |
-| `color` | `string` | 颜色<br>支持简写 |
+| `a` | `numberOrString` | 透明度<br>编辑提示（非运行时限制）: `{"control":"slider","min":0,"max":1,"step":0.01,"group":"paint"}` |
+| `color` | `string` | 颜色<br>支持简写<br>编辑提示（非运行时限制）: `{"control":"color","tokenBucket":"sys","group":"paint"}` |
 
 ## `card.labelslot.layout`
 

@@ -96,8 +96,8 @@ Positional order: `h` → `s` → `l` → `a` → `color`.
 | `h` | `numberOrString` | Hue |
 | `s` | `numberOrString` | Saturation |
 | `l` | `numberOrString` | Lightness |
-| `a` | `numberOrString` | Opacity |
-| `color` | `string` | Color<br>Shorthand |
+| `a` | `numberOrString` | Opacity<br>Editor hints (not runtime limits): `{"control":"slider","min":0,"max":1,"step":0.01,"group":"paint"}` |
+| `color` | `string` | Color<br>Shorthand<br>Editor hints (not runtime limits): `{"control":"color","tokenBucket":"sys","group":"paint"}` |
 
 ## `calendar.inline`
 
@@ -188,8 +188,8 @@ Positional order: `h` → `s` → `l` → `a` → `color`.
 | `h` | `numberOrString` | Hue |
 | `s` | `numberOrString` | Saturation |
 | `l` | `numberOrString` | Lightness |
-| `a` | `numberOrString` | Opacity |
-| `color` | `string` | Color<br>Shorthand |
+| `a` | `numberOrString` | Opacity<br>Editor hints (not runtime limits): `{"control":"slider","min":0,"max":1,"step":0.01,"group":"paint"}` |
+| `color` | `string` | Color<br>Shorthand<br>Editor hints (not runtime limits): `{"control":"color","tokenBucket":"sys","group":"paint"}` |
 
 ## `calendar.ctitle.text`
 
@@ -255,8 +255,8 @@ Positional order: `h` → `s` → `l` → `a` → `color`.
 | `h` | `numberOrString` | Hue |
 | `s` | `numberOrString` | Saturation |
 | `l` | `numberOrString` | Lightness |
-| `a` | `numberOrString` | Opacity |
-| `color` | `string` | Color<br>Shorthand |
+| `a` | `numberOrString` | Opacity<br>Editor hints (not runtime limits): `{"control":"slider","min":0,"max":1,"step":0.01,"group":"paint"}` |
+| `color` | `string` | Color<br>Shorthand<br>Editor hints (not runtime limits): `{"control":"color","tokenBucket":"sys","group":"paint"}` |
 
 ## `calendar.weekday.text`
 
@@ -335,8 +335,8 @@ Positional order: `h` → `s` → `l` → `a` → `color`.
 | `h` | `numberOrString` | Hue |
 | `s` | `numberOrString` | Saturation |
 | `l` | `numberOrString` | Lightness |
-| `a` | `numberOrString` | Opacity |
-| `color` | `string` | Color<br>Shorthand |
+| `a` | `numberOrString` | Opacity<br>Editor hints (not runtime limits): `{"control":"slider","min":0,"max":1,"step":0.01,"group":"paint"}` |
+| `color` | `string` | Color<br>Shorthand<br>Editor hints (not runtime limits): `{"control":"color","tokenBucket":"sys","group":"paint"}` |
 
 ## `calendar.capslot.layout`
 
@@ -371,8 +371,8 @@ Positional order: `h` → `s` → `l` → `a` → `color`.
 | `h` | `numberOrString` | Hue |
 | `s` | `numberOrString` | Saturation |
 | `l` | `numberOrString` | Lightness |
-| `a` | `numberOrString` | Opacity |
-| `color` | `string` | Color<br>Shorthand |
+| `a` | `numberOrString` | Opacity<br>Editor hints (not runtime limits): `{"control":"slider","min":0,"max":1,"step":0.01,"group":"paint"}` |
+| `color` | `string` | Color<br>Shorthand<br>Editor hints (not runtime limits): `{"control":"color","tokenBucket":"sys","group":"paint"}` |
 
 ## `calendar.weekday.inline`
 
@@ -490,8 +490,8 @@ Positional order: `h` → `s` → `l` → `a` → `color`.
 | `h` | `numberOrString` | Hue |
 | `s` | `numberOrString` | Saturation |
 | `l` | `numberOrString` | Lightness |
-| `a` | `numberOrString` | Opacity |
-| `color` | `string` | Color<br>Shorthand |
+| `a` | `numberOrString` | Opacity<br>Editor hints (not runtime limits): `{"control":"slider","min":0,"max":1,"step":0.01,"group":"paint"}` |
+| `color` | `string` | Color<br>Shorthand<br>Editor hints (not runtime limits): `{"control":"color","tokenBucket":"sys","group":"paint"}` |
 
 ## `calendar.extraslot.layout`
 
@@ -605,8 +605,8 @@ Positional order: `h` → `s` → `l` → `a` → `color`.
 | `h` | `numberOrString` | Hue |
 | `s` | `numberOrString` | Saturation |
 | `l` | `numberOrString` | Lightness |
-| `a` | `numberOrString` | Opacity |
-| `color` | `string` | Color<br>Shorthand |
+| `a` | `numberOrString` | Opacity<br>Editor hints (not runtime limits): `{"control":"slider","min":0,"max":1,"step":0.01,"group":"paint"}` |
+| `color` | `string` | Color<br>Shorthand<br>Editor hints (not runtime limits): `{"control":"color","tokenBucket":"sys","group":"paint"}` |
 
 ## `calendar.weekdayslot.inline`
 

@@ -28,26 +28,26 @@ Positional order: `width` → `topWidth` → `rightWidth` → `bottomWidth` → 
 
 | Argument | Type | Contract |
 | --- | --- | --- |
-| `width` | `string` | Border width<br>`{"cssKey":"borderWidth"}` |
-| `topWidth` | `string` | Top border width<br>`{"cssKey":"borderTopWidth"}` |
-| `rightWidth` | `string` | Right border width<br>`{"cssKey":"borderRightWidth"}` |
-| `bottomWidth` | `string` | Bottom border width<br>`{"cssKey":"borderBottomWidth"}` |
-| `leftWidth` | `string` | Left border width<br>`{"cssKey":"borderLeftWidth"}` |
+| `width` | `string` | Border width<br>`{"cssKey":"borderWidth"}`<br>Editor hints (not runtime limits): `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
+| `topWidth` | `string` | Top border width<br>`{"cssKey":"borderTopWidth"}`<br>Editor hints (not runtime limits): `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
+| `rightWidth` | `string` | Right border width<br>`{"cssKey":"borderRightWidth"}`<br>Editor hints (not runtime limits): `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
+| `bottomWidth` | `string` | Bottom border width<br>`{"cssKey":"borderBottomWidth"}`<br>Editor hints (not runtime limits): `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
+| `leftWidth` | `string` | Left border width<br>`{"cssKey":"borderLeftWidth"}`<br>Editor hints (not runtime limits): `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
 | `style` | `string` | Border style<br>Options: `none` — None, `solid` — Solid, `dashed` — Dashed, `dotted` — Dotted, `double` — Double, `groove` — 3D groove, `ridge` — 3D ridge, `inset` — 3D inset, `outset` — 3D outset<br>`{"cssKey":"borderStyle"}` |
 | `topStyle` | `string` | Top border style<br>Options: `none` — None, `solid` — Solid, `dashed` — Dashed, `dotted` — Dotted, `double` — Double, `groove` — 3D groove, `ridge` — 3D ridge, `inset` — 3D inset, `outset` — 3D outset<br>`{"cssKey":"borderTopStyle"}` |
 | `rightStyle` | `string` | Right border style<br>Options: `none` — None, `solid` — Solid, `dashed` — Dashed, `dotted` — Dotted, `double` — Double, `groove` — 3D groove, `ridge` — 3D ridge, `inset` — 3D inset, `outset` — 3D outset<br>`{"cssKey":"borderRightStyle"}` |
 | `bottomStyle` | `string` | Bottom border style<br>Options: `none` — None, `solid` — Solid, `dashed` — Dashed, `dotted` — Dotted, `double` — Double, `groove` — 3D groove, `ridge` — 3D ridge, `inset` — 3D inset, `outset` — 3D outset<br>`{"cssKey":"borderBottomStyle"}` |
 | `leftStyle` | `string` | Left border style<br>Options: `none` — None, `solid` — Solid, `dashed` — Dashed, `dotted` — Dotted, `double` — Double, `groove` — 3D groove, `ridge` — 3D ridge, `inset` — 3D inset, `outset` — 3D outset<br>`{"cssKey":"borderLeftStyle"}` |
-| `radius` | `string` | Border radius<br>`{"cssKey":"borderRadius"}` |
-| `topLeftRadius` | `string` | Top left radius<br>`{"cssKey":"borderTopLeftRadius"}` |
-| `topRightRadius` | `string` | Top right radius<br>`{"cssKey":"borderTopRightRadius"}` |
-| `bottomRightRadius` | `string` | Bottom right radius<br>`{"cssKey":"borderBottomRightRadius"}` |
-| `bottomLeftRadius` | `string` | Bottom left radius<br>`{"cssKey":"borderBottomLeftRadius"}` |
-| `color` | `string` | Border color<br>`{"cssKey":"borderColor"}` |
-| `topColor` | `string` | Top border color<br>`{"cssKey":"borderTopColor"}` |
-| `rightColor` | `string` | Right border color<br>`{"cssKey":"borderRightColor"}` |
-| `bottomColor` | `string` | Bottom border color<br>`{"cssKey":"borderBottomColor"}` |
-| `leftColor` | `string` | Left border color<br>`{"cssKey":"borderLeftColor"}` |
+| `radius` | `string` | Border radius<br>`{"cssKey":"borderRadius"}`<br>Editor hints (not runtime limits): `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
+| `topLeftRadius` | `string` | Top left radius<br>`{"cssKey":"borderTopLeftRadius"}`<br>Editor hints (not runtime limits): `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
+| `topRightRadius` | `string` | Top right radius<br>`{"cssKey":"borderTopRightRadius"}`<br>Editor hints (not runtime limits): `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
+| `bottomRightRadius` | `string` | Bottom right radius<br>`{"cssKey":"borderBottomRightRadius"}`<br>Editor hints (not runtime limits): `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
+| `bottomLeftRadius` | `string` | Bottom left radius<br>`{"cssKey":"borderBottomLeftRadius"}`<br>Editor hints (not runtime limits): `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
+| `color` | `string` | Border color<br>`{"cssKey":"borderColor"}`<br>Editor hints (not runtime limits): `{"control":"color","tokenBucket":"sys","group":"paint"}` |
+| `topColor` | `string` | Top border color<br>`{"cssKey":"borderTopColor"}`<br>Editor hints (not runtime limits): `{"control":"color","tokenBucket":"sys","group":"paint"}` |
+| `rightColor` | `string` | Right border color<br>`{"cssKey":"borderRightColor"}`<br>Editor hints (not runtime limits): `{"control":"color","tokenBucket":"sys","group":"paint"}` |
+| `bottomColor` | `string` | Bottom border color<br>`{"cssKey":"borderBottomColor"}`<br>Editor hints (not runtime limits): `{"control":"color","tokenBucket":"sys","group":"paint"}` |
+| `leftColor` | `string` | Left border color<br>`{"cssKey":"borderLeftColor"}`<br>Editor hints (not runtime limits): `{"control":"color","tokenBucket":"sys","group":"paint"}` |
 | `border` | `string` | Border<br>Shorthand<br>`{"cssKey":"border"}` |
 | `image` | `string` | Border image |
 | `imageSource` | `string` | Image source<br>`{"cssKey":"borderImageSource"}` |
@@ -250,7 +250,7 @@ Positional order: `value`.
 
 | Argument | Type | Contract |
 | --- | --- | --- |
-| `value` | `string` | Border width |
+| `value` | `string` | Border width<br>Editor hints (not runtime limits): `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
 
 ## `border.higher`
 
@@ -286,7 +286,7 @@ Positional order: `value`.
 
 | Argument | Type | Contract |
 | --- | --- | --- |
-| `value` | `string` | Border radius |
+| `value` | `string` | Border radius<br>Editor hints (not runtime limits): `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
 
 ## `border.subtle`
 

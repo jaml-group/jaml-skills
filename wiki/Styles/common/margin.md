@@ -28,11 +28,11 @@ Positional order: `margin` → `top` → `right` → `bottom` → `left`.
 
 | Argument | Type | Contract |
 | --- | --- | --- |
-| `margin` | `string` | Margin<br>Shorthand<br>`{"cssKey":"margin"}` |
-| `top` | `string` | Top margin<br>`{"cssKey":"marginTop"}` |
-| `right` | `string` | Right margin<br>`{"cssKey":"marginRight"}` |
-| `bottom` | `string` | Bottom margin<br>`{"cssKey":"marginBottom"}` |
-| `left` | `string` | Left margin<br>`{"cssKey":"marginLeft"}` |
+| `margin` | `string` | Margin<br>Shorthand<br>`{"cssKey":"margin"}`<br>Editor hints (not runtime limits): `{"control":"text","group":"geometry"}` |
+| `top` | `string` | Top margin<br>`{"cssKey":"marginTop"}`<br>Editor hints (not runtime limits): `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
+| `right` | `string` | Right margin<br>`{"cssKey":"marginRight"}`<br>Editor hints (not runtime limits): `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
+| `bottom` | `string` | Bottom margin<br>`{"cssKey":"marginBottom"}`<br>Editor hints (not runtime limits): `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
+| `left` | `string` | Left margin<br>`{"cssKey":"marginLeft"}`<br>Editor hints (not runtime limits): `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
 
 Sets margin spacing on individual sides of an element.
 

@@ -17,6 +17,10 @@
 - [router-plugins](router-plugins.zh.md) — URL 驱动的根路由与嵌套路由出口。
 - [shortcut](shortcut.zh.md) — 应用定义的悬停操作；不是键盘快捷键注册。
 - [show-more](show-more.zh.md) — 分批显示已有原生行。
+- [showcaseCallouts](showcaseCallouts.zh.md)
+- [showcaseLighting](showcaseLighting.zh.md)
+- [showcaseMaterials](showcaseMaterials.zh.md)
+- [showcaseStage](showcaseStage.zh.md)
 - [subRouter](subRouter.zh.md) — 父路由或全局路由下的嵌套出口。
 - [terrainLabels](terrainLabels.zh.md)
 - [terrainMaterial](terrainMaterial.zh.md)

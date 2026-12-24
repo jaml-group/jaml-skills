@@ -124,10 +124,10 @@ Additions and overrides:
 | `ring` | `string` | `var(--jam-shape-ring, polygon(0 0, 0 0, 0 0))` | Ring: the clip-path the stroke follows; defaults to the host's --jam-shape-ring |
 | `fill` | `string` | `transparent` | Fill color inside the shape |
 | `stroke` | `string` | `var(--jam-ac-color)` | Stroke color of the ring |
-| `color` | `string` | `hsla(var(--jam-ac-h), var(--jam-ac-s), var(--jam-ac-l), 0.45)` | Glow or shadow color |
-| `blur` | `string` | `0.5rem` | Blur radius of the glow or shadow |
-| `offsetX` | `string` | `0rem` | Horizontal shadow offset |
-| `offsetY` | `string` | `0rem` | Vertical shadow offset |
+| `color` | `string` | `hsla(var(--jam-ac-h), var(--jam-ac-s), var(--jam-ac-l), 0.45)` | Glow or shadow color<br>Editor hints (not runtime limits): `{"control":"color","tokenBucket":"sys","group":"paint"}` |
+| `blur` | `string` | `0.5rem` | Blur radius of the glow or shadow<br>Editor hints (not runtime limits): `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
+| `offsetX` | `string` | `0rem` | Horizontal shadow offset<br>Editor hints (not runtime limits): `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
+| `offsetY` | `string` | `0rem` | Vertical shadow offset<br>Editor hints (not runtime limits): `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
 
 ## `layer.shade`
 
@@ -159,10 +159,10 @@ Additions and overrides:
 | `ring` | `string` | `var(--jam-shape-ring, polygon(0 0, 0 0, 0 0))` | Ring: the clip-path the stroke follows; defaults to the host's --jam-shape-ring |
 | `fill` | `string` | `var(--jam-color-surface-default)` | Fill color inside the shape |
 | `stroke` | `string` | `transparent` | Stroke color of the ring |
-| `color` | `string` | `hsla(var(--jam-ac-h), calc(var(--jam-ac-s) * 0.5), 10%, calc(var(--jam-lumi-a-base) + var(--jam-lumi-a-dev) * 24))` | Glow or shadow color |
-| `blur` | `string` | `1rem` | Blur radius of the glow or shadow |
-| `offsetX` | `string` | `0rem` | Horizontal shadow offset |
-| `offsetY` | `string` | `0.375rem` | Vertical shadow offset |
+| `color` | `string` | `hsla(var(--jam-ac-h), calc(var(--jam-ac-s) * 0.5), 10%, calc(var(--jam-lumi-a-base) + var(--jam-lumi-a-dev) * 24))` | Glow or shadow color<br>Editor hints (not runtime limits): `{"control":"color","tokenBucket":"sys","group":"paint"}` |
+| `blur` | `string` | `1rem` | Blur radius of the glow or shadow<br>Editor hints (not runtime limits): `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
+| `offsetX` | `string` | `0rem` | Horizontal shadow offset<br>Editor hints (not runtime limits): `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
+| `offsetY` | `string` | `0.375rem` | Vertical shadow offset<br>Editor hints (not runtime limits): `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
 
 ## `layer.progress`
 

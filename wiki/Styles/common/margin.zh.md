@@ -30,11 +30,11 @@
 
 | 参数 | 类型 | 契约 |
 | --- | --- | --- |
-| `margin` | `string` | 外边距<br>支持简写<br>`{"cssKey":"margin"}` |
-| `top` | `string` | 上外边距<br>`{"cssKey":"marginTop"}` |
-| `right` | `string` | 右外边距<br>`{"cssKey":"marginRight"}` |
-| `bottom` | `string` | 下外边距<br>`{"cssKey":"marginBottom"}` |
-| `left` | `string` | 左外边距<br>`{"cssKey":"marginLeft"}` |
+| `margin` | `string` | 外边距<br>支持简写<br>`{"cssKey":"margin"}`<br>编辑提示（非运行时限制）: `{"control":"text","group":"geometry"}` |
+| `top` | `string` | 上外边距<br>`{"cssKey":"marginTop"}`<br>编辑提示（非运行时限制）: `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
+| `right` | `string` | 右外边距<br>`{"cssKey":"marginRight"}`<br>编辑提示（非运行时限制）: `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
+| `bottom` | `string` | 下外边距<br>`{"cssKey":"marginBottom"}`<br>编辑提示（非运行时限制）: `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
+| `left` | `string` | 左外边距<br>`{"cssKey":"marginLeft"}`<br>编辑提示（非运行时限制）: `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
 
 设置元素各边的外边距。
 

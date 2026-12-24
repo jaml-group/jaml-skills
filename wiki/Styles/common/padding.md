@@ -28,11 +28,11 @@ Positional order: `padding` → `top` → `right` → `bottom` → `left`.
 
 | Argument | Type | Contract |
 | --- | --- | --- |
-| `padding` | `string` | Padding<br>Shorthand<br>`{"cssKey":"padding"}` |
-| `top` | `string` | Top padding<br>`{"cssKey":"paddingTop"}` |
-| `right` | `string` | Right padding<br>`{"cssKey":"paddingRight"}` |
-| `bottom` | `string` | Bottom padding<br>`{"cssKey":"paddingBottom"}` |
-| `left` | `string` | Left padding<br>`{"cssKey":"paddingLeft"}` |
+| `padding` | `string` | Padding<br>Shorthand<br>`{"cssKey":"padding"}`<br>Editor hints (not runtime limits): `{"control":"text","group":"geometry"}` |
+| `top` | `string` | Top padding<br>`{"cssKey":"paddingTop"}`<br>Editor hints (not runtime limits): `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
+| `right` | `string` | Right padding<br>`{"cssKey":"paddingRight"}`<br>Editor hints (not runtime limits): `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
+| `bottom` | `string` | Bottom padding<br>`{"cssKey":"paddingBottom"}`<br>Editor hints (not runtime limits): `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
+| `left` | `string` | Left padding<br>`{"cssKey":"paddingLeft"}`<br>Editor hints (not runtime limits): `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
 
 Sets padding spacing on individual sides of an element.
 

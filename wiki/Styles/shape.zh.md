@@ -47,4 +47,4 @@ clip:true 时，盒外的 outline 焦点环会被裁剪；请用内收的 outlin
 | `corners` | `string` | `tl tr br bl` | 切角位置：以空格分隔的 tl、tr、br、bl，默认四角 |
 | `cut` | `string` | `0.625rem` | 沿每条边的切角尺寸 |
 | `width` | `string` | `var(--jam-border-width-xs)` | 所发布描边环的宽度 |
-| `clip` | `boolean` | `false` | 同时将宿主裁剪为该形状 |
+| `clip` | `boolean` | `false` | 同时将宿主裁剪为该形状<br>编辑提示（非运行时限制）: `{"control":"toggle","group":"geometry"}` |

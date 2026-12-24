@@ -33,8 +33,8 @@
 | `h` | `numberOrString` | 色相 |
 | `s` | `numberOrString` | 饱和度 |
 | `l` | `numberOrString` | 亮度 |
-| `a` | `numberOrString` | 透明度 |
-| `color` | `string` | 颜色<br>支持简写<br>`{"cssKey":"color"}` |
+| `a` | `numberOrString` | 透明度<br>编辑提示（非运行时限制）: `{"control":"slider","min":0,"max":1,"step":0.01,"group":"paint"}` |
+| `color` | `string` | 颜色<br>支持简写<br>`{"cssKey":"color"}`<br>编辑提示（非运行时限制）: `{"control":"color","tokenBucket":"sys","group":"paint"}` |
 
 通过色相偏移以及饱和度、亮度和透明度的乘数调节元素颜色。
 

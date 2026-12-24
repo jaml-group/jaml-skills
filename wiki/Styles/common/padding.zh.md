@@ -30,11 +30,11 @@
 
 | 参数 | 类型 | 契约 |
 | --- | --- | --- |
-| `padding` | `string` | 内边距<br>支持简写<br>`{"cssKey":"padding"}` |
-| `top` | `string` | 上内边距<br>`{"cssKey":"paddingTop"}` |
-| `right` | `string` | 右内边距<br>`{"cssKey":"paddingRight"}` |
-| `bottom` | `string` | 下内边距<br>`{"cssKey":"paddingBottom"}` |
-| `left` | `string` | 左内边距<br>`{"cssKey":"paddingLeft"}` |
+| `padding` | `string` | 内边距<br>支持简写<br>`{"cssKey":"padding"}`<br>编辑提示（非运行时限制）: `{"control":"text","group":"geometry"}` |
+| `top` | `string` | 上内边距<br>`{"cssKey":"paddingTop"}`<br>编辑提示（非运行时限制）: `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
+| `right` | `string` | 右内边距<br>`{"cssKey":"paddingRight"}`<br>编辑提示（非运行时限制）: `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
+| `bottom` | `string` | 下内边距<br>`{"cssKey":"paddingBottom"}`<br>编辑提示（非运行时限制）: `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
+| `left` | `string` | 左内边距<br>`{"cssKey":"paddingLeft"}`<br>编辑提示（非运行时限制）: `{"control":"length-rem","unit":"rem","step":0.0625,"group":"geometry"}` |
 
 设置元素各侧的内边距。
 
