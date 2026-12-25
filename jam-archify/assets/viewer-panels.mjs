@@ -2,6 +2,7 @@
 // separate SVG Light/Dark export rows, and bidirectional node outline rail.
 
 import { presets, presetMeta, label, box, row, button, replace, roleLabel, formatProviderSourceUrl, menuSection, menuItem, kbdBadge } from './viewer-ui.mjs';
+import { formatClassMethodSignature, formatWaterfallValue, formatWaterfallDuration, resolveWaterfallUnit } from './diagram-builders.mjs';
 
 function listenScoped(target, signal, name, handler, options = {}) {
     target.addEventListener(name, handler, { ...options, signal });
@@ -146,6 +147,20 @@ export function edgeButton(controller, edge) {
     });
 }
 
+function renderSourceRow(controller, source, ownerId) {
+    const _repo = controller.diagram.repository;
+    const _canOpenLocal = typeof controller.options.onOpenSource === 'function' || !controller.isStandalone;
+    const _text = `${source.label ? source.label + ' · ' : ''}${source.path}${source.line ? ':' + source.line + (source.endLine ? '–' + source.endLine : '') : ''}`;
+    const _href = formatProviderSourceUrl(_repo, source);
+    if (_href) {
+        return row([kbdBadge('SRC'), button(`${_text} ↗`, () => window.open(_href, '_blank', 'noopener,noreferrer'), { 'data-source-link': _href })], { gap: '0.375rem', flexWrap: 'nowrap' });
+    }
+    if (_canOpenLocal && source?.path) {
+        return row([kbdBadge('SRC'), button(`${_text} ↗`, () => controller.openSourceEvidence(source, ownerId), { 'data-source-path': source.path, ...(source.line ? { 'data-source-line': String(source.line) } : {}), 'aria-label': `${controller.w.openInHost} · ${_text}` }, { textAlign: 'left', overflowWrap: 'anywhere', whiteSpace: 'normal', height: 'auto', minHeight: '1.625rem', padding: '0.1875rem 0.5rem' })], { gap: '0.375rem', flexWrap: 'nowrap' });
+    }
+    return row([kbdBadge('SRC'), label(_text, { fontSize: '0.75rem', overflowWrap: 'anywhere', flex: '1' })], { gap: '0.375rem', flexWrap: 'nowrap' });
+}
+
 export function renderPassport(controller) {
     const _id = controller.selection?.id;
     const _node = controller.index.nodeById.get(_id);
@@ -156,28 +171,59 @@ export function renderPassport(controller) {
     const _direct = controller.index.direct(_id);
     const _repo = controller.diagram.repository;
     const _canOpenLocal = typeof controller.options.onOpenSource === 'function' || !controller.isStandalone;
-    const _renderSource = (source) => {
-        const _text = `${source.label ? source.label + ' · ' : ''}${source.path}${source.line ? ':' + source.line + (source.endLine ? '–' + source.endLine : '') : ''}`;
-        const _href = formatProviderSourceUrl(_repo, source);
-        if (_href) {
-            return row([kbdBadge('SRC'), button(`${_text} ↗`, () => window.open(_href, '_blank', 'noopener,noreferrer'), { 'data-source-link': _href })], { gap: '0.375rem', flexWrap: 'nowrap' });
-        }
-        if (_canOpenLocal && source?.path) {
-            return row([kbdBadge('SRC'), button(`${_text} ↗`, () => controller.openSourceEvidence(source, _id), { 'data-source-path': source.path, ...(source.line ? { 'data-source-line': String(source.line) } : {}), 'aria-label': `${controller.w.openInHost} · ${_text}` }, { textAlign: 'left', overflowWrap: 'anywhere', whiteSpace: 'normal', height: 'auto', minHeight: '1.625rem', padding: '0.1875rem 0.5rem' })], { gap: '0.375rem', flexWrap: 'nowrap' });
-        }
-        return row([kbdBadge('SRC'), label(_text, { fontSize: '0.75rem', overflowWrap: 'anywhere', flex: '1' })], { gap: '0.375rem', flexWrap: 'nowrap' });
-    };
     const _treeHasChildren = controller.treeChildIds?.(_id)?.length > 0;
     const _treeCollapsed = controller.isBranchCollapsed?.(_id);
+
+    const _timingBlocks = [];
+    if (Number.isFinite(_node.startMs)) {
+        const _wallTotal = Number.isFinite(_node.totalMs) && _node.totalMs > 0 ? _node.totalMs : controller.index.nodes.reduce((max, n) => Math.max(max, (Number(n.startMs) || 0) + (Number(n.durationMs) || 0)), 0);
+        const _unit = resolveWaterfallUnit(_wallTotal || _node.startMs + (Number(_node.durationMs) || 0), _node.unit || 'auto');
+        const _isOpen = Boolean(_node.open || _node.status === 'incomplete');
+        const _durMs = Number.isFinite(_node.durationMs) ? Math.max(0, _node.durationMs) : 0;
+        const _startText = formatWaterfallValue(_node.startMs, _unit);
+        const _durText = formatWaterfallDuration(_durMs, _unit, { open: _isOpen, locale: controller.locale });
+        const _rangeText = _isOpen ? `${_startText} → … · ${_durText}` : `${_startText} – ${formatWaterfallValue(_node.startMs + _durMs, _unit)} · ${_durText}`;
+        const _shareText = !_isOpen && _wallTotal > 0 ? ` · ${((_durMs / _wallTotal) * 100).toFixed(1)}% ${controller.w.ofWall || 'of wall'}` : '';
+        const _metaParts = [];
+        if (_node.service) {
+            _metaParts.push(`${controller.w.service || 'Service'}: ${_node.service}`);
+        }
+        if (_node.status) {
+            _metaParts.push(`${controller.w.status || 'Status'}: ${_node.status}`);
+        }
+        _timingBlocks.push(
+            box(
+                [label(controller.w.timing || 'Timing', { fontSize: '0.75rem', fontWeight: 650 }), label(`${_rangeText}${_shareText}`, { fontSize: '0.75rem', fontFamily: 'var(--jam-typography-font-family-mono)' }), ...(_metaParts.length ? [label(_metaParts.join(' · '), { fontSize: '0.72rem', opacity: 0.82 })] : [])],
+                {
+                    padding: '0.5rem 0.625rem',
+                    borderRadius: 'var(--jam-border-radius-m)',
+                    border: 'var(--jam-border-width-xs) solid var(--jam-color-outline-subtle)',
+                    background: 'var(--jam-color-surface-lower)',
+                    gap: '0.1875rem'
+                },
+                { 'data-viewer-timing': '' }
+            )
+        );
+    }
+    const _timelineBlocks = [];
+    if (_node.at !== undefined || _node.lane !== undefined) {
+        const _parts = [_node.lane, _node.at !== undefined ? String(_node.at) : ''].filter(Boolean);
+        if (_parts.length) {
+            _timelineBlocks.push(label(_parts.join(' › '), { fontSize: '0.75rem', fontFamily: 'var(--jam-typography-font-family-mono)', opacity: 0.82 }));
+        }
+    }
+
     controller.panel(_node.label, [
         label(`${roleLabel(_node.kind, controller.locale)} · ${_node.id}${_node.change ? ` · ${roleLabel(_node.change, controller.locale)}` : ''}`, { fontSize: '0.75rem', opacity: 0.7 }),
+        ..._timingBlocks,
+        ..._timelineBlocks,
         ...(_node.detail ? [label(_node.detail, { fontSize: '0.8125rem' })] : []),
         ...(_node.explanation ? [box([label(controller.w.explain, { fontSize: '0.75rem', fontWeight: 650 }), label(_node.explanation, { fontSize: '0.8125rem', lineHeight: 1.55 })], { padding: '0.625rem 0.75rem', borderRadius: 'var(--jam-border-radius-m)', border: 'var(--jam-border-width-xs) solid var(--jam-color-outline-subtle)', background: 'var(--jam-color-surface-lower)', gap: '0.25rem' }, { 'data-viewer-explanation': '' })] : []),
         ...(Array.isArray(_node.attributes) && _node.attributes.length ? [label(controller.w.attributes, { fontSize: '0.75rem', fontWeight: 650 }), ..._node.attributes.map((attr) => label(typeof attr === 'string' ? attr : `${attr.name}: ${attr.type || ''}${attr.key ? ` [${Array.isArray(attr.key) ? attr.key.join(',') : attr.key}]` : ''}${attr.references ? ` → ${attr.references}` : ''}${attr.previousType ? ` (was ${attr.previousType})` : ''}`, { fontSize: '0.75rem', fontFamily: 'var(--jam-typography-font-family-mono)' }))] : []),
-        ...(Array.isArray(_node.methods) && _node.methods.length ? [label(controller.w.methods, { fontSize: '0.75rem', fontWeight: 650 }), ..._node.methods.map((m) => label(typeof m === 'string' ? m : `${m.visibility || ''} ${m.name}(${m.params || ''})${m.returns ? ': ' + m.returns : ''}`.trim(), { fontSize: '0.75rem', fontFamily: 'var(--jam-typography-font-family-mono)' }))] : []),
+        ...(Array.isArray(_node.methods) && _node.methods.length ? [label(controller.w.methods, { fontSize: '0.75rem', fontWeight: 650 }), ..._node.methods.map((m) => label(formatClassMethodSignature(m), { fontSize: '0.75rem', fontFamily: 'var(--jam-typography-font-family-mono)' }))] : []),
         ...['context', 'tag', 'brand'].filter((key) => _node[key]).map((key) => label(`${controller.w[key]} · ${typeof _node[key] === 'string' ? _node[key] : _node[key].label || _node[key].name || JSON.stringify(_node[key])}`, { fontSize: '0.75rem', overflowWrap: 'anywhere' })),
         ...(_node.drilldowns?.length ? [label(controller.w.drilldown, { fontSize: '0.75rem', fontWeight: 650 }), ..._node.drilldowns.map((target) => button(`${target.label} ↗`, () => controller.navigateDrilldown(target), { ...(target.href ? { 'data-drilldown-href': target.href } : {}), ...(target.diagram ? { 'data-drilldown-diagram': target.diagram } : {}) }))] : []),
-        ...(Array.isArray(_node.evidence) && _node.evidence.length ? [label(`${controller.w.evidence}${_repo?.linkMode === 'local-only' && !_canOpenLocal ? ` · ${controller.w.localOnly}` : ''}`, { fontSize: '0.75rem', fontWeight: 650 }), ..._node.evidence.map(_renderSource)] : []),
+        ...(Array.isArray(_node.evidence) && _node.evidence.length ? [label(`${controller.w.evidence}${_repo?.linkMode === 'local-only' && !_canOpenLocal ? ` · ${controller.w.localOnly}` : ''}`, { fontSize: '0.75rem', fontWeight: 650 }), ..._node.evidence.map((source) => renderSourceRow(controller, source, _id))] : []),
         row([button(controller.w.upstream, () => controller.reach('upstream')), button(controller.w.downstream, () => controller.reach('downstream')), ...(_treeHasChildren ? [button(_treeCollapsed ? controller.w.expandBranch : controller.w.collapseBranch, () => controller.toggleBranch(_id))] : []), button(controller.w.copy, () => controller.copyLink())]),
         label(`${controller.w.relationships} · ${_direct.incoming.length} ← / ${_direct.outgoing.length} → / ${_direct.loops.length} ↺`, { fontSize: '0.75rem', fontWeight: 650 }),
         ..._direct.edges.map((edge) => edgeButton(controller, edge)),
@@ -210,7 +256,16 @@ export function renderRelationship(controller) {
             _payloadBlocks.push(label(`${controller.w.sample}:\n${typeof _payload.sample === 'string' ? _payload.sample : JSON.stringify(_payload.sample, null, 2)}`, { fontSize: '0.6875rem', fontFamily: 'var(--jam-typography-font-family-mono)', padding: '0.5rem', borderRadius: 'var(--jam-border-radius-s)', border: 'var(--jam-border-width-xs) solid var(--jam-color-outline-subtle)' }));
         }
     }
-    controller.panel(_edge.label || _edge.id, [label(`${_edge.id}${_edge.change ? ` · ${roleLabel(_edge.change, controller.locale)}` : ''}${_edge.cardinality ? ` · ${_edge.cardinality}` : ''}${_edges.length > 1 ? ` · ${_edgeIdx + 1}/${_edges.length}` : ''}`, { fontSize: '0.75rem', opacity: 0.7 }), row([button(controller.index.nodeById.get(_edge.from).label, () => controller.focus(_edge.from)), label('→', { opacity: 0.6 }), button(controller.index.nodeById.get(_edge.to).label, () => controller.focus(_edge.to))]), ..._payloadBlocks, row([...(_edges.length > 1 ? [button('‹', () => controller.stepRelationship(-1), { 'aria-label': controller.w.previous, 'data-viewer-edge-prev': '' }), button('›', () => controller.stepRelationship(1), { 'aria-label': controller.w.next, 'data-viewer-edge-next': '' })] : []), button(`▶ ${controller.w.play}`, () => controller.playRelationship(_edge)), button(controller.w.copy, () => controller.copyLink())])]);
+    const _citations = Array.isArray(_edge.citations) && _edge.citations.length ? _edge.citations : Array.isArray(_edge.evidence) && _edge.evidence.length ? _edge.evidence : [];
+    const _citationBlocks = _citations.length ? [label(controller.w.citations || controller.w.evidence || 'Citations', { fontSize: '0.75rem', fontWeight: 650 }), ..._citations.map((source) => renderSourceRow(controller, source, _edge.id))] : [];
+    controller.panel(_edge.label || _edge.id, [
+        label(`${_edge.id}${_edge.change ? ` · ${roleLabel(_edge.change, controller.locale)}` : ''}${_edge.cardinality ? ` · ${_edge.cardinality}` : ''}${_edges.length > 1 ? ` · ${_edgeIdx + 1}/${_edges.length}` : ''}`, { fontSize: '0.75rem', opacity: 0.7 }),
+        row([button(controller.index.nodeById.get(_edge.from).label, () => controller.focus(_edge.from)), label('→', { opacity: 0.6 }), button(controller.index.nodeById.get(_edge.to).label, () => controller.focus(_edge.to))]),
+        ...(_edge.detail ? [label(_edge.detail, { fontSize: '0.8125rem' })] : []),
+        ..._payloadBlocks,
+        ..._citationBlocks,
+        row([...(_edges.length > 1 ? [button('‹', () => controller.stepRelationship(-1), { 'aria-label': controller.w.previous, 'data-viewer-edge-prev': '' }), button('›', () => controller.stepRelationship(1), { 'aria-label': controller.w.next, 'data-viewer-edge-next': '' })] : []), button(`▶ ${controller.w.play}`, () => controller.playRelationship(_edge)), button(controller.w.copy, () => controller.copyLink())])
+    ]);
 }
 
 export function renderLens(controller) {

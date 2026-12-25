@@ -1,4 +1,5 @@
 import { words, presetMeta, presetStyle, label, box, row, button, replace, roleLabel, localizeError, resolveReadingLinkTemplate, readValidatedFromParam, isStandaloneHost } from './viewer-ui.mjs';
+import { legendSwatchSpec } from './diagram-builders.mjs';
 import { exportDiagram } from './viewer-export.mjs';
 import { validateSameDirHref } from './semantics.mjs';
 import { planAmbientRelay, stopAmbientChoreography, syncAmbientChoreography, scheduleHoverTrace, cancelHoverTrace } from './viewer-choreography.mjs';
@@ -346,8 +347,8 @@ export class ViewerController {
             '[data-archify-viewer] [data-viewer-part="director"] jam-button[aria-pressed="true"] { opacity: 1; font-weight: 650; border-color: color-mix(in srgb, var(--jam-color-fg-primary) 55%, var(--jam-color-outline-subtle)) !important; background: color-mix(in srgb, var(--jam-color-fg-primary) 14%, var(--jam-color-surface-higher)) !important; color: var(--jam-color-fg-primary) !important; }',
             '[data-archify-viewer] [data-viewer-part="navigation"] jam-button { font-weight: 550; border-radius: var(--jam-border-radius-s) !important; white-space: nowrap; }',
             '[data-archify-viewer] [data-viewer-part="navigation"] jam-button[aria-expanded="true"] { background: color-mix(in srgb, var(--jam-color-fg-primary) 16%, var(--jam-color-surface-higher)) !important; color: var(--jam-color-fg-primary) !important; font-weight: 650; }',
-            '[data-archify-viewer] [data-viewer-legend] jam-button { border: var(--jam-border-width-xs) solid var(--jam-color-outline-faint) !important; background: color-mix(in srgb, var(--jam-color-surface-higher) 82%, transparent) !important; border-radius: 999rem !important; padding: 0.1875rem 0.625rem !important; min-height: 1.5rem !important; font-size: 0.7rem !important; }',
-            '[data-archify-viewer] [data-viewer-legend] jam-button[aria-pressed="true"] { border-color: var(--jam-color-fg-primary) !important; background: color-mix(in srgb, var(--jam-color-fg-primary) 15%, var(--jam-color-surface-higher)) !important; color: var(--jam-color-fg-primary) !important; font-weight: 650; }',
+            '[data-archify-viewer] [data-viewer-legend] [data-legend-kind]:hover, [data-archify-viewer] [data-viewer-legend] [data-legend-kind]:focus-visible { border-color: var(--jam-color-fg-primary) !important; outline: none; }',
+            '[data-archify-viewer] [data-viewer-legend] [data-legend-kind][aria-pressed="true"] { border-color: var(--jam-color-fg-primary) !important; background: color-mix(in srgb, var(--jam-color-fg-primary) 15%, var(--jam-color-surface-higher)) !important; color: var(--jam-color-fg-primary) !important; font-weight: 650; }',
             '[data-viewer-menu-item] { transition: background var(--jam-motion-fast) ease; }',
             '[data-viewer-menu-item]:not([aria-disabled="true"]):hover, [data-viewer-menu-item]:not([aria-disabled="true"]):focus-visible { background: color-mix(in srgb, var(--jam-color-fg-primary) 10%, var(--jam-color-surface-lower)); outline: none; }',
             '[data-viewer-menu-item][data-viewer-menu-active="true"] { background: color-mix(in srgb, var(--jam-color-fg-primary) 14%, var(--jam-color-surface-lower)); }',
@@ -495,6 +496,9 @@ export class ViewerController {
         }
     }
     installTreeToggles(diagram = this.diagram) {
+        if (diagram?.type !== 'tree') {
+            return;
+        }
         const _canvas = this.root.querySelector(`[data-viewer-canvas="${CSS.escape(diagram.id)}"]`);
         if (!_canvas || !_canvas.ownerDocument) {
             return;
@@ -513,10 +517,33 @@ export class ViewerController {
             }
             let _pill = _el.querySelector(`[data-archify-tree-toggle="${CSS.escape(parentId)}"]`);
             if (!_pill) {
-                _pill = _canvas.ownerDocument.createElement('button');
-                _pill.type = 'button';
-                _pill.setAttribute('data-archify-tree-toggle', parentId);
-                _pill.setAttribute('jam-artifact-exclude', '');
+                _pill = jame({
+                    type: 'button-ghost',
+                    cap: '',
+                    attrs: {
+                        'data-archify-tree-toggle': parentId,
+                        'jam-artifact-exclude': '',
+                        role: 'button',
+                        tabindex: '0'
+                    },
+                    style: {
+                        position: 'absolute',
+                        right: '0.375rem',
+                        top: '0.375rem',
+                        zIndex: 4,
+                        minWidth: '1.375rem',
+                        height: '1.125rem',
+                        minHeight: '1.125rem',
+                        padding: '0 0.3125rem',
+                        fontSize: '0.65rem',
+                        fontWeight: 700,
+                        fontFamily: 'var(--jam-typography-font-family-mono)',
+                        borderRadius: 'var(--jam-border-radius-s)',
+                        border: 'var(--jam-border-width-xs) solid var(--jam-color-outline-subtle)',
+                        background: 'var(--jam-color-surface-higher)',
+                        color: 'var(--jam-color-fg-default)'
+                    }
+                });
                 _el.appendChild(_pill);
             }
             this.syncTreeTogglePill(_pill, parentId, diagram);
@@ -525,7 +552,12 @@ export class ViewerController {
     syncTreeTogglePill(pill, nodeId, diagram = this.diagram) {
         const _collapsed = this.isBranchCollapsed(nodeId, diagram);
         const _count = this.treeDescendantIds(nodeId, diagram).length;
-        pill.textContent = _collapsed ? `+${_count}` : '−';
+        const _text = _collapsed ? `+${_count}` : '−';
+        if ('cap' in pill) {
+            pill.cap = _text;
+        } else {
+            pill.textContent = _text;
+        }
         pill.setAttribute('aria-expanded', String(!_collapsed));
         pill.setAttribute('aria-label', `${_collapsed ? this.w.expandBranch : this.w.collapseBranch} (${_count})`);
     }
@@ -1002,11 +1034,76 @@ export class ViewerController {
         return `${_override || (entry.category === 'node' ? roleLabel(entry.key, this.locale) : _variants[entry.key]?.[this.locale === 'zh-CN' ? 1 : 0] || entry.label)} · ${entry.count}`;
     }
     legendStyle() {
-        return { position: 'absolute', left: '1.75rem', bottom: '1.125rem', gap: '0.5rem', maxWidth: 'calc(100% - 3.5rem)', fontSize: '0.8125rem', zIndex: 3 };
+        return { position: 'absolute', left: '1.75rem', bottom: '1.125rem', gap: '0.4375rem', maxWidth: 'calc(100% - 3.5rem)', fontSize: '0.8125rem', zIndex: 3 };
+    }
+    legendItem(entry, diagram = this.diagram, { interactive = false } = {}) {
+        const _caption = this.legendCaption(entry, diagram);
+        const _spec = legendSwatchSpec(entry, diagram.type || 'architecture');
+        const _isLine = _spec.shape === 'line';
+        const _isBar = _spec.shape === 'bar';
+        const _swatch = {
+            type: 'container',
+            ...(_spec.color ? { color: _spec.color } : {}),
+            attrs: { 'data-legend-swatch': entry.key, 'aria-hidden': 'true' },
+            style: {
+                display: 'inline-block',
+                width: _isLine ? '0.875rem' : _isBar ? '0.75rem' : '0.5625rem',
+                height: _isLine ? '0.375rem' : _isBar ? '0.5rem' : '0.5625rem',
+                borderRadius: _isLine || _isBar ? 'var(--jam-border-radius-xxs)' : '50%',
+                background: _spec.background,
+                border: _spec.border,
+                boxSizing: 'border-box',
+                flex: 'none'
+            }
+        };
+        const _baseStyle = {
+            display: 'inline-flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: '0.375rem',
+            padding: '0.1875rem 0.5625rem',
+            minHeight: '1.5rem',
+            borderRadius: '999rem',
+            border: 'var(--jam-border-width-xs) solid var(--jam-color-outline-faint)',
+            background: 'color-mix(in srgb, var(--jam-color-surface-higher) 86%, transparent)',
+            boxSizing: 'border-box',
+            flex: 'none',
+            ...(interactive ? { cursor: 'pointer', userSelect: 'none' } : {})
+        };
+        const _textNode = label(_caption, { fontSize: '0.7rem', fontWeight: 550, lineHeight: 1.2, whiteSpace: 'nowrap', color: 'var(--jam-color-fg-default)' });
+        if (!interactive) {
+            return {
+                type: 'container',
+                attrs: { 'data-legend-item': entry.key },
+                style: _baseStyle,
+                components: [_swatch, _textNode]
+            };
+        }
+        const _pressed = this.lensKinds.includes(entry.key);
+        return {
+            type: 'container',
+            attrs: {
+                role: 'button',
+                tabindex: '0',
+                'aria-label': _caption,
+                'aria-pressed': String(_pressed),
+                'data-legend-kind': entry.key,
+                'data-legend-item': entry.key
+            },
+            style: _baseStyle,
+            onclick: () => this.toggleLens(entry.key),
+            onkeydown: (event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    this.toggleLens(entry.key);
+                }
+            },
+            components: [_swatch, _textNode]
+        };
     }
     exportLegend() {
         const _entries = this.legendEntries();
-        return _entries.length ? [row([label(this.w.legend, { fontSize: '0.6875rem', textTransform: 'uppercase', opacity: 0.65 }), ..._entries.map((entry) => label(this.legendCaption(entry), { fontSize: '0.75rem', padding: '0.3125rem 0.625rem' }))], this.legendStyle())] : [];
+        return _entries.length ? [row([label(this.w.legend, { fontSize: '0.6875rem', textTransform: 'uppercase', letterSpacing: '.08em', opacity: 0.65 }), ..._entries.map((entry) => this.legendItem(entry, this.diagram, { interactive: false }))], this.legendStyle())] : [];
     }
     renderLegends() {
         for (const diagram of this.options.diagrams) {
@@ -1017,7 +1114,7 @@ export class ViewerController {
                 _canvas.append(_legend);
             }
             const _entries = this.legendEntries(diagram);
-            replace(_legend, _entries.length ? [label(this.w.legend, { fontSize: '0.6875rem', textTransform: 'uppercase', letterSpacing: '.08em', opacity: 0.65 }), ..._entries.map((entry) => (entry.interactive ? button(this.legendCaption(entry, diagram), () => this.toggleLens(entry.key), { 'data-legend-kind': entry.key, 'aria-pressed': String(this.lensKinds.includes(entry.key)) }) : label(this.legendCaption(entry, diagram), { fontSize: '0.75rem' })))] : []);
+            replace(_legend, _entries.length ? [label(this.w.legend, { fontSize: '0.6875rem', textTransform: 'uppercase', letterSpacing: '.08em', opacity: 0.65 }), ..._entries.map((entry) => this.legendItem(entry, diagram, { interactive: entry.interactive }))] : []);
         }
     }
     async showDiagram(id) {
@@ -2120,6 +2217,9 @@ export class ViewerController {
         }
     }
     keydown(event) {
+        if (event.isComposing) {
+            return;
+        }
         if (event.key === 'Escape') {
             event.preventDefault();
             if (this.panelMode) {

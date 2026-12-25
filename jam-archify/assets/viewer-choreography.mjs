@@ -2,6 +2,7 @@
 // Lychee owns every path animation; this module schedules & cleans up handles without duplicating geometry.
 
 export const STATIC_AMBIENT_TYPES = new Set(['erd', 'class', 'tree']);
+export const AMBIENT_TIME_SCALE = 1 / 0.55;
 
 function isEligibleEdge(canvas, edge) {
     if (!edge || edge.change === 'removed') {
@@ -100,7 +101,14 @@ export function planAmbientRelay(controller) {
         _span = _maxSpan;
     }
     const _cycle = Math.max(5400, Math.round(_span + 1200));
-    return { records: _records, cycle: _cycle };
+    return {
+        records: _records.map((rec) => ({
+            ...rec,
+            depart: Math.round(rec.depart * AMBIENT_TIME_SCALE),
+            travel: Math.round(rec.travel * AMBIENT_TIME_SCALE)
+        })),
+        cycle: Math.round(_cycle * AMBIENT_TIME_SCALE)
+    };
 }
 
 export function stopAmbientChoreography(controller) {
@@ -184,7 +192,7 @@ function startLifecycleWalk(controller, gen) {
             try {
                 const _handle = _line.play({
                     effect: 'comet',
-                    duration: 820,
+                    duration: Math.round(820 * AMBIENT_TIME_SCALE),
                     easing: 'easeInOut',
                     glow: true,
                     arrivalPulse: true,
@@ -215,7 +223,7 @@ function startDataflowStream(controller) {
                 effect: 'packet',
                 count: 3,
                 loop: true,
-                duration: 2200,
+                duration: Math.round(2200 * AMBIENT_TIME_SCALE),
                 phase: (i * 0.17) % 1,
                 glow: true
             });
@@ -260,7 +268,7 @@ function startTimelineSweep(controller, gen) {
             return _el ? { el: _el, x: _el.offsetLeft + _el.offsetWidth / 2 } : null;
         })
         .filter(Boolean);
-    const _duration = 5600;
+    const _duration = Math.round(5600 * AMBIENT_TIME_SCALE);
     const _start = performance.now();
     const _tick = (now) => {
         if (controller.ambientGen !== gen || controller.disposed) {
@@ -287,10 +295,11 @@ function startWaterfallReplay(controller, gen) {
     const _bars = controller.index.nodes
         .filter((node) => Number.isFinite(node.startMs) && Number.isFinite(node.durationMs) && node.durationMs > 0)
         .map((node) => {
-            const _el = controller.node(node.id);
-            if (!_el) {
+            const _nodeEl = controller.node(node.id);
+            if (!_nodeEl) {
                 return null;
             }
+            const _el = _nodeEl.hasAttribute?.('data-waterfall-bar') ? _nodeEl : _nodeEl.querySelector?.('[data-waterfall-bar]') || _nodeEl;
             return {
                 el: _el,
                 startMs: node.startMs,
@@ -315,8 +324,8 @@ function startWaterfallReplay(controller, gen) {
         }
     });
 
-    const _sweepMs = 3400;
-    const _holdMs = 1200;
+    const _sweepMs = Math.round(3400 * AMBIENT_TIME_SCALE);
+    const _holdMs = Math.round(1200 * AMBIENT_TIME_SCALE);
     const _cycleMs = _sweepMs + _holdMs;
     const _start = performance.now();
     const _tick = (now) => {

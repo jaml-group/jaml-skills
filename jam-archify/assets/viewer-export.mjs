@@ -1,5 +1,5 @@
 import { buildSemanticIndex } from './semantics.mjs';
-import { presetStyle, changePalette } from './viewer-ui.mjs';
+import { presets, presetStyle, changePalette } from './viewer-ui.mjs';
 import { resolveBrandMark } from './brands.mjs';
 
 let exportSequence = 0;
@@ -81,7 +81,7 @@ export function createExportJaml(diagram, { prefix, darkMode = false, preset = '
     if (!safeId.test(prefix ?? '') || !diagram?.canvas || !Array.isArray(diagram.connections) || !Array.isArray(legend)) {
         throw new TypeError('Export requires a native diagram, static legend and safe private ID prefix.');
     }
-    if (!['classic', 'signal-flow', 'blueprint', 'editorial'].includes(preset) || typeof darkMode !== 'boolean') {
+    if (!presets.includes(preset) || typeof darkMode !== 'boolean') {
         throw new TypeError('Unknown export preset or color mode.');
     }
     const _selection = selection ? semanticCardSnapshot(diagram, selection) : null;

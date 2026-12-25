@@ -103,6 +103,25 @@ export async function verifyViewerInstance(controller, formats = ['png', 'jpeg',
     return { state: controller.snapshot(), formats: _formats, bounds: [controller.canvas.offsetWidth, controller.canvas.offsetHeight], geometry: lychee.inspect(controller.canvas), cameraHooks: controller.restoreInput.length };
 }
 
+function isExcludedOrHidden(el, canvas) {
+    let _cur = el;
+    while (_cur && _cur !== canvas) {
+        if (_cur.hasAttribute?.('jam-artifact-exclude') || _cur.hasAttribute?.('data-artifact-exclude') || _cur.getAttribute?.('data-archify-collapsed-descendant') === 'true' || _cur.hasAttribute?.('data-viewer-legend')) {
+            return true;
+        }
+        const _cs = getComputedStyle(_cur);
+        if (_cs.display === 'none' || _cs.visibility === 'hidden') {
+            return true;
+        }
+        _cur = _cur.parentElement;
+    }
+    return false;
+}
+
+function rectsOverlapHorizontally(a, b, tolerance = 1) {
+    return a.right > b.left + tolerance && b.right > a.left + tolerance && a.bottom > b.top + tolerance && b.bottom > a.top + tolerance;
+}
+
 export async function verifyViewerDiagrams(controller) {
     await controller.ready;
     const _results = [];
@@ -113,34 +132,124 @@ export async function verifyViewerDiagrams(controller) {
             await controller.fit();
             await new Promise(requestAnimationFrame);
             await new Promise(requestAnimationFrame);
+            const _canvas = controller.canvas;
+            const _canvasRect = _canvas.getBoundingClientRect();
             const _viewport = controller.part('viewport').getBoundingClientRect();
-            const _nodes = [...controller.canvas.querySelectorAll('[data-archify-node]')];
+            const _nodes = [..._canvas.querySelectorAll('[data-archify-node]')].filter((el) => !isExcludedOrHidden(el, _canvas));
             const _outside = _nodes
                 .filter((node) => {
                     const _rect = node.getBoundingClientRect();
                     return _rect.left < _viewport.left - 1 || _rect.top < _viewport.top - 1 || _rect.right > _viewport.right + 1 || _rect.bottom > _viewport.bottom + 1;
                 })
                 .map((node) => node.id);
-            const _clipped = _nodes
-                .filter((node) => {
-                    const _magnets = [...node.querySelectorAll(':scope > [jam-magnet]')];
-                    const _prev = _magnets.map((m) => [m, m.style.display]);
-                    for (const m of _magnets) {
-                        m.style.display = 'none';
+
+            // Check ALL visible positioned canvas children (nodes, row titles, external durations, axis ticks, headers, edge labels) against canvasRect.
+            const _boundTargets = new Set(_nodes);
+            for (const el of _canvas.querySelectorAll('[data-waterfall-duration], [data-waterfall-title], [id$="-row-title"], [data-archify-axis-tick], [data-archify-header], :scope > jam-label, :scope > jam-container')) {
+                if (!isExcludedOrHidden(el, _canvas)) {
+                    _boundTargets.add(el);
+                }
+            }
+            for (const edge of diagram.index.edges) {
+                const _lbl = controller.edgeLabelEl?.(_canvas, edge, diagram);
+                if (_lbl && !isExcludedOrHidden(_lbl, _canvas)) {
+                    _boundTargets.add(_lbl);
+                }
+            }
+            const _canvasOutside = [];
+            for (const el of _boundTargets) {
+                const _rect = el.getBoundingClientRect();
+                if (_rect.width <= 0 && _rect.height <= 0) {
+                    continue;
+                }
+                if (_rect.left < _canvasRect.left - 1.5 || _rect.top < _canvasRect.top - 1.5 || _rect.right > _canvasRect.right + 1.5 || _rect.bottom > _canvasRect.bottom + 1.5) {
+                    _canvasOutside.push(el.id || el.getAttribute('data-archify-node') || el.getAttribute('data-waterfall-duration') || el.getAttribute('data-archify-axis-tick') || el.tagName.toLowerCase());
+                }
+            }
+
+            // Text overflow check across nodes, external durations, axis ticks, and edge labels.
+            const _clipTargets = new Set(_nodes);
+            for (const el of _canvas.querySelectorAll('[data-waterfall-duration], [data-archify-axis-tick]')) {
+                if (!isExcludedOrHidden(el, _canvas)) {
+                    _clipTargets.add(el);
+                }
+            }
+            for (const edge of diagram.index.edges) {
+                const _lbl = controller.edgeLabelEl?.(_canvas, edge, diagram);
+                if (_lbl && !isExcludedOrHidden(_lbl, _canvas)) {
+                    _clipTargets.add(_lbl);
+                }
+            }
+            const _clipped = [];
+            for (const el of _clipTargets) {
+                const _ignored = [...el.querySelectorAll(':scope > [jam-magnet], :scope > [jam-artifact-exclude]')];
+                const _prev = _ignored.map((m) => [m, m.style.display]);
+                for (const m of _ignored) {
+                    m.style.display = 'none';
+                }
+                const _cs = getComputedStyle(el);
+                const _intentionalEllipsis = _cs.textOverflow === 'ellipsis' && _cs.whiteSpace === 'nowrap' && el.clientWidth >= 96;
+                const _overflow = !_intentionalEllipsis && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1);
+                for (const [m, disp] of _prev) {
+                    m.style.display = disp;
+                }
+                if (_overflow) {
+                    _clipped.push(el.id || el.getAttribute('data-archify-node') || el.getAttribute('data-waterfall-duration') || el.tagName.toLowerCase());
+                }
+            }
+
+            // Pairwise sibling collision checks (axis ticks, waterfall row titles vs axis, ERD column name vs type).
+            const _colliding = [];
+            for (const axis of _canvas.querySelectorAll('[data-archify-axis="waterfall"], [data-archify-axis="timeline"]')) {
+                const _tickEls = [...axis.querySelectorAll('[data-archify-axis-tick]')].filter((el) => !isExcludedOrHidden(el, _canvas));
+                const _tickRects = _tickEls.map((el) => ({ id: el.getAttribute('data-archify-axis-tick') || el.textContent, rect: el.getBoundingClientRect() })).sort((a, b) => a.rect.left - b.rect.left);
+                for (let i = 1; i < _tickRects.length; i++) {
+                    if (rectsOverlapHorizontally(_tickRects[i - 1].rect, _tickRects[i].rect, 1)) {
+                        _colliding.push(`axis-tick:${_tickRects[i - 1].id}~${_tickRects[i].id}`);
                     }
-                    const _overflow = node.scrollWidth > node.clientWidth + 1 || node.scrollHeight > node.clientHeight + 1;
-                    for (const [m, disp] of _prev) {
-                        m.style.display = disp;
+                }
+                if (axis.getAttribute('data-archify-axis') === 'waterfall') {
+                    const _axisRect = axis.getBoundingClientRect();
+                    for (const titleEl of _canvas.querySelectorAll('[data-waterfall-title], [id$="-row-title"]')) {
+                        if (!isExcludedOrHidden(titleEl, _canvas) && titleEl.getBoundingClientRect().right > _axisRect.left + 1) {
+                            _colliding.push(`wf-title:${titleEl.id}`);
+                        }
                     }
-                    return _overflow;
-                })
-                .map((node) => node.id);
-            const _inspection = lychee.inspect(controller.canvas);
-            _results.push({ diagram: diagram.id, nodes: _nodes.length, edges: diagram.index.edges.length, outside: _outside, clipped: _clipped, geometry: { status: _inspection.status, complete: _inspection.complete, diagnostics: _inspection.diagnostics }, scale: pear.getViewport(controller.canvas).scale });
+                }
+            }
+            for (const rowEl of _canvas.querySelectorAll('[data-erd-row]')) {
+                const _nameEl = rowEl.querySelector('[data-erd-col-name-group]');
+                const _typeEl = rowEl.querySelector('[data-erd-col-type]');
+                if (_nameEl && _typeEl && !isExcludedOrHidden(_nameEl, _canvas) && !isExcludedOrHidden(_typeEl, _canvas)) {
+                    if (rectsOverlapHorizontally(_nameEl.getBoundingClientRect(), _typeEl.getBoundingClientRect(), 1)) {
+                        _colliding.push(`erd-row:${rowEl.id}`);
+                    }
+                }
+            }
+
+            const _inspection = lychee.inspect(_canvas);
+            _results.push({
+                diagram: diagram.id,
+                nodes: _nodes.length,
+                edges: diagram.index.edges.length,
+                outside: _outside,
+                canvasOutside: _canvasOutside,
+                clipped: _clipped,
+                colliding: _colliding,
+                geometry: { status: _inspection.status, complete: _inspection.complete, diagnostics: _inspection.diagnostics },
+                scale: pear.getViewport(_canvas).scale
+            });
         }
     } finally {
         await controller.showDiagram(_original);
     }
     const _horizontalOverflow = document.documentElement.scrollWidth > document.documentElement.clientWidth;
-    return { passed: !_horizontalOverflow && _results.every((result) => !result.outside.length && !result.clipped.length && result.geometry.complete && result.geometry.status === 'passed'), theme: jam.isDarkMode() ? 'dark' : 'light', viewport: [innerWidth, innerHeight], horizontalOverflow: _horizontalOverflow, cameraHooks: controller.restoreInput.length, diagrams: _results };
+    return {
+        passed: !_horizontalOverflow && _results.every((result) => !result.outside.length && !result.canvasOutside.length && !result.clipped.length && !result.colliding.length && (result.edges === 0 || (result.geometry.complete && result.geometry.status === 'passed'))),
+        theme: jam.isDarkMode() ? 'dark' : 'light',
+        viewport: [innerWidth, innerHeight],
+        horizontalOverflow: _horizontalOverflow,
+        cameraHooks: controller.restoreInput.length,
+        diagrams: _results
+    };
 }

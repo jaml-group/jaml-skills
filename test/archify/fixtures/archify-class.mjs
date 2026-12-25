@@ -17,7 +17,9 @@ const connections = [
         to: '#cls-gateway',
         startAnchor: 'top',
         endAnchor: 'bottom',
-        dashed: true,
+        type: 'dashed',
+        endSymbol: 'hollowArrow',
+        endSymbolSize: 10,
         labelTarget: '#lbl-stripe-gateway',
         archify: { label: 'implements', variant: 'realization' }
     },
@@ -60,9 +62,7 @@ export const classDiagram = {
     label: 'Payment Modules (Class)',
     type: 'class',
     connections,
-    chapters: [
-        { id: 'charge-types', label: 'Charge abstraction and ledger', summary: 'PaymentService delegates to PaymentGateway and records ChargeStatus in LedgerEntry.', stops: ['service', 'gateway', 'ledger', 'status'] }
-    ],
+    chapters: [{ id: 'charge-types', label: 'Charge abstraction and ledger', summary: 'PaymentService delegates to PaymentGateway and records ChargeStatus in LedgerEntry.', stops: ['service', 'gateway', 'ledger', 'status'] }],
     canvas: {
         type: 'container',
         id: 'class-canvas',
@@ -88,8 +88,14 @@ export const classDiagram = {
                 top: 90,
                 width: 290,
                 explanation: 'Coordinates idempotent charge creation and double-entry ledger recording.',
-                attributes: [{ visibility: '-', name: 'gateway', type: 'PaymentGateway' }, { visibility: '-', name: 'ledger', type: 'LedgerEntry[]' }],
-                methods: [{ visibility: '+', name: 'charge(orderId, cents)' }, { visibility: '+', name: 'refund(chargeId)' }]
+                attributes: [
+                    { visibility: '-', name: 'gateway', type: 'PaymentGateway' },
+                    { visibility: '-', name: 'ledger', type: 'LedgerEntry[]' }
+                ],
+                methods: [
+                    { visibility: '+', name: 'charge(orderId, cents)' },
+                    { visibility: '+', name: 'refund(chargeId)' }
+                ]
             }),
             classTypeCard({
                 id: 'cls-gateway',
@@ -100,7 +106,11 @@ export const classDiagram = {
                 top: 101,
                 width: 280,
                 explanation: 'Provider-agnostic settlement contract implemented by external PSP adapters.',
-                methods: [{ visibility: '+', name: 'authorize(req)' }, { visibility: '+', name: 'capture(authId)' }, { visibility: '+', name: 'void(authId)' }]
+                methods: [
+                    { visibility: '+', name: 'authorize(req)' },
+                    { visibility: '+', name: 'capture(authId)' },
+                    { visibility: '+', name: 'void(authId)' }
+                ]
             }),
             classTypeCard({
                 id: 'cls-stripe',
@@ -112,7 +122,10 @@ export const classDiagram = {
                 width: 280,
                 explanation: 'Stripe HTTP client adapter mapping idempotency keys and webhook signatures.',
                 attributes: [{ visibility: '-', name: 'apiKey', type: 'string' }],
-                methods: [{ visibility: '+', name: 'authorize(req)' }, { visibility: '+', name: 'capture(authId)' }]
+                methods: [
+                    { visibility: '+', name: 'authorize(req)' },
+                    { visibility: '+', name: 'capture(authId)' }
+                ]
             }),
             classTypeCard({
                 id: 'cls-ledger',
@@ -123,7 +136,11 @@ export const classDiagram = {
                 top: 350,
                 width: 290,
                 explanation: 'Immutable accounting row appended for every state change.',
-                attributes: [{ visibility: '+', name: 'entryId', type: 'uuid' }, { visibility: '+', name: 'amountCents', type: 'int' }, { visibility: '+', name: 'status', type: 'ChargeStatus' }]
+                attributes: [
+                    { visibility: '+', name: 'entryId', type: 'uuid' },
+                    { visibility: '+', name: 'amountCents', type: 'int' },
+                    { visibility: '+', name: 'status', type: 'ChargeStatus' }
+                ]
             }),
             classTypeCard({
                 id: 'cls-status',
@@ -134,7 +151,11 @@ export const classDiagram = {
                 top: 350,
                 width: 230,
                 explanation: 'Closed set of legal payment lifecycle states.',
-                attributes: [{ visibility: ' ', name: 'PENDING' }, { visibility: ' ', name: 'CAPTURED' }, { visibility: ' ', name: 'REFUNDED' }]
+                attributes: [
+                    { visibility: ' ', name: 'PENDING' },
+                    { visibility: ' ', name: 'CAPTURED' },
+                    { visibility: ' ', name: 'REFUNDED' }
+                ]
             }),
             labelPill('lbl-service-gateway', 'uses'),
             labelPill('lbl-stripe-gateway', 'implements'),

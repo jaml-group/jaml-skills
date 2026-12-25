@@ -557,9 +557,19 @@ export function inspectNativeAuthoring(diagram, options = {}) {
         _add('timeline/timestamps', _missingTime.length ? 'failed' : 'passed', 'Every timeline event requires a timestamp or proportional at position.', { missingTimestamp: _missingTime });
     }
     if (diagram.type === 'waterfall') {
-        const _invalidSpans = _index.nodes.filter((node) => typeof node.startMs !== 'number' || node.startMs < 0 || typeof node.durationMs !== 'number' || node.durationMs < 0).map((node) => node.id);
+        const _invalidSpans = _index.nodes
+            .filter((node) => {
+                if (typeof node.startMs !== 'number' || node.startMs < 0) {
+                    return true;
+                }
+                if (node.open === true || node.status === 'incomplete') {
+                    return node.durationMs !== undefined && (typeof node.durationMs !== 'number' || node.durationMs < 0);
+                }
+                return typeof node.durationMs !== 'number' || node.durationMs < 0;
+            })
+            .map((node) => node.id);
         const _badParents = _index.nodes.filter((node) => node.parentId !== undefined && !_index.nodeById.has(node.parentId)).map((node) => node.id);
-        _add('waterfall/spans', _invalidSpans.length || _badParents.length ? 'failed' : 'passed', 'Every waterfall span requires non-negative startMs and durationMs and valid parentId references.', { invalidSpans: _invalidSpans, invalidParents: _badParents });
+        _add('waterfall/spans', _invalidSpans.length || _badParents.length ? 'failed' : 'passed', 'Every waterfall span requires non-negative startMs and durationMs (or incomplete/open status) and valid parentId references.', { invalidSpans: _invalidSpans, invalidParents: _badParents });
     }
     return _finish();
 }

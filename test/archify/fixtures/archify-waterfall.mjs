@@ -3,7 +3,7 @@ import { waterfallAxis, waterfallSpanRow } from '../../../jam-archify/assets/dia
 
 const connections = [
     { id: 'wf-auth-inv', from: '#span-auth', to: '#span-inventory', startAnchor: 'bottom', endAnchor: 'left', archify: { variant: 'causal' } },
-    { id: 'wf-inv-charge', from: '#span-inventory', to: '#span-charge', startAnchor: 'right', endAnchor: 'top', archify: { variant: 'blocks' } },
+    { id: 'wf-inv-charge', from: '#span-inventory', to: '#span-charge', startAnchor: 'bottom', endAnchor: 'left', archify: { variant: 'blocks' } },
     { id: 'wf-charge-receipt', from: '#span-charge', to: '#span-receipt', startAnchor: 'bottom', endAnchor: 'left', archify: { variant: 'dashed' } }
 ];
 
@@ -12,9 +12,7 @@ export const waterfallDiagram = {
     label: 'Checkout Latency (Waterfall)',
     type: 'waterfall',
     connections,
-    chapters: [
-        { id: 'critical-path', label: 'Checkout critical path', summary: 'Auth (55ms), Inventory Reserve (115ms), and Card Charge (210ms) account for 380ms of the 440ms request.', stops: ['auth', 'inventory', 'charge', 'receipt'] }
-    ],
+    chapters: [{ id: 'critical-path', label: 'Checkout critical path', summary: 'Auth (55ms), Inventory Reserve (115ms), and Card Charge (210ms) account for 380ms of the 440ms request.', stops: ['auth', 'inventory', 'charge', 'receipt'] }],
     canvas: {
         type: 'container',
         id: 'waterfall-canvas',
@@ -44,6 +42,7 @@ export const waterfallDiagram = {
                 axisWidth: 960,
                 top: 108,
                 height: 48,
+                hasChildren: true,
                 detail: 'HTTP 200 · API Gateway',
                 explanation: 'End-to-end synchronous checkout request envelope.'
             }),

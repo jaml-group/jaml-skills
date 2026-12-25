@@ -3,9 +3,9 @@
 export const componentKinds = Object.freeze(['frontend', 'backend', 'database', 'cloud', 'security', 'messagebus', 'external']);
 export const lifecycleKinds = Object.freeze(['start', 'active', 'waiting', 'decision', 'success', 'failure', 'neutral', 'external']);
 export const erdKinds = Object.freeze(['entity', 'table', 'view', 'junction', 'external']);
-export const classKinds = Object.freeze(['class', 'interface', 'abstract', 'enum', 'struct', 'module', 'external']);
+export const classKinds = Object.freeze(['class', 'interface', 'abstract', 'enum', 'record', 'struct', 'module', 'external']);
 export const treeKinds = Object.freeze(['root', 'branch', 'leaf', 'group', 'module', 'capability', 'external']);
-export const timelineKinds = Object.freeze(['milestone', 'incident', 'release', 'action', 'decision', 'note', 'external']);
+export const timelineKinds = Object.freeze(['milestone', 'incident', 'release', 'action', 'decision', 'note', 'external', 'default', 'change', 'alert', 'recovery']);
 export const waterfallKinds = Object.freeze(['span', 'request', 'service', 'database', 'cache', 'queue', 'external', 'critical']);
 export const diagramTypes = Object.freeze(['architecture', 'workflow', 'sequence', 'dataflow', 'lifecycle', 'erd', 'class', 'tree', 'timeline', 'waterfall']);
 export const changeStates = Object.freeze(['added', 'modified', 'removed', 'unchanged']);
@@ -63,6 +63,7 @@ const legendLabels = Object.freeze({
     interface: 'Interface',
     abstract: 'Abstract',
     enum: 'Enum',
+    record: 'Record',
     struct: 'Struct',
     module: 'Module',
     root: 'Root',
@@ -75,6 +76,9 @@ const legendLabels = Object.freeze({
     release: 'Release',
     action: 'Action',
     note: 'Note',
+    change: 'Change',
+    alert: 'Alert',
+    recovery: 'Recovery',
     span: 'Span',
     request: 'Request',
     service: 'Service',
@@ -281,7 +285,7 @@ export function buildSemanticIndex(canvas, connections, chapters = [], { type = 
                 if (_drilldowns) {
                     _record.drilldowns = _drilldowns;
                 }
-                for (const key of ['detail', 'brand', 'evidence', 'context', 'tag', 'attributes', 'methods', 'stereotype', 'domain', 'row', 'col', 'timestamp', 'at', 'lane', 'startMs', 'durationMs', 'parentId', 'depth']) {
+                for (const key of ['detail', 'brand', 'evidence', 'context', 'tag', 'attributes', 'methods', 'stereotype', 'domain', 'row', 'col', 'timestamp', 'at', 'lane', 'startMs', 'durationMs', 'totalMs', 'parentId', 'depth', 'service', 'status', 'unit', 'open', 'hasChildren', 'collapsed', 'sublabel']) {
                     if (_fact[key] !== undefined) {
                         _record[key] = copyFact(_fact[key], `Node ${_fact.id} ${key}`);
                     }
@@ -384,6 +388,15 @@ export function buildSemanticIndex(canvas, connections, chapters = [], { type = 
         }
         if (_metadata.payload !== undefined) {
             _edgeRecord.payload = copyFact(_metadata.payload, `Connection ${connection.id} payload`);
+        }
+        if (_metadata.detail !== undefined) {
+            _edgeRecord.detail = copyFact(_metadata.detail, `Connection ${connection.id} detail`);
+        }
+        if (_metadata.citations !== undefined) {
+            _edgeRecord.citations = copyFact(_metadata.citations, `Connection ${connection.id} citations`);
+        }
+        if (_metadata.evidence !== undefined) {
+            _edgeRecord.evidence = copyFact(_metadata.evidence, `Connection ${connection.id} evidence`);
         }
         const _edge = Object.freeze(_edgeRecord);
         _edgeMap.set(_edge.id, _edge);

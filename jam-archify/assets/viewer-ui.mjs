@@ -93,7 +93,16 @@ export const words = {
         svgDark: 'SVG · Dark',
         collapseBranch: 'Collapse branch',
         expandBranch: 'Expand branch',
-        openInHost: 'Open file'
+        openInHost: 'Open file',
+        timing: 'Timing',
+        service: 'Service',
+        status: 'Status',
+        ofWall: 'of wall',
+        incomplete: 'incomplete',
+        measured: 'Measured',
+        illustrative: 'Illustrative',
+        wallClock: 'Wall clock',
+        citations: 'Citations'
     },
     'zh-CN': {
         theme: '主题',
@@ -185,7 +194,16 @@ export const words = {
         svgDark: 'SVG · 深色',
         collapseBranch: '折叠分支',
         expandBranch: '展开分支',
-        openInHost: '打开文件'
+        openInHost: '打开文件',
+        timing: '耗时明细',
+        service: '所属服务',
+        status: '状态',
+        ofWall: '占总耗时',
+        incomplete: '进行中 / 未知',
+        measured: '实测耗时',
+        illustrative: '示意时长',
+        wallClock: '总耗时',
+        citations: '来源引用'
     }
 };
 
@@ -233,6 +251,7 @@ export const roles = {
     interface: ['◎', 'Interface', '接口'],
     abstract: ['◇', 'Abstract', '抽象类'],
     enum: ['☰', 'Enum', '枚举'],
+    record: ['◫', 'Record', '记录类'],
     struct: ['▣', 'Struct', '结构体'],
     module: ['◰', 'Module', '模块'],
     root: ['◈', 'Root', '根节点'],
@@ -245,6 +264,10 @@ export const roles = {
     release: ['★', 'Release', '版本发布'],
     action: ['▸', 'Action', '操作'],
     note: ['✎', 'Note', '说明'],
+    default: ['○', 'Default', '默认'],
+    change: ['◇', 'Change', '变更'],
+    alert: ['▲', 'Alert', '告警'],
+    recovery: ['✓', 'Recovery', '恢复'],
     span: ['▬', 'Span', '耗时跨度'],
     request: ['→', 'Request', '请求'],
     service: ['▣', 'Service', '服务'],
