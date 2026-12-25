@@ -239,6 +239,14 @@ test('Phase 3A browser gate: 5-diagram fixture passes Chrome geometry, reader ca
                 await new Promise(requestAnimationFrame);
                 const wfCards = v.querySelectorAll('[data-viewer-part="supporting"] [data-archify-card]').length;
 
+                await ctrl.showDiagram('p3a-sequence');
+                await new Promise(requestAnimationFrame);
+                const gw = ctrl.canvas.querySelector('#seq-gateway');
+                const gwBox = gw?.getBoundingClientRect();
+                const gwGlyph = gw?.querySelector('[aria-hidden="true"]')?.getBoundingClientRect();
+                const gwTitle = gw?.querySelectorAll('jam-label')?.[1]?.getBoundingClientRect();
+                const seqGlyphClear = Boolean(gwBox && gwGlyph && gwTitle && gwBox.right - gwGlyph.right >= 6 && gwGlyph.top - gwBox.top >= 5 && (gwGlyph.right <= gwTitle.left || gwGlyph.left >= gwTitle.right || gwGlyph.bottom <= gwTitle.top || gwGlyph.top >= gwTitle.bottom));
+
                 // Verify PNG + SVG export succeeds on dataflow
                 await ctrl.showDiagram('p3a-dataflow');
                 await new Promise(requestAnimationFrame);
@@ -252,6 +260,7 @@ test('Phase 3A browser gate: 5-diagram fixture passes Chrome geometry, reader ca
                     hasDetail,
                     hasCitation,
                     hasClassification,
+                    seqGlyphClear,
                     exportOk: Boolean(exp.formats.png && exp.formats.svg)
                 };
             })()`
@@ -265,6 +274,7 @@ test('Phase 3A browser gate: 5-diagram fixture passes Chrome geometry, reader ca
             assert.equal(run.result.hasDetail, true, `${run.theme} relationship popup must show edge detail`);
             assert.equal(run.result.hasCitation, true, `${run.theme} relationship popup must show edge citation`);
             assert.equal(run.result.hasClassification, true, `${run.theme} relationship popup must show edge classification`);
+            assert.equal(run.result.seqGlyphClear, true, `${run.theme} sequence participant corner glyph must clear title and border`);
             assert.equal(run.result.exportOk, true, `${run.theme} PNG/SVG export must succeed`);
         }
     } finally {

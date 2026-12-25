@@ -342,27 +342,27 @@ export class ViewerController {
             '[data-archify-viewer] [data-viewer-part="outline"][inert] { margin-right: 0 !important; border-width: 0 !important; padding: 0 !important; }',
             '[data-archify-viewer] [data-archify-choreo-active="true"] { box-shadow: 0 0 0 var(--jam-border-width-s) var(--jam-color-fg-primary), var(--jam-shadow-m) !important; }',
             '[data-archify-viewer] [data-archify-tree-toggle] { position: absolute; right: 0.375rem; top: 0.375rem; z-index: 4; display: inline-flex; align-items: center; justify-content: center; min-width: 1.375rem; height: 1.125rem; padding: 0 0.3125rem; font-size: 0.65rem; font-weight: 700; font-family: var(--jam-typography-font-family-mono); border-radius: var(--jam-border-radius-s); border: var(--jam-border-width-xs) solid var(--jam-color-outline-subtle); background: var(--jam-color-surface-higher); color: var(--jam-color-fg-default); cursor: pointer; user-select: none; }',
-            '[data-archify-viewer] [data-archify-tree-toggle][aria-expanded="false"] { border-color: var(--jam-color-fg-primary); color: var(--jam-color-fg-primary); background: color-mix(in srgb, var(--jam-color-fg-primary) 12%, var(--jam-color-surface-higher)); }',
+            '[data-archify-viewer] [data-archify-tree-toggle][aria-expanded="false"] { border-color: var(--jam-color-fg-primary); color: color-mix(in oklab, var(--jam-color-fg-primary) 62%, var(--jam-color-fg-default)); background: color-mix(in srgb, var(--jam-color-fg-primary) 12%, var(--jam-color-surface-higher)); }',
             '[data-archify-viewer] [data-archify-branch-collapsed="true"] { box-shadow: 0.1875rem 0.1875rem 0 -0.0625rem var(--jam-color-surface-higher), 0.1875rem 0.1875rem 0 0 var(--jam-color-outline-subtle), 0.375rem 0.375rem 0 -0.0625rem var(--jam-color-surface-higher), 0.375rem 0.375rem 0 0 var(--jam-color-outline-faint), var(--jam-shadow-s) !important; }',
             '[data-archify-viewer] [data-viewer-part="diagrams"] { padding: 0.1875rem; border-radius: var(--jam-border-radius-m); background: var(--jam-color-surface-lower); border: var(--jam-border-width-xs) solid var(--jam-color-outline-subtle); }',
             '[data-archify-viewer] [data-viewer-part="diagrams"] jam-button { border-radius: var(--jam-border-radius-s) !important; font-weight: 500; opacity: 0.78; transition: background var(--jam-motion-fast) ease, opacity var(--jam-motion-fast) ease, box-shadow var(--jam-motion-fast) ease; }',
             '[data-archify-viewer] [data-viewer-part="diagrams"] jam-button:hover { opacity: 1; }',
             '[data-archify-viewer] [data-viewer-part="diagrams"] jam-button[aria-pressed="true"] { opacity: 1; font-weight: 650; background: var(--jam-color-surface-higher) !important; box-shadow: inset 0 0 0 var(--jam-border-width-xs) var(--jam-color-outline-subtle), inset 0 calc(var(--jam-border-width-s) * -1) 0 0 var(--jam-color-fg-primary), var(--jam-shadow-xs); }',
             '[data-archify-viewer] [data-viewer-part="toolbar"] jam-button { border: var(--jam-border-width-xs) solid var(--jam-color-outline-subtle) !important; background: var(--jam-color-surface-higher) !important; font-weight: 500; transition: background var(--jam-motion-fast) ease, border-color var(--jam-motion-fast) ease; }',
-            '[data-archify-viewer] [data-viewer-part="toolbar"] jam-button[aria-pressed="true"] { border-color: var(--jam-color-fg-primary) !important; background: color-mix(in srgb, var(--jam-color-fg-primary) 14%, var(--jam-color-surface-higher)) !important; color: var(--jam-color-fg-primary) !important; font-weight: 650; }',
+            '[data-archify-viewer] [data-viewer-part="toolbar"] jam-button[aria-pressed="true"] { border-color: var(--jam-color-fg-primary) !important; background: color-mix(in srgb, var(--jam-color-fg-primary) 14%, var(--jam-color-surface-higher)) !important; color: color-mix(in oklab, var(--jam-color-fg-primary) 62%, var(--jam-color-fg-default)) !important; font-weight: 650; }',
             '[data-archify-viewer] [data-viewer-part="toolbar"] jam-button[data-viewer-trigger="export"] { background: var(--jam-color-fg-strong, var(--jam-color-fg-default)) !important; color: var(--jam-color-surface-default) !important; border-color: transparent !important; font-weight: 650; padding-inline: 0.875rem !important; }',
             '[data-archify-viewer] [data-viewer-part="director"] { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 0.25rem; }',
             '[data-archify-viewer] [data-viewer-part="director"] jam-button { border: var(--jam-border-width-xs) solid transparent !important; background: transparent; font-weight: 500; opacity: 0.84; white-space: nowrap; }',
             '[data-archify-viewer] [data-viewer-part="director"] jam-button:hover { opacity: 1; background: var(--jam-color-surface-lower) !important; }',
-            '[data-archify-viewer] [data-viewer-part="director"] jam-button[aria-pressed="true"] { opacity: 1; font-weight: 650; border-color: color-mix(in srgb, var(--jam-color-fg-primary) 55%, var(--jam-color-outline-subtle)) !important; background: color-mix(in srgb, var(--jam-color-fg-primary) 14%, var(--jam-color-surface-higher)) !important; color: var(--jam-color-fg-primary) !important; }',
+            '[data-archify-viewer] [data-viewer-part="director"] jam-button[aria-pressed="true"] { opacity: 1; font-weight: 650; border-color: color-mix(in srgb, var(--jam-color-fg-primary) 55%, var(--jam-color-outline-subtle)) !important; background: color-mix(in srgb, var(--jam-color-fg-primary) 14%, var(--jam-color-surface-higher)) !important; color: color-mix(in oklab, var(--jam-color-fg-primary) 62%, var(--jam-color-fg-default)) !important; }',
             '[data-archify-viewer] [data-viewer-part="navigation"] jam-button { font-weight: 550; border-radius: var(--jam-border-radius-s) !important; white-space: nowrap; }',
-            '[data-archify-viewer] [data-viewer-part="navigation"] jam-button[aria-expanded="true"] { background: color-mix(in srgb, var(--jam-color-fg-primary) 16%, var(--jam-color-surface-higher)) !important; color: var(--jam-color-fg-primary) !important; font-weight: 650; }',
+            '[data-archify-viewer] [data-viewer-part="navigation"] jam-button[aria-expanded="true"] { background: color-mix(in srgb, var(--jam-color-fg-primary) 16%, var(--jam-color-surface-higher)) !important; color: color-mix(in oklab, var(--jam-color-fg-primary) 62%, var(--jam-color-fg-default)) !important; font-weight: 650; }',
             '[data-archify-viewer] [data-viewer-legend] [data-legend-kind]:hover, [data-archify-viewer] [data-viewer-legend] [data-legend-kind]:focus-visible { border-color: var(--jam-color-fg-primary) !important; outline: none; }',
-            '[data-archify-viewer] [data-viewer-legend] [data-legend-kind][aria-pressed="true"] { border-color: var(--jam-color-fg-primary) !important; background: color-mix(in srgb, var(--jam-color-fg-primary) 15%, var(--jam-color-surface-higher)) !important; color: var(--jam-color-fg-primary) !important; font-weight: 650; }',
+            '[data-archify-viewer] [data-viewer-legend] [data-legend-kind][aria-pressed="true"] { border-color: var(--jam-color-fg-primary) !important; background: color-mix(in srgb, var(--jam-color-fg-primary) 15%, var(--jam-color-surface-higher)) !important; color: color-mix(in oklab, var(--jam-color-fg-primary) 62%, var(--jam-color-fg-default)) !important; font-weight: 650; }',
             '[data-viewer-menu-item] { transition: background var(--jam-motion-fast) ease; }',
             '[data-viewer-menu-item]:not([aria-disabled="true"]):hover, [data-viewer-menu-item]:not([aria-disabled="true"]):focus-visible { background: color-mix(in srgb, var(--jam-color-fg-primary) 10%, var(--jam-color-surface-lower)); outline: none; }',
             '[data-viewer-menu-item][data-viewer-menu-active="true"] { background: color-mix(in srgb, var(--jam-color-fg-primary) 14%, var(--jam-color-surface-lower)); }',
-            '[data-viewer-part="popup-body"] jam-button[aria-pressed="true"] { border-color: var(--jam-color-fg-primary) !important; background: color-mix(in srgb, var(--jam-color-fg-primary) 15%, var(--jam-color-surface-higher)) !important; color: var(--jam-color-fg-primary) !important; font-weight: 650; }',
+            '[data-viewer-part="popup-body"] jam-button[aria-pressed="true"] { border-color: var(--jam-color-fg-primary) !important; background: color-mix(in srgb, var(--jam-color-fg-primary) 15%, var(--jam-color-surface-higher)) !important; color: color-mix(in oklab, var(--jam-color-fg-primary) 62%, var(--jam-color-fg-default)) !important; font-weight: 650; }',
             '@media (prefers-reduced-motion: no-preference) {',
             '  @keyframes archify-live-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }',
             '  [data-archify-viewer] [data-viewer-motion][aria-pressed="true"]::before { content: ""; display: inline-block; width: 0.4375rem; height: 0.4375rem; border-radius: 50%; background: var(--jam-color-fg-primary); margin-right: 0.3125rem; vertical-align: middle; animation: archify-live-breathe 2.2s ease-in-out infinite; }',
@@ -638,7 +638,7 @@ export class ViewerController {
                           {
                               background: 'color-mix(in srgb, var(--jam-color-surface-higher) 94%, transparent)',
                               border: 'var(--jam-border-width-xs) solid var(--jam-color-fg-primary)',
-                              color: 'var(--jam-color-fg-primary)',
+                              color: 'color-mix(in oklab, var(--jam-color-fg-primary) 62%, var(--jam-color-fg-default))',
                               fontWeight: 650,
                               boxShadow: 'var(--jam-shadow-s)'
                           }
@@ -1111,8 +1111,13 @@ export class ViewerController {
             composition: ['Composition', '组合'],
             aggregation: ['Aggregation', '聚合'],
             association: ['Association', '关联'],
-            dependency: ['Dependency', '依赖']
+            dependency: ['Dependency', '依赖'],
+            error: ['Error / critical', '错误 / 关键路径'],
+            incomplete: ['In progress', '进行中']
         };
+        if (entry.category === 'service') {
+            return `${_override || entry.label} · ${entry.count}`;
+        }
         return `${_override || (entry.category === 'node' ? roleLabel(entry.key, this.locale) : _variants[entry.key]?.[_zh ? 1 : 0] || entry.label)} · ${entry.count}`;
     }
     legendStyle() {

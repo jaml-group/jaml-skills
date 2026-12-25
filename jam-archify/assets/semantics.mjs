@@ -297,7 +297,7 @@ export function buildSemanticIndex(canvas, connections, chapters = [], { type = 
                 if (_drilldowns) {
                     _record.drilldowns = _drilldowns;
                 }
-                for (const key of ['detail', 'brand', 'evidence', 'context', 'tag', 'attributes', 'methods', 'stereotype', 'domain', 'row', 'col', 'timestamp', 'at', 'lane', 'boundaries', 'stage', 'step', 'group', 'terminal', 'icon', 'startMs', 'durationMs', 'totalMs', 'parentId', 'depth', 'service', 'status', 'unit', 'open', 'hasChildren', 'collapsed', 'sublabel']) {
+                for (const key of ['detail', 'brand', 'evidence', 'context', 'tag', 'attributes', 'methods', 'stereotype', 'domain', 'row', 'col', 'timestamp', 'at', 'lane', 'boundaries', 'stage', 'step', 'group', 'terminal', 'icon', 'startMs', 'durationMs', 'totalMs', 'parentId', 'depth', 'service', 'serviceIndex', 'status', 'unit', 'open', 'hasChildren', 'collapsed', 'sublabel']) {
                     if (_fact[key] !== undefined) {
                         _record[key] = copyFact(_fact[key], `Node ${_fact.id} ${key}`);
                     }
@@ -627,6 +627,48 @@ export function buildSemanticIndex(canvas, connections, chapters = [], { type = 
             }
             if (mode === 'hidden') {
                 return freezeList([]);
+            }
+            if (type === 'waterfall' && mode === 'auto' && !Object.keys(overrides).length && _nodes.some((node) => typeof node.service === 'string' && node.service.trim())) {
+                const _serviceGroups = new Map();
+                let _errorCount = 0;
+                let _openCount = 0;
+                for (const node of _nodes) {
+                    if (node.status === 'error' || node.kind === 'critical') {
+                        _errorCount += 1;
+                    } else if (node.status === 'incomplete' || node.open === true) {
+                        _openCount += 1;
+                    } else if (typeof node.service === 'string' && node.service.trim()) {
+                        const _svc = node.service.trim();
+                        const _prev = _serviceGroups.get(_svc);
+                        if (_prev) {
+                            _prev.count += 1;
+                        } else {
+                            _serviceGroups.set(_svc, {
+                                key: _svc,
+                                label: _svc,
+                                count: 1,
+                                serviceIndex: Number.isInteger(node.serviceIndex) ? node.serviceIndex : undefined
+                            });
+                        }
+                    }
+                }
+                const _svcEntries = [..._serviceGroups.values()].map((item) =>
+                    Object.freeze({
+                        key: item.key,
+                        label: item.label,
+                        count: item.count,
+                        ...(item.serviceIndex !== undefined ? { serviceIndex: item.serviceIndex } : {}),
+                        category: 'service',
+                        interactive: false
+                    })
+                );
+                if (_errorCount > 0) {
+                    _svcEntries.push(Object.freeze({ key: 'error', label: 'Error / critical', count: _errorCount, category: 'status', interactive: false }));
+                }
+                if (_openCount > 0) {
+                    _svcEntries.push(Object.freeze({ key: 'incomplete', label: 'In progress', count: _openCount, category: 'status', interactive: false }));
+                }
+                return freezeList(_svcEntries);
             }
             const _erdEdgeHas = (edge, target) => {
                 const _v = edge.variant || '';

@@ -34,7 +34,7 @@ const layout = computeWaterfallLayout({
     topOffset: 94,
     unit: 's',
     locale: 'zh-CN',
-    bottomPad: 62
+    bottomPad: 82
 });
 
 const connections = [];

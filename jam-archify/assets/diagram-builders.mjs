@@ -5,6 +5,11 @@
 const baseFont = { fontFamily: 'var(--jam-typography-font-family-ui)' };
 const monoFont = { fontFamily: 'var(--jam-typography-font-family-mono)' };
 
+/** Deepen semantic accent text toward --jam-color-fg-default so 10–12px labels clear WCAG AA (>=4.5:1) in Light mode and stay crisp in Dark mode. */
+function readableAccentText(accent) {
+    return `color-mix(in oklab, ${accent} 62%, var(--jam-color-fg-default))`;
+}
+
 const CJK_FULLWIDTH_RE = /[\u1100-\u115f\u2e80-\u303e\u3041-\u33ff\u3400-\u4dbf\u4e00-\u9fff\ua000-\ua4cf\uac00-\ud7af\uf900-\ufaff\ufe30-\ufe6f\uff00-\uff60\uffe0-\uffe6]/;
 const NARROW_ASCII_RE = /[ilI1|.,:;'!`]/;
 const WIDE_ASCII_RE = /[WM@%&]/;
@@ -398,7 +403,7 @@ export function domainBand({ id, label, left, top, width, height, subtitle = '',
                           fontWeight: 700,
                           letterSpacing: '0.07em',
                           textTransform: 'uppercase',
-                          color: _tone.accent,
+                          color: readableAccentText(_tone.accent),
                           padding: '0',
                           whiteSpace: 'nowrap',
                           ...baseFont
@@ -482,7 +487,7 @@ export function erdTableCard({ id, semId, label, kind = 'table', domain, toneInd
                 style: {
                     fontSize: '9.5px',
                     fontWeight: 800,
-                    color: _badgeColor,
+                    color: readableAccentText(_badgeColor),
                     background: `color-mix(in oklab, ${_badgeColor} 12%, transparent)`,
                     borderRadius: 'var(--jam-border-radius-xs)',
                     letterSpacing: '0.04em',
@@ -540,7 +545,7 @@ export function erdTableCard({ id, semId, label, kind = 'table', domain, toneInd
                     attrs: { 'data-archify-detail': '', 'data-erd-col-type': '' },
                     style: {
                         fontSize: '11px',
-                        color: 'var(--jam-color-fg-muted)',
+                        color: 'var(--jam-color-fg-subtle)',
                         padding: '0',
                         whiteSpace: 'nowrap',
                         flex: '0 0 auto',
@@ -606,7 +611,7 @@ export function erdTableCard({ id, semId, label, kind = 'table', domain, toneInd
                 },
                 components: [
                     { type: 'label', cap: label, style: { fontSize: '14px', fontWeight: 700, padding: '0', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: '0', flex: '1 1 auto', ...baseFont } },
-                    { type: 'label', cap: kind.toUpperCase(), attrs: { 'data-archify-kicker': '' }, style: { fontSize: '10px', fontWeight: 700, letterSpacing: '0.07em', color: _tone ? _tone.accent : 'var(--jam-color-fg-muted)', padding: '0', flex: 'none', ...baseFont } }
+                    { type: 'label', cap: kind.toUpperCase(), attrs: { 'data-archify-kicker': '' }, style: { fontSize: '10px', fontWeight: 700, letterSpacing: '0.07em', color: _tone ? readableAccentText(_tone.accent) : 'var(--jam-color-fg-muted)', padding: '0', flex: 'none', ...baseFont } }
                 ]
             },
             ..._rows
@@ -674,7 +679,7 @@ export function classTypeCard({ id, semId, label, kind = 'class', stereotype, le
             {
                 type: 'label',
                 cap: _meta.badge,
-                style: { fontSize: '10px', fontWeight: 800, color: _accent, padding: '0', lineHeight: 1, ...monoFont }
+                style: { fontSize: '10px', fontWeight: 800, color: readableAccentText(_accent), padding: '0', lineHeight: 1, ...monoFont }
             }
         ]
     };
@@ -698,7 +703,7 @@ export function classTypeCard({ id, semId, label, kind = 'class', stereotype, le
                 {
                     type: 'container',
                     style: { display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '2px', minWidth: '0', flex: '1 1 auto' },
-                    components: [...(_stereo ? [{ type: 'label', cap: _stereo, attrs: { 'data-archify-kicker': '' }, style: { fontSize: '10px', fontWeight: 700, letterSpacing: '0.06em', color: `color-mix(in oklab, ${_accent} 76%, var(--jam-color-fg-default))`, padding: '0', ...baseFont } }] : []), { type: 'label', cap: label, style: { fontSize: '14px', fontWeight: 700, fontStyle: kind === 'abstract' ? 'italic' : 'normal', padding: '0', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', ...baseFont } }]
+                    components: [...(_stereo ? [{ type: 'label', cap: _stereo, attrs: { 'data-archify-kicker': '' }, style: { fontSize: '10px', fontWeight: 700, letterSpacing: '0.06em', color: readableAccentText(_accent), padding: '0', ...baseFont } }] : []), { type: 'label', cap: label, style: { fontSize: '14px', fontWeight: 700, fontStyle: kind === 'abstract' ? 'italic' : 'normal', padding: '0', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', ...baseFont } }]
                 },
                 _kindBadge
             ]
@@ -858,7 +863,7 @@ export function treeNodeCard({ id, semId, label, kind = 'branch', parentId, dept
                               fontSize: '10px',
                               fontWeight: 700,
                               letterSpacing: '0.07em',
-                              color: _isRoot ? 'color-mix(in oklab, var(--jam-color-fg-primary) 76%, var(--jam-color-fg-default))' : _tone ? `color-mix(in oklab, ${_tone.accent} 76%, var(--jam-color-fg-default))` : 'var(--jam-color-fg-muted)',
+                              color: _isRoot ? readableAccentText('var(--jam-color-fg-primary)') : _tone ? readableAccentText(_tone.accent) : 'var(--jam-color-fg-muted)',
                               padding: '0',
                               ...baseFont
                           }
@@ -915,7 +920,7 @@ export function computeTreeLayout({ nodes = [], direction = 'down', leafStackThr
         const _kind = node.kind || (depth === 0 ? 'root' : _kids.length ? 'branch' : 'leaf');
         const _allLeaves = !_isHorizontal && _kids.length >= leafStackThreshold && _kids.every((k) => (_children.get(k.semId) || []).length === 0);
         const _subtitle = node.detail;
-        const _w = Math.min(232, Math.max(156, Math.ceil(Math.max(estimateTextWidth(node.label, { fontPx: 14 }), estimateTextWidth(_subtitle, { fontPx: 11 })) + 36)));
+        const _w = Math.min(248, Math.max(168, Math.ceil(Math.max(estimateTextWidth(node.label, { fontPx: 14 }) * 1.12, estimateTextWidth(_subtitle, { fontPx: 11 })) + 40)));
         const _lblLines = Math.max(1, measureTextBox(node.label, { fontPx: 14, maxWidth: _w - 28, lineHeight: 1.25 }).lineCount);
         const _subLines = _subtitle ? Math.max(1, measureTextBox(_subtitle, { fontPx: 11, maxWidth: _w - 28, lineHeight: 1.3 }).lineCount) : 0;
         const _h = Math.max(66, 36 + _lblLines * 18 + (_subLines ? _subLines * 15 + 4 : 0));
@@ -942,6 +947,12 @@ export function computeTreeLayout({ nodes = [], direction = 'down', leafStackThr
                 _km.height = Math.max(38, 16 + _kl * 16 + (_ks ? _ks * 14 + 2 : 0));
             }
         });
+        if (!_isHorizontal && !_allLeaves && _kids.length >= 2) {
+            const _maxKidH = Math.max(..._kids.map((k) => _meta.get(k.semId).height));
+            for (const kid of _kids) {
+                _meta.get(kid.semId).height = _maxKidH;
+            }
+        }
     };
     _roots.forEach((root, rIdx) => _walkMeta(root, 0, rIdx % SERVICE_TONE_PALETTE.length));
 
@@ -1653,7 +1664,7 @@ export function timelineEventCard({ id, semId, label, title, kind = 'milestone',
             justifyContent: 'center',
             gap: '3px'
         },
-        components: [{ type: 'label', cap: `${at} · ${kind.toUpperCase()}`, attrs: { 'data-archify-kicker': '' }, style: { fontSize: '10px', fontWeight: 700, letterSpacing: '0.05em', color: `color-mix(in oklab, ${_tone.accent} 76%, var(--jam-color-fg-default))`, padding: '0', ...monoFont } }, { type: 'label', cap: _heading, style: { fontSize: '13px', fontWeight: 700, padding: '0', lineHeight: 1.25, color: 'var(--jam-color-fg-default)', ...baseFont } }, ...(detail ? [{ type: 'label', cap: detail, attrs: { 'data-archify-detail': '' }, style: { fontSize: '11px', color: 'var(--jam-color-fg-subtle)', padding: '0', lineHeight: 1.25, ...baseFont } }] : [])]
+        components: [{ type: 'label', cap: `${at} · ${kind.toUpperCase()}`, attrs: { 'data-archify-kicker': '' }, style: { fontSize: '10px', fontWeight: 700, letterSpacing: '0.05em', color: readableAccentText(_tone.accent), padding: '0', ...monoFont } }, { type: 'label', cap: _heading, style: { fontSize: '13px', fontWeight: 700, padding: '0', lineHeight: 1.25, color: 'var(--jam-color-fg-default)', ...baseFont } }, ...(detail ? [{ type: 'label', cap: detail, attrs: { 'data-archify-detail': '' }, style: { fontSize: '11px', color: 'var(--jam-color-fg-subtle)', padding: '0', lineHeight: 1.25, ...baseFont } }] : [])]
     };
 }
 
@@ -1720,7 +1731,7 @@ export function waterfallHeader({ id = 'waterfall-header', left = 40, top = 20, 
                         fontSize: '0.6875rem',
                         fontWeight: 700,
                         letterSpacing: '0.03em',
-                        color: 'var(--jam-color-fg-primary)',
+                        color: readableAccentText('var(--jam-color-fg-primary)'),
                         padding: '0',
                         whiteSpace: 'nowrap',
                         ...baseFont
@@ -1799,7 +1810,7 @@ export function timelineHeader({ id = 'timeline-header', left = 40, top = 20, wi
                 {
                     type: 'label',
                     cap: _isObserved ? (_zh ? '实测时间' : 'Observed') : _zh ? '示意时间' : 'Illustrative',
-                    style: { fontSize: '0.6875rem', fontWeight: 700, color: 'var(--jam-color-fg-primary)', padding: '0', whiteSpace: 'nowrap', ...baseFont }
+                    style: { fontSize: '0.6875rem', fontWeight: 700, color: readableAccentText('var(--jam-color-fg-primary)'), padding: '0', whiteSpace: 'nowrap', ...baseFont }
                 }
             ]
         });
@@ -2146,6 +2157,7 @@ export function waterfallSpanRow({ id, semId, label, kind = 'span', startMs = 0,
                 totalMs: _safeTotal,
                 unit: _unit,
                 ...(service ? { service } : {}),
+                ...(Number.isInteger(serviceIndex) ? { serviceIndex } : {}),
                 ...(status ? { status } : {}),
                 ...(_isOpen ? { open: true } : {}),
                 ...(hasChildren ? { hasChildren: true } : {}),
@@ -2374,10 +2386,34 @@ export function legendSwatchSpec(entry, diagramType = 'architecture') {
         return { background: 'var(--jam-color-fg-subtle)', border: 'var(--jam-border-width-xs) solid var(--jam-color-fg-subtle)', shape: 'line' };
     }
     if (diagramType === 'waterfall') {
+        if (_cat === 'service') {
+            const _tone = resolveWaterfallTone({ service: _key, serviceIndex: entry?.serviceIndex });
+            return {
+                background: `color-mix(in oklab, ${_tone.accent} 65%, ${_tone.solid})`,
+                border: `var(--jam-border-width-xs) solid ${_tone.accent}`,
+                shape: 'bar'
+            };
+        }
+        if (_key === 'incomplete' || _key === 'open') {
+            return {
+                color: 'warn',
+                background: 'color-mix(in oklab, var(--jam-color-primary-default) 16%, var(--jam-color-surface-higher))',
+                border: 'var(--jam-border-width-xs) dashed var(--jam-color-fg-primary)',
+                shape: 'bar'
+            };
+        }
+        if (_key === 'error' || _key === 'critical') {
+            return {
+                color: 'error',
+                background: 'color-mix(in oklab, var(--jam-color-fg-primary) 65%, var(--jam-color-primary-default))',
+                border: 'var(--jam-border-width-xs) solid var(--jam-color-fg-primary)',
+                shape: 'bar'
+            };
+        }
         const _tone = resolveWaterfallTone({ kind: _key });
         return {
             ...(_tone.color ? { color: _tone.color } : {}),
-            background: _tone.solid,
+            background: `color-mix(in oklab, ${_tone.accent} 65%, ${_tone.solid})`,
             border: `var(--jam-border-width-xs) solid ${_tone.accent}`,
             shape: 'bar'
         };
@@ -2469,7 +2505,7 @@ export function edgeLabel({ id, text, variant = 'default', maxWidth = 176 }) {
                     lineHeight: 1.3,
                     textAlign: 'center',
                     whiteSpace: 'normal',
-                    color: variant === 'default' || variant === 'return' ? 'var(--jam-color-fg-default)' : _variantColor,
+                    color: variant === 'default' || variant === 'return' ? 'var(--jam-color-fg-default)' : readableAccentText(_variantColor),
                     padding: '0',
                     ...monoFont
                 }
@@ -2581,7 +2617,7 @@ export function archBoundary({ id, label, subtitle = '', kind = 'trust-boundary'
                             fontSize: '10px',
                             fontWeight: 700,
                             letterSpacing: '0.05em',
-                            color: tone === 'default' && !_indexedTone ? 'var(--jam-color-fg-subtle)' : `color-mix(in oklab, ${_accent} 76%, var(--jam-color-fg-default))`,
+                            color: tone === 'default' && !_indexedTone ? 'var(--jam-color-fg-subtle)' : readableAccentText(_accent),
                             padding: '0',
                             whiteSpace: 'nowrap',
                             ...monoFont
@@ -2748,7 +2784,7 @@ export function archNode({ id, semId, label, kind = 'backend', tag = '', detail 
                               fontSize: '10px',
                               fontWeight: 700,
                               letterSpacing: '0.04em',
-                              color: `color-mix(in oklab, ${_role.accent} 76%, var(--jam-color-fg-default))`,
+                              color: readableAccentText(_role.accent),
                               padding: '0',
                               whiteSpace: 'nowrap',
                               overflow: 'hidden',
@@ -2828,7 +2864,7 @@ export function dataflowStageColumn({ id, index = 0, label, subtitle = '', left,
                             {
                                 type: 'label',
                                 cap: _num,
-                                style: { fontSize: '10px', fontWeight: 800, color: `color-mix(in oklab, ${_tone.accent} 76%, var(--jam-color-fg-default))`, padding: '0', ...monoFont }
+                                style: { fontSize: '10px', fontWeight: 800, color: readableAccentText(_tone.accent), padding: '0', ...monoFont }
                             }
                         ]
                     },
@@ -3017,7 +3053,7 @@ export function workflowPhaseHeader({ id, index = 0, label, subtitle = '', left,
             {
                 type: 'label',
                 cap: _num,
-                style: { fontSize: '10px', fontWeight: 800, color: `color-mix(in oklab, ${_tone.accent} 76%, var(--jam-color-fg-default))`, padding: '0', ...monoFont }
+                style: { fontSize: '10px', fontWeight: 800, color: readableAccentText(_tone.accent), padding: '0', ...monoFont }
             },
             {
                 type: 'label',
@@ -3074,7 +3110,7 @@ export function workflowGroupBox({ id, label, wraps, left, top, width, height, t
                             fontSize: '10px',
                             fontWeight: 700,
                             letterSpacing: '0.04em',
-                            color: _tone ? `color-mix(in oklab, ${_accent} 76%, var(--jam-color-fg-default))` : 'var(--jam-color-fg-subtle)',
+                            color: _tone ? readableAccentText(_accent) : 'var(--jam-color-fg-subtle)',
                             padding: '0',
                             whiteSpace: 'nowrap',
                             ...monoFont
@@ -3127,7 +3163,7 @@ export function workflowLane({ id, label, variant = 'default', wraps, left, top,
                     fontWeight: 750,
                     letterSpacing: '0.05em',
                     textTransform: 'uppercase',
-                    color: _isException ? 'color-mix(in oklab, var(--jam-color-fg-primary) 80%, var(--jam-color-fg-default))' : 'var(--jam-color-fg-subtle)',
+                    color: _isException ? readableAccentText('var(--jam-color-fg-primary)') : 'var(--jam-color-fg-subtle)',
                     padding: '0',
                     whiteSpace: 'normal',
                     lineHeight: 1.3,
@@ -3146,7 +3182,7 @@ export function workflowLane({ id, label, variant = 'default', wraps, left, top,
                               fontSize: '9.5px',
                               fontWeight: 700,
                               letterSpacing: '0.06em',
-                              color: 'color-mix(in oklab, var(--jam-color-fg-primary) 76%, var(--jam-color-fg-default))',
+                              color: readableAccentText('var(--jam-color-fg-primary)'),
                               padding: '0',
                               ...monoFont
                           }
@@ -3325,10 +3361,10 @@ export function computeWorkflowLayout({ lanes = [], phases = [], groups = [], st
 export function seqParticipant({ id, semId, label, sublabel = '', kind = 'backend', tag = '', brand, left, top = 74, width = 186, height, lifelineHeight = 640 }) {
     const _role = semanticRoleStyle(kind);
     const _subtitle = sublabel || tag || '';
-    const _innerW = Math.max(80, width - (brand ? 46 : 24));
+    const _innerW = Math.max(80, width - (brand ? 50 : 52));
     const _labelH = measureTextBox(label, { fontPx: 12.5, maxWidth: _innerW, lineHeight: 1.2 }).height;
     const _subH = _subtitle ? measureTextBox(_subtitle, { fontPx: 10, maxWidth: _innerW, mono: true, lineHeight: 1.2 }).height + 3 : 0;
-    const _computedHeight = height !== undefined ? height : Math.max(64, Math.ceil(18 + _labelH + _subH));
+    const _computedHeight = height !== undefined ? height : Math.max(64, Math.ceil(22 + _labelH + _subH));
     const _centerX = Math.round(left + width / 2);
     return [
         {
@@ -3357,7 +3393,7 @@ export function seqParticipant({ id, semId, label, sublabel = '', kind = 'backen
                 top: `${top}px`,
                 width: `${width}px`,
                 height: `${_computedHeight}px`,
-                padding: brand ? '8px 34px 8px 12px' : '8px 12px',
+                padding: brand ? '10px 36px 10px 14px' : '10px 26px',
                 border: _role.border,
                 borderRadius: 'var(--jam-border-radius-m)',
                 background: _role.background,
@@ -3378,12 +3414,12 @@ export function seqParticipant({ id, semId, label, sublabel = '', kind = 'backen
                     attrs: { 'aria-hidden': 'true' },
                     style: {
                         position: 'absolute',
-                        right: '7px',
-                        top: '5px',
+                        right: '9px',
+                        top: '7px',
                         fontSize: '9.5px',
                         fontWeight: 700,
-                        color: `color-mix(in oklab, ${_role.accent} 76%, var(--jam-color-fg-default))`,
-                        opacity: 0.85,
+                        color: readableAccentText(_role.accent),
+                        opacity: 0.88,
                         padding: '0',
                         lineHeight: 1,
                         pointerEvents: 'none',
@@ -3401,7 +3437,7 @@ export function seqParticipant({ id, semId, label, sublabel = '', kind = 'backen
                               type: 'label',
                               cap: _subtitle,
                               attrs: { 'data-archify-kicker': '' },
-                              style: { fontSize: '10px', fontWeight: 600, color: `color-mix(in oklab, ${_role.accent} 76%, var(--jam-color-fg-default))`, padding: '0', whiteSpace: 'normal', overflowWrap: 'anywhere', ...monoFont }
+                              style: { fontSize: '10px', fontWeight: 600, color: readableAccentText(_role.accent), padding: '0', whiteSpace: 'normal', overflowWrap: 'anywhere', ...monoFont }
                           }
                       ]
                     : [])
@@ -3553,10 +3589,10 @@ export function computeSequenceLayout({ participants = [], messages = [], activa
         const _semId = p.semId || p.id || `p${idx + 1}`;
         const _nativeId = p.id && p.id !== _semId ? p.id : `seq-${_semId}`;
         const _sub = p.sublabel || p.tag || '';
-        const _innerW = Math.max(80, _partWidth - (p.brand ? 46 : 24));
+        const _innerW = Math.max(80, _partWidth - (p.brand ? 50 : 52));
         const _labelH = measureTextBox(p.label || _semId, { fontPx: 12.5, maxWidth: _innerW, lineHeight: 1.2 }).height;
         const _subH = _sub ? measureTextBox(_sub, { fontPx: 10, maxWidth: _innerW, mono: true, lineHeight: 1.2 }).height + 3 : 0;
-        const _h = p.height ?? Math.max(64, Math.ceil(18 + _labelH + _subH));
+        const _h = p.height ?? Math.max(64, Math.ceil(22 + _labelH + _subH));
         const _left = leftPad + idx * _colStep;
         return { ...p, id: _nativeId, semId: _semId, label: p.label || _semId, sublabel: _sub, index: idx, left: _left, top: topOffset, width: _partWidth, height: _h, centerX: Math.round(_left + _partWidth / 2) };
     });
@@ -3763,7 +3799,7 @@ export function lifecycleState({ id, semId, label, kind = 'active', tag = '', de
                               {
                                   type: 'label',
                                   cap: String(step),
-                                  style: { fontSize: '9.5px', fontWeight: 800, color: `color-mix(in oklab, ${_role.accent} 78%, var(--jam-color-fg-default))`, padding: '0', lineHeight: 1.2, ...monoFont }
+                                  style: { fontSize: '9.5px', fontWeight: 800, color: readableAccentText(_role.accent), padding: '0', lineHeight: 1.2, ...monoFont }
                               }
                           ]
                       }
@@ -3773,7 +3809,7 @@ export function lifecycleState({ id, semId, label, kind = 'active', tag = '', de
                 type: 'label',
                 cap: `${_role.glyph}  ${tag || kind.toUpperCase()}${_isTerminal ? ' · FINAL' : ''}`,
                 attrs: { 'data-archify-kicker': '' },
-                style: { fontSize: '10px', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: `color-mix(in oklab, ${_role.accent} 76%, var(--jam-color-fg-default))`, padding: '0', ...monoFont }
+                style: { fontSize: '10px', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: readableAccentText(_role.accent), padding: '0', ...monoFont }
             },
             {
                 type: 'label',
@@ -3796,7 +3832,7 @@ export function lifecycleState({ id, semId, label, kind = 'active', tag = '', de
                           type: 'label',
                           cap: group,
                           attrs: { 'data-lifecycle-group': group },
-                          style: { fontSize: '10px', fontWeight: 600, color: 'var(--jam-color-fg-muted)', padding: '0', ...monoFont }
+                          style: { fontSize: '10px', fontWeight: 600, color: 'var(--jam-color-fg-subtle)', padding: '0', ...monoFont }
                       }
                   ]
                 : [])
@@ -4043,7 +4079,7 @@ export function readerCardStrip(cards = [], { id = 'archify-reader-cards' } = {}
                                                           fontSize: '0.625rem',
                                                           fontWeight: 700,
                                                           letterSpacing: '0.04em',
-                                                          color: card.tone && card.tone !== 'neutral' ? `color-mix(in oklab, ${_t.accent} 78%, var(--jam-color-fg-default))` : 'var(--jam-color-fg-subtle)',
+                                                          color: card.tone && card.tone !== 'neutral' ? readableAccentText(_t.accent) : 'var(--jam-color-fg-subtle)',
                                                           padding: '0',
                                                           whiteSpace: 'nowrap',
                                                           ...monoFont

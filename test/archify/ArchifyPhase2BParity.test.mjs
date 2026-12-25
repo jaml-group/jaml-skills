@@ -325,13 +325,20 @@ test('Phase 2B browser gate: floating nav bar never overlaps 7-item waterfall le
                 await new Promise(requestAnimationFrame);
                 const _hiddenAfter = _ctrl.isNodeHiddenByTree('w1');
                 const _expandGoneAfter = !_ctrl.root.querySelector('[data-viewer-expand-all]');
+                const _q1 = _ctrl.canvas.querySelector('#tree-q1')?.getBoundingClientRect();
+                const _q2 = _ctrl.canvas.querySelector('#tree-q2')?.getBoundingClientRect();
+                const _siblingsEqualH = Boolean(_q1 && _q2 && Math.abs(_q1.height - _q2.height) <= 1);
                 const _exp = await _v.verifyViewer(['png', 'svg']);
-                return { report: _report, hasExpandAll: _hasExpandAll, hiddenBefore: _hiddenBefore, hiddenAfter: _hiddenAfter, expandGoneAfter: _expandGoneAfter, exportOk: Boolean(_exp.formats.png && _exp.formats.svg) };
+                return { report: _report, hasExpandAll: _hasExpandAll, hiddenBefore: _hiddenBefore, hiddenAfter: _hiddenAfter, expandGoneAfter: _expandGoneAfter, siblingsEqualH: _siblingsEqualH, exportOk: Boolean(_exp.formats.png && _exp.formats.svg) };
             })()`
         });
         assert.equal(_p2bCheck.passed, true, JSON.stringify(_p2bCheck.runs.map((r) => ({ errors: r.consoleErrors, page: r.pageErrors }))));
         for (const run of _p2bCheck.runs) {
             assert.equal(run.result.report.passed, true, `${run.theme} verifyDiagrams failed: ${JSON.stringify(run.result.report)}`);
+            const _tlReport = run.result.report.diagrams.find((d) => d.diagram === 'p2b-timeline');
+            assert.equal(_tlReport.geometry.status, 'not-applicable', 'zero-edge timeline must report geometry.status = not-applicable');
+            assert.equal(_tlReport.geometry.diagnostics.length, 0, 'zero-edge timeline must have 0 geometry warnings');
+            assert.equal(run.result.siblingsEqualH, true, 'sibling leaves under Quality Gates must share equal height');
             assert.equal(run.result.hasExpandAll, true, 'Expand all button must appear when tree starts with collapsed branch');
             assert.equal(run.result.hiddenBefore, true);
             assert.equal(run.result.hiddenAfter, false);

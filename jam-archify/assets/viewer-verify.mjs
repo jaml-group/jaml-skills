@@ -100,7 +100,8 @@ export async function verifyViewerInstance(controller, formats = ['png', 'jpeg',
     if (document.querySelectorAll('[id^="archify-export-"]').length !== _privateBefore) {
         throw new Error('Private export leaked native elements.');
     }
-    return { state: controller.snapshot(), formats: _formats, bounds: [controller.canvas.offsetWidth, controller.canvas.offsetHeight], geometry: lychee.inspect(controller.canvas), cameraHooks: controller.restoreInput.length };
+    const _geometry = controller.diagram.index.edges.length === 0 ? { status: 'not-applicable', complete: true, diagnostics: [] } : lychee.inspect(controller.canvas);
+    return { state: controller.snapshot(), formats: _formats, bounds: [controller.canvas.offsetWidth, controller.canvas.offsetHeight], geometry: _geometry, cameraHooks: controller.restoreInput.length };
 }
 
 function isExcludedOrHidden(el, canvas) {
@@ -234,7 +235,8 @@ export async function verifyViewerDiagrams(controller) {
                 await new Promise(requestAnimationFrame);
                 await new Promise(requestAnimationFrame);
             }
-            const _inspection = lychee.inspect(_canvas);
+            const _hasEdges = diagram.index.edges.length > 0;
+            const _inspection = _hasEdges ? lychee.inspect(_canvas) : { status: 'not-applicable', complete: true, diagnostics: [] };
             if (_savedCollapsed.length) {
                 const _set = controller.collapsedTrees.get(diagram.id);
                 for (const id of _savedCollapsed) {

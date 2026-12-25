@@ -407,8 +407,15 @@ test('Phase 1A browser gate: 21-span CJK session-4c06fa0e waterfall renders >=4 
             const _swatches = [..._canvas.querySelectorAll('[data-viewer-legend] [data-legend-swatch]')].map((el) => {
                 const _r = el.getBoundingClientRect();
                 const _bg = getComputedStyle(el).backgroundColor;
-                return { w: _r.width, h: _r.height, bg: _bg };
+                return { key: el.getAttribute('data-legend-swatch'), w: _r.width, h: _r.height, bg: _bg };
             });
+            const _swatchByKey = Object.fromEntries(_swatches.map((s) => [s.key, s.bg]));
+            const _serviceLegendMatches =
+                _swatchByKey['session-orchestrator'] === getComputedStyle(_canvas.querySelector('#wf-t1a')).backgroundColor &&
+                _swatchByKey['ui-composer'] === getComputedStyle(_canvas.querySelector('#wf-t2c')).backgroundColor &&
+                _swatchByKey['docs-verifier'] === getComputedStyle(_canvas.querySelector('#wf-t5b')).backgroundColor &&
+                _swatchByKey['bridge-sync'] === getComputedStyle(_canvas.querySelector('#wf-t6')).backgroundColor &&
+                _swatchByKey['error'] === getComputedStyle(_canvas.querySelector('#wf-t4a')).backgroundColor;
             const _sig = (el) => {
                 const _cs = getComputedStyle(el);
                 return _cs.backgroundColor + '|' + _cs.borderTopColor + '|' + _cs.borderTopStyle;
@@ -470,6 +477,7 @@ test('Phase 1A browser gate: 21-span CJK session-4c06fa0e waterfall renders >=4 
                 titleTransform: _titleTransform,
                 overflowCaught: !_overflowReport.passed && _overflowReport.diagrams[0].canvasOutside.includes('overflow-probe'),
                 swatches: _swatches,
+                serviceLegendMatches: _serviceLegendMatches,
                 exportFormats: Object.keys(_exportCheck.formats)
             };
         })()`;
@@ -483,6 +491,9 @@ test('Phase 1A browser gate: 21-span CJK session-4c06fa0e waterfall renders >=4 
         assert.equal(_check.passed, true, JSON.stringify(_check.runs.map((r) => ({ errors: r.consoleErrors, page: r.pageErrors }))));
         for (const run of _check.runs) {
             assert.equal(run.result.diagReport.passed, true, `${run.theme} verifyDiagrams failed: ${JSON.stringify(run.result.diagReport)}`);
+            assert.equal(run.result.diagReport.diagrams[0].geometry.status, 'not-applicable', 'zero-edge waterfall must report geometry.status = not-applicable');
+            assert.equal(run.result.diagReport.diagrams[0].geometry.diagnostics.length, 0, 'zero-edge waterfall must have 0 geometry warnings');
+            assert.equal(run.result.serviceLegendMatches, true, 'service-tinted waterfall legend swatches must match span bar fills');
             assert.equal(run.result.barCount, 21);
             assert.ok(run.result.distinctPaints >= 4, `${run.theme} expected >= 4 computed paints, got ${run.result.distinctPaints}`);
             assert.equal(run.result.fourModes, 4, `${run.theme} leaf/parent/error/open must produce 4 distinct styles`);
