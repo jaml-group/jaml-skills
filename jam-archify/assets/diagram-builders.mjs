@@ -2478,25 +2478,84 @@ export function edgeLabel({ id, text, variant = 'default', maxWidth = 176 }) {
     };
 }
 
-/** Semantic Architecture trust/ownership boundary with an obstacle-marked header pill. */
-export function archBoundary({ id, label, subtitle = '', kind = 'trust-boundary', tone = 'default', left, top, width, height }) {
+/** 50 clean semantic icon glyphs aligned with Archify nodeIcon enum (theme-reactive via currentColor, zero raw SVG bloat). */
+export const NODE_ICON_GLYPHS = Object.freeze({
+    user: '◉',
+    users: '◎',
+    browser: '◻',
+    mobile: '▯',
+    desktop: '▭',
+    globe: '⊕',
+    server: '▤',
+    service: '⟨⟩',
+    api: '⇄',
+    gateway: '⫘',
+    router: '⤮',
+    loadbalancer: '⥂',
+    proxy: '⇆',
+    cdn: '✦',
+    firewall: '❖',
+    shield: '◈',
+    lock: '⚿',
+    key: '⚷',
+    auth: '⛨',
+    database: '⛁',
+    sql: '⛁',
+    nosql: '⛃',
+    cache: '⚡',
+    redis: '⚡',
+    storage: '◫',
+    bucket: '⛀',
+    file: '▤',
+    folder: '◰',
+    queue: '≡',
+    broker: '⇄',
+    kafka: '≋',
+    stream: '≈',
+    event: '✧',
+    webhook: '↪',
+    worker: '⚙',
+    function: 'ƒ',
+    lambda: 'λ',
+    container: '▣',
+    docker: '▣',
+    kubernetes: '☸',
+    cloud: '☁',
+    network: '⌬',
+    dns: '⌖',
+    monitor: '◔',
+    metrics: '◴',
+    log: '☰',
+    alert: '▲',
+    ai: '✦',
+    model: '❖',
+    search: '⌕'
+});
+
+/** Semantic Architecture trust/ownership boundary with an obstacle-marked header pill and flat-canvas wraps support. */
+export function archBoundary({ id, label, subtitle = '', kind = 'trust-boundary', tone = 'default', toneIndex, wraps, left, top, width, height }) {
     const _semanticColor = tone === 'security' ? 'error' : tone === 'external' || tone === 'edge' ? 'warn' : undefined;
-    const _accent = _semanticColor ? 'var(--jam-color-fg-primary)' : 'var(--jam-color-outline-subtle)';
+    const _indexedTone = Number.isInteger(toneIndex) ? SERVICE_TONE_PALETTE[toneIndex % SERVICE_TONE_PALETTE.length] : null;
+    const _accent = _semanticColor ? 'var(--jam-color-fg-primary)' : _indexedTone ? _indexedTone.accent : 'var(--jam-color-outline-subtle)';
     const _dashed = tone === 'security' || kind === 'vpc' || kind === 'subnet' || kind === 'security-group';
+    const _wrapList = Array.isArray(wraps) ? wraps.filter(Boolean) : [];
     return {
         type: 'container',
         id,
         ...(_semanticColor ? { color: _semanticColor } : {}),
-        attrs: { 'data-archify-boundary': kind },
+        attrs: {
+            'data-archify-boundary': kind,
+            ...(_wrapList.length ? { 'data-archify-wraps': _wrapList.join(',') } : {})
+        },
         style: {
             position: 'absolute',
             left: `${left}px`,
             top: `${top}px`,
             width: `${width}px`,
             height: `${height}px`,
-            border: `calc(var(--jam-border-width-xs) * 1.5) ${_dashed ? 'dashed' : 'solid'} color-mix(in srgb, ${_accent} 52%, var(--jam-color-outline-subtle))`,
+            border: `calc(var(--jam-border-width-xs) * 1.5) ${_dashed ? 'dashed' : 'solid'} color-mix(in oklab, ${_accent} 52%, var(--jam-color-outline-subtle))`,
             borderRadius: 'var(--jam-border-radius-l)',
-            background: `color-mix(in srgb, ${_accent} 4%, transparent)`,
+            background: `color-mix(in oklab, ${_accent} 4%, transparent)`,
             boxSizing: 'border-box',
             pointerEvents: 'none'
         },
@@ -2511,8 +2570,8 @@ export function archBoundary({ id, label, subtitle = '', kind = 'trust-boundary'
                     top: '10px',
                     padding: '2px 8px',
                     borderRadius: 'var(--jam-border-radius-s)',
-                    background: `color-mix(in srgb, ${_accent} 12%, var(--jam-color-surface-higher))`,
-                    border: `var(--jam-border-width-xs) solid color-mix(in srgb, ${_accent} 32%, var(--jam-color-outline-subtle))`
+                    background: `color-mix(in oklab, ${_accent} 12%, var(--jam-color-surface-higher))`,
+                    border: `var(--jam-border-width-xs) solid color-mix(in oklab, ${_accent} 32%, var(--jam-color-outline-subtle))`
                 },
                 components: [
                     {
@@ -2522,7 +2581,7 @@ export function archBoundary({ id, label, subtitle = '', kind = 'trust-boundary'
                             fontSize: '10px',
                             fontWeight: 700,
                             letterSpacing: '0.05em',
-                            color: tone === 'default' ? 'var(--jam-color-fg-subtle)' : _accent,
+                            color: tone === 'default' && !_indexedTone ? 'var(--jam-color-fg-subtle)' : `color-mix(in oklab, ${_accent} 76%, var(--jam-color-fg-default))`,
                             padding: '0',
                             whiteSpace: 'nowrap',
                             ...monoFont
@@ -2534,9 +2593,107 @@ export function archBoundary({ id, label, subtitle = '', kind = 'trust-boundary'
     };
 }
 
-/** Semantic Architecture component card with tinted fill, role glyph, optional brand mark, and structured detail. */
-export function archNode({ id, semId, label, kind = 'backend', tag = '', detail = '', brand, context, explanation, evidence, change, emphasis, drilldown, drilldowns, left, top, width = 236, height = 104, className = 'arch-node' }) {
+/** Compute enclosing flat-canvas bounding boxes for nested architecture boundaries while keeping every node at canvas-direct coordinates. */
+export function computeArchitectureBoundaries({ boundaries = [], nodes = [], padX = 22, padTop = 44, padBottom = 22 } = {}) {
+    const _nodeBoxes = new Map();
+    for (const n of nodes) {
+        const _id = n.semId || n.id;
+        const _box = { left: n.left, top: n.top, right: n.left + (n.width ?? 236), bottom: n.top + (n.height ?? 104) };
+        _nodeBoxes.set(_id, _box);
+        if (n.id) {
+            _nodeBoxes.set(n.id, _box);
+        }
+    }
+    const _defs = boundaries.map((b, idx) => ({
+        ...b,
+        id: b.id || `boundary-${idx + 1}`,
+        kind: b.kind || 'trust-boundary',
+        wraps: Array.isArray(b.wraps) ? b.wraps.filter(Boolean) : []
+    }));
+    const _byId = new Map(_defs.map((b) => [b.id, b]));
+    const _resolved = new Map();
+
+    const _resolve = (b, visiting = new Set()) => {
+        if (_resolved.has(b.id)) {
+            return _resolved.get(b.id);
+        }
+        if (visiting.has(b.id)) {
+            return null;
+        }
+        const _nextVisit = new Set([...visiting, b.id]);
+        const _rects = [];
+        const _leafNodeIds = new Set();
+        for (const targetId of b.wraps) {
+            if (_nodeBoxes.has(targetId)) {
+                _rects.push(_nodeBoxes.get(targetId));
+                _leafNodeIds.add(targetId);
+            } else if (_byId.has(targetId)) {
+                const _child = _resolve(_byId.get(targetId), _nextVisit);
+                if (_child) {
+                    _rects.push({ left: _child.left, top: _child.top, right: _child.left + _child.width, bottom: _child.top + _child.height });
+                    for (const cid of _child.wraps) {
+                        _leafNodeIds.add(cid);
+                    }
+                }
+            }
+        }
+        // Also expand if another boundary is wholly wrapped inside this boundary's node set (nested region -> security-group).
+        for (const other of _defs) {
+            if (other.id === b.id || !other.wraps.length || other.wraps.length >= b.wraps.length) {
+                continue;
+            }
+            if (other.wraps.every((id) => _leafNodeIds.has(id))) {
+                const _inner = _resolve(other, _nextVisit);
+                if (_inner) {
+                    _rects.push({ left: _inner.left, top: _inner.top, right: _inner.left + _inner.width, bottom: _inner.top + _inner.height });
+                }
+            }
+        }
+        if (!_rects.length) {
+            return null;
+        }
+        const _minL = Math.min(..._rects.map((r) => r.left));
+        const _minT = Math.min(..._rects.map((r) => r.top));
+        const _maxR = Math.max(..._rects.map((r) => r.right));
+        const _maxB = Math.max(..._rects.map((r) => r.bottom));
+        const _out = {
+            ...b,
+            wraps: [..._leafNodeIds],
+            left: Math.round(_minL - padX),
+            top: Math.round(_minT - padTop),
+            width: Math.round(_maxR - _minL + padX * 2),
+            height: Math.round(_maxB - _minT + padTop + padBottom)
+        };
+        _resolved.set(b.id, _out);
+        return _out;
+    };
+
+    const _boxes = _defs.map((b) => _resolve(b)).filter(Boolean);
+    // Outer (larger area) first so nested boundaries render cleanly on top of outer boundaries.
+    _boxes.sort((a, b) => b.width * b.height - a.width * a.height);
+    const _nodeBoundaries = new Map();
+    for (const box of _boxes) {
+        for (const nid of box.wraps) {
+            if (!_nodeBoundaries.has(nid)) {
+                _nodeBoundaries.set(nid, []);
+            }
+            _nodeBoundaries.get(nid).push(box.id);
+        }
+    }
+    return { boundaries: _boxes, nodeBoundaries: _nodeBoundaries };
+}
+
+/** Semantic Architecture / Dataflow / Workflow component card with tinted fill, role/icon glyph, optional brand mark, and dynamic auto-height. */
+export function archNode({ id, semId, label, kind = 'backend', tag = '', detail = '', icon, brand, context, lane, boundaries, stage, explanation, evidence, change, emphasis, drilldown, drilldowns, left, top, width = 236, height, className = 'arch-node' }) {
     const _role = semanticRoleStyle(kind);
+    const _glyph = (typeof icon === 'string' && NODE_ICON_GLYPHS[icon.toLowerCase()]) || _role.glyph;
+    const _innerW = Math.max(80, width - (brand ? 50 : 28));
+    const _tagH = tag ? 16 : 0;
+    const _labelH = measureTextBox(label, { fontPx: 13, maxWidth: _innerW, lineHeight: 1.25 }).height;
+    const _detailH = detail ? measureTextBox(detail, { fontPx: 11, maxWidth: _innerW, lineHeight: 1.35 }).height : 0;
+    const _gaps = (tag ? 3 : 0) + (detail ? 3 : 0);
+    const _autoHeight = Math.max(76, Math.ceil(22 + _tagH + _labelH + _detailH + _gaps));
+    const _computedHeight = height !== undefined ? height : _autoHeight;
     return {
         type: 'container',
         id,
@@ -2549,8 +2706,12 @@ export function archNode({ id, semId, label, kind = 'backend', tag = '', detail 
             kind,
             ...(tag ? { tag } : {}),
             ...(detail ? { detail } : {}),
+            ...(icon ? { icon } : {}),
             ...(brand ? { brand } : {}),
             ...(context ? { context } : {}),
+            ...(lane ? { lane } : {}),
+            ...(Array.isArray(boundaries) && boundaries.length ? { boundaries } : {}),
+            ...(stage ? { stage } : {}),
             ...(explanation ? { explanation } : {}),
             ...(evidence ? { evidence } : {}),
             ...(change ? { change } : {}),
@@ -2563,7 +2724,7 @@ export function archNode({ id, semId, label, kind = 'backend', tag = '', detail 
             left: `${left}px`,
             top: `${top}px`,
             width: `${width}px`,
-            height: `${height}px`,
+            height: `${_computedHeight}px`,
             padding: brand ? '11px 36px 11px 14px' : '11px 14px',
             border: _role.border,
             borderRadius: 'var(--jam-border-radius-m)',
@@ -2581,13 +2742,13 @@ export function archNode({ id, semId, label, kind = 'backend', tag = '', detail 
                 ? [
                       {
                           type: 'label',
-                          cap: `${_role.glyph}  ${tag}`,
+                          cap: `${_glyph}  ${tag}`,
                           attrs: { 'data-archify-kicker': '' },
                           style: {
                               fontSize: '10px',
                               fontWeight: 700,
                               letterSpacing: '0.04em',
-                              color: _role.accent,
+                              color: `color-mix(in oklab, ${_role.accent} 76%, var(--jam-color-fg-default))`,
                               padding: '0',
                               whiteSpace: 'nowrap',
                               overflow: 'hidden',
@@ -2600,7 +2761,7 @@ export function archNode({ id, semId, label, kind = 'backend', tag = '', detail 
             {
                 type: 'label',
                 cap: label,
-                style: { fontSize: '13px', fontWeight: 700, lineHeight: 1.25, padding: '0', ...baseFont }
+                style: { fontSize: '13px', fontWeight: 700, lineHeight: 1.25, padding: '0', whiteSpace: 'normal', overflowWrap: 'anywhere', ...baseFont }
             },
             ...(detail
                 ? [
@@ -2608,7 +2769,7 @@ export function archNode({ id, semId, label, kind = 'backend', tag = '', detail 
                           type: 'label',
                           cap: detail,
                           attrs: { 'data-archify-detail': '' },
-                          style: { fontSize: '11px', lineHeight: 1.35, color: 'var(--jam-color-fg-subtle)', padding: '0', ...baseFont }
+                          style: { fontSize: '11px', lineHeight: 1.35, color: 'var(--jam-color-fg-subtle)', padding: '0', whiteSpace: 'normal', overflowWrap: 'anywhere', ...baseFont }
                       }
                   ]
                 : [])
@@ -2616,9 +2777,558 @@ export function archNode({ id, semId, label, kind = 'backend', tag = '', detail 
     };
 }
 
-/** Sequence participant header card + centered vertical dashed lifeline. */
-export function seqParticipant({ id, semId, label, kind = 'backend', tag = '', brand, left, top = 74, width = 186, height = 64, lifelineHeight = 640 }) {
+/** Vertical dataflow stage column frame (`01 / Stage`) with soft theme-token tint and obstacle-marked header. */
+export function dataflowStageColumn({ id, index = 0, label, subtitle = '', left, top, width, height, toneIndex }) {
+    const _tone = SERVICE_TONE_PALETTE[(Number.isInteger(toneIndex) ? toneIndex : index) % SERVICE_TONE_PALETTE.length];
+    const _num = String(index + 1).padStart(2, '0');
+    return {
+        type: 'container',
+        id,
+        attrs: { 'data-archify-stage': label },
+        style: {
+            position: 'absolute',
+            left: `${left}px`,
+            top: `${top}px`,
+            width: `${width}px`,
+            height: `${height}px`,
+            border: `var(--jam-border-width-xs) dashed color-mix(in oklab, ${_tone.accent} 42%, var(--jam-color-outline-subtle))`,
+            borderTop: `calc(var(--jam-border-width-xs) * 2.5) solid ${_tone.accent}`,
+            borderRadius: 'var(--jam-border-radius-l)',
+            background: `color-mix(in oklab, ${_tone.solid} 4%, var(--jam-color-surface-lower))`,
+            boxSizing: 'border-box',
+            pointerEvents: 'none'
+        },
+        components: [
+            {
+                type: 'container',
+                id: `${id}-hdr`,
+                attrs: { 'jam-lychee-obstacle': '' },
+                style: {
+                    position: 'absolute',
+                    left: '14px',
+                    top: '12px',
+                    right: '14px',
+                    display: 'flex',
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: '8px',
+                    pointerEvents: 'none'
+                },
+                components: [
+                    {
+                        type: 'container',
+                        style: {
+                            padding: '1px 6px',
+                            borderRadius: 'var(--jam-border-radius-xs)',
+                            background: `color-mix(in oklab, ${_tone.solid} 16%, var(--jam-color-surface-higher))`,
+                            border: `var(--jam-border-width-xs) solid color-mix(in oklab, ${_tone.accent} 42%, var(--jam-color-outline-subtle))`,
+                            flex: 'none'
+                        },
+                        components: [
+                            {
+                                type: 'label',
+                                cap: _num,
+                                style: { fontSize: '10px', fontWeight: 800, color: `color-mix(in oklab, ${_tone.accent} 76%, var(--jam-color-fg-default))`, padding: '0', ...monoFont }
+                            }
+                        ]
+                    },
+                    {
+                        type: 'label',
+                        cap: subtitle ? `${label} · ${subtitle}` : label,
+                        style: {
+                            fontSize: '11px',
+                            fontWeight: 700,
+                            letterSpacing: '0.05em',
+                            textTransform: 'uppercase',
+                            color: 'var(--jam-color-fg-subtle)',
+                            padding: '0',
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            ...baseFont
+                        }
+                    }
+                ]
+            }
+        ]
+    };
+}
+
+/** Compute vertical stage-column Dataflow layout with flat canvas-direct node coordinates and classification badges. */
+export function computeDataflowLayout({ stages = [], nodes = [], flows = [], topOffset = 82, leftPad = 40, rightPad = 40, bottomPad = 66, stageGap = 112, nodeGap = 24, nodeWidth = 228, stagePadX = 18, stagePadTop = 52, stagePadBottom = 22 } = {}) {
+    const _stageDefs = (stages.length ? stages : [{ id: 'stage-1', label: 'Pipeline' }]).map((s, idx) => (typeof s === 'string' ? { id: `stage-${idx + 1}`, key: s, label: s, subtitle: '', index: idx } : { id: s.id || `stage-${idx + 1}`, key: s.id || s.label || `stage-${idx + 1}`, label: s.label || s.id || `Stage ${idx + 1}`, subtitle: s.subtitle || '', index: idx }));
+    const _stageBuckets = new Map(_stageDefs.map((s) => [s.id, []]));
+    const _findStageId = (rawStage) => {
+        if (!rawStage) {
+            return _stageDefs[0].id;
+        }
+        const _match = _stageDefs.find((s) => s.id === rawStage || s.key === rawStage || s.label === rawStage);
+        return _match ? _match.id : _stageDefs[0].id;
+    };
+
+    const _normalizedNodes = nodes.map((n, idx) => {
+        const _semId = n.semId || n.id || `df${idx + 1}`;
+        const _nativeId = n.id && n.id !== _semId ? n.id : `df-${_semId}`;
+        const _stageId = _findStageId(n.stage);
+        const _innerW = Math.max(80, nodeWidth - (n.brand ? 50 : 28));
+        const _tagH = n.tag ? 16 : 0;
+        const _labelH = measureTextBox(n.label || _semId, { fontPx: 13, maxWidth: _innerW, lineHeight: 1.25 }).height;
+        const _detailH = n.detail ? measureTextBox(n.detail, { fontPx: 11, maxWidth: _innerW, lineHeight: 1.35 }).height : 0;
+        const _h = n.height ?? Math.max(80, Math.ceil(24 + _tagH + _labelH + _detailH + (n.tag ? 3 : 0) + (n.detail ? 3 : 0)));
+        const _entry = { ...n, id: _nativeId, semId: _semId, label: n.label || _semId, stage: _stageId, width: n.width ?? nodeWidth, height: _h };
+        _stageBuckets.get(_stageId).push(_entry);
+        return _entry;
+    });
+
+    const _maxFlowLabelW = flows.reduce((max, f, fi) => {
+        const _cap = f.classification ? `${f.label || `df-flow-${fi + 1}`} · [${f.classification}]` : f.label || '';
+        return Math.max(max, Math.min(176, Math.ceil(estimateTextWidth(_cap, { fontPx: 10.5, mono: true }) + 22)));
+    }, 0);
+    const _effectiveStageGap = Math.max(stageGap, _maxFlowLabelW + 36 - stagePadX * 2);
+
+    const _colWidth = nodeWidth + stagePadX * 2;
+    const _maxBucketHeight = Math.max(
+        140,
+        ..._stageDefs.map((s) => {
+            const _list = _stageBuckets.get(s.id);
+            return _list.reduce((sum, item, idx) => sum + item.height + (idx ? nodeGap : 0), 0);
+        })
+    );
+    const _stageHeight = stagePadTop + _maxBucketHeight + stagePadBottom;
+
+    const _placedStages = [];
+    const _placedNodes = [];
+    const _nodeBySemId = new Map();
+
+    for (let si = 0; si < _stageDefs.length; si++) {
+        const _s = _stageDefs[si];
+        const _colLeft = leftPad + si * (_colWidth + _effectiveStageGap);
+        _placedStages.push({
+            id: `df-stage-${_s.id}`,
+            index: si,
+            label: _s.label,
+            subtitle: _s.subtitle,
+            left: _colLeft,
+            top: topOffset,
+            width: _colWidth,
+            height: _stageHeight,
+            toneIndex: si
+        });
+        const _bucket = _stageBuckets.get(_s.id);
+        const _bucketH = _bucket.reduce((sum, item, idx) => sum + item.height + (idx ? nodeGap : 0), 0);
+        let _y = topOffset + stagePadTop + Math.round((_maxBucketHeight - _bucketH) / 2);
+        for (const item of _bucket) {
+            const _placed = { ...item, left: _colLeft + stagePadX, top: _y, stageIndex: si };
+            _placedNodes.push(_placed);
+            _nodeBySemId.set(_placed.semId, _placed);
+            _y += item.height + nodeGap;
+        }
+    }
+
+    const _incomingTotals = new Map();
+    const _incomingSeen = new Map();
+    for (const f of flows) {
+        _incomingTotals.set(f.to, (_incomingTotals.get(f.to) ?? 0) + 1);
+    }
+
+    const _connections = [];
+    const _edgeLabels = [];
+    for (let fi = 0; fi < flows.length; fi++) {
+        const _f = flows[fi];
+        const _from = _nodeBySemId.get(_f.from);
+        const _to = _nodeBySemId.get(_f.to);
+        if (!_from || !_to) {
+            continue;
+        }
+        const _eid = _f.id || `df-flow-${fi + 1}`;
+        const _variant = _f.variant || (_f.classification === 'PII' || _f.classification === 'restricted' ? 'security' : 'default');
+        const _sameStage = _from.stageIndex === _to.stageIndex;
+        const _forward = _from.stageIndex < _to.stageIndex;
+        const _startAnchor = _sameStage ? (_from.top <= _to.top ? 'bottom' : 'top') : _forward ? 'right' : 'left';
+        let _endAnchor = _sameStage ? (_from.top <= _to.top ? 'top' : 'bottom') : _forward ? 'left' : 'right';
+        const _inTotal = _incomingTotals.get(_f.to) ?? 1;
+        const _inIdx = _incomingSeen.get(_f.to) ?? 0;
+        _incomingSeen.set(_f.to, _inIdx + 1);
+        if (!_sameStage && _inTotal >= 2) {
+            const _pctY = Math.round(28 + (_inIdx / (_inTotal - 1)) * 44);
+            _endAnchor = `${_forward ? '0%' : '100%'} ${_pctY}%`;
+        }
+        const _caption = _f.classification ? `${_f.label || _eid} · [${_f.classification}]` : _f.label || _eid;
+        const _labelId = `${_eid}-lbl`;
+        _edgeLabels.push(edgeLabel({ id: _labelId, text: _caption, variant: _variant, maxWidth: 176 }));
+        _connections.push({
+            id: _eid,
+            from: `#${_from.id}`,
+            to: `#${_to.id}`,
+            startAnchor: _startAnchor,
+            endAnchor: _endAnchor,
+            ...(_inTotal >= 2 ? { cornerRadius: 0 } : {}),
+            ...connectionVariantOption(_variant),
+            labelTarget: `#${_labelId}`,
+            archify: {
+                variant: _variant,
+                ...(_f.classification ? { classification: _f.classification } : {}),
+                ...(_f.detail ? { detail: _f.detail } : {}),
+                ...(_f.citations ? { citations: _f.citations } : {}),
+                ...(_f.evidence ? { evidence: _f.evidence } : {})
+            }
+        });
+    }
+
+    const _canvasWidth = leftPad + _stageDefs.length * _colWidth + Math.max(0, _stageDefs.length - 1) * _effectiveStageGap + rightPad;
+    const _canvasHeight = topOffset + _stageHeight + bottomPad;
+    return {
+        stages: _placedStages,
+        nodes: _placedNodes,
+        connections: _connections,
+        edgeLabels: _edgeLabels,
+        canvasWidth: Math.ceil(_canvasWidth),
+        canvasHeight: Math.ceil(_canvasHeight)
+    };
+}
+
+/** Workflow phase column header (`01 · INTAKE`) sitting above swimlanes. */
+export function workflowPhaseHeader({ id, index = 0, label, subtitle = '', left, top, width, height = 34, toneIndex }) {
+    const _tone = SERVICE_TONE_PALETTE[(Number.isInteger(toneIndex) ? toneIndex : index) % SERVICE_TONE_PALETTE.length];
+    const _num = String(index + 1).padStart(2, '0');
+    return {
+        type: 'container',
+        id,
+        attrs: { 'data-archify-phase': label, 'jam-lychee-obstacle': '' },
+        style: {
+            position: 'absolute',
+            left: `${left}px`,
+            top: `${top}px`,
+            width: `${width}px`,
+            height: `${height}px`,
+            padding: '4px 12px',
+            borderRadius: 'var(--jam-border-radius-m)',
+            border: `var(--jam-border-width-xs) solid color-mix(in oklab, ${_tone.accent} 38%, var(--jam-color-outline-subtle))`,
+            borderBottom: `calc(var(--jam-border-width-xs) * 2) solid ${_tone.accent}`,
+            background: `color-mix(in oklab, ${_tone.solid} 9%, var(--jam-color-surface-higher))`,
+            boxSizing: 'border-box',
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: '8px',
+            pointerEvents: 'none'
+        },
+        components: [
+            {
+                type: 'label',
+                cap: _num,
+                style: { fontSize: '10px', fontWeight: 800, color: `color-mix(in oklab, ${_tone.accent} 76%, var(--jam-color-fg-default))`, padding: '0', ...monoFont }
+            },
+            {
+                type: 'label',
+                cap: subtitle ? `${label} · ${subtitle}` : label,
+                style: { fontSize: '11px', fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', color: 'var(--jam-color-fg-default)', padding: '0', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', ...baseFont }
+            }
+        ]
+    };
+}
+
+/** Dashed sub-step grouping box for workflow & lifecycle diagrams with obstacle-marked corner label. */
+export function workflowGroupBox({ id, label, wraps, left, top, width, height, toneIndex }) {
+    const _tone = Number.isInteger(toneIndex) ? SERVICE_TONE_PALETTE[toneIndex % SERVICE_TONE_PALETTE.length] : null;
+    const _accent = _tone ? _tone.accent : 'var(--jam-color-outline-subtle)';
+    const _wrapList = Array.isArray(wraps) ? wraps.filter(Boolean) : [];
+    return {
+        type: 'container',
+        id,
+        attrs: {
+            'data-archify-group': label,
+            ...(_wrapList.length ? { 'data-archify-wraps': _wrapList.join(',') } : {})
+        },
+        style: {
+            position: 'absolute',
+            left: `${left}px`,
+            top: `${top}px`,
+            width: `${width}px`,
+            height: `${height}px`,
+            border: `var(--jam-border-width-xs) dashed color-mix(in oklab, ${_accent} 55%, var(--jam-color-outline-subtle))`,
+            borderRadius: 'var(--jam-border-radius-m)',
+            background: _tone ? `color-mix(in oklab, ${_tone.solid} 4%, transparent)` : 'color-mix(in oklab, var(--jam-color-surface-lower) 30%, transparent)',
+            boxSizing: 'border-box',
+            pointerEvents: 'none'
+        },
+        components: [
+            {
+                type: 'container',
+                id: `${id}-hdr`,
+                attrs: { 'jam-lychee-obstacle': '' },
+                style: {
+                    position: 'absolute',
+                    left: '10px',
+                    top: '-10px',
+                    padding: '1px 7px',
+                    borderRadius: 'var(--jam-border-radius-xs)',
+                    background: 'var(--jam-color-surface-higher)',
+                    border: `var(--jam-border-width-xs) solid color-mix(in oklab, ${_accent} 42%, var(--jam-color-outline-subtle))`
+                },
+                components: [
+                    {
+                        type: 'label',
+                        cap: label,
+                        style: {
+                            fontSize: '10px',
+                            fontWeight: 700,
+                            letterSpacing: '0.04em',
+                            color: _tone ? `color-mix(in oklab, ${_accent} 76%, var(--jam-color-fg-default))` : 'var(--jam-color-fg-subtle)',
+                            padding: '0',
+                            whiteSpace: 'nowrap',
+                            ...monoFont
+                        }
+                    }
+                ]
+            }
+        ]
+    };
+}
+
+/** Workflow ownership swimlane supporting standard and rose-tinted exception lanes with flat-canvas `data-archify-wraps`. */
+export function workflowLane({ id, label, variant = 'default', wraps, left, top, width, height, labelWidth = 148 }) {
+    const _isException = variant === 'exception';
+    const _wrapList = Array.isArray(wraps) ? wraps.filter(Boolean) : [];
+    const _titleH = measureTextBox(String(label || '').toUpperCase(), { fontPx: 11.5, maxWidth: Math.max(60, labelWidth - 20), lineHeight: 1.35 }).height;
+    return {
+        type: 'container',
+        id,
+        ...(_isException ? { color: 'error' } : {}),
+        attrs: {
+            'data-archify-lane': label,
+            ...(_isException ? { 'data-archify-lane-variant': 'exception' } : {}),
+            ...(_wrapList.length ? { 'data-archify-wraps': _wrapList.join(',') } : {})
+        },
+        style: {
+            position: 'absolute',
+            left: `${left}px`,
+            top: `${top}px`,
+            width: `${width}px`,
+            height: `${height}px`,
+            border: _isException ? 'calc(var(--jam-border-width-xs) * 1.5) dashed color-mix(in oklab, var(--jam-color-fg-primary) 58%, var(--jam-color-outline-subtle))' : 'var(--jam-border-width-xs) solid var(--jam-color-outline-faint)',
+            borderLeft: _isException ? 'calc(var(--jam-border-width-xs) * 3) solid var(--jam-color-fg-primary)' : 'calc(var(--jam-border-width-xs) * 2.5) solid var(--jam-color-outline-subtle)',
+            borderRadius: 'var(--jam-border-radius-m)',
+            background: _isException ? 'color-mix(in oklab, var(--jam-color-primary-default) 7%, var(--jam-color-surface-lower))' : 'color-mix(in oklab, var(--jam-color-surface-lower) 48%, transparent)',
+            boxSizing: 'border-box',
+            pointerEvents: 'none'
+        },
+        components: [
+            {
+                type: 'label',
+                cap: label,
+                attrs: { 'data-archify-lane-title': label },
+                style: {
+                    position: 'absolute',
+                    left: '14px',
+                    top: '14px',
+                    width: `${labelWidth - 20}px`,
+                    fontSize: '11px',
+                    fontWeight: 750,
+                    letterSpacing: '0.05em',
+                    textTransform: 'uppercase',
+                    color: _isException ? 'color-mix(in oklab, var(--jam-color-fg-primary) 80%, var(--jam-color-fg-default))' : 'var(--jam-color-fg-subtle)',
+                    padding: '0',
+                    whiteSpace: 'normal',
+                    lineHeight: 1.3,
+                    ...baseFont
+                }
+            },
+            ...(_isException
+                ? [
+                      {
+                          type: 'label',
+                          cap: 'EXCEPTION PATH',
+                          style: {
+                              position: 'absolute',
+                              left: '14px',
+                              top: `${18 + _titleH}px`,
+                              fontSize: '9.5px',
+                              fontWeight: 700,
+                              letterSpacing: '0.06em',
+                              color: 'color-mix(in oklab, var(--jam-color-fg-primary) 76%, var(--jam-color-fg-default))',
+                              padding: '0',
+                              ...monoFont
+                          }
+                      }
+                  ]
+                : [])
+        ]
+    };
+}
+
+/** Dedicated rose-tinted exception swimlane helper for Workflow diagrams. */
+export function exceptionLane(options) {
+    return workflowLane({ ...options, variant: 'exception' });
+}
+
+/** Compute flat-canvas Workflow layout with phases, swimlanes (including exception lanes), groups, and edges. */
+export function computeWorkflowLayout({ lanes = [], phases = [], groups = [], steps = [], edges = [], topOffset = 82, leftPad = 40, rightPad = 40, bottomPad = 66, colGap = 104, laneGap = 24, stepWidth = 216, labelWidth = 148 } = {}) {
+    const _laneDefs = (lanes.length ? lanes : [{ id: 'lane-main', label: 'Workflow', variant: 'default' }]).map((l, idx) => (typeof l === 'string' ? { id: `lane-${idx + 1}`, label: l, variant: 'default' } : { id: l.id || `lane-${idx + 1}`, label: l.label || l.id || `Lane ${idx + 1}`, variant: l.variant || 'default' }));
+    const _phaseDefs = phases.map((p, idx) => (typeof p === 'string' ? { id: `phase-${idx + 1}`, label: p, subtitle: '', index: idx } : { id: p.id || `phase-${idx + 1}`, label: p.label || p.id || `Phase ${idx + 1}`, subtitle: p.subtitle || '', index: idx }));
+    const _findLane = (val) => _laneDefs.find((l) => l.id === val || l.label === val) || _laneDefs[0];
+    const _findPhaseIdx = (val, fallbackIdx) => {
+        if (val === undefined || val === null) {
+            return fallbackIdx;
+        }
+        const _idx = _phaseDefs.findIndex((p) => p.id === val || p.label === val);
+        return _idx >= 0 ? _idx : Number.isInteger(val) ? val : fallbackIdx;
+    };
+
+    const _laneCursor = new Map(_laneDefs.map((l) => [l.id, 0]));
+    const _normalized = steps.map((s, idx) => {
+        const _semId = s.semId || s.id || `wf${idx + 1}`;
+        const _nativeId = s.id && s.id !== _semId ? s.id : `wf-${_semId}`;
+        const _laneObj = _findLane(s.lane);
+        const _fallbackCol = _laneCursor.get(_laneObj.id);
+        const _col = Number.isInteger(s.col) ? s.col : _phaseDefs.length ? _findPhaseIdx(s.phase, _fallbackCol) : _fallbackCol;
+        _laneCursor.set(_laneObj.id, Math.max(_fallbackCol + 1, _col + 1));
+        const _innerW = Math.max(80, stepWidth - 28);
+        const _tagH = s.tag ? 16 : 0;
+        const _labelH = measureTextBox(s.label || _semId, { fontPx: 13, maxWidth: _innerW, lineHeight: 1.25 }).height;
+        const _detailH = s.detail ? measureTextBox(s.detail, { fontPx: 11, maxWidth: _innerW, lineHeight: 1.35 }).height : 0;
+        const _h = s.height ?? Math.max(78, Math.ceil(24 + _tagH + _labelH + _detailH + (s.tag ? 3 : 0) + (s.detail ? 3 : 0)));
+        return { ...s, id: _nativeId, semId: _semId, label: s.label || _semId, lane: _laneObj.id, laneLabel: _laneObj.label, col: _col, width: s.width ?? stepWidth, height: _h };
+    });
+
+    const _numCols = Math.max(_phaseDefs.length, ..._normalized.map((s) => s.col + 1), 1);
+    const _gridLeft = leftPad + labelWidth + 16;
+    const _phaseHeaderY = topOffset;
+    const _lanesStartY = _phaseDefs.length ? topOffset + 48 : topOffset;
+
+    const _placedPhases = _phaseDefs.map((p, idx) => ({
+        id: `wf-phase-${p.id}`,
+        index: idx,
+        label: p.label,
+        subtitle: p.subtitle,
+        left: _gridLeft + idx * (stepWidth + colGap),
+        top: _phaseHeaderY,
+        width: stepWidth,
+        height: 34,
+        toneIndex: idx
+    }));
+
+    const _placedLanes = [];
+    const _placedSteps = [];
+    const _stepBySemId = new Map();
+    const _laneWidth = labelWidth + 16 + _numCols * stepWidth + Math.max(0, _numCols - 1) * colGap + 24;
+    let _laneY = _lanesStartY;
+
+    for (const laneObj of _laneDefs) {
+        const _members = _normalized.filter((s) => s.lane === laneObj.id);
+        const _byCol = new Map();
+        for (const m of _members) {
+            if (!_byCol.has(m.col)) {
+                _byCol.set(m.col, []);
+            }
+            _byCol.get(m.col).push(m);
+        }
+        const _colStackH = Math.max(90, ...[..._byCol.values()].map((list) => list.reduce((sum, item, idx) => sum + item.height + (idx ? 16 : 0), 0)));
+        const _laneH = Math.max(122, _colStackH + 40);
+        _placedLanes.push({
+            id: laneObj.id,
+            label: laneObj.label,
+            variant: laneObj.variant,
+            wraps: _members.map((m) => m.semId),
+            left: leftPad,
+            top: _laneY,
+            width: _laneWidth,
+            height: _laneH,
+            labelWidth
+        });
+        for (const [col, list] of _byCol.entries()) {
+            const _stackH = list.reduce((sum, item, idx) => sum + item.height + (idx ? 16 : 0), 0);
+            let _sy = _laneY + Math.round((_laneH - _stackH) / 2);
+            for (const item of list) {
+                const _placed = { ...item, left: _gridLeft + col * (stepWidth + colGap), top: _sy };
+                _placedSteps.push(_placed);
+                _stepBySemId.set(_placed.semId, _placed);
+                _sy += item.height + 16;
+            }
+        }
+        _laneY += _laneH + laneGap;
+    }
+
+    const _placedGroups = [];
+    for (let gi = 0; gi < groups.length; gi++) {
+        const _g = groups[gi];
+        const _gMembers = (_g.steps || _g.wraps || []).map((id) => _stepBySemId.get(id)).filter(Boolean);
+        if (!_gMembers.length) {
+            continue;
+        }
+        const _minL = Math.min(..._gMembers.map((m) => m.left));
+        const _minT = Math.min(..._gMembers.map((m) => m.top));
+        const _maxR = Math.max(..._gMembers.map((m) => m.left + m.width));
+        const _maxB = Math.max(..._gMembers.map((m) => m.top + m.height));
+        _placedGroups.push({
+            id: _g.id || `wf-group-${gi + 1}`,
+            label: _g.label || `Group ${gi + 1}`,
+            wraps: _gMembers.map((m) => m.semId),
+            left: _minL - 12,
+            top: _minT - 14,
+            width: _maxR - _minL + 24,
+            height: _maxB - _minT + 26,
+            toneIndex: gi
+        });
+    }
+
+    const _connections = [];
+    const _edgeLabels = [];
+    for (let ei = 0; ei < edges.length; ei++) {
+        const _e = edges[ei];
+        const _from = _stepBySemId.get(_e.from);
+        const _to = _stepBySemId.get(_e.to);
+        if (!_from || !_to) {
+            continue;
+        }
+        const _eid = _e.id || `wf-edge-${ei + 1}`;
+        const _variant = _e.variant || 'default';
+        const _sameCol = _from.col === _to.col;
+        const _startAnchor = _sameCol ? (_from.top <= _to.top ? 'bottom' : 'top') : _from.col < _to.col ? 'right' : 'left';
+        const _endAnchor = _sameCol ? (_from.top <= _to.top ? 'top' : 'bottom') : _from.col < _to.col ? 'left' : 'right';
+        let _labelTarget;
+        if (_e.label) {
+            const _lid = `${_eid}-lbl`;
+            _edgeLabels.push(edgeLabel({ id: _lid, text: _e.label, variant: _variant, maxWidth: 150 }));
+            _labelTarget = `#${_lid}`;
+        }
+        _connections.push({
+            id: _eid,
+            from: `#${_from.id}`,
+            to: `#${_to.id}`,
+            startAnchor: _startAnchor,
+            endAnchor: _endAnchor,
+            ...connectionVariantOption(_variant),
+            ...(_labelTarget ? { labelTarget: _labelTarget } : {}),
+            archify: {
+                variant: _variant,
+                ...(_e.detail ? { detail: _e.detail } : {}),
+                ...(_e.citations ? { citations: _e.citations } : {}),
+                ...(_e.evidence ? { evidence: _e.evidence } : {})
+            }
+        });
+    }
+
+    return {
+        phases: _placedPhases,
+        lanes: _placedLanes,
+        groups: _placedGroups,
+        steps: _placedSteps,
+        connections: _connections,
+        edgeLabels: _edgeLabels,
+        canvasWidth: Math.ceil(leftPad + _laneWidth + rightPad),
+        canvasHeight: Math.ceil(_laneY + bottomPad)
+    };
+}
+
+/** Sequence participant header card + centered vertical dashed lifeline (supports wrapping, sublabel, and corner semantic sigil). */
+export function seqParticipant({ id, semId, label, sublabel = '', kind = 'backend', tag = '', brand, left, top = 74, width = 186, height, lifelineHeight = 640 }) {
     const _role = semanticRoleStyle(kind);
+    const _subtitle = sublabel || tag || '';
+    const _innerW = Math.max(80, width - (brand ? 46 : 24));
+    const _labelH = measureTextBox(label, { fontPx: 12.5, maxWidth: _innerW, lineHeight: 1.2 }).height;
+    const _subH = _subtitle ? measureTextBox(_subtitle, { fontPx: 10, maxWidth: _innerW, mono: true, lineHeight: 1.2 }).height + 3 : 0;
+    const _computedHeight = height !== undefined ? height : Math.max(64, Math.ceil(18 + _labelH + _subH));
     const _centerX = Math.round(left + width / 2);
     return [
         {
@@ -2627,7 +3337,7 @@ export function seqParticipant({ id, semId, label, kind = 'backend', tag = '', b
             style: {
                 position: 'absolute',
                 left: `${_centerX - 1}px`,
-                top: `${top + height}px`,
+                top: `${top + _computedHeight}px`,
                 width: '2px',
                 height: `${lifelineHeight}px`,
                 borderLeft: 'calc(var(--jam-border-width-xs) * 1.5) dashed var(--jam-color-outline-subtle)',
@@ -2640,13 +3350,13 @@ export function seqParticipant({ id, semId, label, kind = 'backend', tag = '', b
             class: 'seq-participant',
             ...(_role.color ? { color: _role.color } : {}),
             styles: ['color.default', 'border(radius:m)'],
-            archify: { id: semId || id, label, kind, ...(tag ? { tag } : {}), ...(brand ? { brand } : {}) },
+            archify: { id: semId || id, label, kind, ...(_subtitle ? { tag: _subtitle, sublabel: _subtitle } : {}), ...(brand ? { brand } : {}) },
             style: {
                 position: 'absolute',
                 left: `${left}px`,
                 top: `${top}px`,
                 width: `${width}px`,
-                height: `${height}px`,
+                height: `${_computedHeight}px`,
                 padding: brand ? '8px 34px 8px 12px' : '8px 12px',
                 border: _role.border,
                 borderRadius: 'var(--jam-border-radius-m)',
@@ -2664,22 +3374,88 @@ export function seqParticipant({ id, semId, label, kind = 'backend', tag = '', b
             components: [
                 {
                     type: 'label',
-                    cap: label,
-                    style: { fontSize: '12.5px', fontWeight: 700, lineHeight: 1.2, padding: '0', whiteSpace: 'nowrap', ...baseFont }
+                    cap: _role.glyph,
+                    attrs: { 'aria-hidden': 'true' },
+                    style: {
+                        position: 'absolute',
+                        right: '7px',
+                        top: '5px',
+                        fontSize: '9.5px',
+                        fontWeight: 700,
+                        color: `color-mix(in oklab, ${_role.accent} 76%, var(--jam-color-fg-default))`,
+                        opacity: 0.85,
+                        padding: '0',
+                        lineHeight: 1,
+                        pointerEvents: 'none',
+                        ...monoFont
+                    }
                 },
-                ...(tag
+                {
+                    type: 'label',
+                    cap: label,
+                    style: { fontSize: '12.5px', fontWeight: 700, lineHeight: 1.2, padding: '0', whiteSpace: 'normal', overflowWrap: 'anywhere', ...baseFont }
+                },
+                ...(_subtitle
                     ? [
                           {
                               type: 'label',
-                              cap: tag,
+                              cap: _subtitle,
                               attrs: { 'data-archify-kicker': '' },
-                              style: { fontSize: '10px', fontWeight: 600, color: _role.accent, padding: '0', whiteSpace: 'nowrap', ...monoFont }
+                              style: { fontSize: '10px', fontWeight: 600, color: `color-mix(in oklab, ${_role.accent} 76%, var(--jam-color-fg-default))`, padding: '0', whiteSpace: 'normal', overflowWrap: 'anywhere', ...monoFont }
                           }
                       ]
                     : [])
             ]
         }
     ];
+}
+
+/** Wrapped message / participant note callout for sequence diagrams. */
+export function seqNote({ id, text, left, top, width = 196, height, tone = 'default' }) {
+    const _semanticColor = tone === 'warn' ? 'warn' : tone === 'error' ? 'error' : tone === 'success' ? 'success' : undefined;
+    const _accent = _semanticColor ? 'var(--jam-color-fg-primary)' : 'var(--jam-color-fg-tertiary)';
+    const _textH = measureTextBox(text, { fontPx: 10.5, maxWidth: Math.max(60, width - 20), lineHeight: 1.3 }).height;
+    const _computedH = height !== undefined ? height : Math.max(30, Math.ceil(12 + _textH));
+    return {
+        type: 'container',
+        id,
+        ...(_semanticColor ? { color: _semanticColor } : {}),
+        attrs: { 'data-archify-seq-note': id, 'jam-lychee-obstacle': '' },
+        style: {
+            position: 'absolute',
+            left: `${left}px`,
+            top: `${top}px`,
+            width: `${width}px`,
+            height: `${_computedH}px`,
+            padding: '5px 9px',
+            borderRadius: 'var(--jam-border-radius-s)',
+            border: `var(--jam-border-width-xs) solid color-mix(in oklab, ${_accent} 42%, var(--jam-color-outline-subtle))`,
+            borderLeft: `calc(var(--jam-border-width-xs) * 3) solid ${_accent}`,
+            background: `color-mix(in oklab, ${_accent} 8%, var(--jam-color-surface-higher))`,
+            boxShadow: 'var(--jam-shadow-xs)',
+            boxSizing: 'border-box',
+            display: 'flex',
+            alignItems: 'center',
+            zIndex: 5,
+            pointerEvents: 'none'
+        },
+        components: [
+            {
+                type: 'label',
+                cap: text,
+                style: {
+                    fontSize: '10.5px',
+                    fontWeight: 550,
+                    lineHeight: 1.3,
+                    color: 'var(--jam-color-fg-default)',
+                    padding: '0',
+                    whiteSpace: 'normal',
+                    overflowWrap: 'anywhere',
+                    ...baseFont
+                }
+            }
+        ]
+    };
 }
 
 /** Invisible 2×2 semantic sequence message port so arrows attach crisply without dot overlap. */
@@ -2769,28 +3545,198 @@ export function seqSegment({ id, label, left, top, width, height }) {
     };
 }
 
-/** Semantic Lifecycle state card with start-dot entry cue and double-bordered terminal states. */
-export function lifecycleState({ id, semId, label, kind = 'active', tag = '', detail = '', left, top, width = 224, height = 98, terminal = false, className = 'lifecycle-node' }) {
+/** Compute Sequence diagram layout with wrapped headers, explicit activations, wrapped message notes, rightmost self-call margin, and clipped lifelines. */
+export function computeSequenceLayout({ participants = [], messages = [], activations = [], segments = [], notes = [], columnFit = 'fixed', targetWidth = 1040, topOffset = 74, leftPad = 44, rightPad = 56, bottomPad = 72, minColGap = 228, baseRowStep = 64 } = {}) {
+    const _partWidth = 186;
+    const _colStep = columnFit === 'spread' && participants.length > 1 ? Math.max(minColGap, Math.floor((targetWidth - leftPad - rightPad - _partWidth) / (participants.length - 1))) : minColGap;
+    const _measuredParts = participants.map((p, idx) => {
+        const _semId = p.semId || p.id || `p${idx + 1}`;
+        const _nativeId = p.id && p.id !== _semId ? p.id : `seq-${_semId}`;
+        const _sub = p.sublabel || p.tag || '';
+        const _innerW = Math.max(80, _partWidth - (p.brand ? 46 : 24));
+        const _labelH = measureTextBox(p.label || _semId, { fontPx: 12.5, maxWidth: _innerW, lineHeight: 1.2 }).height;
+        const _subH = _sub ? measureTextBox(_sub, { fontPx: 10, maxWidth: _innerW, mono: true, lineHeight: 1.2 }).height + 3 : 0;
+        const _h = p.height ?? Math.max(64, Math.ceil(18 + _labelH + _subH));
+        const _left = leftPad + idx * _colStep;
+        return { ...p, id: _nativeId, semId: _semId, label: p.label || _semId, sublabel: _sub, index: idx, left: _left, top: topOffset, width: _partWidth, height: _h, centerX: Math.round(_left + _partWidth / 2) };
+    });
+    const _headerH = _measuredParts.length ? Math.max(..._measuredParts.map((p) => p.height)) : 64;
+    for (const p of _measuredParts) {
+        p.height = _headerH;
+    }
+    const _byId = new Map(_measuredParts.map((p) => [p.semId, p]));
+
+    const _ports = [];
+    const _connections = [];
+    const _edgeLabels = [];
+    const _noteItems = [];
+    const _msgRowY = new Map();
+    let _y = topOffset + _headerH + 46;
+    let _hasRightmostSelfCall = false;
+    let _maxRightmostSelfW = 0;
+    const _lastIdx = _measuredParts.length - 1;
+
+    for (let mi = 0; mi < messages.length; mi++) {
+        const _m = messages[mi];
+        const _from = _byId.get(_m.from);
+        const _to = _byId.get(_m.to);
+        if (!_from || !_to) {
+            continue;
+        }
+        const _mid = _m.id || `m${mi + 1}`;
+        const _isSelf = _from.semId === _to.semId;
+        const _labelText = _m.label || _mid;
+        const _labelBox = measureTextBox(_labelText, { fontPx: 10.5, maxWidth: 176, mono: true, lineHeight: 1.3 });
+        if (_isSelf && _from.index === _lastIdx) {
+            _hasRightmostSelfCall = true;
+            _maxRightmostSelfW = Math.max(_maxRightmostSelfW, _labelBox.width + 24);
+        }
+        const _rowY = _y;
+        const _endY = _isSelf ? _rowY + 34 : _rowY;
+        _msgRowY.set(_mid, { startY: _rowY, endY: _endY, index: mi });
+
+        const _pFromId = `${_mid}-from`;
+        const _pToId = `${_mid}-to`;
+        _ports.push(seqPort({ id: _pFromId, participant: _from.semId, left: _from.centerX, top: _rowY }));
+        _ports.push(seqPort({ id: _pToId, participant: _to.semId, left: _to.centerX, top: _endY }));
+
+        const _variant = _m.variant || 'default';
+        const _lblId = `${_mid}-lbl`;
+        _edgeLabels.push(edgeLabel({ id: _lblId, text: _labelText, variant: _variant, maxWidth: 184 }));
+        _connections.push({
+            id: _mid,
+            from: `#${_pFromId}`,
+            to: `#${_pToId}`,
+            startAnchor: _isSelf ? 'right' : _from.centerX < _to.centerX ? 'right' : 'left',
+            endAnchor: _isSelf ? 'right' : _from.centerX < _to.centerX ? 'left' : 'right',
+            ...(_isSelf ? { stubLength: 42, cornerRadius: 6, labelOffsetX: Math.round((_labelBox.width + 20) / 2 + 16) } : {}),
+            ...connectionVariantOption(_variant, { sequence: true }),
+            labelTarget: `#${_lblId}`,
+            archify: {
+                variant: _variant,
+                ...(_m.detail ? { detail: _m.detail } : {}),
+                ...(_m.note ? { note: _m.note } : {}),
+                ...(_m.citations ? { citations: _m.citations } : {}),
+                ...(_m.evidence ? { evidence: _m.evidence } : {})
+            }
+        });
+
+        let _noteExtraH = 0;
+        if (_m.note) {
+            const _noteW = 196;
+            const _noteBox = measureTextBox(_m.note, { fontPx: 10.5, maxWidth: _noteW - 20, lineHeight: 1.3 });
+            const _noteH = Math.max(30, Math.ceil(12 + _noteBox.height));
+            const _anchorX = _isSelf ? _from.centerX + 54 : Math.round((_from.centerX + _to.centerX) / 2 - _noteW / 2);
+            const _noteLeft = Math.max(leftPad, _anchorX);
+            const _noteTop = _endY + 14;
+            _noteItems.push(seqNote({ id: `${_mid}-note`, text: _m.note, left: _noteLeft, top: _noteTop, width: _noteW, height: _noteH, tone: _m.noteTone || 'default' }));
+            _noteExtraH = _noteH + 22;
+        }
+        const _stepDelta = Math.max(baseRowStep, 34 + _labelBox.height + (_isSelf ? 34 : 0) + _noteExtraH);
+        _y += _stepDelta;
+    }
+
+    for (let ni = 0; ni < notes.length; ni++) {
+        const _n = notes[ni];
+        const _target = _byId.get(_n.participant);
+        const _row = _msgRowY.get(_n.afterMessage) || _msgRowY.get(_n.message);
+        if (!_target) {
+            continue;
+        }
+        const _noteW = _n.width ?? 196;
+        const _noteY = _n.top ?? (_row ? _row.endY + 14 : topOffset + _headerH + 24);
+        _noteItems.push(seqNote({ id: _n.id || `seq-note-${ni + 1}`, text: _n.text, left: Math.max(leftPad, Math.round(_target.centerX - _noteW / 2)), top: _noteY, width: _noteW, tone: _n.tone || 'default' }));
+    }
+
+    const _activationItems = [];
+    for (let ai = 0; ai < activations.length; ai++) {
+        const _a = activations[ai];
+        const _p = _byId.get(_a.participant);
+        if (!_p) {
+            continue;
+        }
+        const _startInfo = _a.fromMessage ? _msgRowY.get(_a.fromMessage) : messages[_a.fromRow] ? _msgRowY.get(messages[_a.fromRow].id || `m${_a.fromRow + 1}`) : null;
+        const _endInfo = _a.toMessage ? _msgRowY.get(_a.toMessage) : messages[_a.toRow] ? _msgRowY.get(messages[_a.toRow].id || `m${_a.toRow + 1}`) : _startInfo;
+        if (!_startInfo || !_endInfo) {
+            continue;
+        }
+        const _top = _startInfo.startY - 8;
+        const _bottom = Math.max(_startInfo.endY, _endInfo.endY) + 12;
+        _activationItems.push(seqActivation({ id: _a.id || `act-${ai + 1}`, participant: _p.semId, left: _p.centerX, top: _top, height: Math.max(24, _bottom - _top), kind: _p.kind || 'backend' }));
+    }
+
+    const _segmentItems = [];
+    for (let si = 0; si < segments.length; si++) {
+        const _seg = segments[si];
+        const _startInfo = _seg.fromMessage ? _msgRowY.get(_seg.fromMessage) : null;
+        const _endInfo = _seg.toMessage ? _msgRowY.get(_seg.toMessage) : _startInfo;
+        if (!_startInfo || !_endInfo) {
+            continue;
+        }
+        const _minX = _measuredParts.length ? _measuredParts[0].left - 12 : leftPad;
+        const _maxX = _measuredParts.length ? _measuredParts[_measuredParts.length - 1].left + _partWidth + 12 : leftPad + 400;
+        const _top = _startInfo.startY - 24;
+        const _bottom = Math.max(_startInfo.endY, _endInfo.endY) + 26;
+        _segmentItems.push(seqSegment({ id: _seg.id || `seg-${si + 1}`, label: _seg.label, left: _minX, top: _top, width: _maxX - _minX, height: Math.max(56, _bottom - _top) }));
+    }
+
+    const _lifelineHeight = Math.max(120, _y - (topOffset + _headerH) + 12);
+    const _participantComponents = _measuredParts.flatMap((p) => seqParticipant({ ...p, lifelineHeight: _lifelineHeight }));
+    const _maxNoteRight = _noteItems.reduce((max, item) => Math.max(max, Number.parseFloat(item.style.left) + Number.parseFloat(item.style.width)), 0);
+    const _baseRight = _measuredParts.length ? _measuredParts[_measuredParts.length - 1].left + _partWidth : 400;
+    const _selfExtra = _hasRightmostSelfCall ? Math.max(110, Math.ceil(_maxRightmostSelfW + 64)) : 0;
+    const _canvasWidth = Math.max(_baseRight + _selfExtra + rightPad, _maxNoteRight + rightPad);
+    const _canvasHeight = topOffset + _headerH + _lifelineHeight + bottomPad;
+
+    return {
+        participants: _participantComponents,
+        ports: _ports,
+        activations: _activationItems,
+        segments: _segmentItems,
+        notes: _noteItems,
+        connections: _connections,
+        edgeLabels: _edgeLabels,
+        canvasWidth: Math.ceil(_canvasWidth),
+        canvasHeight: Math.ceil(_canvasHeight)
+    };
+}
+
+/** Semantic Lifecycle state card with optional step badge, group context, auto-height, and double-bordered terminal states. */
+export function lifecycleState({ id, semId, label, kind = 'active', tag = '', detail = '', step, group = '', left, top, width = 224, height, terminal = false, className = 'lifecycle-node' }) {
     const _role = semanticRoleStyle(kind);
     const _isTerminal = terminal || kind === 'success';
+    const _innerW = Math.max(80, width - 28);
+    const _labelH = measureTextBox(label, { fontPx: 13.5, maxWidth: _innerW, lineHeight: 1.25 }).height;
+    const _detailH = detail ? measureTextBox(detail, { fontPx: 11, maxWidth: _innerW, lineHeight: 1.35 }).height : 0;
+    const _groupH = group ? 15 : 0;
+    const _computedHeight = height !== undefined ? height : Math.max(84, Math.ceil(36 + _labelH + _detailH + _groupH + (detail ? 3 : 0)));
     return {
         type: 'container',
         id,
         class: className,
         ...(_role.color ? { color: _role.color } : {}),
         styles: ['color.default', 'border(radius:m)'],
-        archify: { id: semId || id, label, kind, ...(tag ? { tag } : {}), ...(detail ? { detail } : {}) },
+        archify: {
+            id: semId || id,
+            label,
+            kind,
+            ...(tag ? { tag } : {}),
+            ...(detail ? { detail } : {}),
+            ...(step !== undefined ? { step } : {}),
+            ...(group ? { group } : {}),
+            ...(_isTerminal ? { terminal: true } : {})
+        },
         style: {
             position: 'absolute',
             left: `${left}px`,
             top: `${top}px`,
             width: `${width}px`,
-            height: `${height}px`,
+            height: `${_computedHeight}px`,
             padding: '11px 14px',
             border: `calc(var(--jam-border-width-xs) * 1.5) solid ${_role.accent}`,
             borderRadius: 'var(--jam-border-radius-l)',
             background: _role.background,
-            boxShadow: _isTerminal ? `inset 0 0 0 var(--jam-border-width-m) var(--jam-color-surface-higher), inset 0 0 0 calc(var(--jam-border-width-m) + var(--jam-border-width-xs) * 1.5) color-mix(in srgb, ${_role.accent} 65%, transparent), var(--jam-shadow-xs)` : 'var(--jam-shadow-xs)',
+            boxShadow: _isTerminal ? `inset 0 0 0 var(--jam-border-width-m) var(--jam-color-surface-higher), inset 0 0 0 calc(var(--jam-border-width-m) + var(--jam-border-width-xs) * 1.5) color-mix(in oklab, ${_role.accent} 65%, transparent), var(--jam-shadow-xs)` : 'var(--jam-shadow-xs)',
             boxSizing: 'border-box',
             display: 'flex',
             flexDirection: 'column',
@@ -2799,16 +3745,40 @@ export function lifecycleState({ id, semId, label, kind = 'active', tag = '', de
             cursor: 'pointer'
         },
         components: [
+            ...(step !== undefined
+                ? [
+                      {
+                          type: 'container',
+                          attrs: { 'data-lifecycle-step': String(step), 'aria-hidden': 'true' },
+                          style: {
+                              position: 'absolute',
+                              right: '10px',
+                              top: '8px',
+                              padding: '1px 6px',
+                              borderRadius: '999rem',
+                              background: `color-mix(in oklab, ${_role.accent} 16%, var(--jam-color-surface-higher))`,
+                              border: `var(--jam-border-width-xs) solid color-mix(in oklab, ${_role.accent} 45%, var(--jam-color-outline-subtle))`
+                          },
+                          components: [
+                              {
+                                  type: 'label',
+                                  cap: String(step),
+                                  style: { fontSize: '9.5px', fontWeight: 800, color: `color-mix(in oklab, ${_role.accent} 78%, var(--jam-color-fg-default))`, padding: '0', lineHeight: 1.2, ...monoFont }
+                              }
+                          ]
+                      }
+                  ]
+                : []),
             {
                 type: 'label',
-                cap: `${_role.glyph}  ${tag || kind.toUpperCase()}`,
+                cap: `${_role.glyph}  ${tag || kind.toUpperCase()}${_isTerminal ? ' · FINAL' : ''}`,
                 attrs: { 'data-archify-kicker': '' },
-                style: { fontSize: '10px', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: _role.accent, padding: '0', ...monoFont }
+                style: { fontSize: '10px', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: `color-mix(in oklab, ${_role.accent} 76%, var(--jam-color-fg-default))`, padding: '0', ...monoFont }
             },
             {
                 type: 'label',
                 cap: label,
-                style: { fontSize: '13.5px', fontWeight: 700, lineHeight: 1.25, padding: '0', ...baseFont }
+                style: { fontSize: '13.5px', fontWeight: 700, lineHeight: 1.25, padding: '0', whiteSpace: 'normal', overflowWrap: 'anywhere', ...baseFont }
             },
             ...(detail
                 ? [
@@ -2816,10 +3786,287 @@ export function lifecycleState({ id, semId, label, kind = 'active', tag = '', de
                           type: 'label',
                           cap: detail,
                           attrs: { 'data-archify-detail': '' },
-                          style: { fontSize: '11px', lineHeight: 1.35, color: 'var(--jam-color-fg-subtle)', padding: '0', ...baseFont }
+                          style: { fontSize: '11px', lineHeight: 1.35, color: 'var(--jam-color-fg-subtle)', padding: '0', whiteSpace: 'normal', overflowWrap: 'anywhere', ...baseFont }
+                      }
+                  ]
+                : []),
+            ...(group
+                ? [
+                      {
+                          type: 'label',
+                          cap: group,
+                          attrs: { 'data-lifecycle-group': group },
+                          style: { fontSize: '10px', fontWeight: 600, color: 'var(--jam-color-fg-muted)', padding: '0', ...monoFont }
                       }
                   ]
                 : [])
         ]
     };
+}
+
+/** Compute mainPath spine + upper return loops + lower exception/terminal branches for Lifecycle diagrams. */
+export function computeLifecycleLayout({ states = [], transitions = [], mainPath = [], groups = [], topOffset = 92, leftPad = 44, rightPad = 44, bottomPad = 66, colGap = 112, rowGap = 86, cardWidth = 220 } = {}) {
+    const _outDeg = new Map(states.map((s) => [s.semId || s.id, 0]));
+    for (const tr of transitions) {
+        if (_outDeg.has(tr.from)) {
+            _outDeg.set(tr.from, _outDeg.get(tr.from) + 1);
+        }
+    }
+    const _mainIds = mainPath.length ? mainPath : states.map((s) => s.semId || s.id);
+    const _mainIdx = new Map(_mainIds.map((id, idx) => [id, idx]));
+
+    const _maxHorizLabelW = transitions.reduce((max, tr) => {
+        if (_mainIdx.has(tr.from) && _mainIdx.has(tr.to) && _mainIdx.get(tr.from) < _mainIdx.get(tr.to)) {
+            return Math.max(max, Math.min(160, Math.ceil(estimateTextWidth(tr.label || '', { fontPx: 10.5, mono: true }) + 22)));
+        }
+        return max;
+    }, 0);
+    const _effectiveColGap = Math.max(colGap, _maxHorizLabelW + 34);
+
+    const _returnLoops = transitions.filter((tr) => _mainIdx.has(tr.from) && _mainIdx.has(tr.to) && _mainIdx.get(tr.from) >= _mainIdx.get(tr.to));
+    const _returnHeadroom = _returnLoops.length ? 68 + _returnLoops.length * 32 : 0;
+
+    const _measured = states.map((s, idx) => {
+        const _semId = s.semId || s.id || `st${idx + 1}`;
+        const _nativeId = s.id && s.id !== _semId ? s.id : `lc-${_semId}`;
+        const _terminal = s.terminal !== undefined ? Boolean(s.terminal) : _outDeg.get(_semId) === 0 || s.kind === 'success';
+        const _innerW = Math.max(80, cardWidth - 28);
+        const _labelH = measureTextBox(s.label || _semId, { fontPx: 13.5, maxWidth: _innerW, lineHeight: 1.25 }).height;
+        const _detailH = s.detail ? measureTextBox(s.detail, { fontPx: 11, maxWidth: _innerW, lineHeight: 1.35 }).height : 0;
+        const _h = s.height ?? Math.max(88, Math.ceil(36 + _labelH + _detailH + (s.group ? 15 : 0) + (s.detail ? 3 : 0)));
+        return { ...s, id: _nativeId, semId: _semId, label: s.label || _semId, terminal: _terminal, width: s.width ?? cardWidth, height: _h };
+    });
+    const _byId = new Map(_measured.map((s) => [s.semId, s]));
+
+    const _mainStates = _mainIds.map((id) => _byId.get(id)).filter(Boolean);
+    const _mainH = _mainStates.length ? Math.max(..._mainStates.map((s) => s.height)) : 96;
+    const _mainY = topOffset + _returnHeadroom;
+    const _placed = new Map();
+
+    for (let i = 0; i < _mainStates.length; i++) {
+        const _s = _mainStates[i];
+        _placed.set(_s.semId, { ..._s, left: leftPad + i * (cardWidth + _effectiveColGap), top: _mainY, col: i, row: 0 });
+    }
+
+    const _branchStates = _measured.filter((s) => !_mainIdx.has(s.semId));
+    const _branchY = _mainY + _mainH + rowGap;
+    const _usedBranchCols = new Set();
+    for (const s of _branchStates) {
+        const _incoming = transitions.find((tr) => tr.to === s.semId && _mainIdx.has(tr.from));
+        let _col = _incoming ? _mainIdx.get(_incoming.from) : 0;
+        while (_usedBranchCols.has(_col)) {
+            _col += 1;
+        }
+        _usedBranchCols.add(_col);
+        _placed.set(s.semId, { ...s, left: leftPad + _col * (cardWidth + _effectiveColGap), top: _branchY, col: _col, row: 1 });
+    }
+
+    const _placedList = [..._placed.values()];
+    const _placedGroups = [];
+    for (let gi = 0; gi < groups.length; gi++) {
+        const _g = groups[gi];
+        const _members = (_g.states || _g.wraps || []).map((id) => _placed.get(id)).filter(Boolean);
+        if (!_members.length) {
+            continue;
+        }
+        const _minL = Math.min(..._members.map((m) => m.left));
+        const _minT = Math.min(..._members.map((m) => m.top));
+        const _maxR = Math.max(..._members.map((m) => m.left + m.width));
+        const _maxB = Math.max(..._members.map((m) => m.top + m.height));
+        _placedGroups.push({
+            id: _g.id || `lc-group-${gi + 1}`,
+            label: _g.label || `Group ${gi + 1}`,
+            wraps: _members.map((m) => m.semId),
+            left: _minL - 14,
+            top: _minT - 18,
+            width: _maxR - _minL + 28,
+            height: _maxB - _minT + 32,
+            toneIndex: gi
+        });
+    }
+
+    const _connections = [];
+    const _edgeLabels = [];
+    let _loopIndex = 0;
+    for (let ti = 0; ti < transitions.length; ti++) {
+        const _tr = transitions[ti];
+        const _from = _placed.get(_tr.from);
+        const _to = _placed.get(_tr.to);
+        if (!_from || !_to) {
+            continue;
+        }
+        const _tid = _tr.id || `lc-tr-${ti + 1}`;
+        const _variant = _tr.variant || 'default';
+        const _isReturn = _from.row === 0 && _to.row === 0 && _from.col >= _to.col;
+        let _startAnchor = 'right';
+        let _endAnchor = 'left';
+        let _stubLength;
+        if (_isReturn) {
+            _startAnchor = '72% 0%';
+            _endAnchor = '50% 0%';
+            _stubLength = 54 + _loopIndex * 26;
+            _loopIndex += 1;
+        } else if (_from.row === 0 && _to.row === 1) {
+            _startAnchor = 'bottom';
+            _endAnchor = 'top';
+            _stubLength = 24;
+        } else if (_from.row === 1 && _to.row === 0) {
+            _startAnchor = 'top';
+            _endAnchor = 'bottom';
+            _stubLength = 24;
+        } else if (_from.col > _to.col) {
+            _startAnchor = 'left';
+            _endAnchor = 'right';
+        }
+        const _lid = `${_tid}-lbl`;
+        _edgeLabels.push(edgeLabel({ id: _lid, text: _tr.label || _tid, variant: _variant, maxWidth: 152 }));
+        _connections.push({
+            id: _tid,
+            from: `#${_from.id}`,
+            to: `#${_to.id}`,
+            startAnchor: _startAnchor,
+            endAnchor: _endAnchor,
+            ...(_stubLength !== undefined ? { stubLength: _stubLength, cornerRadius: 8 } : {}),
+            ...connectionVariantOption(_variant),
+            labelTarget: `#${_lid}`,
+            archify: {
+                variant: _variant,
+                ...(_tr.note ? { note: _tr.note } : {}),
+                ...(_tr.detail ? { detail: _tr.detail } : {}),
+                ...(_tr.citations ? { citations: _tr.citations } : {}),
+                ...(_tr.evidence ? { evidence: _tr.evidence } : {})
+            }
+        });
+    }
+
+    const _maxRight = _placedList.reduce((max, s) => Math.max(max, s.left + s.width), 500);
+    const _maxBottom = _placedList.reduce((max, s) => Math.max(max, s.top + s.height), 320);
+    return {
+        states: _placedList,
+        groups: _placedGroups,
+        connections: _connections,
+        edgeLabels: _edgeLabels,
+        canvasWidth: Math.ceil(_maxRight + rightPad),
+        canvasHeight: Math.ceil(_maxBottom + bottomPad)
+    };
+}
+
+/** Structured 1–3 column reader context cards rendered in the viewer `supporting` slot using Jam-UI tokens. */
+export function readerCardStrip(cards = [], { id = 'archify-reader-cards' } = {}) {
+    const _list = Array.isArray(cards) ? cards.filter((c) => c && (c.title || c.body)) : [];
+    if (!_list.length) {
+        return [];
+    }
+    const _toneMeta = (tone) => {
+        if (tone === 'success') {
+            return { color: 'success', accent: 'var(--jam-color-fg-primary)', solid: 'var(--jam-color-primary-default)' };
+        }
+        if (tone === 'warn' || tone === 'warning') {
+            return { color: 'warn', accent: 'var(--jam-color-fg-primary)', solid: 'var(--jam-color-primary-default)' };
+        }
+        if (tone === 'error' || tone === 'danger') {
+            return { color: 'error', accent: 'var(--jam-color-fg-primary)', solid: 'var(--jam-color-primary-default)' };
+        }
+        if (tone === 'primary' || tone === 'info') {
+            return { accent: 'var(--jam-color-fg-primary)', solid: 'var(--jam-color-primary-default)' };
+        }
+        return { accent: 'var(--jam-color-outline-subtle)', solid: 'var(--jam-color-surface-lower)' };
+    };
+
+    return [
+        {
+            type: 'container',
+            id,
+            attrs: { 'data-archify-cards': String(_list.length) },
+            style: {
+                display: 'grid',
+                gridTemplateColumns: `repeat(auto-fit, minmax(min(15rem, 100%), 1fr))`,
+                gap: '0.625rem',
+                width: '100%',
+                boxSizing: 'border-box'
+            },
+            components: _list.map((card, idx) => {
+                const _t = _toneMeta(card.tone);
+                return {
+                    type: 'container',
+                    id: `${id}-${idx + 1}`,
+                    ...(_t.color ? { color: _t.color } : {}),
+                    styles: ['color.default', 'background.higher', 'border.subtle', 'border(radius:m)', 'shadow.xs'],
+                    attrs: { 'data-archify-card': String(idx + 1) },
+                    style: {
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '0.3125rem',
+                        padding: '0.75rem 0.875rem',
+                        borderTop: `calc(var(--jam-border-width-xs) * 2.5) solid ${_t.accent}`,
+                        boxSizing: 'border-box',
+                        minWidth: '0'
+                    },
+                    components: [
+                        {
+                            type: 'container',
+                            style: {
+                                display: 'flex',
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                gap: '0.5rem',
+                                minWidth: '0'
+                            },
+                            components: [
+                                ...(card.title
+                                    ? [
+                                          {
+                                              type: 'label',
+                                              cap: String(card.title),
+                                              style: { fontSize: '0.8125rem', fontWeight: 700, lineHeight: 1.3, color: 'var(--jam-color-fg-default)', padding: '0', ...baseFont }
+                                          }
+                                      ]
+                                    : []),
+                                ...(card.badge
+                                    ? [
+                                          {
+                                              type: 'container',
+                                              attrs: { 'data-archify-card-badge': '' },
+                                              style: {
+                                                  padding: '0.0625rem 0.4375rem',
+                                                  borderRadius: '999rem',
+                                                  background: `color-mix(in oklab, ${_t.solid} 16%, var(--jam-color-surface-lower))`,
+                                                  border: `var(--jam-border-width-xs) solid color-mix(in oklab, ${_t.accent} 42%, var(--jam-color-outline-subtle))`,
+                                                  flex: 'none'
+                                              },
+                                              components: [
+                                                  {
+                                                      type: 'label',
+                                                      cap: String(card.badge),
+                                                      style: {
+                                                          fontSize: '0.625rem',
+                                                          fontWeight: 700,
+                                                          letterSpacing: '0.04em',
+                                                          color: card.tone && card.tone !== 'neutral' ? `color-mix(in oklab, ${_t.accent} 78%, var(--jam-color-fg-default))` : 'var(--jam-color-fg-subtle)',
+                                                          padding: '0',
+                                                          whiteSpace: 'nowrap',
+                                                          ...monoFont
+                                                      }
+                                                  }
+                                              ]
+                                          }
+                                      ]
+                                    : [])
+                            ]
+                        },
+                        ...(card.body
+                            ? [
+                                  {
+                                      type: 'label',
+                                      cap: String(card.body),
+                                      style: { fontSize: '0.75rem', lineHeight: 1.5, color: 'var(--jam-color-fg-subtle)', padding: '0', whiteSpace: 'normal', overflowWrap: 'anywhere', ...baseFont }
+                                  }
+                              ]
+                            : [])
+                    ]
+                };
+            })
+        }
+    ];
 }

@@ -1,5 +1,5 @@
 import { words, presetMeta, presetStyle, label, box, row, button, replace, roleLabel, localizeError, resolveReadingLinkTemplate, readValidatedFromParam, isStandaloneHost } from './viewer-ui.mjs';
-import { legendSwatchSpec } from './diagram-builders.mjs';
+import { legendSwatchSpec, readerCardStrip } from './diagram-builders.mjs';
 import { exportDiagram } from './viewer-export.mjs';
 import { validateSameDirHref } from './semantics.mjs';
 import { planAmbientRelay, stopAmbientChoreography, syncAmbientChoreography, scheduleHoverTrace, cancelHoverTrace } from './viewer-choreography.mjs';
@@ -1220,7 +1220,7 @@ export class ViewerController {
             canvas.style.display = canvas.dataset.viewerCanvas === id ? 'block' : 'none';
         }
         this.renderChrome();
-        replace(this.part('supporting'), [...this.options.supporting, ...(this.diagram.supporting || [])]);
+        replace(this.part('supporting'), [...readerCardStrip(this.options.cards, { id: `${this.root.id || 'archify'}-cards` }), ...this.options.supporting, ...readerCardStrip(this.diagram.cards, { id: `${this.diagram.id}-cards` }), ...(this.diagram.supporting || [])]);
         if (this.outlineOpen) {
             renderOutline(this);
         }

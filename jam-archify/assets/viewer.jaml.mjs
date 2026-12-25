@@ -1,9 +1,10 @@
 import { buildSemanticIndex } from './semantics.mjs';
+import { readerCardStrip } from './diagram-builders.mjs';
 import { ViewerController } from './viewer-controller.mjs';
 import { box, row, label, nativeDefinition } from './viewer-ui.mjs';
 
 /** Wrap authored native canvases; this function does not lay out nodes or route edges. */
-export function createDiagramViewer({ id = 'archify-viewer', title, diagrams, locale, supporting = [], parentHref, repository, standalone, showThemeToggle, showPresetToggle, showLocaleToggle, followHostLocale, wheelPolicy, onOpenSource, onPresent }) {
+export function createDiagramViewer({ id = 'archify-viewer', title, diagrams, locale, supporting = [], cards = [], parentHref, repository, standalone, showThemeToggle, showPresetToggle, showLocaleToggle, followHostLocale, wheelPolicy, onOpenSource, onPresent }) {
     if (!title || !Array.isArray(diagrams) || !diagrams.length) {
         throw new Error('A viewer needs a title and at least one native diagram.');
     }
@@ -106,6 +107,7 @@ export function createDiagramViewer({ id = 'archify-viewer', title, diagrams, lo
         },
         components: [_outlineRail, _stage]
     };
+    const _initialSupporting = [...readerCardStrip(cards, { id: `${id}-cards` }), ...supporting, ...readerCardStrip(_diagrams[0].cards, { id: `${_diagrams[0].id}-cards` }), ...(_diagrams[0].supporting || [])];
     const _viewer = {
         ...box(
             [
@@ -113,7 +115,7 @@ export function createDiagramViewer({ id = 'archify-viewer', title, diagrams, lo
                 row([row([], { gap: '0.1875rem', flex: 'none', flexWrap: 'nowrap' }, { 'data-viewer-part': 'diagrams', 'jam-artifact-exclude': '' }), row([], { gap: '0.25rem', flex: '0 1 auto', marginLeft: 'auto', flexWrap: 'nowrap', justifyContent: 'flex-end', maxWidth: '100%' }, { 'data-viewer-part': 'director', 'jam-artifact-exclude': '' })], { justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem 0.75rem', flexWrap: 'wrap', minHeight: '2.25rem' }),
                 _workspace,
                 label('', { fontSize: '0.75rem', opacity: 0.72, minHeight: '1.125rem' }, { 'data-viewer-part': 'status', role: 'status', 'aria-live': 'polite', 'jam-artifact-exclude': '' }),
-                box([...supporting, ...(_diagrams[0].supporting || [])], { gap: '0.625rem', paddingTop: '0.125rem' }, { 'data-viewer-part': 'supporting' })
+                box(_initialSupporting, { gap: '0.625rem', paddingTop: '0.125rem' }, { 'data-viewer-part': 'supporting' })
             ],
             { width: '100%', minHeight: '100vh', boxSizing: 'border-box', maxWidth: '100%', padding: '0.875rem 1.25rem 1.25rem', gap: '0.5rem' }
         ),
@@ -148,7 +150,7 @@ export function createDiagramViewer({ id = 'archify-viewer', title, diagrams, lo
                 return;
             }
             this.archifyViewer?.dispose();
-            this.archifyViewer = new ViewerController(this, { title, diagrams: _diagrams, locale, supporting, standalone, showThemeToggle, showPresetToggle, showLocaleToggle, followHostLocale, wheelPolicy, onOpenSource, onPresent });
+            this.archifyViewer = new ViewerController(this, { title, diagrams: _diagrams, locale, supporting, cards, standalone, showThemeToggle, showPresetToggle, showLocaleToggle, followHostLocale, wheelPolicy, onOpenSource, onPresent });
             this.archifyViewer.mount();
         },
         onunmount() {

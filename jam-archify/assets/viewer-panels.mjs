@@ -259,9 +259,10 @@ export function renderRelationship(controller) {
     const _citations = Array.isArray(_edge.citations) && _edge.citations.length ? _edge.citations : Array.isArray(_edge.evidence) && _edge.evidence.length ? _edge.evidence : [];
     const _citationBlocks = _citations.length ? [label(controller.w.citations || controller.w.evidence || 'Citations', { fontSize: '0.75rem', fontWeight: 650 }), ..._citations.map((source) => renderSourceRow(controller, source, _edge.id))] : [];
     controller.panel(_edge.label || _edge.id, [
-        label(`${_edge.id}${_edge.change ? ` · ${roleLabel(_edge.change, controller.locale)}` : ''}${_edge.cardinality ? ` · ${_edge.cardinality}` : ''}${_edges.length > 1 ? ` · ${_edgeIdx + 1}/${_edges.length}` : ''}`, { fontSize: '0.75rem', opacity: 0.7 }),
+        label(`${_edge.id}${_edge.change ? ` · ${roleLabel(_edge.change, controller.locale)}` : ''}${_edge.cardinality ? ` · ${_edge.cardinality}` : ''}${_edge.classification ? ` · ${_edge.classification}` : ''}${_edges.length > 1 ? ` · ${_edgeIdx + 1}/${_edges.length}` : ''}`, { fontSize: '0.75rem', opacity: 0.7 }),
         row([button(controller.index.nodeById.get(_edge.from).label, () => controller.focus(_edge.from)), label('→', { opacity: 0.6 }), button(controller.index.nodeById.get(_edge.to).label, () => controller.focus(_edge.to))]),
         ...(_edge.detail ? [label(_edge.detail, { fontSize: '0.8125rem' })] : []),
+        ...(_edge.note && _edge.note !== _edge.detail ? [label(_edge.note, { fontSize: '0.78rem', opacity: 0.85 })] : []),
         ..._payloadBlocks,
         ..._citationBlocks,
         row([...(_edges.length > 1 ? [button('‹', () => controller.stepRelationship(-1), { 'aria-label': controller.w.previous, 'data-viewer-edge-prev': '' }), button('›', () => controller.stepRelationship(1), { 'aria-label': controller.w.next, 'data-viewer-edge-next': '' })] : []), button(`▶ ${controller.w.play}`, () => controller.playRelationship(_edge)), button(controller.w.copy, () => controller.copyLink())])

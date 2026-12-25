@@ -299,7 +299,38 @@ export function inspectNativeAuthoring(diagram, options = {}) {
         } else {
             const _invalidLanes = _lanes.filter((lane) => !lane.id || typeof lane.attrs['data-archify-lane'] !== 'string' || !lane.attrs['data-archify-lane'].trim() || !(lane.components ?? []).some((child) => plainText(child) === lane.attrs['data-archify-lane'].trim()));
             const _laneSet = new Set(_lanes);
-            const _owners = _index.nodes.map((node) => ({ node: node.id, lanes: (_parents.get(node.nativeId) ?? []).filter((parent) => _laneSet.has(parent)).map((parent) => parent.id) }));
+            const _laneWraps = new Map(
+                _lanes.map((lane) => [
+                    lane.id,
+                    new Set(
+                        String(lane.attrs?.['data-archify-wraps'] ?? '')
+                            .split(',')
+                            .map((s) => s.trim())
+                            .filter(Boolean)
+                    )
+                ])
+            );
+            const _containsRect = (outer, inner) => inner.left >= outer.left - 2 && inner.right <= outer.right + 2 && inner.top >= outer.top - 2 && inner.bottom <= outer.bottom + 2;
+            const _owners = _index.nodes.map((node) => {
+                const _domLanes = (_parents.get(node.nativeId) ?? []).filter((parent) => _laneSet.has(parent)).map((parent) => parent.id);
+                if (_domLanes.length) {
+                    return { node: node.id, lanes: _domLanes };
+                }
+                const _nodeBox = _sourceRect(_native.get(node.nativeId));
+                const _flatLanes = _lanes
+                    .filter((lane) => {
+                        const _wrapped = _laneWraps.get(lane.id);
+                        const _laneName = typeof lane.attrs?.['data-archify-lane'] === 'string' ? lane.attrs['data-archify-lane'].trim() : '';
+                        const _declared = _wrapped?.has(node.id) || _wrapped?.has(node.nativeId) || (typeof node.lane === 'string' && (node.lane === lane.id || node.lane === _laneName));
+                        if (!_declared) {
+                            return false;
+                        }
+                        const _laneBox = _sourceRect(lane);
+                        return !_nodeBox || !_laneBox || _containsRect(_laneBox, _nodeBox);
+                    })
+                    .map((lane) => lane.id);
+                return { node: node.id, lanes: _flatLanes };
+            });
             const _unowned = _owners.filter(({ lanes }) => lanes.length !== 1);
             const _occupied = new Set(_owners.flatMap(({ lanes }) => lanes));
             const _empty = _lanes.filter((lane) => !_occupied.has(lane.id)).map((lane) => lane.id);
@@ -439,13 +470,49 @@ export function inspectNativeAuthoring(diagram, options = {}) {
         const _invalidBoundaries = _boundaries.filter((b) => !b.id || !_boundaryKinds.has(b.attrs['data-archify-boundary']));
         _add('deployment/boundaries', !_boundaries.length || _invalidBoundaries.length ? 'failed' : 'passed', 'Deployment profile requires explicit named boundaries (region, vpc, subnet, security-group, trust-boundary, zone, account, cluster).', { count: _boundaries.length, invalid: _invalidBoundaries.map((b) => b.id || '(anonymous)') });
         const _boundarySet = new Set(_boundaries);
+        const _boundaryWraps = new Map(
+            _boundaries.map((b) => [
+                b.id,
+                new Set(
+                    String(b.attrs?.['data-archify-wraps'] ?? '')
+                        .split(',')
+                        .map((s) => s.trim())
+                        .filter(Boolean)
+                )
+            ])
+        );
+        const _containsRect = (outer, inner) => inner.left >= outer.left - 2 && inner.right <= outer.right + 2 && inner.top >= outer.top - 2 && inner.bottom <= outer.bottom + 2;
         const _nodeBoundaries = new Map();
         for (const node of _index.nodes) {
             const _ancestors = (_parents.get(node.nativeId) ?? []).filter((parent) => _boundarySet.has(parent));
-            _nodeBoundaries.set(
-                node.id,
-                _ancestors.map((b) => ({ id: b.id, kind: b.attrs['data-archify-boundary'] }))
-            );
+            if (_ancestors.length) {
+                _nodeBoundaries.set(
+                    node.id,
+                    _ancestors.map((b) => ({ id: b.id, kind: b.attrs['data-archify-boundary'] }))
+                );
+                continue;
+            }
+            const _nodeBox = _sourceRect(_native.get(node.nativeId));
+            const _declaredList = Array.isArray(node.boundaries) ? node.boundaries : [];
+            const _flatMatched = _boundaries
+                .filter((b) => {
+                    const _wrapped = _boundaryWraps.get(b.id);
+                    const _declared = _wrapped?.has(node.id) || _wrapped?.has(node.nativeId) || _declaredList.includes(b.id);
+                    if (!_declared) {
+                        return false;
+                    }
+                    const _bBox = _sourceRect(b);
+                    return !_nodeBox || !_bBox || _containsRect(_bBox, _nodeBox);
+                })
+                .sort((a, b) => {
+                    const _aBox = _sourceRect(a);
+                    const _bBox = _sourceRect(b);
+                    const _aArea = _aBox ? _aBox.width * _aBox.height : Infinity;
+                    const _bArea = _bBox ? _bBox.width * _bBox.height : Infinity;
+                    return _bArea - _aArea;
+                })
+                .map((b) => ({ id: b.id, kind: b.attrs['data-archify-boundary'] }));
+            _nodeBoundaries.set(node.id, _flatMatched);
         }
         const _requireOwned = _policy.requireOwned !== false;
         const _unowned = _index.nodes.filter((node) => node.kind !== 'external' && !_nodeBoundaries.get(node.id).length).map((node) => node.id);

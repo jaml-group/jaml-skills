@@ -297,7 +297,7 @@ export function buildSemanticIndex(canvas, connections, chapters = [], { type = 
                 if (_drilldowns) {
                     _record.drilldowns = _drilldowns;
                 }
-                for (const key of ['detail', 'brand', 'evidence', 'context', 'tag', 'attributes', 'methods', 'stereotype', 'domain', 'row', 'col', 'timestamp', 'at', 'lane', 'startMs', 'durationMs', 'totalMs', 'parentId', 'depth', 'service', 'status', 'unit', 'open', 'hasChildren', 'collapsed', 'sublabel']) {
+                for (const key of ['detail', 'brand', 'evidence', 'context', 'tag', 'attributes', 'methods', 'stereotype', 'domain', 'row', 'col', 'timestamp', 'at', 'lane', 'boundaries', 'stage', 'step', 'group', 'terminal', 'icon', 'startMs', 'durationMs', 'totalMs', 'parentId', 'depth', 'service', 'status', 'unit', 'open', 'hasChildren', 'collapsed', 'sublabel']) {
                     if (_fact[key] !== undefined) {
                         _record[key] = copyFact(_fact[key], `Node ${_fact.id} ${key}`);
                     }
@@ -408,6 +408,12 @@ export function buildSemanticIndex(canvas, connections, chapters = [], { type = 
         }
         if (_metadata.detail !== undefined) {
             _edgeRecord.detail = copyFact(_metadata.detail, `Connection ${connection.id} detail`);
+        }
+        if (_metadata.note !== undefined) {
+            _edgeRecord.note = copyFact(_metadata.note, `Connection ${connection.id} note`);
+        }
+        if (_metadata.classification !== undefined) {
+            _edgeRecord.classification = copyFact(_metadata.classification, `Connection ${connection.id} classification`);
         }
         if (_metadata.citations !== undefined) {
             _edgeRecord.citations = copyFact(_metadata.citations, `Connection ${connection.id} citations`);
