@@ -81,8 +81,17 @@ export class ViewerController {
                 }
             }
             this.labelTargets.set(diagram.id, _map);
-            this.treeMaps.set(diagram.id, this.buildTreeMap(diagram));
-            this.collapsedTrees.set(diagram.id, new Set());
+            const _treeMap = this.buildTreeMap(diagram);
+            this.treeMaps.set(diagram.id, _treeMap);
+            const _initialCollapsed = new Set();
+            if (diagram.type === 'tree') {
+                for (const node of diagram.index?.nodes || []) {
+                    if (node.collapsed === true && (_treeMap.children.get(node.id)?.length || 0) > 0) {
+                        _initialCollapsed.add(node.id);
+                    }
+                }
+            }
+            this.collapsedTrees.set(diagram.id, _initialCollapsed);
         }
         this.popup = null;
         this.popupContent = null;
@@ -334,6 +343,7 @@ export class ViewerController {
             '[data-archify-viewer] [data-archify-choreo-active="true"] { box-shadow: 0 0 0 var(--jam-border-width-s) var(--jam-color-fg-primary), var(--jam-shadow-m) !important; }',
             '[data-archify-viewer] [data-archify-tree-toggle] { position: absolute; right: 0.375rem; top: 0.375rem; z-index: 4; display: inline-flex; align-items: center; justify-content: center; min-width: 1.375rem; height: 1.125rem; padding: 0 0.3125rem; font-size: 0.65rem; font-weight: 700; font-family: var(--jam-typography-font-family-mono); border-radius: var(--jam-border-radius-s); border: var(--jam-border-width-xs) solid var(--jam-color-outline-subtle); background: var(--jam-color-surface-higher); color: var(--jam-color-fg-default); cursor: pointer; user-select: none; }',
             '[data-archify-viewer] [data-archify-tree-toggle][aria-expanded="false"] { border-color: var(--jam-color-fg-primary); color: var(--jam-color-fg-primary); background: color-mix(in srgb, var(--jam-color-fg-primary) 12%, var(--jam-color-surface-higher)); }',
+            '[data-archify-viewer] [data-archify-branch-collapsed="true"] { box-shadow: 0.1875rem 0.1875rem 0 -0.0625rem var(--jam-color-surface-higher), 0.1875rem 0.1875rem 0 0 var(--jam-color-outline-subtle), 0.375rem 0.375rem 0 -0.0625rem var(--jam-color-surface-higher), 0.375rem 0.375rem 0 0 var(--jam-color-outline-faint), var(--jam-shadow-s) !important; }',
             '[data-archify-viewer] [data-viewer-part="diagrams"] { padding: 0.1875rem; border-radius: var(--jam-border-radius-m); background: var(--jam-color-surface-lower); border: var(--jam-border-width-xs) solid var(--jam-color-outline-subtle); }',
             '[data-archify-viewer] [data-viewer-part="diagrams"] jam-button { border-radius: var(--jam-border-radius-s) !important; font-weight: 500; opacity: 0.78; transition: background var(--jam-motion-fast) ease, opacity var(--jam-motion-fast) ease, box-shadow var(--jam-motion-fast) ease; }',
             '[data-archify-viewer] [data-viewer-part="diagrams"] jam-button:hover { opacity: 1; }',
@@ -590,6 +600,13 @@ export class ViewerController {
             if (_pill) {
                 this.syncTreeTogglePill(_pill, node.id, diagram);
             }
+            if (_el) {
+                if (this.isBranchCollapsed(node.id, diagram)) {
+                    _el.setAttribute('data-archify-branch-collapsed', 'true');
+                } else {
+                    _el.removeAttribute('data-archify-branch-collapsed');
+                }
+            }
         }
         if (typeof lychee !== 'undefined') {
             for (const edge of diagram.index.edges) {
@@ -599,6 +616,51 @@ export class ViewerController {
                 }
             }
         }
+        if (diagram === this.diagram) {
+            this.syncTreeExpandAll();
+        }
+    }
+    syncTreeExpandAll() {
+        const _host = this.part('tree-actions');
+        if (!_host) {
+            return;
+        }
+        const _collapsed = this.collapsedTrees.get(this.diagram?.id);
+        const _count = this.diagram?.type === 'tree' ? _collapsed?.size || 0 : 0;
+        replace(
+            _host,
+            _count > 0
+                ? [
+                      button(
+                          `⊞ ${this.w.expandAll || 'Expand all'} (${_count})`,
+                          () => this.expandAllBranches(),
+                          { 'data-viewer-expand-all': String(_count), 'aria-label': this.w.expandAll || 'Expand all' },
+                          {
+                              background: 'color-mix(in srgb, var(--jam-color-surface-higher) 94%, transparent)',
+                              border: 'var(--jam-border-width-xs) solid var(--jam-color-fg-primary)',
+                              color: 'var(--jam-color-fg-primary)',
+                              fontWeight: 650,
+                              boxShadow: 'var(--jam-shadow-s)'
+                          }
+                      )
+                  ]
+                : []
+        );
+    }
+    expandAllBranches() {
+        const _set = this.collapsedTrees.get(this.diagram?.id);
+        if (!_set?.size) {
+            return false;
+        }
+        _set.clear();
+        this.applyTreeVisibility(this.diagram);
+        if (this.outlineOpen) {
+            renderOutline(this);
+        }
+        if (this.panelMode === 'passport') {
+            renderPassport(this);
+        }
+        return true;
     }
     toggleBranch(nodeId) {
         const _set = this.collapsedTrees.get(this.diagram.id);
@@ -963,6 +1025,7 @@ export class ViewerController {
             );
             this.renderDirector();
             this.renderNavigation();
+            this.syncTreeExpandAll();
             const _outlineHeader = this.part('outline-header');
             if (_outlineHeader) {
                 replace(_outlineHeader, [label(this.w.outline, { fontSize: '0.8125rem', fontWeight: 700, flex: '1', minWidth: '0' }), button('×', () => this.toggleOutline(false), { 'aria-label': this.w.close }, { minHeight: '1.5rem', padding: '0.125rem 0.4375rem' })]);
@@ -1030,8 +1093,27 @@ export class ViewerController {
     }
     legendCaption(entry, diagram = this.diagram) {
         const _override = diagram.legend?.overrides?.[entry.key]?.label;
-        const _variants = { default: ['Relationship', '关系'], emphasis: ['Primary flow', '主要流程'], security: ['Security / policy', '安全 / 策略'], dashed: ['Optional / async', '可选 / 异步'], return: ['Return', '返回'] };
-        return `${_override || (entry.category === 'node' ? roleLabel(entry.key, this.locale) : _variants[entry.key]?.[this.locale === 'zh-CN' ? 1 : 0] || entry.label)} · ${entry.count}`;
+        const _zh = this.locale === 'zh-CN';
+        const _variants = {
+            default: ['Relationship', '关系'],
+            emphasis: ['Primary flow', '主要流程'],
+            security: ['Security / policy', '安全 / 策略'],
+            dashed: ['Optional / async', '可选 / 异步'],
+            return: ['Return', '返回'],
+            pk: ['PK · Primary key', 'PK · 主键'],
+            fk: ['FK · Foreign key', 'FK · 外键'],
+            uk: ['UK · Unique key', 'UK · 唯一键'],
+            one: ['One (1)', '一对一 / 一 (1)'],
+            many: ['Many (N)', '多 (N)'],
+            optional: ['Optional (0..1)', '可选 (0..1)'],
+            inheritance: ['Inheritance', '继承'],
+            realization: ['Realization', '实现'],
+            composition: ['Composition', '组合'],
+            aggregation: ['Aggregation', '聚合'],
+            association: ['Association', '关联'],
+            dependency: ['Dependency', '依赖']
+        };
+        return `${_override || (entry.category === 'node' ? roleLabel(entry.key, this.locale) : _variants[entry.key]?.[_zh ? 1 : 0] || entry.label)} · ${entry.count}`;
     }
     legendStyle() {
         return { position: 'absolute', left: '1.75rem', bottom: '1.125rem', gap: '0.4375rem', maxWidth: 'calc(100% - 3.5rem)', fontSize: '0.8125rem', zIndex: 3 };
@@ -1047,8 +1129,8 @@ export class ViewerController {
             attrs: { 'data-legend-swatch': entry.key, 'aria-hidden': 'true' },
             style: {
                 display: 'inline-block',
-                width: _isLine ? '0.875rem' : _isBar ? '0.75rem' : '0.5625rem',
-                height: _isLine ? '0.375rem' : _isBar ? '0.5rem' : '0.5625rem',
+                width: _isLine ? '0.875rem' : _isBar ? '0.875rem' : '0.5625rem',
+                height: _isLine ? '0.375rem' : _isBar ? '0.5625rem' : '0.5625rem',
                 borderRadius: _isLine || _isBar ? 'var(--jam-border-radius-xxs)' : '50%',
                 background: _spec.background,
                 border: _spec.border,

@@ -92,7 +92,19 @@ const legendLabels = Object.freeze({
     added: 'Added',
     modified: 'Modified',
     removed: 'Removed',
-    unchanged: 'Unchanged'
+    unchanged: 'Unchanged',
+    pk: 'Primary key (PK)',
+    fk: 'Foreign key (FK)',
+    uk: 'Unique key (UK)',
+    one: 'One (1)',
+    many: 'Many (N)',
+    optional: 'Optional (0..1)',
+    inheritance: 'Inheritance',
+    realization: 'Realization',
+    composition: 'Composition',
+    aggregation: 'Aggregation',
+    association: 'Association',
+    dependency: 'Dependency'
 });
 
 function requireIdentity(value, subject) {
@@ -386,6 +398,11 @@ export function buildSemanticIndex(canvas, connections, chapters = [], { type = 
         if (_metadata.cardinality !== undefined) {
             _edgeRecord.cardinality = copyFact(_metadata.cardinality, `Connection ${connection.id} cardinality`);
         }
+        for (const erdKey of ['fromCardinality', 'toCardinality', 'fromOptional', 'toOptional', 'identifying']) {
+            if (_metadata[erdKey] !== undefined) {
+                _edgeRecord[erdKey] = copyFact(_metadata[erdKey], `Connection ${connection.id} ${erdKey}`);
+            }
+        }
         if (_metadata.payload !== undefined) {
             _edgeRecord.payload = copyFact(_metadata.payload, `Connection ${connection.id} payload`);
         }
@@ -587,7 +604,7 @@ export function buildSemanticIndex(canvas, connections, chapters = [], { type = 
                     })
                 );
             }
-            const _keys = type === 'sequence' ? ['emphasis', 'return', 'security', 'dashed', 'default'] : type === 'dataflow' ? ['emphasis', 'security', 'dashed', 'database', 'default'] : _kinds;
+            const _keys = type === 'sequence' ? ['emphasis', 'return', 'security', 'dashed', 'default'] : type === 'dataflow' ? ['emphasis', 'security', 'dashed', 'database', 'default'] : type === 'erd' ? ['pk', 'fk', 'uk', 'one', 'many', 'optional'] : type === 'class' ? ['inheritance', 'realization', 'composition', 'aggregation', 'association', 'dependency'] : _kinds;
             for (const [key, value] of Object.entries(overrides)) {
                 if (!_keys.includes(key)) {
                     throw new TypeError(`Unknown ${type} legend key: ${key}.`);
@@ -605,17 +622,56 @@ export function buildSemanticIndex(canvas, connections, chapters = [], { type = 
             if (mode === 'hidden') {
                 return freezeList([]);
             }
-            return freezeList(
-                _keys.flatMap((key) => {
-                    const _category = type === 'sequence' || (type === 'dataflow' && key !== 'database') ? 'relationship' : 'node';
-                    const _count = _category === 'relationship' ? _edges.filter((edge) => edge.variant === key).length : _nodes.filter((node) => node.kind === key).length;
-                    const _override = overrides[key];
-                    if (_override?.visible === false || (mode === 'auto' && !_count && _override?.visible !== true)) {
-                        return [];
+            const _erdEdgeHas = (edge, target) => {
+                const _v = edge.variant || '';
+                const _from = edge.fromCardinality;
+                const _to = edge.toCardinality;
+                if (target === 'one') {
+                    return _from === 'one' || _to === 'one' || _v === 'one-to-one' || _v === 'one-to-many' || _v === 'many-to-one' || _v === 'identifying' || _v === 'non-identifying';
+                }
+                if (target === 'many') {
+                    return _from === 'many' || _to === 'many' || _v === 'one-to-many' || _v === 'many-to-one' || _v === 'many-to-many' || _v === 'identifying' || _v === 'non-identifying';
+                }
+                if (target === 'optional') {
+                    return Boolean(edge.fromOptional || edge.toOptional || _v === 'non-identifying' || edge.identifying === false);
+                }
+                return false;
+            };
+            const _entries = _keys.flatMap((key) => {
+                let _category = 'node';
+                let _count = 0;
+                if (type === 'erd') {
+                    if (['pk', 'fk', 'uk'].includes(key)) {
+                        _category = 'key';
+                        for (const node of _nodes) {
+                            for (const attr of node.attributes ?? []) {
+                                const _attrKeys = Array.isArray(attr?.key) ? attr.key : attr?.key ? [attr.key] : [];
+                                if (_attrKeys.some((k) => String(k).toLowerCase() === key)) {
+                                    _count += 1;
+                                }
+                            }
+                        }
+                    } else {
+                        _category = 'relationship';
+                        _count = _edges.filter((edge) => _erdEdgeHas(edge, key)).length;
                     }
-                    return [Object.freeze({ key, label: _override?.label ?? legendLabels[key], count: _count, category: _category, interactive: _category === 'node' && _count > 0 })];
-                })
-            );
+                } else if (type === 'class') {
+                    _category = 'relationship';
+                    _count = _edges.filter((edge) => edge.variant === key).length;
+                } else {
+                    _category = type === 'sequence' || (type === 'dataflow' && key !== 'database') ? 'relationship' : 'node';
+                    _count = _category === 'relationship' ? _edges.filter((edge) => edge.variant === key).length : _nodes.filter((node) => node.kind === key).length;
+                }
+                const _override = overrides[key];
+                if (_override?.visible === false || (mode === 'auto' && !_count && _override?.visible !== true)) {
+                    return [];
+                }
+                return [Object.freeze({ key, label: _override?.label ?? legendLabels[key], count: _count, category: _category, interactive: _category === 'node' && _count > 0 })];
+            });
+            if (type === 'timeline' && mode === 'auto' && !Object.keys(overrides).length && _entries.length <= 1) {
+                return freezeList([]);
+            }
+            return freezeList(_entries);
         },
         chapterDelta(from, to) {
             const _previous = from === null || from === undefined ? undefined : _chapterMap.get(from);

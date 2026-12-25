@@ -500,6 +500,17 @@ export function inspectNativeAuthoring(diagram, options = {}) {
                 _domains.get(_tag).push(node);
             }
         }
+        const _allCellOwners = new Map();
+        for (const node of _index.nodes) {
+            if (Number.isInteger(node.row) && Number.isInteger(node.col)) {
+                const _cellKey = `${node.row}:${node.col}`;
+                const _tag = node.domain ?? node.tag ?? '__untagged__';
+                if (!_allCellOwners.has(_cellKey)) {
+                    _allCellOwners.set(_cellKey, new Set());
+                }
+                _allCellOwners.get(_cellKey).add(_tag);
+            }
+        }
         const _nonRectDomains = [];
         for (const [domainName, members] of _domains.entries()) {
             if (members.some((node) => !Number.isInteger(node.row) || !Number.isInteger(node.col))) {
@@ -508,14 +519,57 @@ export function inspectNativeAuthoring(diagram, options = {}) {
             }
             const _rows = members.map((node) => node.row);
             const _cols = members.map((node) => node.col);
-            const _area = (Math.max(..._rows) - Math.min(..._rows) + 1) * (Math.max(..._cols) - Math.min(..._cols) + 1);
+            const _minRow = Math.min(..._rows);
+            const _maxRow = Math.max(..._rows);
+            const _minCol = Math.min(..._cols);
+            const _maxCol = Math.max(..._cols);
+            const _width = _maxCol - _minCol + 1;
             const _uniqueCells = new Set(members.map((node) => `${node.row}:${node.col}`));
-            if (_uniqueCells.size !== members.length || _area !== members.length) {
+            if (_uniqueCells.size !== members.length) {
+                _nonRectDomains.push({ domain: domainName, reason: 'duplicate-grid-cell', members: members.length });
+                continue;
+            }
+            // Bounding-box exclusivity: no node from another domain (or untagged) may occupy a cell inside [minRow..maxRow] x [minCol..maxCol].
+            let _intruded = false;
+            for (let r = _minRow; r <= _maxRow && !_intruded; r++) {
+                for (let c = _minCol; c <= _maxCol; c++) {
+                    const _owners = _allCellOwners.get(`${r}:${c}`);
+                    if (_owners && [..._owners].some((owner) => owner !== domainName)) {
+                        _intruded = true;
+                        break;
+                    }
+                }
+            }
+            if (_intruded) {
+                _nonRectDomains.push({ domain: domainName, reason: 'bounding-box-intrusion', members: members.length });
+                continue;
+            }
+            // Contiguous row-major block: all rows before maxRow are full [minCol..maxCol], and maxRow is a contiguous left-aligned prefix [minCol..minCol+k-1].
+            let _validBlock = true;
+            for (let r = _minRow; r < _maxRow && _validBlock; r++) {
+                for (let c = _minCol; c <= _maxCol; c++) {
+                    if (!_uniqueCells.has(`${r}:${c}`)) {
+                        _validBlock = false;
+                        break;
+                    }
+                }
+            }
+            if (_validBlock) {
+                const _lastRowCols = members
+                    .filter((n) => n.row === _maxRow)
+                    .map((n) => n.col)
+                    .sort((a, b) => a - b);
+                if (_lastRowCols.length < 1 || _lastRowCols[0] !== _minCol || _lastRowCols.some((c, i) => c !== _minCol + i)) {
+                    _validBlock = false;
+                }
+            }
+            if (!_validBlock) {
+                const _area = (_maxRow - _minRow + 1) * _width;
                 _nonRectDomains.push({ domain: domainName, reason: 'non-rectangular-block', area: _area, members: members.length });
             }
         }
         if (_domains.size) {
-            _add('erd/domain-not-drawn', _nonRectDomains.length ? 'failed' : 'passed', 'Tagged ERD domains must occupy one solid rectangular block of row/col grid cells.', { invalidDomains: _nonRectDomains });
+            _add('erd/domain-not-drawn', _nonRectDomains.length ? 'failed' : 'passed', 'Tagged ERD domains must occupy one exclusive contiguous block of row/col grid cells.', { invalidDomains: _nonRectDomains });
         }
     }
     if (diagram.type === 'class') {

@@ -328,8 +328,101 @@ export function formatClassAttributeSignature(attr) {
     return `${_vis === ' ' ? '' : `${_vis} `}${attr.name}${_suffix}`.trim();
 }
 
+/** Resolve non-status domain/subtree tone from 6-hue Jam-UI token ramp (OKLab fallback for 4-color themes). */
+export function resolveDomainTone(key, toneIndex) {
+    if (Number.isInteger(toneIndex) && toneIndex >= 0) {
+        return SERVICE_TONE_PALETTE[toneIndex % SERVICE_TONE_PALETTE.length];
+    }
+    if (typeof key === 'string' && key.trim()) {
+        return SERVICE_TONE_PALETTE[hashToneIndex(key.trim())];
+    }
+    return null;
+}
+
+const CLASS_KIND_META = Object.freeze({
+    class: { toneIndex: 0, badge: 'C' },
+    abstract: { toneIndex: 0, badge: 'A' },
+    interface: { toneIndex: 1, badge: 'I' },
+    enum: { toneIndex: 2, badge: 'E' },
+    record: { toneIndex: 3, badge: 'R' },
+    struct: { toneIndex: 4, badge: 'S' },
+    module: { toneIndex: 5, badge: 'M' },
+    external: { toneIndex: -1, badge: 'X' }
+});
+
+/** Resolve theme-adaptive Jam-UI token paint for timeline events (upstream + legacy kinds). */
+export function resolveTimelineTone(kind = 'default') {
+    if (kind === 'alert' || kind === 'incident') {
+        return { color: 'error', solid: 'var(--jam-color-primary-default)', accent: 'var(--jam-color-fg-primary)' };
+    }
+    if (kind === 'recovery' || kind === 'release') {
+        return { color: 'success', solid: 'var(--jam-color-primary-default)', accent: 'var(--jam-color-fg-primary)' };
+    }
+    if (kind === 'action') {
+        return { color: 'warn', solid: 'var(--jam-color-primary-default)', accent: 'var(--jam-color-fg-primary)' };
+    }
+    if (kind === 'change' || kind === 'milestone') {
+        return { solid: SERVICE_TONE_PALETTE[0].solid, accent: SERVICE_TONE_PALETTE[0].accent };
+    }
+    if (kind === 'decision') {
+        return { solid: SERVICE_TONE_PALETTE[3].solid, accent: SERVICE_TONE_PALETTE[3].accent };
+    }
+    return { solid: 'var(--jam-color-fg-muted)', accent: 'var(--jam-color-fg-subtle)' };
+}
+
 /** Reusable rectangular domain band for ERD / Architecture / Class diagrams (never rounded pills). */
-export function domainBand({ id, label, left, top, width, height, subtitle = '' }) {
+export function domainBand({ id, label, left, top, width, height, subtitle = '', toneIndex }) {
+    const _tone = toneIndex === 'auto' ? resolveDomainTone(id) : Number.isInteger(toneIndex) ? resolveDomainTone(id, toneIndex) : null;
+    const _borderColor = _tone ? `color-mix(in oklab, ${_tone.accent} 48%, var(--jam-color-outline-muted))` : 'var(--jam-color-outline-muted)';
+    const _bandBg = _tone ? `color-mix(in oklab, ${_tone.solid} 5%, var(--jam-color-surface-default))` : 'color-mix(in oklab, var(--jam-color-surface-default) 52%, transparent)';
+    const _headerNode = _tone
+        ? {
+              type: 'container',
+              id: `${id}-hdr`,
+              attrs: { 'data-archify-domain-pill': id },
+              style: {
+                  position: 'absolute',
+                  left: '0.75rem',
+                  top: '0.5rem',
+                  padding: '0.125rem 0.5rem',
+                  borderRadius: 'var(--jam-border-radius-xs)',
+                  border: `var(--jam-border-width-xs) solid color-mix(in oklab, ${_tone.accent} 38%, var(--jam-color-outline-subtle))`,
+                  background: `color-mix(in oklab, ${_tone.solid} 13%, var(--jam-color-surface-higher))`
+              },
+              components: [
+                  {
+                      type: 'label',
+                      cap: subtitle ? `${label} · ${subtitle}` : label,
+                      style: {
+                          fontSize: '0.6875rem',
+                          fontWeight: 700,
+                          letterSpacing: '0.07em',
+                          textTransform: 'uppercase',
+                          color: _tone.accent,
+                          padding: '0',
+                          whiteSpace: 'nowrap',
+                          ...baseFont
+                      }
+                  }
+              ]
+          }
+        : {
+              type: 'label',
+              cap: subtitle ? `${label} · ${subtitle}` : label,
+              style: {
+                  position: 'absolute',
+                  left: '0.875rem',
+                  top: '0.5rem',
+                  fontSize: '0.6875rem',
+                  fontWeight: 700,
+                  letterSpacing: '0.08em',
+                  textTransform: 'uppercase',
+                  color: 'var(--jam-color-fg-muted)',
+                  padding: '0',
+                  ...baseFont
+              }
+          };
+
     return {
         type: 'container',
         id,
@@ -340,38 +433,22 @@ export function domainBand({ id, label, left, top, width, height, subtitle = '' 
             top: `${top}px`,
             width: `${width}px`,
             height: `${height}px`,
-            border: 'calc(var(--jam-border-width-xs) * 1.5) dashed var(--jam-color-outline-muted)',
+            border: `calc(var(--jam-border-width-xs) * 1.5) dashed ${_borderColor}`,
             borderRadius: '0',
-            background: 'color-mix(in oklab, var(--jam-color-surface-default) 52%, transparent)',
+            background: _bandBg,
             boxSizing: 'border-box',
             pointerEvents: 'none'
         },
-        components: [
-            {
-                type: 'label',
-                cap: subtitle ? `${label} · ${subtitle}` : label,
-                style: {
-                    position: 'absolute',
-                    left: '0.875rem',
-                    top: '0.5rem',
-                    fontSize: '0.6875rem',
-                    fontWeight: 700,
-                    letterSpacing: '0.08em',
-                    textTransform: 'uppercase',
-                    color: 'var(--jam-color-fg-muted)',
-                    padding: '0',
-                    ...baseFont
-                }
-            }
-        ]
+        components: [_headerNode]
     };
 }
 
-/** Physical database table card for ERD diagrams with PK/FK/UK badges (including composite key arrays) and typed columns. */
-export function erdTableCard({ id, semId, label, kind = 'table', domain, row, col, left, top, width, columns = [], explanation, evidence, change, emphasis, className = 'erd-node' }) {
+/** Physical database table card for ERD diagrams with domain hue cap/tint, zebra rows, PK/FK/UK badges (including composite key arrays), and typed columns. */
+export function erdTableCard({ id, semId, label, kind = 'table', domain, toneIndex, row, col, left, top, width, columns = [], explanation, evidence, change, emphasis, className = 'erd-node' }) {
     const _rowHeight = 26;
     const _headerHeight = 40;
     const _height = _headerHeight + Math.max(1, columns.length) * _rowHeight + 12;
+    const _tone = resolveDomainTone(domain, toneIndex);
 
     const _normalizedCols = columns.map((colItem) => {
         const _keys = Array.isArray(colItem.key) ? colItem.key.filter(Boolean).map((k) => String(k).toUpperCase()) : colItem.key ? [String(colItem.key).toUpperCase()] : [];
@@ -396,6 +473,7 @@ export function erdTableCard({ id, semId, label, kind = 'table', domain, row, co
 
     const _rows = _normalizedCols.map((colItem, idx) => {
         const _isPk = colItem._keys.includes('PK');
+        const _zebraBg = idx % 2 === 1 ? (_tone ? `color-mix(in oklab, ${_tone.solid} 6%, transparent)` : 'color-mix(in oklab, var(--jam-color-surface-lower) 48%, transparent)') : undefined;
         const _badges = colItem._keys.map((badge) => {
             const _badgeColor = badge === 'PK' ? 'var(--jam-color-fg-tertiary)' : badge === 'FK' ? 'var(--jam-color-fg-primary)' : badge === 'UK' ? 'var(--jam-color-fg-secondary)' : 'var(--jam-color-fg-muted)';
             return {
@@ -428,6 +506,7 @@ export function erdTableCard({ id, semId, label, kind = 'table', domain, row, co
                 height: `${_rowHeight}px`,
                 padding: '0 12px',
                 borderTop: 'var(--jam-border-width-xs) solid var(--jam-color-outline-faint)',
+                ...(_zebraBg ? { background: _zebraBg } : {}),
                 boxSizing: 'border-box'
             },
             components: [
@@ -504,6 +583,7 @@ export function erdTableCard({ id, semId, label, kind = 'table', domain, row, co
             top: `${top}px`,
             width: `${_measuredWidth}px`,
             height: `${_height}px`,
+            ...(_tone ? { borderTop: `calc(var(--jam-border-width-xs) * 2.5) solid ${_tone.accent}` } : {}),
             boxSizing: 'border-box',
             overflow: 'hidden',
             display: 'flex',
@@ -520,13 +600,13 @@ export function erdTableCard({ id, semId, label, kind = 'table', domain, row, co
                     gap: '8px',
                     height: `${_headerHeight}px`,
                     padding: '0 12px',
-                    background: 'var(--jam-color-surface-lower)',
+                    background: _tone ? `color-mix(in oklab, ${_tone.solid} 11%, var(--jam-color-surface-lower))` : 'var(--jam-color-surface-lower)',
                     boxSizing: 'border-box',
                     flex: 'none'
                 },
                 components: [
                     { type: 'label', cap: label, style: { fontSize: '14px', fontWeight: 700, padding: '0', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: '0', flex: '1 1 auto', ...baseFont } },
-                    { type: 'label', cap: kind.toUpperCase(), attrs: { 'data-archify-kicker': '' }, style: { fontSize: '10px', fontWeight: 700, letterSpacing: '0.07em', color: 'var(--jam-color-fg-muted)', padding: '0', flex: 'none', ...baseFont } }
+                    { type: 'label', cap: kind.toUpperCase(), attrs: { 'data-archify-kicker': '' }, style: { fontSize: '10px', fontWeight: 700, letterSpacing: '0.07em', color: _tone ? _tone.accent : 'var(--jam-color-fg-muted)', padding: '0', flex: 'none', ...baseFont } }
                 ]
             },
             ..._rows
@@ -534,12 +614,16 @@ export function erdTableCard({ id, semId, label, kind = 'table', domain, row, co
     };
 }
 
-/** UML-style class/interface/abstract/enum/record card with stereotype, attributes, and typed methods compartments. */
+/** UML-style class/interface/abstract/enum/record card with kind-keyed hue cap, letter badge, zebra rows, and wrapped typed signatures. */
 export function classTypeCard({ id, semId, label, kind = 'class', stereotype, left, top, width, attributes = [], methods = [], explanation, evidence, change, emphasis, className = 'class-node' }) {
     const _stereo = stereotype || (kind !== 'class' ? `«${kind}»` : '');
     const _headerHeight = _stereo ? 52 : 38;
     const _lineHeight = 20;
     const _rowPitch = 22;
+    const _meta = CLASS_KIND_META[kind] || CLASS_KIND_META.class;
+    const _tone = _meta.toneIndex >= 0 ? SERVICE_TONE_PALETTE[_meta.toneIndex] : null;
+    const _accent = _tone ? _tone.accent : 'var(--jam-color-fg-subtle)';
+    const _solid = _tone ? _tone.solid : 'var(--jam-color-fg-muted)';
 
     const _attrItems = attributes.map((attr) => ({
         raw: attr,
@@ -558,7 +642,7 @@ export function classTypeCard({ id, semId, label, kind = 'class', stereotype, le
         if (width !== undefined && width !== 'auto') {
             return width;
         }
-        let _maxW = Math.max(estimateTextWidth(label, { fontPx: 14 }) + 28, estimateTextWidth(_stereo, { fontPx: 10 }) + 28);
+        let _maxW = Math.max(estimateTextWidth(label, { fontPx: 14 }) + 56, estimateTextWidth(_stereo, { fontPx: 10 }) + 56);
         for (const item of [..._attrItems, ..._methodItems]) {
             _maxW = Math.max(_maxW, estimateTextWidth(item.text, { fontPx: 11.5, mono: true }) + 28);
         }
@@ -572,21 +656,52 @@ export function classTypeCard({ id, semId, label, kind = 'class', stereotype, le
     const _methodBlockHeight = _methodItems.length ? _methodItems.length * _rowPitch + (_methodLines - _methodItems.length) * _lineHeight + 14 : 0;
     const _height = _headerHeight + _attrBlockHeight + _methodBlockHeight + 8;
 
+    const _kindBadge = {
+        type: 'container',
+        attrs: { 'data-class-kind-badge': kind, 'aria-hidden': 'true' },
+        style: {
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: '1.25rem',
+            height: '1.25rem',
+            borderRadius: 'var(--jam-border-radius-xs)',
+            background: `color-mix(in oklab, ${_solid} 16%, var(--jam-color-surface-higher))`,
+            border: `var(--jam-border-width-xs) solid color-mix(in oklab, ${_accent} 45%, var(--jam-color-outline-subtle))`,
+            flex: 'none'
+        },
+        components: [
+            {
+                type: 'label',
+                cap: _meta.badge,
+                style: { fontSize: '10px', fontWeight: 800, color: _accent, padding: '0', lineHeight: 1, ...monoFont }
+            }
+        ]
+    };
+
     const _components = [
         {
             type: 'container',
             style: {
                 display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'center',
-                gap: '2px',
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '8px',
                 height: `${_headerHeight}px`,
                 padding: '6px 12px',
-                background: 'var(--jam-color-surface-lower)',
+                background: `color-mix(in oklab, ${_solid} 10%, var(--jam-color-surface-lower))`,
                 boxSizing: 'border-box',
                 flex: 'none'
             },
-            components: [...(_stereo ? [{ type: 'label', cap: _stereo, attrs: { 'data-archify-kicker': '' }, style: { fontSize: '10px', fontWeight: 700, letterSpacing: '0.06em', color: 'var(--jam-color-fg-muted)', padding: '0', ...baseFont } }] : []), { type: 'label', cap: label, style: { fontSize: '14px', fontWeight: 700, fontStyle: kind === 'abstract' ? 'italic' : 'normal', padding: '0', ...baseFont } }]
+            components: [
+                {
+                    type: 'container',
+                    style: { display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '2px', minWidth: '0', flex: '1 1 auto' },
+                    components: [...(_stereo ? [{ type: 'label', cap: _stereo, attrs: { 'data-archify-kicker': '' }, style: { fontSize: '10px', fontWeight: 700, letterSpacing: '0.06em', color: `color-mix(in oklab, ${_accent} 76%, var(--jam-color-fg-default))`, padding: '0', ...baseFont } }] : []), { type: 'label', cap: label, style: { fontSize: '14px', fontWeight: 700, fontStyle: kind === 'abstract' ? 'italic' : 'normal', padding: '0', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', ...baseFont } }]
+                },
+                _kindBadge
+            ]
         }
     ];
 
@@ -602,13 +717,15 @@ export function classTypeCard({ id, semId, label, kind = 'class', stereotype, le
                 borderTop: 'var(--jam-border-width-xs) solid var(--jam-color-outline-faint)',
                 boxSizing: 'border-box'
             },
-            components: _attrItems.map((item) => ({
+            components: _attrItems.map((item, idx) => ({
                 type: 'label',
                 cap: item.text,
                 style: {
                     fontSize: '11.5px',
                     lineHeight: `${_lineHeight}px`,
-                    padding: '0',
+                    padding: '0 2px',
+                    borderRadius: 'var(--jam-border-radius-xxs)',
+                    ...(idx % 2 === 1 ? { background: `color-mix(in oklab, ${_solid} 5%, transparent)` } : {}),
                     ...monoFont,
                     whiteSpace: 'normal',
                     overflowWrap: 'anywhere',
@@ -631,13 +748,15 @@ export function classTypeCard({ id, semId, label, kind = 'class', stereotype, le
                 borderTop: 'var(--jam-border-width-xs) solid var(--jam-color-outline-faint)',
                 boxSizing: 'border-box'
             },
-            components: _methodItems.map((item) => ({
+            components: _methodItems.map((item, idx) => ({
                 type: 'label',
                 cap: item.text,
                 style: {
                     fontSize: '11.5px',
                     lineHeight: `${_lineHeight}px`,
-                    padding: '0',
+                    padding: '0 2px',
+                    borderRadius: 'var(--jam-border-radius-xxs)',
+                    ...(idx % 2 === 1 ? { background: `color-mix(in oklab, ${_solid} 5%, transparent)` } : {}),
                     ...monoFont,
                     whiteSpace: 'normal',
                     overflowWrap: 'anywhere',
@@ -671,6 +790,7 @@ export function classTypeCard({ id, semId, label, kind = 'class', stereotype, le
             top: `${top}px`,
             width: `${_cardWidth}px`,
             height: `${_height}px`,
+            borderTop: `calc(var(--jam-border-width-xs) * 2.5) solid ${_accent}`,
             ...(kind === 'abstract' ? { borderStyle: 'dashed' } : {}),
             boxSizing: 'border-box',
             overflow: 'hidden',
@@ -681,19 +801,31 @@ export function classTypeCard({ id, semId, label, kind = 'class', stereotype, le
     };
 }
 
-/** Hierarchical tree node card with explicit parentId and depth metadata. */
-export function treeNodeCard({ id, semId, label, kind = 'branch', parentId, depth = 0, left, top, width = 210, height = 76, detail = '', explanation, evidence, change, emphasis, className = 'tree-node' }) {
+/** Hierarchical tree node card with subtree hue inheritance, stacked-leaf accent spine, root emphasis, and collapsed metadata. */
+export function treeNodeCard({ id, semId, label, kind = 'branch', parentId, depth = 0, left, top, width = 210, height = 76, detail = '', sublabel = '', collapsed = false, subtreeToneIndex, stackedLeaf = false, explanation, evidence, change, emphasis, className = 'tree-node' }) {
+    const _subtitle = detail || sublabel || '';
+    const _tone = Number.isInteger(subtreeToneIndex) && subtreeToneIndex >= 0 ? SERVICE_TONE_PALETTE[subtreeToneIndex % SERVICE_TONE_PALETTE.length] : null;
+    const _isRoot = kind === 'root' || depth === 0;
+    const _border = _isRoot ? 'calc(var(--jam-border-width-xs) * 2) solid var(--jam-color-fg-primary)' : _tone ? `calc(var(--jam-border-width-xs) * 1.5) solid color-mix(in oklab, ${_tone.accent} 52%, var(--jam-color-outline-subtle))` : undefined;
+    const _bg = _isRoot ? 'color-mix(in oklab, var(--jam-color-primary-default) 14%, var(--jam-color-surface-higher))' : _tone && !stackedLeaf && kind !== 'leaf' ? `color-mix(in oklab, ${_tone.solid} 10%, var(--jam-color-surface-higher))` : undefined;
+
     return {
         type: 'container',
         id,
         class: className,
         styles: ['color.default', 'background.higher', 'border.subtle', 'border(radius:m)', 'shadow.s'],
+        attrs: {
+            ...(stackedLeaf ? { 'data-tree-stacked-leaf': 'true' } : {}),
+            ...(Number.isInteger(subtreeToneIndex) ? { 'data-tree-tone': String(subtreeToneIndex % SERVICE_TONE_PALETTE.length) } : {})
+        },
         archify: {
             id: semId || id,
             label,
             kind,
             ...(parentId !== undefined ? { parentId } : {}),
             depth,
+            ...(_subtitle ? { sublabel: _subtitle } : {}),
+            ...(collapsed ? { collapsed: true } : {}),
             ...(explanation ? { explanation } : {}),
             ...(evidence ? { evidence } : {}),
             ...(change ? { change } : {}),
@@ -705,20 +837,567 @@ export function treeNodeCard({ id, semId, label, kind = 'branch', parentId, dept
             top: `${top}px`,
             width: `${width}px`,
             height: `${height}px`,
-            padding: '10px 14px',
-            ...(kind === 'root' ? { boxShadow: 'inset 0 0 0 calc(var(--jam-border-width-xs) * 1.5) var(--jam-color-primary-default)' } : {}),
+            padding: stackedLeaf ? '7px 12px' : '10px 14px',
+            ...(_border ? { border: _border } : {}),
+            ...(_bg ? { background: _bg } : {}),
+            ...(stackedLeaf && _tone ? { borderLeft: `calc(var(--jam-border-width-xs) * 3) solid ${_tone.accent}` } : {}),
             boxSizing: 'border-box',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'center',
-            gap: '4px'
+            gap: stackedLeaf ? '2px' : '4px'
         },
-        components: [{ type: 'label', cap: kind.toUpperCase(), attrs: { 'data-archify-kicker': '' }, style: { fontSize: '10px', fontWeight: 700, letterSpacing: '0.07em', color: 'var(--jam-color-fg-muted)', padding: '0', ...baseFont } }, { type: 'label', cap: label, style: { fontSize: '14px', fontWeight: 700, padding: '0', lineHeight: 1.25, ...baseFont } }, ...(detail ? [{ type: 'label', cap: detail, attrs: { 'data-archify-detail': '' }, style: { fontSize: '11.5px', color: 'var(--jam-color-fg-subtle)', padding: '0', lineHeight: 1.3, ...baseFont } }] : [])]
+        components: [
+            ...(!stackedLeaf
+                ? [
+                      {
+                          type: 'label',
+                          cap: kind.toUpperCase(),
+                          attrs: { 'data-archify-kicker': '' },
+                          style: {
+                              fontSize: '10px',
+                              fontWeight: 700,
+                              letterSpacing: '0.07em',
+                              color: _isRoot ? 'color-mix(in oklab, var(--jam-color-fg-primary) 76%, var(--jam-color-fg-default))' : _tone ? `color-mix(in oklab, ${_tone.accent} 76%, var(--jam-color-fg-default))` : 'var(--jam-color-fg-muted)',
+                              padding: '0',
+                              ...baseFont
+                          }
+                      }
+                  ]
+                : []),
+            { type: 'label', cap: label, style: { fontSize: stackedLeaf ? '12.5px' : '14px', fontWeight: stackedLeaf ? 650 : 700, padding: '0', lineHeight: 1.25, ...baseFont } },
+            ...(_subtitle ? [{ type: 'label', cap: _subtitle, attrs: { 'data-archify-detail': '' }, style: { fontSize: '11px', color: 'var(--jam-color-fg-subtle)', padding: '0', lineHeight: 1.3, ...baseFont } }] : [])
+        ]
     };
 }
 
-/** Proportional timeline clock axis + tick labels. */
-export function timelineAxis({ id = 'timeline-axis', left = 180, top = 76, width = 1040, ticks = [] }) {
+/** Compute balanced Tree layout with subtree hue inheritance, dynamic wrapped card sizes, and compact vertical stacked leaf lists (>=3 leaves). */
+export function computeTreeLayout({ nodes = [], direction = 'down', leafStackThreshold = 3, topOffset = 84, leftPad = 40, rightPad = 40, bottomPad = 66, colGap = 28, levelGap = 54, leafStackGap = 10, leafIndent = 20 } = {}) {
+    const _isHorizontal = direction === 'right' || direction === 'LR';
+    const _flat = [];
+    const _pushNode = (raw, inferredParent) => {
+        const _id = raw.semId || raw.id;
+        const _parent = raw.parentId !== undefined ? raw.parentId : raw.parent !== undefined ? raw.parent : inferredParent;
+        _flat.push({
+            id: raw.id && raw.id !== _id ? raw.id : `tree-${_id}`,
+            semId: _id,
+            label: raw.label || _id,
+            kind: raw.kind,
+            parentId: _parent,
+            detail: raw.detail || raw.sublabel || '',
+            collapsed: Boolean(raw.collapsed),
+            explanation: raw.explanation,
+            evidence: raw.evidence,
+            change: raw.change,
+            emphasis: raw.emphasis
+        });
+        for (const child of raw.children || []) {
+            _pushNode(child, _id);
+        }
+    };
+    for (const raw of nodes) {
+        _pushNode(raw, undefined);
+    }
+    const _byId = new Map(_flat.map((n) => [n.semId, n]));
+    const _children = new Map(_flat.map((n) => [n.semId, []]));
+    const _roots = [];
+    for (const n of _flat) {
+        if (n.parentId && _byId.has(n.parentId) && n.parentId !== n.semId) {
+            _children.get(n.parentId).push(n);
+        } else {
+            _roots.push(n);
+        }
+    }
+
+    const _meta = new Map();
+    const _walkMeta = (node, depth, toneIndex) => {
+        const _kids = _children.get(node.semId) || [];
+        const _kind = node.kind || (depth === 0 ? 'root' : _kids.length ? 'branch' : 'leaf');
+        const _allLeaves = !_isHorizontal && _kids.length >= leafStackThreshold && _kids.every((k) => (_children.get(k.semId) || []).length === 0);
+        const _subtitle = node.detail;
+        const _w = Math.min(232, Math.max(156, Math.ceil(Math.max(estimateTextWidth(node.label, { fontPx: 14 }), estimateTextWidth(_subtitle, { fontPx: 11 })) + 36)));
+        const _lblLines = Math.max(1, measureTextBox(node.label, { fontPx: 14, maxWidth: _w - 28, lineHeight: 1.25 }).lineCount);
+        const _subLines = _subtitle ? Math.max(1, measureTextBox(_subtitle, { fontPx: 11, maxWidth: _w - 28, lineHeight: 1.3 }).lineCount) : 0;
+        const _h = Math.max(66, 36 + _lblLines * 18 + (_subLines ? _subLines * 15 + 4 : 0));
+        _meta.set(node.semId, {
+            node,
+            depth,
+            kind: _kind,
+            toneIndex,
+            stackChildren: _allLeaves,
+            stackedLeaf: false,
+            width: _w,
+            height: _h
+        });
+        _kids.forEach((kid, idx) => {
+            const _childTone = depth === 0 ? idx % SERVICE_TONE_PALETTE.length : toneIndex;
+            _walkMeta(kid, depth + 1, _childTone);
+            if (_allLeaves) {
+                const _km = _meta.get(kid.semId);
+                _km.stackedLeaf = true;
+                const _kw = Math.min(220, Math.max(150, Math.ceil(Math.max(estimateTextWidth(kid.label, { fontPx: 12.5 }), estimateTextWidth(kid.detail, { fontPx: 11 })) + 32)));
+                const _kl = Math.max(1, measureTextBox(kid.label, { fontPx: 12.5, maxWidth: _kw - 24, lineHeight: 1.25 }).lineCount);
+                const _ks = kid.detail ? Math.max(1, measureTextBox(kid.detail, { fontPx: 11, maxWidth: _kw - 24, lineHeight: 1.25 }).lineCount) : 0;
+                _km.width = _kw;
+                _km.height = Math.max(38, 16 + _kl * 16 + (_ks ? _ks * 14 + 2 : 0));
+            }
+        });
+    };
+    _roots.forEach((root, rIdx) => _walkMeta(root, 0, rIdx % SERVICE_TONE_PALETTE.length));
+
+    const _placed = new Map();
+    if (!_isHorizontal) {
+        const _measureW = (id) => {
+            const _m = _meta.get(id);
+            const _kids = _children.get(id) || [];
+            if (!_kids.length) {
+                _m.subW = _m.width;
+                return _m.subW;
+            }
+            if (_m.stackChildren) {
+                const _railPad = _kids.length * 14 + 22;
+                const _dynIndent = Math.max(leafIndent, 24);
+                const _maxKidW = Math.max(..._kids.map((k) => _meta.get(k.semId).width));
+                _m.stackRailPad = _railPad;
+                _m.stackIndent = _dynIndent;
+                _m.subW = _railPad + Math.max(_m.width, _dynIndent + _maxKidW);
+                return _m.subW;
+            }
+            const _sumW = _kids.reduce((acc, k, idx) => acc + _measureW(k.semId) + (idx ? colGap : 0), 0);
+            _m.subW = Math.max(_m.width, _sumW);
+            return _m.subW;
+        };
+        const _placeDown = (id, x, y) => {
+            const _m = _meta.get(id);
+            const _railPad = _m.stackRailPad || 0;
+            const _left = _m.stackChildren ? Math.round(x + _railPad) : Math.round(x + (_m.subW - _m.width) / 2);
+            _placed.set(id, { ..._m, left: _left, top: Math.round(y) });
+            const _kids = _children.get(id) || [];
+            if (!_kids.length) {
+                return;
+            }
+            if (_m.stackChildren) {
+                let _cy = y + _m.height + 24;
+                const _stackLeft = _left + (_m.stackIndent || leafIndent);
+                _kids.forEach((kid, idx) => {
+                    const _km = _meta.get(kid.semId);
+                    _placed.set(kid.semId, { ..._km, left: Math.round(_stackLeft), top: Math.round(_cy), stackIndex: idx, stackTotal: _kids.length });
+                    _cy += _km.height + leafStackGap;
+                });
+                return;
+            }
+            const _childrenTotalW = _kids.reduce((acc, k, idx) => acc + _meta.get(k.semId).subW + (idx ? colGap : 0), 0);
+            let _cx = x + (_m.subW - _childrenTotalW) / 2;
+            const _dynLevelGap = Math.max(levelGap, _kids.length >= 3 ? 66 : levelGap);
+            const _childY = y + _m.height + _dynLevelGap;
+            for (const kid of _kids) {
+                _placeDown(kid.semId, _cx, _childY);
+                _cx += _meta.get(kid.semId).subW + colGap;
+            }
+        };
+        let _rootX = leftPad;
+        for (const root of _roots) {
+            _measureW(root.semId);
+            _placeDown(root.semId, _rootX, topOffset);
+            _rootX += _meta.get(root.semId).subW + colGap * 1.5;
+        }
+    } else {
+        const _rowGap = 20;
+        const _measureH = (id) => {
+            const _m = _meta.get(id);
+            const _kids = _children.get(id) || [];
+            if (!_kids.length) {
+                _m.subH = _m.height;
+                return _m.subH;
+            }
+            const _sumH = _kids.reduce((acc, k, idx) => acc + _measureH(k.semId) + (idx ? _rowGap : 0), 0);
+            _m.subH = Math.max(_m.height, _sumH);
+            return _m.subH;
+        };
+        const _placeRight = (id, x, y) => {
+            const _m = _meta.get(id);
+            const _top = Math.round(y + (_m.subH - _m.height) / 2);
+            _placed.set(id, { ..._m, left: Math.round(x), top: _top });
+            const _kids = _children.get(id) || [];
+            if (!_kids.length) {
+                return;
+            }
+            const _childrenTotalH = _kids.reduce((acc, k, idx) => acc + _meta.get(k.semId).subH + (idx ? _rowGap : 0), 0);
+            let _cy = y + (_m.subH - _childrenTotalH) / 2;
+            const _childX = x + _m.width + levelGap + 18;
+            for (const kid of _kids) {
+                _placeRight(kid.semId, _childX, _cy);
+                _cy += _meta.get(kid.semId).subH + _rowGap;
+            }
+        };
+        let _rootY = topOffset;
+        for (const root of _roots) {
+            _measureH(root.semId);
+            _placeRight(root.semId, leftPad, _rootY);
+            _rootY += _meta.get(root.semId).subH + _rowGap * 2;
+        }
+    }
+
+    const _outNodes = _flat.map((n) => {
+        const _p = _placed.get(n.semId);
+        return {
+            ...n,
+            kind: _p.kind,
+            depth: _p.depth,
+            subtreeToneIndex: _p.depth === 0 ? undefined : _p.toneIndex,
+            stackedLeaf: _p.stackedLeaf,
+            left: _p.left,
+            top: _p.top,
+            width: _p.width,
+            height: _p.height
+        };
+    });
+
+    const _connections = [];
+    const _siblingOrder = new Map();
+    for (const n of _outNodes) {
+        if (n.parentId && _byId.has(n.parentId)) {
+            const _parent = _outNodes.find((x) => x.semId === n.parentId);
+            const _tone = Number.isInteger(n.subtreeToneIndex) ? SERVICE_TONE_PALETTE[n.subtreeToneIndex % SERVICE_TONE_PALETTE.length] : null;
+            const _pMeta = _placed.get(n.semId);
+            const _sibIdx = _siblingOrder.get(n.parentId) ?? 0;
+            _siblingOrder.set(n.parentId, _sibIdx + 1);
+            const _sibTotal = (_children.get(n.parentId) || []).length;
+            let _startAnchor = _isHorizontal ? 'right' : 'bottom';
+            let _endAnchor = _isHorizontal || n.stackedLeaf ? 'left' : 'top';
+            let _stubLength;
+            if (n.stackedLeaf && Number.isInteger(_pMeta?.stackIndex)) {
+                const _total = Math.max(1, _pMeta.stackTotal || 1);
+                // Topmost leaf exits lowest on parent's left edge with shortest stub; bottommost leaf exits highest with longest stub -> zero crossings/corridors.
+                const _pctY = Math.round(82 - (_pMeta.stackIndex / Math.max(1, _total - 1)) * 64);
+                _startAnchor = `0% ${_pctY}%`;
+                _stubLength = 18 + _pMeta.stackIndex * 14;
+            } else if (!_isHorizontal && _sibTotal >= 2) {
+                const _parentCenterX = _parent.left + _parent.width / 2;
+                const _childCenterX = n.left + n.width / 2;
+                if (_sibTotal >= 3 && _sibIdx === 0 && _childCenterX < _parent.left) {
+                    _startAnchor = 'left';
+                    _stubLength = 22;
+                } else if (_sibTotal >= 3 && _sibIdx === _sibTotal - 1 && _childCenterX > _parent.left + _parent.width) {
+                    _startAnchor = 'right';
+                    _stubLength = 22;
+                } else if (Math.abs(_childCenterX - _parentCenterX) < 20) {
+                    const _alignedPct = Math.max(15, Math.min(85, Math.round(((_childCenterX - _parent.left) / Math.max(1, _parent.width)) * 100)));
+                    _startAnchor = `${_alignedPct}% 100%`;
+                    _stubLength = 20;
+                } else {
+                    const _pctX = Math.round(((_sibIdx + 1) / (_sibTotal + 1)) * 100);
+                    _startAnchor = `${_pctX}% 100%`;
+                    _stubLength = 22;
+                }
+            }
+            _connections.push({
+                id: `tree-${n.parentId}-${n.semId}`,
+                from: `#${_parent.id}`,
+                to: `#${n.id}`,
+                startAnchor: _startAnchor,
+                endAnchor: _endAnchor,
+                ...(_stubLength !== undefined ? { stubLength: _stubLength } : {}),
+                ...(n.stackedLeaf ? { cornerRadius: 0 } : _stubLength !== undefined ? { cornerRadius: 6 } : {}),
+                ...(_tone ? { color: _tone.accent } : {}),
+                archify: { variant: 'contains' }
+            });
+        }
+    }
+
+    const _maxRight = _outNodes.reduce((max, n) => Math.max(max, n.left + n.width), 600);
+    const _maxBottom = _outNodes.reduce((max, n) => Math.max(max, n.top + n.height), 400);
+
+    return {
+        nodes: _outNodes,
+        connections: _connections,
+        canvasWidth: Math.ceil(_maxRight + rightPad),
+        canvasHeight: Math.ceil(_maxBottom + bottomPad)
+    };
+}
+
+function parseTimelineTimestamp(at) {
+    if (typeof at === 'number' && Number.isFinite(at)) {
+        return at;
+    }
+    const _str = String(at ?? '').trim();
+    if (!_str) {
+        return null;
+    }
+    const _iso = Date.parse(_str);
+    if (Number.isFinite(_iso)) {
+        return _iso;
+    }
+    const _hm = _str.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+    if (_hm) {
+        const _h = Number(_hm[1]);
+        const _m = Number(_hm[2]);
+        const _s = Number(_hm[3] || 0);
+        return Date.UTC(2026, 0, 1, _h, _m, _s);
+    }
+    return null;
+}
+
+function formatTimelineGap(ms) {
+    const _sec = Math.max(1, Math.round(ms / 1000));
+    if (_sec >= 86400) {
+        const _d = _sec / 86400;
+        return `≈ ${_d >= 10 ? Math.round(_d) : Number(_d.toFixed(1))}d`;
+    }
+    if (_sec >= 3600) {
+        const _h = _sec / 3600;
+        return `≈ ${_h >= 10 ? Math.round(_h) : Number(_h.toFixed(1))}h`;
+    }
+    if (_sec >= 60) {
+        return `≈ ${Math.round(_sec / 60)}m`;
+    }
+    return `≈ ${_sec}s`;
+}
+
+function formatTimelineTick(epochMs, spanMs, timezone = 'UTC', locale = 'en') {
+    const _date = new Date(epochMs);
+    const _fmtOpts = spanMs >= 86400000 * 3 ? { timeZone: timezone, month: 'short', day: '2-digit' } : spanMs >= 86400000 ? { timeZone: timezone, month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false } : { timeZone: timezone, hour: '2-digit', minute: '2-digit', hour12: false };
+    try {
+        return new Intl.DateTimeFormat(locale === 'zh-CN' ? 'zh-CN' : 'en-US', _fmtOpts).format(_date);
+    } catch {
+        return new Intl.DateTimeFormat('en-US', { ..._fmtOpts, timeZone: 'UTC' }).format(_date);
+    }
+}
+
+/** Compute proportional ISO-8601 Timeline layout with disclosed axis breaks, timezone ticks, and above/below alternating card packing. */
+export function computeTimelineLayout({ events = [], lanes, axisLeft, axisWidth = 960, labelLeft = 40, timezone = 'UTC', breaks = 'auto', locale = 'en', cardWidth = 204, topOffset = 108, rightPad = 48, bottomPad = 66 } = {}) {
+    const _parsed = events.map((ev, idx) => ({
+        raw: ev,
+        idx,
+        id: ev.id && String(ev.id).startsWith('ev-') ? ev.id : `ev-${ev.id || idx}`,
+        semId: ev.semId || ev.id || `ev${idx}`,
+        label: ev.title || ev.label || ev.id || `Event ${idx + 1}`,
+        kind: ev.kind || 'default',
+        lane: ev.lane || 'Timeline',
+        at: ev.at ?? ev.timestamp ?? '',
+        detail: ev.detail || '',
+        ts: parseTimelineTimestamp(ev.at ?? ev.timestamp)
+    }));
+
+    const _hasTime = _parsed.length > 0 && _parsed.every((e) => e.ts !== null);
+    const _sortedTs = _hasTime ? [...new Set(_parsed.map((e) => e.ts))].sort((a, b) => a - b) : [];
+    const _minTs = _sortedTs.length ? _sortedTs[0] : 0;
+    const _maxTs = _sortedTs.length ? _sortedTs[_sortedTs.length - 1] : Math.max(1, _parsed.length - 1);
+    const _totalSpan = Math.max(1, _maxTs - _minTs);
+
+    const _gapBreaks = [];
+    if (_hasTime && breaks !== 'none' && _sortedTs.length >= 3) {
+        const _gaps = [];
+        for (let i = 1; i < _sortedTs.length; i++) {
+            _gaps.push({ start: _sortedTs[i - 1], end: _sortedTs[i], len: _sortedTs[i] - _sortedTs[i - 1] });
+        }
+        const _nonZero = _gaps
+            .map((g) => g.len)
+            .filter((l) => l > 0)
+            .sort((a, b) => a - b);
+        const _median = _nonZero.length ? _nonZero[Math.floor(_nonZero.length / 2)] : 0;
+        for (const g of _gaps) {
+            if (g.len / _totalSpan >= 0.45 && (_median === 0 || g.len >= _median * 3.5)) {
+                _gapBreaks.push(g);
+            }
+        }
+    }
+
+    const _breakFrac = _gapBreaks.length ? Math.min(0.14, 64 / Math.max(400, axisWidth)) : 0;
+    const _activeFrac = Math.max(0.2, 1 - _gapBreaks.length * _breakFrac);
+    const _segments = [];
+    if (_hasTime) {
+        let _segStart = _minTs;
+        for (const br of _gapBreaks) {
+            _segments.push({ start: _segStart, end: br.start, span: Math.max(1, br.start - _segStart) });
+            _segStart = br.end;
+        }
+        _segments.push({ start: _segStart, end: _maxTs, span: Math.max(1, _maxTs - _segStart) });
+    }
+    const _activeTimeTotal = _segments.reduce((s, seg) => s + seg.span, 0) || 1;
+    const _minSegFrac = _segments.length > 1 ? Math.min(0.08, _activeFrac / (_segments.length * 2)) : 0;
+    const _rawWeights = _segments.map((seg) => Math.max(_minSegFrac, (seg.span / _activeTimeTotal) * _activeFrac));
+    const _weightSum = _rawWeights.reduce((s, w) => s + w, 0) || 1;
+    let _cursorFrac = 0;
+    const _mappedBreaks = [];
+    for (let i = 0; i < _segments.length; i++) {
+        const _seg = _segments[i];
+        const _wFrac = (_rawWeights[i] / _weightSum) * _activeFrac;
+        _seg.r0 = _cursorFrac;
+        _seg.r1 = _cursorFrac + _wFrac;
+        _cursorFrac = _seg.r1;
+        if (i < _gapBreaks.length) {
+            const _br = _gapBreaks[i];
+            _mappedBreaks.push({
+                startRatio: _cursorFrac,
+                endRatio: _cursorFrac + _breakFrac,
+                ratio: _cursorFrac + _breakFrac / 2,
+                label: formatTimelineGap(_br.len)
+            });
+            _cursorFrac += _breakFrac;
+        }
+    }
+
+    const _ratioFor = (item) => {
+        if (!_hasTime) {
+            return _parsed.length <= 1 ? 0.5 : item.idx / (_parsed.length - 1);
+        }
+        if (_minTs === _maxTs) {
+            return 0.5;
+        }
+        for (const seg of _segments) {
+            if (item.ts <= seg.end || seg === _segments[_segments.length - 1]) {
+                const _t = seg.end === seg.start ? 0.5 : Math.max(0, Math.min(1, (item.ts - seg.start) / (seg.end - seg.start)));
+                return seg.r0 + _t * (seg.r1 - seg.r0);
+            }
+        }
+        return 1;
+    };
+
+    const _ticks = [];
+    if (_hasTime) {
+        for (const seg of _segments) {
+            if (seg.start === seg.end) {
+                _ticks.push({ ratio: (seg.r0 + seg.r1) / 2, label: formatTimelineTick(seg.start, _totalSpan, timezone, locale) });
+                continue;
+            }
+            const _segPx = (seg.r1 - seg.r0) * axisWidth;
+            const _count = Math.max(2, Math.min(6, Math.floor(_segPx / 120) + 1));
+            for (let k = 0; k < _count; k++) {
+                const _f = _count === 1 ? 0 : k / (_count - 1);
+                const _ts = seg.start + _f * (seg.end - seg.start);
+                const _r = seg.r0 + _f * (seg.r1 - seg.r0);
+                _ticks.push({ ratio: _r, label: formatTimelineTick(_ts, _totalSpan, timezone, locale) });
+            }
+        }
+    } else {
+        for (const item of _parsed) {
+            _ticks.push({ ratio: _ratioFor(item), label: String(item.at || item.idx) });
+        }
+    }
+
+    const _laneNames = Array.isArray(lanes) && lanes.length ? lanes.map((l) => (typeof l === 'string' ? l : l.label || l.id)) : [...new Set(_parsed.map((e) => e.lane))];
+    const _laneLabelW = Math.min(176, Math.max(108, Math.ceil(Math.max(..._laneNames.map((n) => estimateTextWidth(n, { fontPx: 11 }))) + 24)));
+    const _axisLeft = axisLeft ?? labelLeft + _laneLabelW + 18;
+
+    const _laneBoxes = [];
+    const _items = [];
+    let _laneTop = topOffset + 42;
+    const _stemBase = 24;
+    const _tierGap = 10;
+
+    for (let li = 0; li < _laneNames.length; li++) {
+        const _laneName = _laneNames[li];
+        const _laneEvents = _parsed
+            .filter((e) => e.lane === _laneName)
+            .map((e) => {
+                const _ratio = _ratioFor(e);
+                const _pinX = _axisLeft + Math.round(_ratio * axisWidth);
+                const _titleH = measureTextBox(e.label, { fontPx: 13, maxWidth: cardWidth - 26, lineHeight: 1.25 }).height;
+                const _detailH = e.detail ? measureTextBox(e.detail, { fontPx: 11, maxWidth: cardWidth - 26, lineHeight: 1.25 }).height + 4 : 0;
+                const _cardH = Math.max(66, 36 + _titleH + _detailH);
+                const _displayAt = e.ts !== null && /T|\d{4}-/.test(String(e.at)) ? formatTimelineTick(e.ts, _totalSpan, timezone, locale) : String(e.at);
+                return { ...e, ratio: _ratio, pinX: _pinX, cardWidth, cardHeight: _cardH, displayAt: _displayAt };
+            })
+            .sort((a, b) => a.pinX - b.pinX);
+
+        const _aboveTiers = [];
+        const _belowTiers = [];
+        const _packed = [];
+
+        for (let ei = 0; ei < _laneEvents.length; ei++) {
+            const _ev = _laneEvents[ei];
+            const _side = ei % 2 === 0 ? 'above' : 'below';
+            const _tiers = _side === 'above' ? _aboveTiers : _belowTiers;
+            const _cardLeft = Math.max(_axisLeft, Math.min(_axisLeft + axisWidth - _ev.cardWidth, Math.round(_ev.pinX - _ev.cardWidth / 2)));
+            const _cardRight = _cardLeft + _ev.cardWidth;
+            let _tierIdx = _tiers.findIndex((tier) => tier.every((r) => _cardRight + 12 <= r.left || _cardLeft >= r.right + 12));
+            if (_tierIdx === -1) {
+                _tierIdx = _tiers.length;
+                _tiers.push([]);
+            }
+            _tiers[_tierIdx].push({ left: _cardLeft, right: _cardRight, height: _ev.cardHeight });
+            _packed.push({ ..._ev, side: _side, tierIdx: _tierIdx, cardLeft: _cardLeft });
+        }
+
+        const _tierHeights = (tiers) => tiers.map((tier) => Math.max(...tier.map((r) => r.height)));
+        const _aboveH = _tierHeights(_aboveTiers);
+        const _belowH = _tierHeights(_belowTiers);
+        const _topExtent = _aboveH.length ? _stemBase + _aboveH.reduce((s, h, i) => s + h + (i ? _tierGap : 0), 0) + 14 : 36;
+        const _botExtent = _belowH.length ? _stemBase + _belowH.reduce((s, h, i) => s + h + (i ? _tierGap : 0), 0) + 14 : 36;
+        const _laneHeight = Math.max(124, _topExtent + _botExtent);
+        const _centerlineY = _laneTop + _topExtent;
+
+        _laneBoxes.push({
+            id: `lane-${li}-${String(_laneName)
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '-')}`,
+            label: _laneName,
+            left: labelLeft,
+            top: _laneTop,
+            width: _axisLeft + axisWidth - labelLeft + 16,
+            height: _laneHeight,
+            centerlineY: _centerlineY - _laneTop,
+            axisLeft: _axisLeft,
+            axisWidth,
+            labelWidth: _laneLabelW
+        });
+
+        for (const p of _packed) {
+            let _cardTop;
+            if (p.side === 'above') {
+                const _offset = _stemBase + _aboveH.slice(0, p.tierIdx).reduce((s, h) => s + h + _tierGap, 0);
+                _cardTop = _centerlineY - _offset - p.cardHeight;
+            } else {
+                const _offset = _stemBase + _belowH.slice(0, p.tierIdx).reduce((s, h) => s + h + _tierGap, 0);
+                _cardTop = _centerlineY + _offset;
+            }
+            _items.push({
+                id: p.id,
+                semId: p.semId,
+                label: p.label,
+                kind: p.kind,
+                at: p.displayAt,
+                rawAt: p.at,
+                lane: p.lane,
+                left: p.cardLeft,
+                top: Math.round(_cardTop),
+                width: p.cardWidth,
+                height: p.cardHeight,
+                detail: p.detail,
+                explanation: p.raw.explanation,
+                evidence: p.raw.evidence,
+                change: p.raw.change,
+                emphasis: p.raw.emphasis,
+                ratio: p.ratio,
+                pinX: p.pinX,
+                centerlineY: Math.round(_centerlineY),
+                side: p.side
+            });
+        }
+        _laneTop += _laneHeight + 16;
+    }
+
+    const _canvasWidth = _axisLeft + axisWidth + rightPad;
+    const _canvasHeight = Math.max(360, _laneTop + bottomPad);
+
+    return {
+        axisLeft: _axisLeft,
+        axisTop: topOffset,
+        axisWidth,
+        labelLeft,
+        labelWidth: _laneLabelW,
+        ticks: _ticks,
+        breaks: _mappedBreaks,
+        lanes: _laneBoxes,
+        items: _items,
+        canvasWidth: _canvasWidth,
+        canvasHeight: _canvasHeight
+    };
+}
+
+/** Proportional timeline clock axis + tick labels (with overlap culling, right-edge clamping, and hatched axis breaks). */
+export function timelineAxis({ id = 'timeline-axis', left = 180, top = 76, width = 1040, ticks = [], breaks = [], minTickPx = 76 }) {
     const _components = [
         {
             type: 'container',
@@ -732,15 +1411,71 @@ export function timelineAxis({ id = 'timeline-axis', left = 180, top = 76, width
             }
         }
     ];
-    for (let i = 0; i < ticks.length; i++) {
-        const _tick = ticks[i];
-        const _x = Math.round(_tick.ratio * width);
+    for (let i = 0; i < breaks.length; i++) {
+        const _br = breaks[i];
+        const _bx0 = Math.round((_br.startRatio ?? Math.max(0, _br.ratio - 0.03)) * width);
+        const _bx1 = Math.round((_br.endRatio ?? Math.min(1, _br.ratio + 0.03)) * width);
+        const _bw = Math.max(44, _bx1 - _bx0);
+        const _bLeft = Math.max(0, Math.min(width - _bw, Math.round((_bx0 + _bx1) / 2 - _bw / 2)));
+        _components.push({
+            type: 'container',
+            id: `${id}-break-${i}`,
+            attrs: { 'data-timeline-break': _br.label || 'break' },
+            style: {
+                position: 'absolute',
+                left: `${_bLeft}px`,
+                top: '13px',
+                width: `${_bw}px`,
+                height: '18px',
+                borderRadius: 'var(--jam-border-radius-xs)',
+                border: 'var(--jam-border-width-xs) dashed var(--jam-color-outline-subtle)',
+                background: 'repeating-linear-gradient(-45deg, color-mix(in oklab, var(--jam-color-outline-subtle) 22%, var(--jam-color-surface-higher)) 0 4px, var(--jam-color-surface-higher) 4px 8px)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxSizing: 'border-box'
+            },
+            components: [
+                {
+                    type: 'label',
+                    cap: _br.label || '…',
+                    style: { fontSize: '9.5px', fontWeight: 700, color: 'var(--jam-color-fg-muted)', background: 'var(--jam-color-surface-higher)', padding: '0 3px', borderRadius: 'var(--jam-border-radius-xxs)', whiteSpace: 'nowrap', ...monoFont }
+                }
+            ]
+        });
+    }
+
+    const _sorted = [...ticks]
+        .map((t) => ({
+            ...t,
+            x: Math.max(0, Math.min(width, Math.round((t.ratio ?? 0) * width))),
+            labelW: Math.ceil(estimateTextWidth(t.label, { fontPx: 11, mono: true })) + 6
+        }))
+        .sort((a, b) => a.x - b.x);
+
+    let _prevRight = -Infinity;
+    let _prevX = -Infinity;
+    for (let i = 0; i < _sorted.length; i++) {
+        const _tick = _sorted[i];
+        const _isFirst = i === 0;
+        const _isLast = i === _sorted.length - 1;
+        const _clampedLeft = _isFirst ? 0 : _isLast ? Math.max(0, width - _tick.labelW) : Math.max(0, Math.min(width - _tick.labelW, Math.round(_tick.x - _tick.labelW / 2)));
+        const _clampedRight = _clampedLeft + _tick.labelW;
+        const _fits = _isFirst || (_tick.x - _prevX >= minTickPx && _clampedLeft >= _prevRight + 8);
+        if (!_fits && !_isLast) {
+            continue;
+        }
+        if (_isLast && _clampedLeft < _prevRight + 8 && _components.length >= 3) {
+            continue;
+        }
+        _prevRight = _clampedRight;
+        _prevX = _tick.x;
         _components.push(
             {
                 type: 'container',
                 style: {
                     position: 'absolute',
-                    left: `${_x}px`,
+                    left: `${_tick.x}px`,
                     top: '16px',
                     width: '2px',
                     height: '12px',
@@ -750,9 +1485,10 @@ export function timelineAxis({ id = 'timeline-axis', left = 180, top = 76, width
             {
                 type: 'label',
                 cap: _tick.label,
+                attrs: { 'data-archify-axis-tick': _tick.label },
                 style: {
                     position: 'absolute',
-                    left: `${Math.max(0, _x - 28)}px`,
+                    left: `${_clampedLeft}px`,
                     top: '0px',
                     fontSize: '11px',
                     fontWeight: 700,
@@ -773,8 +1509,43 @@ export function timelineAxis({ id = 'timeline-axis', left = 180, top = 76, width
     };
 }
 
-/** Horizontal source lane for timeline diagrams. */
-export function timelineLane({ id, label, left = 40, top, width = 1200, height = 136 }) {
+/** Horizontal source lane for timeline diagrams (supports optional centerline rail + dynamic labelWidth). */
+export function timelineLane({ id, label, left = 40, top, width = 1200, height = 136, centerlineY, axisLeft, axisWidth, labelWidth = 120 }) {
+    const _components = [
+        {
+            type: 'label',
+            cap: label,
+            style: {
+                position: 'absolute',
+                left: '10px',
+                top: centerlineY !== undefined ? `${Math.max(10, Math.round(centerlineY - 8))}px` : '14px',
+                width: `${labelWidth}px`,
+                fontSize: '11px',
+                fontWeight: 700,
+                letterSpacing: '0.07em',
+                textTransform: 'uppercase',
+                color: 'var(--jam-color-fg-muted)',
+                padding: '0',
+                ...baseFont
+            }
+        }
+    ];
+    if (centerlineY !== undefined && axisLeft !== undefined && axisWidth !== undefined) {
+        _components.push({
+            type: 'container',
+            id: `${id}-centerline`,
+            attrs: { 'data-timeline-centerline': id },
+            style: {
+                position: 'absolute',
+                left: `${Math.max(0, axisLeft - left)}px`,
+                top: `${Math.round(centerlineY)}px`,
+                width: `${axisWidth}px`,
+                height: '2px',
+                background: 'color-mix(in oklab, var(--jam-color-outline-subtle) 65%, transparent)',
+                pointerEvents: 'none'
+            }
+        });
+    }
     return {
         type: 'container',
         id,
@@ -791,42 +1562,75 @@ export function timelineLane({ id, label, left = 40, top, width = 1200, height =
             boxSizing: 'border-box',
             pointerEvents: 'none'
         },
-        components: [
-            {
-                type: 'label',
-                cap: label,
-                style: {
-                    position: 'absolute',
-                    left: '10px',
-                    top: '14px',
-                    width: '120px',
-                    fontSize: '11px',
-                    fontWeight: 700,
-                    letterSpacing: '0.07em',
-                    textTransform: 'uppercase',
-                    color: 'var(--jam-color-fg-muted)',
-                    padding: '0',
-                    ...baseFont
-                }
-            }
-        ]
+        components: _components
     };
 }
 
-/** Timestamped event card for timeline diagrams. */
-export function timelineEventCard({ id, semId, label, kind = 'milestone', at, lane, left, top, width = 200, height = 88, detail = '', explanation, evidence, change, emphasis, className = 'timeline-node' }) {
-    const _accent = kind === 'incident' ? 'var(--jam-color-quaternary-default)' : kind === 'release' ? 'var(--jam-color-secondary-default)' : kind === 'decision' ? 'var(--jam-color-tertiary-default)' : 'var(--jam-color-outline-subtle)';
+/** Routed vertical stem + haloed pin dot anchoring a timeline card to its exact instant on a lane centerline. */
+export function timelineEventPin({ id, pinX, centerlineY, top, height, kind = 'default', side = 'above' }) {
+    const _tone = resolveTimelineTone(kind);
+    const _edgeY = side === 'above' ? top + height : top;
+    const _stemTop = Math.min(_edgeY, centerlineY);
+    const _stemHeight = Math.max(2, Math.abs(centerlineY - _edgeY));
+    return [
+        {
+            type: 'container',
+            id: `${id}-stem`,
+            ...(_tone.color ? { color: _tone.color } : {}),
+            attrs: { 'data-timeline-stem': id },
+            style: {
+                position: 'absolute',
+                left: `${Math.round(pinX) - 1}px`,
+                top: `${Math.round(_stemTop)}px`,
+                width: '2px',
+                height: `${Math.round(_stemHeight)}px`,
+                background: `color-mix(in oklab, ${_tone.accent} 62%, var(--jam-color-outline-subtle))`,
+                pointerEvents: 'none',
+                zIndex: 1
+            }
+        },
+        {
+            type: 'container',
+            id: `${id}-pin`,
+            ...(_tone.color ? { color: _tone.color } : {}),
+            attrs: { 'data-timeline-pin': id },
+            style: {
+                position: 'absolute',
+                left: `${Math.round(pinX) - 5}px`,
+                top: `${Math.round(centerlineY) - 5}px`,
+                width: '10px',
+                height: '10px',
+                borderRadius: '50%',
+                background: _tone.accent,
+                border: 'var(--jam-border-width-s) solid var(--jam-color-surface-higher)',
+                boxShadow: `0 0 0 var(--jam-border-width-xs) ${_tone.accent}`,
+                boxSizing: 'border-box',
+                pointerEvents: 'none',
+                zIndex: 3
+            }
+        }
+    ];
+}
+
+/** Timestamped event card for timeline diagrams with upstream + legacy event tones and 3px colored leading accent bar. */
+export function timelineEventCard({ id, semId, label, title, kind = 'milestone', at, lane, left, top, width = 200, height, detail = '', explanation, evidence, change, emphasis, className = 'timeline-node' }) {
+    const _heading = title || label || id;
+    const _tone = resolveTimelineTone(kind);
+    const _computedH = height !== undefined ? height : Math.max(72, 38 + measureTextBox(_heading, { fontPx: 13.5, maxWidth: width - 26, lineHeight: 1.25 }).height + (detail ? measureTextBox(detail, { fontPx: 11, maxWidth: width - 26, lineHeight: 1.25 }).height + 4 : 0));
+
     return {
         type: 'container',
         id,
         class: className,
-        styles: ['color.default', 'background.higher', 'border(radius:m)', 'shadow.xs'],
+        ...(_tone.color ? { color: _tone.color } : {}),
+        styles: ['color.default', 'border(radius:m)', 'shadow.xs'],
         archify: {
             id: semId || id,
-            label,
+            label: _heading,
             kind,
             at,
             ...(lane ? { lane } : {}),
+            ...(detail ? { detail } : {}),
             ...(explanation ? { explanation } : {}),
             ...(evidence ? { evidence } : {}),
             ...(change ? { change } : {}),
@@ -837,17 +1641,40 @@ export function timelineEventCard({ id, semId, label, kind = 'milestone', at, la
             left: `${left}px`,
             top: `${top}px`,
             width: `${width}px`,
-            height: `${height}px`,
-            padding: '10px 12px',
-            border: `calc(var(--jam-border-width-xs) * 1.5) solid ${_accent}`,
+            height: `${_computedH}px`,
+            padding: '8px 12px',
+            border: `var(--jam-border-width-xs) solid color-mix(in oklab, ${_tone.accent} 45%, var(--jam-color-outline-subtle))`,
+            borderLeft: `calc(var(--jam-border-width-xs) * 3) solid ${_tone.accent}`,
+            borderRadius: 'var(--jam-border-radius-m)',
+            background: `color-mix(in oklab, ${_tone.solid} 8%, var(--jam-color-surface-higher))`,
             boxSizing: 'border-box',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'center',
             gap: '3px'
         },
-        components: [{ type: 'label', cap: `${at} · ${kind.toUpperCase()}`, attrs: { 'data-archify-kicker': '' }, style: { fontSize: '10px', fontWeight: 700, letterSpacing: '0.05em', color: 'var(--jam-color-fg-muted)', padding: '0', ...monoFont } }, { type: 'label', cap: label, style: { fontSize: '13.5px', fontWeight: 700, padding: '0', lineHeight: 1.25, ...baseFont } }, ...(detail ? [{ type: 'label', cap: detail, attrs: { 'data-archify-detail': '' }, style: { fontSize: '11px', color: 'var(--jam-color-fg-subtle)', padding: '0', lineHeight: 1.25, ...baseFont } }] : [])]
+        components: [{ type: 'label', cap: `${at} · ${kind.toUpperCase()}`, attrs: { 'data-archify-kicker': '' }, style: { fontSize: '10px', fontWeight: 700, letterSpacing: '0.05em', color: `color-mix(in oklab, ${_tone.accent} 76%, var(--jam-color-fg-default))`, padding: '0', ...monoFont } }, { type: 'label', cap: _heading, style: { fontSize: '13px', fontWeight: 700, padding: '0', lineHeight: 1.25, color: 'var(--jam-color-fg-default)', ...baseFont } }, ...(detail ? [{ type: 'label', cap: detail, attrs: { 'data-archify-detail': '' }, style: { fontSize: '11px', color: 'var(--jam-color-fg-subtle)', padding: '0', lineHeight: 1.25, ...baseFont } }] : [])]
     };
+}
+
+/** Composite timeline event entry emitting routed stem + haloed centerline pin dot + event card. */
+export function timelineEventItem(item) {
+    const _card = timelineEventCard(item);
+    if (item.pinX !== undefined && item.centerlineY !== undefined) {
+        return [
+            ...timelineEventPin({
+                id: item.id,
+                pinX: item.pinX,
+                centerlineY: item.centerlineY,
+                top: item.top,
+                height: item.height ?? Number.parseFloat(_card.style.height),
+                kind: item.kind,
+                side: item.side || 'above'
+            }),
+            _card
+        ];
+    }
+    return [_card];
 }
 
 /** Waterfall header strip with optional title, colored measured/illustrative evidence pill, and wall-clock summary. */
@@ -1402,17 +2229,83 @@ export function semanticRoleStyle(kind = 'backend') {
     };
 }
 
-/** High-contrast, theme-reactive Lychee connection style options using Jam-UI semantic colors. */
-export function connectionVariantOption(variant = 'default', { sequence = false } = {}) {
+function crowSymbolFor(cardinality, optional = false) {
+    if (cardinality === 'many') {
+        return optional ? 'crowManyOptional' : 'crowMany';
+    }
+    return optional ? 'crowOneOptional' : 'crowOne';
+}
+
+/** Explicit dual-symbol Lychee crow's-foot connection option for ERD relationships (always sets BOTH startSymbol & endSymbol). */
+export function erdConnectionOption({ variant, fromCardinality, toCardinality, fromOptional = false, toOptional = false, identifying = true } = {}) {
+    let _fromCard = fromCardinality;
+    let _toCard = toCardinality;
+    let _fromOpt = Boolean(fromOptional);
+    let _toOpt = Boolean(toOptional);
+    let _identifying = identifying !== false;
+
+    if (variant === 'one-to-one') {
+        _fromCard ??= 'one';
+        _toCard ??= 'one';
+    } else if (variant === 'one-to-many') {
+        _fromCard ??= 'one';
+        _toCard ??= 'many';
+    } else if (variant === 'many-to-one') {
+        _fromCard ??= 'many';
+        _toCard ??= 'one';
+    } else if (variant === 'many-to-many') {
+        _fromCard ??= 'many';
+        _toCard ??= 'many';
+    } else if (variant === 'identifying') {
+        _fromCard ??= 'many';
+        _toCard ??= 'one';
+        _identifying = true;
+    } else if (variant === 'non-identifying') {
+        _fromCard ??= 'many';
+        _toCard ??= 'one';
+        _fromOpt = true;
+        _toOpt = true;
+        _identifying = false;
+    }
+
+    return {
+        color: 'var(--jam-color-fg-subtle)',
+        width: 2,
+        hitWidth: 14,
+        ...(_identifying ? {} : { type: 'dashed' }),
+        startSymbol: crowSymbolFor(_fromCard || 'one', _fromOpt),
+        startSymbolSize: 10,
+        endSymbol: crowSymbolFor(_toCard || 'many', _toOpt),
+        endSymbolSize: 10
+    };
+}
+
+/** High-contrast, theme-reactive Lychee connection style options using Jam-UI semantic colors (UML + ERD + Sequence + Flow). */
+export function connectionVariantOption(variant = 'default', { sequence = false, fromCardinality, toCardinality, fromOptional, toOptional, identifying } = {}) {
     const _seqStart = sequence && variant !== 'return' ? { startSymbol: 'dot', startSymbolSize: 5 } : {};
+    if (fromCardinality || toCardinality || ['one-to-one', 'one-to-many', 'many-to-one', 'many-to-many', 'identifying', 'non-identifying'].includes(variant)) {
+        return erdConnectionOption({ variant, fromCardinality, toCardinality, fromOptional, toOptional, identifying });
+    }
     if (variant === 'inheritance') {
         return { color: 'var(--jam-color-fg-default)', width: 2, hitWidth: 14, startSymbol: 'none', endSymbol: 'hollowArrow', endSymbolSize: 10 };
     }
     if (variant === 'realization') {
         return { color: 'var(--jam-color-fg-default)', width: 2, hitWidth: 14, type: 'dashed', startSymbol: 'none', endSymbol: 'hollowArrow', endSymbolSize: 10 };
     }
+    if (variant === 'composition') {
+        return { color: 'var(--jam-color-fg-default)', width: 2, hitWidth: 14, startSymbol: 'diamond', startSymbolSize: 10, endSymbol: 'none' };
+    }
+    if (variant === 'aggregation') {
+        return { color: 'var(--jam-color-fg-default)', width: 2, hitWidth: 14, startSymbol: 'hollowDiamond', startSymbolSize: 10, endSymbol: 'none' };
+    }
+    if (variant === 'association') {
+        return { color: 'var(--jam-color-fg-subtle)', width: 2, hitWidth: 14, startSymbol: 'none', endSymbol: 'openArrow', endSymbolSize: 9 };
+    }
+    if (variant === 'dependency') {
+        return { color: 'var(--jam-color-fg-subtle)', width: 2, hitWidth: 14, type: 'dashed', startSymbol: 'none', endSymbol: 'openArrow', endSymbolSize: 9 };
+    }
     if (variant === 'emphasis') {
-        return { color: 'primary', width: 2.5, hitWidth: 14, ..._seqStart, endSymbol: 'arrow', endSymbolSize: 9 };
+        return { color: 'primary', width: 2.5, hitWidth: 14, ..._seqStart, endSymbol: sequence ? 'openArrow' : 'arrow', endSymbolSize: 9 };
     }
     if (variant === 'success') {
         return { color: 'success', width: 2.5, hitWidth: 14, ..._seqStart, endSymbol: 'arrow', endSymbolSize: 9 };
@@ -1421,21 +2314,29 @@ export function connectionVariantOption(variant = 'default', { sequence = false 
         return { color: 'warn', width: 2, hitWidth: 14, type: 'dashed', ..._seqStart, endSymbol: 'arrow', endSymbolSize: 8 };
     }
     if (variant === 'security' || variant === 'error' || variant === 'failure') {
-        return { color: 'error', width: 2, hitWidth: 14, type: 'dashed', ..._seqStart, endSymbol: 'arrow', endSymbolSize: 8 };
+        return { color: 'error', width: 2, hitWidth: 14, type: 'dashed', ..._seqStart, endSymbol: sequence ? 'openArrow' : 'arrow', endSymbolSize: 8 };
     }
     if (variant === 'dashed') {
-        return { color: 'quaternary', width: 2, hitWidth: 14, type: 'dashed', ..._seqStart, endSymbol: 'arrow', endSymbolSize: 8 };
+        return { color: 'quaternary', width: 2, hitWidth: 14, type: 'dashed', ..._seqStart, endSymbol: sequence ? 'openArrow' : 'arrow', endSymbolSize: 8 };
     }
     if (variant === 'return') {
-        return { color: 'var(--jam-color-fg-subtle)', width: 1.75, hitWidth: 14, type: 'dashed', startSymbol: 'none', endSymbol: 'arrow', endSymbolSize: 8 };
+        return { color: 'var(--jam-color-fg-subtle)', width: 1.75, hitWidth: 14, type: 'dashed', startSymbol: 'none', endSymbol: sequence ? 'openArrow' : 'arrow', endSymbolSize: 8 };
     }
-    return { color: 'var(--jam-color-fg-subtle)', width: 2, hitWidth: 14, ..._seqStart, endSymbol: 'arrow', endSymbolSize: 8 };
+    return { color: 'var(--jam-color-fg-subtle)', width: 2, hitWidth: 14, ..._seqStart, endSymbol: sequence ? 'openArrow' : 'arrow', endSymbolSize: 8 };
 }
 
 /** Theme-adaptive legend swatch style shared by live [data-viewer-legend] and static exportLegend(). */
 export function legendSwatchSpec(entry, diagramType = 'architecture') {
     const _key = entry?.key || 'default';
     const _cat = entry?.category || 'node';
+    if (_cat === 'key') {
+        const _keyColor = _key === 'pk' ? 'var(--jam-color-fg-tertiary)' : _key === 'fk' ? 'var(--jam-color-fg-primary)' : 'var(--jam-color-fg-secondary)';
+        return {
+            background: `color-mix(in oklab, ${_keyColor} 78%, var(--jam-color-surface-higher))`,
+            border: `var(--jam-border-width-xs) solid ${_keyColor}`,
+            shape: 'bar'
+        };
+    }
     if (_cat === 'change') {
         if (_key === 'added') {
             return { color: 'success', background: 'var(--jam-color-primary-default)', border: 'var(--jam-border-width-xs) solid var(--jam-color-fg-primary)', shape: 'dot' };
@@ -1449,8 +2350,17 @@ export function legendSwatchSpec(entry, diagramType = 'architecture') {
         return { background: 'var(--jam-color-outline-subtle)', border: 'var(--jam-border-width-xs) solid var(--jam-color-fg-muted)', shape: 'dot' };
     }
     if (_cat === 'relationship') {
-        if (_key === 'emphasis') {
+        if (_key === 'emphasis' || _key === 'inheritance' || _key === 'one') {
             return { background: 'var(--jam-color-primary-default)', border: 'var(--jam-border-width-xs) solid var(--jam-color-fg-primary)', shape: 'line' };
+        }
+        if (_key === 'realization' || _key === 'dependency' || _key === 'optional') {
+            return { background: 'var(--jam-color-secondary-default)', border: 'var(--jam-border-width-xs) dashed var(--jam-color-fg-secondary)', shape: 'line' };
+        }
+        if (_key === 'composition' || _key === 'many') {
+            return { background: 'var(--jam-color-tertiary-default)', border: 'var(--jam-border-width-xs) solid var(--jam-color-fg-tertiary)', shape: 'line' };
+        }
+        if (_key === 'aggregation') {
+            return { background: 'color-mix(in oklab, var(--jam-color-quaternary-default) 28%, var(--jam-color-surface-higher))', border: 'var(--jam-border-width-xs) solid var(--jam-color-fg-quaternary)', shape: 'line' };
         }
         if (_key === 'security') {
             return { color: 'error', background: 'var(--jam-color-primary-default)', border: 'var(--jam-border-width-xs) dashed var(--jam-color-fg-primary)', shape: 'line' };
@@ -1470,6 +2380,15 @@ export function legendSwatchSpec(entry, diagramType = 'architecture') {
             background: _tone.solid,
             border: `var(--jam-border-width-xs) solid ${_tone.accent}`,
             shape: 'bar'
+        };
+    }
+    if (diagramType === 'timeline') {
+        const _tone = resolveTimelineTone(_key);
+        return {
+            ...(_tone.color ? { color: _tone.color } : {}),
+            background: _tone.solid,
+            border: `var(--jam-border-width-xs) solid ${_tone.accent}`,
+            shape: 'dot'
         };
     }
     if (SEMANTIC_ROLES[_key]) {

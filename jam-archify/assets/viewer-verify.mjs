@@ -227,7 +227,21 @@ export async function verifyViewerDiagrams(controller) {
                 }
             }
 
+            const _savedCollapsed = diagram.type === 'tree' ? [...(controller.collapsedTrees?.get(diagram.id) || [])] : [];
+            if (_savedCollapsed.length) {
+                controller.collapsedTrees.get(diagram.id).clear();
+                controller.applyTreeVisibility(diagram);
+                await new Promise(requestAnimationFrame);
+                await new Promise(requestAnimationFrame);
+            }
             const _inspection = lychee.inspect(_canvas);
+            if (_savedCollapsed.length) {
+                const _set = controller.collapsedTrees.get(diagram.id);
+                for (const id of _savedCollapsed) {
+                    _set.add(id);
+                }
+                controller.applyTreeVisibility(diagram);
+            }
             _results.push({
                 diagram: diagram.id,
                 nodes: _nodes.length,

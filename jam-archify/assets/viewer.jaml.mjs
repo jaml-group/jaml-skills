@@ -28,8 +28,20 @@ export function createDiagramViewer({ id = 'archify-viewer', title, diagrams, lo
                     const _native = nativeDefinition(diagram.canvas);
                     return { ..._native, attrs: { ..._native.attrs, 'data-viewer-canvas': diagram.id }, style: { ..._native.style, background: 'transparent', display: i ? 'none' : 'block' } };
                 }),
-                { display: 'block', position: 'absolute', inset: '0', overflow: 'hidden' },
+                { display: 'block', position: 'absolute', inset: '0 0 3.375rem 0', overflow: 'hidden' },
                 { 'data-viewer-part': 'viewport' }
+            ),
+            row(
+                [],
+                {
+                    position: 'absolute',
+                    left: '0.875rem',
+                    bottom: '0.875rem',
+                    gap: '0.375rem',
+                    flexWrap: 'nowrap',
+                    zIndex: 9
+                },
+                { 'data-viewer-part': 'tree-actions', 'jam-artifact-exclude': '' }
             ),
             row(
                 [],
