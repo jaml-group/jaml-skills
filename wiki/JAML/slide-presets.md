@@ -82,9 +82,9 @@ Vary surface chrome instead of repeating bordered cards: `'hairline'` uses a `0.
     { type: 'zestTile', surface: 'accent', tone: 'primary', badge: '03 · PAYOFF', cap: 'Solid accent panel', desc: 'Reserve full accent fill for the single decisive recommendation on the slide.' }
 ```
 
-### Top-rule hero stats (`zestFigure`)
+### Top-rule hero stats (`zestFigure`) and balanced `bento` / chart ergonomics
 
-Use `zestFigure` (based on `indicator-number`, supporting `-percent` / `-text` subtypes and verbatim display strings like `'150K+'` or `'10×'`) for flat number-first statements.
+Use `zestFigure` (based on `indicator-number`, supporting `-percent` / `-text` subtypes and verbatim display strings like `'150K+'` or `'10×'`) for flat number-first statements. `preset: 'bento'` automatically balances 3, 5 (2+3 on a 6-track grid), and 6 visible (`:not(.jam-hide)`) items, or accepts explicit `columns: 2 | 3 | 4`. Use `zestRank` with `rankOrder: 'desc'` to list `#1` first (top-down with Gold/Silver/Bronze medals at the top), `zestTrend` / `zestBars` with `dualAxis: true` (`leftUnit`, `rightUnit`) for mixed-unit series, and `stage-device` (`device: 'window' | 'terminal'`, optional `status` footer) for app frames or monospace `pre-wrap` terminal logs.
 
 ```text
   @beat s_figures
