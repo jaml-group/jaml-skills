@@ -41,6 +41,70 @@ Manual deck mode (`presenter: false` + silent `@beat` cues) lands directly on Sl
       { type: 'zestTile', icon: 'palette', tone: 'success', cap: 'Token Skins', desc: 'Automatic Light and Dark polarity.' }
 ```
 
+### Editorial surfaces (`zestTile` `surface: 'hairline' | 'rail' | 'accent'`)
+
+Vary surface chrome instead of repeating bordered cards: `'hairline'` uses a `0.125rem` top accent rule with zero outer box, `'rail'` uses a `0.1875rem` left bar with a soft tint wash, and `'accent'` fills the panel with a contrast-verified semantic accent background for a single decisive callout.
+
+```text
+  @beat s_surfaces
+  { type: 'stage-slide', ref: 's_surfaces', preset: 'pillars', badge: '02 · SURFACES', meta: '02 / 10', title: 'Three editorial surfaces without card fatigue', styles: ['background.default'] }
+    { type: 'zestTile', surface: 'hairline', tone: 'primary', badge: '01 · HAIRLINE', cap: 'Top-rule column', desc: 'Zero outer box. A clean top rule and negative space carry the column.' }
+    { type: 'zestTile', surface: 'rail', tone: 'info', badge: '02 · RAIL', cap: 'Left-rail emphasis', desc: 'A vertical accent bar anchors supporting points without heavy rounded chrome.' }
+    { type: 'zestTile', surface: 'accent', tone: 'primary', badge: '03 · PAYOFF', cap: 'Solid accent panel', desc: 'Reserve full accent fill for the single decisive recommendation on the slide.' }
+```
+
+### Top-rule hero stats (`zestFigure`)
+
+Use `zestFigure` (based on `indicator-number`, supporting `-percent` / `-text` subtypes and verbatim display strings like `'150K+'` or `'10×'`) for flat number-first statements.
+
+```text
+  @beat s_figures
+  { type: 'stage-slide', ref: 's_figures', preset: 'bento', badge: '03 · METRICS', meta: '03 / 10', title: 'Four scaling limits in one glance', styles: ['background.dots()'] }
+    { type: 'zestFigure', tone: 'danger', value: '150K+', unit: 'Tokens', cap: 'Context saturation limit', note: '01 · INSTRUCTION DRIFT' }
+    { type: 'zestFigure', tone: 'warning', value: '10×', cap: 'Compaction cost spike', note: '02 · CACHE MISS TAX' }
+    { type: 'zestFigure', tone: 'violet', value: '59', unit: 'Nodes', cap: 'Unreviewed bypasses', note: '03 · SELF-REVIEW BLIND SPOT' }
+    { type: 'zestFigure', tone: 'info', value: '6', unit: 'Tabs', cap: 'Concurrent edit collisions', note: '04 · UNLOCKED WORKTREES' }
+```
+
+### Editorial pull-quote (`zestQuote`), marker lists (`zestList`), and graduated tiers (`zestBands`)
+
+`zestList` and `zestBands` take native `list` JSON object rows (`{"id","name","detail?","tag?"}`). `stage-slide` `preset: 'compare'` automatically inserts a center vertical hairline when its two children are flat/borderless lists or hairline tiles.
+
+```text
+  @beat s_compare_flat
+  { type: 'stage-slide', ref: 's_compare_flat', preset: 'compare', badge: '04 · CONTRAST', meta: '04 / 10', title: 'Symptom patches vs. root-cause fixes', styles: ['background.default'] }
+    { type: 'zestList', marker: 'cross', tone: 'danger', dividers: true, cap: 'Symptom Patches' }
+      | {"id":"1","name":"Masking races","detail":"Wrapping flaky code in arbitrary timers or empty catches.","tag":"REJECT"}
+      | {"id":"2","name":"Hidden defaults","detail":"Burying fallback guesses deep inside execution paths.","tag":"REJECT"}
+    { type: 'zestList', marker: 'check', tone: 'success', dividers: true, cap: 'Owning-Layer Fixes' }
+      | {"id":"1","name":"Reproduce first","detail":"Capture the exact failing state before editing code.","tag":"REQUIRED"}
+      | {"id":"2","name":"Verify real pixels","detail":"Rerun the original reproduction in a real browser.","tag":"REQUIRED"}
+```
+
+```text
+  @beat s_ladder
+  { type: 'stage-slide', ref: 's_ladder', preset: 'split-reverse', badge: '05 · LADDER', meta: '05 / 10', title: 'Encode guardrails at the lowest token layer', styles: ['background.grid()'] }
+    { type: 'zestQuote', tone: 'primary', mark: 'rail', cap: 'Whenever an error repeats, move the check one tier higher instead of adding another sentence to prose guidelines.', author: 'Engineering Principle', source: 'ZERO-TOKEN GUARDRAILS' }
+    { type: 'zestBands', shape: 'pyramid', tone: 'success', enter: 'wipe' }
+      | {"id":"1","name":"1. Architecture & API seams","detail":"Make illegal states unrepresentable.","tag":"0 TOKEN"}
+      | {"id":"2","name":"2. Static types & lint gates","detail":"Deterministic rejection in under 2 seconds.","tag":"0 TOKEN"}
+      | {"id":"3","name":"3. Real-dependency browser tests","detail":"Verify layout, contrast, and interaction.","tag":"CI GATE"}
+      | {"id":"4","name":"4. Prose reminders","detail":"Paid every turn and forgotten at scale.","tag":"LAST RESORT"}
+```
+
+### Flow-safe terminal mockup (`stage-device` `device: 'terminal'` + `zestCode`) & fadelist (`zestList` `variant: 'fade'`)
+
+```text
+  @beat s_terminal
+  { type: 'stage-slide', ref: 's_terminal', preset: 'split', badge: '06 · GUARD', meta: '06 / 10', title: 'Deterministic gate output alongside progression', styles: ['background.default'] }
+    { type: 'stage-device', device: 'terminal', title: 'pretool_guard.py — 0 Token on Pass' }
+      { type: 'zestCode', lang: 'text', value: '[BLOCKED] Blocking call denied in dispatcher seat.\nRoute investigation asynchronously instead.' }
+    { type: 'zestList', variant: 'fade', tone: 'danger', cap: 'Unbounded review decay' }
+      | {"id":"1","name":"Round 1 · Real defect"}
+      | {"id":"2","name":"Round 6 · Nitpick spiral"}
+      | {"id":"3","name":"Round 11 · Scope creep"}
+```
+
 ### Compare & pillar cards (`zestTile` + `desc` + `zestKv` + `compact`)
 
 `zestTile.desc` renders strictly below the tile header and above nested `zestKv` rows. Use `compact: true` for tight 3-card vertical stacks inside `split` / `split-reverse` rails.
@@ -50,8 +114,8 @@ Manual deck mode (`presenter: false` + silent `@beat` cues) lands directly on Sl
   { type: 'stage-slide', ref: 's02', preset: 'compare', badge: '02 · ARCHITECTURE', meta: '02 / 10', title: 'Single-Writer Lock vs Multi-Worktree Swarm', subtitle: 'Optimize for clean history per token spent.', takeaway: 'One UUID-fenced writer per repo keeps git linear while 4 repos run concurrently.', styles: ['background.dots()'] }
     { type: 'zestTile', icon: 'lock', tone: 'success', badge: 'PRODUCTION', highlight: true, watermark: true, cap: 'Single-Writer per Repo', desc: 'Deterministic lock fencing with zero rebase thrash.' }
       { type: 'zestKv' }
-        { type: 'indicator', cap: 'Lock Owner', value: 'roles MCP activeWriters[repo]' }
-        { type: 'indicator', cap: 'Cache Hit', value: '93.6% across domain seats' }
+        { type: 'indicator', cap: 'Lock Owner', value: 'Single writer lock per repo' }
+        { type: 'indicator', cap: 'Cache Hit', value: '93.6% across domain workers' }
     { type: 'zestTile', icon: 'fire', tone: 'warning', badge: 'THEORETICAL CEILING', watermark: true, cap: 'Multi-Worktree Swarm', desc: 'Maximum wall-clock parallelism at high merge and token cost.' }
       { type: 'zestKv' }
         { type: 'indicator', cap: 'Merge Tax', value: 'Frequent 3-way semantic conflicts' }
@@ -95,18 +159,18 @@ Give ECharts containers an explicit slide-calibrated height (`21rem–23rem`) so
       { type: 'zestVerdict', cap: 'Return Multiple', value: '{{Math.round(((savedHours || 0) * (hourlyRate || 0)) / Math.max(1, subCost || 1) * 10) / 10}}', decimalPos: 1, unit: '× ROI', stamp: 'KEEP SUB', color: 'success' }
 ```
 
-### Height-stretched comparison matrix (`zestTable` + `table.stretchrow`)
+### Clean presentation table (`zestTable` `variant: 'presentation'` + aligned headers + semantic `pill: true` tags)
 
-`zestTable` includes `table.stretchrow` by default. Pair an explicit `style: { height: '21rem' }` on sparse 3–5 row tables so rows distribute evenly across the vertical zone, and keep column copy concise so wrapped cells stay balanced in `layout: 'deck'`.
+Use `variant: 'presentation'` on `zestTable` for slide decks: it renders clean horizontal rules only, hides `#` row numbers and sort buttons unless `sortable: true`, aligns `.jam-th` headers with `dataDef[i].align`, and renders semantic inline badges when `pill: true` is paired with `{"value":"...","color":"info|success|warn|error|primary"}`. Omit `cap` inside `split` slides when the slide title already names the table so top borders align flush.
 
 ```text
   @beat s05
   { type: 'stage-slide', ref: 's05', preset: 'canvas', badge: '05 · MATRIX', meta: '05 / 10', title: 'Reasoning Effort Sweet-Spot Map', subtitle: 'Match test-time thinking budget to cognitive load.', styles: ['background.lower'] }
-    { type: 'zestTable', cap: 'Effort Tier Pairing', style: { height: '21rem' }, dataDef: [{ key: 'tier', cap: 'Effort', align: 'center', width: '7rem' }, { key: 'model', cap: 'Model Tier', align: 'left', width: '14rem' }, { key: 'jobs', cap: 'Best-Fit Jobs', align: 'left' }] }
-      | [{"value":"Low","color":"blue"},"Helium Low","Triage, seat dispatch, lock bookkeeping, formatting"]
-      | [{"value":"Medium","color":"green"},"Helium Medium","Packaging, doc sync, scripted runs"]
-      | [{"value":"High","color":"yellow"},"Neon / Carbon / Astra","Multi-file coding, contracts, debugging, reviews"]
-      | [{"value":"xhigh","color":"red"},"Carbon / Astra xhigh","Rare concurrency races and one-way architecture forks"]
+    { type: 'zestTable', variant: 'presentation', style: { height: '21rem' }, dataDef: [{ key: 'tier', cap: 'Effort', align: 'left', width: '7.5rem', pill: true }, { key: 'model', cap: 'Model Tier', align: 'left', width: '14rem' }, { key: 'jobs', cap: 'Best-Fit Jobs', align: 'left' }] }
+      | [{"value":"Low","color":"info"},"Fast Routing Tier","Triage, routing, lock bookkeeping, formatting"]
+      | [{"value":"Medium","color":"success"},"Balanced Tier","Packaging, doc sync, scripted verification"]
+      | [{"value":"High","color":"warn"},"Primary Engineering Tier","Multi-file coding, contracts, debugging, reviews"]
+      | [{"value":"xhigh","color":"error"},"Deep Audit Tier","Rare concurrency races and one-way architecture forks"]
 ```
 
 ### Horizontal pipeline (`steps.horizontal`) & dramatic `divider`
@@ -129,18 +193,20 @@ Give ECharts containers an explicit slide-calibrated height (`21rem–23rem`) so
 
 ## Animations in code
 
-### 1. Stage-owned zero-reflow slide entrances (`enter` + `@reveal`)
+### 1. Stage-owned entrances (`feel`, `enter`, `@reveal`) & post-entrance `emphasis`
 
-Use stage-owned `enter` (`'rise' | 'pop' | 'slide-left' | 'fade'`, plus `'draw'` for SVG/Lychee strokes) for slides and progressive single-slide builds. `[jam-stage-revealable]` respects `prefers-reduced-motion: reduce` automatically.
+Set `feel: 'crisp' | 'editorial' | 'dramatic' | 'playful'` on `stage`, choose `enter: 'rise' | 'pop' | 'slide-left' | 'slide-right' | 'blur' | 'wipe' | 'fade' | 'draw'`, and pair each click-to-reveal step with its own `@beat bN focus=<slide>` + `@reveal <ref>`. For post-entrance attention redirects, set `emphasis: 'lift' | 'glow' | 'pulse'` and target the child with `@beat bN focus=<childRef>` (deck mode keeps the 16:9 slide framed while spotlighting `<childRef>`). `[jam-stage-revealable]` enforces `prefers-reduced-motion: reduce` automatically.
 
 ```text
-{ type: 'stage', layout: 'deck', reveal: 'manual', ghost: true, autoStagger: 90, presenter: false }
+{ type: 'stage', layout: 'deck', feel: 'editorial', reveal: 'manual', ghost: true, autoStagger: 90, presenter: false }
   @beat b1
-  { type: 'stage-slide', ref: 's1', preset: 'compare', title: 'Progressive Build on One Slide' }
-    { type: 'zestTile', ref: 'before_tile', enter: 'slide-left', icon: 'clock', cap: 'Before', desc: '15-minute manual response.' }
-    { type: 'zestTile', ref: 'after_tile', enter: 'pop', icon: 'bolt', highlight: true, cap: 'After', desc: '14 ms autonomous consensus.' }
-  @beat b2
+  { type: 'stage-slide', ref: 's1', preset: 'compare', title: 'Progressive Build and Post-Entrance Emphasis' }
+    { type: 'zestTile', ref: 'before_tile', surface: 'hairline', enter: 'slide-right', icon: 'clock', cap: 'Before', desc: '15-minute manual response.' }
+    { type: 'zestTile', ref: 'after_tile', surface: 'accent', tone: 'success', enter: 'slide-left', emphasis: 'lift', icon: 'bolt', cap: 'After', desc: '14 ms autonomous consensus.' }
+  @reveal s1, before_tile
+  @beat b2 focus=s1
   @reveal after_tile
+  @beat b3 focus=after_tile
 ```
 
 ### 2. Reactive sibling-reflow FLIP builds (`animation.flipchild` + `showIf`)

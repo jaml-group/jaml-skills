@@ -20,8 +20,11 @@ const report = jam.agent.inspectDeck({ target: document.querySelector('jam-stage
 | `body_overflow_y`    | `body.scrollHeight - body.clientHeight > 2px`       | Slide body collides with header or footer takeaway bar.                       |
 | `table_clipped_x`    | `scroller.scrollWidth - scroller.clientWidth > 4px` | Table cells clip horizontally inside their column.                            |
 | `sibling_overlap`    | `ox > 4px && oy > 4px`                              | Two visible direct children in `.jam-stage-slide-body` overlap.               |
-| `zero_size_chart`    | `width <= 0 \|\| height <= 0`                       | Embedded ECharts canvas failed to size.                                       |
-| `low_title_contrast` | `titleContrast < 4.5`                               | Slide headline contrast against its surface falls below WCAG AA.              |
+| `zero_size_chart`         | `width <= 0 \|\| height <= 0`                       | Embedded ECharts canvas failed to size.                                       |
+| `low_title_contrast`      | `titleContrast < 4.5`                               | Slide headline contrast against its surface falls below WCAG AA.              |
+| `split_column_misaligned` | `top > 6px \|\| bottom > 6px`                       | Left and right columns of a `split` / `split-reverse` slide have staggered edges. |
+
+`inspectDeck()` also reports an advisory `warnings` array (`tile_monotony_warning` when `> 45%` of slides in a 6+ slide deck use bordered `card` `zestTile` boxes) and per-stage `tileMonotonyRatio` / `feel`.
 
 ## 2. Interaction and director checks
 
@@ -35,7 +38,8 @@ const report = jam.agent.inspectDeck({ target: document.querySelector('jam-stage
 
 Capture and visually inspect rendered PNGs at desktop (`90rem × 56.25rem` Dark and `80rem × 53.75rem` Light) covering Cover, Comparison, Chart/KPI Split, Table, Divider, and Light Table Overview:
 
--   Confirm macro-whitespace frames the outside margins cleanly with no hollow stretched card bottoms.
+-   Confirm `split` / `split-reverse` columns share matching top and bottom edges and `zestTable` headers align cleanly over their body columns.
+-   Confirm macro-whitespace frames the outside margins cleanly with no hollow stretched card bottoms and varied surfaces (`hairline`, `rail`, `accent`, `zestFigure`, `zestList`, `zestBands`, `zestQuote`).
 -   Confirm card titles sit cleanly alongside badges with zero single-character orphan wraps.
 -   Confirm `zestTile` lead descriptions appear directly beneath the header and above nested `zestKv` / form controls.
 -   Confirm zero console or uncaught page errors in both Light and Dark modes.
