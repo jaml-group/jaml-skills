@@ -16,13 +16,42 @@ Combine Jam-UI themes, semantic skins, and token-derived accents to establish a 
 
 ## Slide-calibrated block recipes (JAMLL)
 
-### Manual speaker-led deck root
+### Manual speaker-led deck root (with 3-Master backgrounds, Magic Move & Presenter Console)
 
-Manual deck mode (`presenter: false` + silent `@beat` cues) lands directly on Slide 1 (`1 / N`), steps non-destructively with `Space` / `ArrowRight` / `ArrowLeft`, and keeps every slide visible in the `O` / `G` Spatial Light Table.
+Manual deck mode (`presenter: false` + silent `@beat` cues) lands directly on Slide 1 (`1 / N`), renders a hairline bottom progress bar, steps `buildStep` reveals and slides via `Space` / `ArrowRight` / `ArrowLeft` / stage click, opens the **Presenter Console** (`N`, docked notes + Up Next + talk timer + dual-screen pop-out), toggles polarity (`T`), resets (`R`), opens the `O` / `G` Spatial Light Table, and enters Fullscreen via `P` / `Shift+F`. Declare **at most 3 background masters** (`title`, `divider`, `content`) once on `stage`.
 
 ```text
 @vars { subCost: 200, savedHours: 20, hourlyRate: 100 }
-{ type: 'stage', id: 'keynote-deck', title: 'Architecture & Roles · 30 min', layout: 'deck', density: 'keynote', autoFocus: true, autoStagger: 70, presenter: false, spotlight: true, style: { width: '100%', height: 'calc(100vh - 4.75rem)', minHeight: '34rem' } }
+{ type: 'stage', id: 'keynote-deck', title: 'Architecture & Roles · 30 min', layout: 'deck', density: 'keynote', feel: 'editorial', transition: 'magic', timerBudgetMin: 30, masters: { title: ['background.crystal()'], divider: ['background.mesh()', 'layer.background.wave(variant:horizon;opacity:0.28)'], content: ['background.dots()'] }, autoFocus: true, autoStagger: 70, presenter: false, spotlight: true, style: { width: '100%', height: '100vh', minHeight: '34rem' } }
+```
+
+### Zero-placeholder FLIP builds (`buildStep: 1..N`), Magic Move (`magicId`), and Speaker Notes (`notes`)
+
+Attach `buildStep: 1..N` to slide children (with optional `notes` and `buildCues` on `stage-slide`) so peers FLIP-glide smoothly on each click/Spacebar press without reserving empty gaps, and share `magicId` across adjacent slides to FLIP-morph key badges or titles under `transition: 'magic'`.
+
+```text
+  @beat s_builds
+  { type: 'stage-slide', ref: 's_builds', preset: 'pillars', badge: '02 · FLIP BUILDS', meta: '02 / 10', title: 'Three pillars revealed live on Space', notes: 'Start with Pillar 1 centered, then press Space to FLIP-glide Pillars 2 and 3 into place.', buildCues: ['Reveal Pillar 2: Machine verification', 'Reveal Pillar 3: Source-of-truth tests'] }
+    { type: 'zestTile', surface: 'hairline', magicId: 'pillar-lead', icon: 'compass', tone: 'info', cap: 'Living Domain Brief', desc: 'One concise index separating verified reality from pending design.' }
+    { type: 'zestTile', surface: 'hairline', buildStep: 1, icon: 'check-double', tone: 'warning', cap: 'Executable Feature Map', desc: 'Checked in under 15s on every verify run.' }
+    { type: 'zestTile', surface: 'accent', buildStep: 2, icon: 'terminal', tone: 'success', cap: 'Source & Tests', desc: 'Real code and passing tests always win.' }
+```
+
+### On-stage scenario switcher (`buttongroup-radio` + `@vars` + `zestBars`)
+
+Switch live chart scenarios directly on stage without leaving Fullscreen; `clickAdvance` ignores `<jam-options>` (`buttongroup-radio`) clicks automatically.
+
+```text
+@vars { scenario: 'base' }
+  @beat s_scenario
+  { type: 'stage-slide', ref: 's_scenario', preset: 'split', badge: '03 · LIVE SCENARIOS', title: 'Compare adoption curves on stage' }
+    { type: 'container', styles: ['layout.flex(direction:column;gap:s)'] }
+      { type: 'options-radio', value: '{{scenario}}', data: [{ name: 'Conservative', value: 'low' }, { name: 'Base', value: 'base' }, { name: 'Stretch', value: 'high' }] }
+      { type: 'zestBars', cap: 'Quarterly Adoption Index', style: { height: '19.5rem' } }
+        | ["Quarter","Static","Live JAML"]
+        | ["Q1",18,28]
+        | ["Q4",21,94]
+    { type: 'zestFigure', tone: 'primary', value: '3.4×', cap: 'Forecast multiplier', note: 'CLICK SCENARIO PILLS LIVE' }
 ```
 
 ### Asymmetric 2-column cover with hairline footer strip
