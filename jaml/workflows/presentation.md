@@ -10,7 +10,7 @@ Lock four decisions before authoring JAMLL:
 
 1. **Build a story spine.** Sequence beats as _tension → evidence → decision_ (problem, insight, proof, action). Give every slide one concrete headline claim.
 2. **Choose one `density` mode on `stage`** (`density: 'keynote' | 'balanced' | 'brief'`, calibrated for the `75rem × 42.1875rem` 16:9 frame):
-    - **`keynote` (speaker-led live talk):** one core idea, `<= 3` visual anchors, generous `2.75rem 3.5rem 2.25rem` margins, `2.25rem–4.5rem` display headlines, and `1rem+` card copy.
+    - **`keynote` (speaker-led live talk):** one core idea, `<= 3` visual anchors, room-scale `2.375rem 3.125rem 1.875rem` margins, `2.375rem–4.5rem` display headlines, `1.375rem` subtitles, `1.375rem–1.5rem` card titles, `1.1875rem–1.25rem` body copy, and `0.9375rem–1rem` badges/meta.
     - **`balanced` (default technical sharing / demo):** one dominant anchor (`60%–70%` visual weight) paired with `2–4` concise facts, `2.5rem 3.25rem 2rem` margins, and `2.125rem` headlines.
     - **`brief` (reading-first async deck):** structured `2×2` or `3×2` Bento grids, comparison tables, or annotated diagrams (`4–6` items max), `2rem 2.5rem 1.75rem` margins, and `1.875rem` headlines.
 3. **Choose delivery mode and Play controls:**

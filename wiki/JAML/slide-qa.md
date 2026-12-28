@@ -25,7 +25,13 @@ const report = jam.agent.inspectDeck({ target: document.querySelector('jam-stage
 | `low_title_contrast`      | `titleContrast < 4.5`                               | Slide headline contrast against its surface falls below WCAG AA.              |
 | `split_column_misaligned` | `top > 6px \|\| bottom > 6px`                       | Left and right columns of a `split` / `split-reverse` slide have staggered edges. |
 
-`inspectDeck()` also reports an advisory `warnings` array (`tile_monotony_warning` when `> 45%` of slides in a 6+ slide deck use bordered `card` `zestTile` boxes, and `background_master_drift` when a 6+ slide deck mixes `> 3` distinct slide background templates) plus per-stage `tileMonotonyRatio` / `feel`.
+`inspectDeck()` also reports an advisory `warnings` array:
+
+-   `tile_monotony_warning`: `> 45%` of slides in a `6+`-slide deck use bordered `card` `zestTile` boxes.
+-   `background_master_drift`: a `6+`-slide deck mixes `> 3` distinct slide background templates instead of consolidating into `title` / `divider` / `content` stage masters.
+-   `font_too_small`: enforces a `0.84375rem` (`13.5px`) floor on micro-badges, pills, and footnotes across all deck slides (`scope: 'micro'`), plus a separate `1.1875rem` (`19px`) room-scale floor on primary body copy (`subtitle`, card titles/descriptions, list/band prose, table cells) whenever `density: 'keynote'` (`scope: 'keynote_body'`).
+
+Each stage report also includes `tileMonotonyRatio` and `feel`, and each slide metric includes `minFontSizePx` and `minBodyFontSizePx`.
 
 ## 2. Interaction and director checks
 
