@@ -74,6 +74,15 @@ Switch live chart scenarios directly on stage without leaving Fullscreen; `click
 
 Vary surface chrome instead of repeating bordered cards: `'hairline'` uses a `0.125rem` top accent rule with zero outer box, `'rail'` uses a `0.1875rem` left bar with a soft tint wash, and `'accent'` fills the panel with a contrast-verified semantic accent background for a single decisive callout. For people, founders, or character portraits, pass `avatar: '<src>'` (with optional `avatarSize: 'sm' | 'md' | 'lg'`, defaulting to `3.5rem` or `3.75rem` in `keynote` density) or slot a `<jam-image slot="icon">` child directly—`zestTile` preserves `display: inline-grid` framing with zero inline styles.
 
+For offline standalone HTML exports containing multiple Retina photos, keep the `.jamll` source lean by placing raster base64 data URIs (`png`, `jpeg`, `webp`, `gif`, `avif`; `image/svg+xml` is disallowed, up to `8 MiB` total) in the exporter's `assets` sidecar manifest and referencing them via `'asset://<key>'` or `window.__JAM_STANDALONE_ASSETS__.<key>`, paired with `fullBleed: true` and `deckPrint: true`:
+
+```text
+  @beat s_portraits
+  { type: 'stage-slide', ref: 's_portraits', preset: 'pillars', badge: '02 · TEAM', title: 'Offline portraits from the raster sidecar manifest' }
+    { type: 'zestTile', surface: 'hairline', avatar: 'asset://founder_01', avatarSize: 'lg', cap: 'Maya Lin', desc: 'Declarative asset:// URI resolved before mount.' }
+    { type: 'zestTile', surface: 'rail', avatar: window.__JAM_STANDALONE_ASSETS__.founder_02, avatarSize: 'lg', cap: 'Kenji Sato', desc: 'Direct lookup on the frozen global asset manifest.' }
+```
+
 ```text
   @beat s_surfaces
   { type: 'stage-slide', ref: 's_surfaces', preset: 'pillars', badge: '02 · SURFACES', meta: '02 / 10', title: 'Three editorial surfaces without card fatigue', styles: ['background.default'] }

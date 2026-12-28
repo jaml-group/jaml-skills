@@ -107,3 +107,12 @@ Complete the verification workflow in [Slide QA](../references/JAML/slide-qa.md)
 3. Verify keyboard stepping (`Space`, `ArrowRight`, `ArrowLeft`), full-deck `O` / `G` Light Table overview, live interactive controls isolated from shortcuts, and visually inspect rendered Dark and Light PNG screenshots.
 
 Done when `jam.agent.inspectDeck()` returns `ok: true` with `0` console/page errors across Dark and Light modes and representative rendered screenshots have been visually inspected.
+
+## 7. Package for offline delivery and 16:9 print
+
+When exporting a `StarfruitStage` deck into a single self-contained offline HTML file:
+
+1. **Keep `.jamll` source under `160 KB` with a raster `assets` sidecar:** pass portraits, product screenshots, and textures via the exporter's `assets` map (`{ [key]: 'data:image/{png,jpeg,webp,gif,avif};base64,...' }`, up to `8 MiB` total; `image/svg+xml` is rejected). Reference entries declaratively as `'asset://<key>'` (for example `avatar: 'asset://founder_01'` on `zestTile` or `src: 'asset://hero'` on `image`) or via `window.__JAM_STANDALONE_ASSETS__['<key>']`.
+2. **Use native `fullBleed` and `deckPrint` shell options:** pass `fullBleed: true` for edge-to-edge `100dvh` viewport framing (defaults chrome to `'none'`; pass `chrome: 'minimal'` explicitly to keep a floating theme toggle) and `deckPrint: true` to emit 16:9 `@page` (`12.5in × 7.03125in`, zero margin) and `@media print` one-slide-per-page pagination without hand-patching `<head>`.
+
+Done when the exported HTML opens offline with zero missing raster assets, fills the viewport cleanly in `fullBleed` mode, and paginates one 16:9 slide per page in print/PDF output.
