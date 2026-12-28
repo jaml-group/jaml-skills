@@ -27,7 +27,7 @@ Manual deck mode (`presenter: false` + silent `@beat` cues) lands directly on Sl
 
 ### Zero-placeholder FLIP builds (`buildStep: 1..N`), Magic Move (`magicId`), and Speaker Notes (`notes`)
 
-Attach `buildStep: 1..N` to slide children (with optional `notes` and `buildCues` on `stage-slide`) so peers FLIP-glide smoothly on each click/Spacebar press without reserving empty gaps, and share `magicId` across adjacent slides to FLIP-morph key badges or titles under `transition: 'magic'`.
+Attach `buildStep: 1..N` to slide children (with optional `notes` and `buildCues` on `stage-slide`) so peers FLIP-glide smoothly on each click/Spacebar press without reserving empty gaps, and share `magicId` across adjacent slides to FLIP-morph key badges or titles under `transition: 'magic'`. SVG `<g>` layers inside `graph` also accept `buildStep: 1..N` and animate in smoothly on the active slide (skipped in Overview and under `prefers-reduced-motion: reduce`).
 
 ```text
   @beat s_builds
@@ -70,9 +70,9 @@ Switch live chart scenarios directly on stage without leaving Fullscreen; `click
       { type: 'zestTile', icon: 'palette', tone: 'success', cap: 'Token Skins', desc: 'Automatic Light and Dark polarity.' }
 ```
 
-### Editorial surfaces (`zestTile` `surface: 'hairline' | 'rail' | 'accent'`)
+### Editorial surfaces (`zestTile` `surface: 'hairline' | 'rail' | 'accent'` and portrait `avatar`)
 
-Vary surface chrome instead of repeating bordered cards: `'hairline'` uses a `0.125rem` top accent rule with zero outer box, `'rail'` uses a `0.1875rem` left bar with a soft tint wash, and `'accent'` fills the panel with a contrast-verified semantic accent background for a single decisive callout.
+Vary surface chrome instead of repeating bordered cards: `'hairline'` uses a `0.125rem` top accent rule with zero outer box, `'rail'` uses a `0.1875rem` left bar with a soft tint wash, and `'accent'` fills the panel with a contrast-verified semantic accent background for a single decisive callout. For people, founders, or character portraits, pass `avatar: '<src>'` (with optional `avatarSize: 'sm' | 'md' | 'lg'`, defaulting to `3.5rem` or `3.75rem` in `keynote` density) or slot a `<jam-image slot="icon">` child directly—`zestTile` preserves `display: inline-grid` framing with zero inline styles.
 
 ```text
   @beat s_surfaces
