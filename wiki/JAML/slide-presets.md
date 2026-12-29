@@ -288,24 +288,25 @@ Set `feel: 'crisp' | 'editorial' | 'dramatic' | 'playful'` on `stage`, choose `e
   @beat b3 focus=after_tile
 ```
 
-### 2. Reactive sibling-reflow FLIP builds (`animation.flipchild` + `showIf`)
+### 2. Zero-placeholder FLIP builds (`buildStep`) & reactive `animation.flipchild`
 
-Use `animation.flipchild` together with `animation.entry.*` / `animation.exit.*` strictly on live interactive mutations (`showIf` driven by `@vars` + button, or `@insert` patches). Card 1 starts centered and glides smoothly left as Cards 2 and 3 appear.
+For click-to-reveal incremental builds inside a `stage-slide`, prefer native **`buildStep: 1..N`** on any direct slide child or nested container child (never `build`). `StarfruitStage` hides unrevealed steps cleanly, renders footer build dots, auto-attaches `animation.flipchild` on every owning container (including center-out `preset: 'pillars'` and nested rails), and applies default entry/exit motion automatically:
 
 ```text
-@vars { buildStep: 1 }
   @beat s_flip
-  { type: 'stage-slide', ref: 's_flip', preset: 'canvas', title: 'Interactive FLIP Build' }
-    { type: 'container', styles: ['css(position:relative;display:flex;justify-content:center;gap:1.25rem;width:100%)', 'animation.flipchild(duration:460;easing:velvet;fill:backwards;delay:seq(30))'] }
-      { type: 'zestTile', icon: 'chart-line', cap: 'Pillar 1 · Live Data', desc: 'Real ECharts bound to state.', style: { flex: '0 0 20rem' }, styles: ['animation.entry.appear(duration:420;easing:velvet)', 'animation.exit.fadeout(duration:200;easing:easeOut)'] }
-      { type: 'zestTile', showIf: '{{buildStep >= 2}}', icon: 'sliders', cap: 'Pillar 2 · Interactive', desc: 'Run what-ifs on stage.', style: { flex: '0 0 20rem' }, styles: ['animation.entry.frombottom(duration:380;distance:2;easing:velvet)', 'animation.exit.fadeout(duration:200;easing:easeOut)'] }
-      { type: 'zestTile', showIf: '{{buildStep >= 3}}', icon: 'rocket', cap: 'Pillar 3 · Portable', desc: 'Ship one offline HTML file.', style: { flex: '0 0 20rem' }, styles: ['animation.entry.frombottom(duration:380;distance:2;easing:velvet)', 'animation.exit.fadeout(duration:200;easing:easeOut)'] }
-    { type: 'button', cap: 'Reveal Next Pillar ({{buildStep}} / 3)', styles: ['button.solid(bg:primary)'], onclick() { this.model.vars.buildStep = this.model.vars.buildStep >= 3 ? 1 : this.model.vars.buildStep + 1; } }
+  { type: 'stage-slide', ref: 's_flip', preset: 'pillars', title: 'Native Zero-Placeholder FLIP Build', buildCues: ['Reveal Pillar 2 (Interactive)', 'Reveal Pillar 3 (Portable)'] }
+    { type: 'zestTile', icon: 'chart-line', cap: 'Pillar 1 · Live Data', desc: 'Real ECharts bound to state.' }
+    { type: 'zestTile', buildStep: 1, icon: 'sliders', cap: 'Pillar 2 · Interactive', desc: 'Run what-ifs on stage.' }
+    { type: 'zestTile', buildStep: 2, surface: 'accent', icon: 'rocket', cap: 'Pillar 3 · Portable', desc: 'Ship one offline HTML file.' }
 ```
 
-### 3. Slide-scoped Lychee diagrams (`stage-edge`, `stage-mark`, `stage-callout` inside `stage-slide`)
+Use manual `animation.flipchild` + `showIf` (or `@insert` patches) only when an interactive control inside the slide (like a toggle button or scenario filter) mutates sibling visibility independently of slide stepping.
+
+### 3. Slide-scoped Lychee diagrams (`stage-edge` vs. `Styles.layout.connections`)
 
 For node-and-arrow architecture or workflow diagrams inside a `layout: 'deck'` slide, indent `stage-edge`, `stage-trail`, `stage-mark`, and `stage-callout` **directly inside the `stage-slide`** (4-space indent, targeting child `ref`s on that slide). `StarfruitStage` routes them into the slide's own overlay layer so arrows travel with Keynote transitions (`magic`, `push`, `dissolve`, `scale`), inherit slide light/dark polarity, re-route automatically after `buildStep` FLIP reflow, and never pollute the slide body's CSS Grid tracks. Use 2-space indent (direct child of `stage`) only when connecting elements across different slides.
+
+`stage-edge` supports `path: 'orthogonal' | 'smooth' | 'polyline' | 'catmullRom'`, `lineType: 'solid' | 'dashed' | 'dotted'`, `animation: true | 'reverse'` (animated signal flow, auto-paused under `prefers-reduced-motion: reduce`), `routing: false` (disable obstacle detours for orbital/radial spokes), `startGap`, `endGap`, and `width`. Drop down to container-level `Styles.layout.connections({ routing: false, lineOption, connections })` only when you need custom per-edge SVG stroke labels (`labelStroke: true`) or legacy `anchors: 'rl'` shorthand on a standalone container.
 
 ```text
   @beat s_arch
@@ -313,7 +314,7 @@ For node-and-arrow architecture or workflow diagrams inside a `layout: 'deck'` s
     { type: 'zestTile', ref: 'node_op', icon: 'compass', iconSize: 'md', tone: 'info', cap: 'Operator', desc: 'Routes work and owns locks.' }
     { type: 'zestTile', ref: 'node_spec', icon: 'bolt', iconSize: 'md', tone: 'primary', cap: 'Specialist', desc: 'Implements, tests, commits locally.' }
     { type: 'zestTile', ref: 'node_rev', icon: 'shield-halved', iconSize: 'md', tone: 'success', cap: 'Reviewer', desc: 'Audits diff + pixels, runs git push.' }
-    { type: 'stage-edge', ref: 'edge_op_spec', from: 'node_op', to: 'node_spec', label: 'dispatch', variant: 'emphasis', path: 'orthogonal', enter: 'draw', duration: 550 }
+    { type: 'stage-edge', ref: 'edge_op_spec', from: 'node_op', to: 'node_spec', label: 'dispatch', variant: 'emphasis', path: 'orthogonal', animation: true, enter: 'draw', duration: 550 }
     { type: 'stage-edge', ref: 'edge_spec_rev', from: 'node_spec', to: 'node_rev', label: '[DONE]', variant: 'success', path: 'orthogonal', enter: 'draw', duration: 550 }
     { type: 'stage-mark', ref: 'mark_rev', target: 'node_rev', shape: 'box', tone: 'forest' }
 ```
@@ -328,7 +329,7 @@ Instead of regenerating an entire deck artifact, append a new slide or update an
   { type: 'stage-slide', ref: 's_next', preset: 'divider', badge: 'BONUS', title: 'Appended Live via jamll-patch', subtitle: 'Prior slides stay mounted with zero reset.' }
 ```
 
-### 4. Reduced-motion helper for standalone `javascript jaml-*` entry presets
+### 5. Reduced-motion helper for standalone `javascript jaml-*` entry presets
 
 In `javascript jaml-*` modules using `animation.entry.*` outside `StarfruitStage`'s native `[jam-stage-revealable]`, pair a finite `1ms` reduced-motion override (`Styles.stylesheet` is JavaScript-module-only; `StarfruitStage` `enter` handles reduced motion automatically):
 
