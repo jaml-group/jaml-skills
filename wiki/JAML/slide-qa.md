@@ -13,17 +13,18 @@ const report = jam.agent.inspectDeck({ target: document.querySelector('jam-stage
 
 `inspectDeck()` checks every `.jam-stage-slide` and flags:
 
-| Anomaly code         | Threshold                                           | Meaning                                                                       |
-| :------------------- | :-------------------------------------------------- | :---------------------------------------------------------------------------- |
-| `slide_overflow_y`   | `scrollHeight - clientHeight > 2px`                 | Slide frame overflows vertically; split content or raise density compression. |
-| `slide_overflow_x`   | `scrollWidth - clientWidth > 2px`                   | Slide frame overflows horizontally (e.g. wide table or unclipped stamp).      |
-| `body_overflow_y`    | `body.scrollHeight - body.clientHeight > 2px`       | Slide body collides with header or footer takeaway bar.                       |
-| `table_clipped_x`         | `scroller.scrollWidth - scroller.clientWidth > 4px` | Table cells clip horizontally inside their column.                            |
-| `table_rows_clipped`      | `scroller.scrollHeight - scroller.clientHeight > 4px` | Table internally clips vertical rows (raise height or tighten row padding). |
-| `sibling_overlap`         | `ox > 4px && oy > 4px`                              | Two visible direct children in `.jam-stage-slide-body` overlap.               |
-| `zero_size_chart`         | `width <= 0 \|\| height <= 0`                       | Embedded ECharts canvas failed to size.                                       |
-| `low_title_contrast`      | `titleContrast < 4.5`                               | Slide headline contrast against its surface falls below WCAG AA.              |
-| `split_column_misaligned` | `top > 6px \|\| bottom > 6px`                       | Left and right columns of a `split` / `split-reverse` slide have staggered edges. |
+| Anomaly code              | Threshold                                             | Meaning                                                                                                                  |
+| :------------------------ | :---------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------- |
+| `slide_overflow_y`        | `scrollHeight - clientHeight > 2px`                   | Slide frame overflows vertically; split content or raise density compression.                                            |
+| `slide_overflow_x`        | `scrollWidth - clientWidth > 2px`                     | Slide frame overflows horizontally (e.g. wide table or unclipped stamp).                                                 |
+| `body_overflow_y`         | `body.scrollHeight - body.clientHeight > 2px`         | Slide body collides with header or footer takeaway bar.                                                                  |
+| `table_clipped_x`         | `scroller.scrollWidth - scroller.clientWidth > 4px`   | Table cells clip horizontally inside their column.                                                                       |
+| `table_rows_clipped`      | `scroller.scrollHeight - scroller.clientHeight > 4px` | Table internally clips vertical rows (raise height or tighten row padding).                                              |
+| `sibling_overlap`         | `ox > 4px && oy > 4px`                                | Two visible direct children in `.jam-stage-slide-body` overlap.                                                          |
+| `zero_size_chart`         | `width <= 0 \|\| height <= 0`                         | Embedded ECharts canvas failed to size.                                                                                  |
+| `low_title_contrast`      | `titleContrast < 4.5`                                 | Slide headline contrast against its surface falls below WCAG AA.                                                         |
+| `split_column_misaligned` | `top > 6px \|\| bottom > 6px`                         | Left and right columns of a `split` / `split-reverse` slide have staggered edges.                                        |
+| `pill_text_protrusion`    | `Range` text rect protrudes `> 1.5px` outside pill    | Pill/badge text (e.g. CJK tag in `zestList` / `zestBands` / `zestTile` / `zestTable`) clips or drops outside its border. |
 
 `inspectDeck()` also reports an advisory `warnings` array:
 
@@ -47,6 +48,6 @@ Capture and visually inspect rendered PNGs at desktop (`90rem × 56.25rem` Dark 
 
 -   Confirm `split` / `split-reverse` columns share matching top and bottom edges and `zestTable` headers align cleanly over their body columns.
 -   Confirm macro-whitespace frames the outside margins cleanly with no hollow stretched card bottoms and varied surfaces (`hairline`, `rail`, `accent`, `zestFigure`, `zestList`, `zestBands`, `zestQuote`).
--   Confirm card titles sit cleanly alongside badges with zero single-character orphan wraps.
+-   Confirm card titles sit cleanly alongside badges with zero single-character orphan wraps, and inspect zoomed pill/badge crops in Light mode (especially CJK tags) for vertical centering.
 -   Confirm `zestTile` lead descriptions appear directly beneath the header and above nested `zestKv` / form controls.
 -   Confirm zero console or uncaught page errors in both Light and Dark modes.

@@ -25,33 +25,69 @@ Manual deck mode (`presenter: false` + silent `@beat` cues) lands directly on Sl
 { type: 'stage', id: 'keynote-deck', title: 'Architecture & Roles · 30 min', layout: 'deck', density: 'keynote', feel: 'editorial', transition: 'magic', timerBudgetMin: 30, masters: { title: ['background.crystal()'], divider: ['background.mesh()', 'layer.background.wave(variant:horizon;opacity:0.28)'], content: ['background.dots()'] }, autoFocus: true, autoStagger: 70, presenter: false, spotlight: true, style: { width: '100%', height: '100vh', minHeight: '34rem' } }
 ```
 
-### Zero-placeholder FLIP builds (`buildStep: 1..N`), Magic Move (`magicId`), and Speaker Notes (`notes`)
+### Zero-placeholder FLIP builds (`buildStep: 1..N`), automatic slide-header Magic Move (`magicId`), and Speaker Notes (`notes`)
 
-Attach `buildStep: 1..N` to slide children (with optional `notes` and `buildCues` on `stage-slide`) so peers FLIP-glide smoothly on each click/Spacebar press without reserving empty gaps, and share `magicId` across adjacent slides to FLIP-morph key badges or titles under `transition: 'magic'`. SVG `<g>` layers inside `graph` also accept `buildStep: 1..N` and animate in smoothly on the active slide (skipped in Overview and under `prefers-reduced-motion: reduce`).
+Attach `buildStep: 1..N` to slide children or nested rail/row children (with optional `notes` and `buildCues` on `stage-slide`): `StarfruitStage` auto-wires `animation.flipchild` on every container holding `[jam-build-step]` children, auto-applies smooth default entry/exit motion (`appear`/`frombottom` + `fadeout`) unless overridden, and switches `preset: 'pillars'` to center-out FLIP expansion so Pillar 1 starts centered and glides left as Pillars 2 and 3 arrive. Under `transition: 'magic'`, `stage-slide` badges and titles FLIP-morph automatically across adjacent slides (`magicHeader: true` by default), and body elements sharing `magicId` morph smoothly too (such as a KPI morphing into a blueprint card across Slides 2 and 3). SVG `<g>` layers inside `graph` also accept `buildStep: 1..N` and animate in smoothly on the active slide.
 
 ```text
   @beat s_builds
-  { type: 'stage-slide', ref: 's_builds', preset: 'pillars', badge: '02 · FLIP BUILDS', meta: '02 / 10', title: 'Three pillars revealed live on Space', notes: 'Start with Pillar 1 centered, then press Space to FLIP-glide Pillars 2 and 3 into place.', buildCues: ['Reveal Pillar 2: Machine verification', 'Reveal Pillar 3: Source-of-truth tests'] }
-    { type: 'zestTile', surface: 'hairline', magicId: 'pillar-lead', icon: 'compass', tone: 'info', cap: 'Living Domain Brief', desc: 'One concise index separating verified reality from pending design.' }
-    { type: 'zestTile', surface: 'hairline', buildStep: 1, icon: 'check-double', tone: 'warning', cap: 'Executable Feature Map', desc: 'Checked in under 15s on every verify run.' }
-    { type: 'zestTile', surface: 'accent', buildStep: 2, icon: 'terminal', tone: 'success', cap: 'Source & Tests', desc: 'Real code and passing tests always win.' }
+  { type: 'stage-slide', ref: 's_builds', preset: 'pillars', badge: '02 · FLIP BUILDS', badgeIcon: 'layer-group', meta: '02 / 10', title: 'Three pillars revealed live on Space', notes: 'Start with Pillar 1 centered, then press Space to FLIP-glide Pillars 2 and 3 into place.', buildCues: ['Reveal Pillar 2: Machine verification', 'Reveal Pillar 3: Source-of-truth tests'] }
+    { type: 'zestTile', surface: 'card', iconSize: 'lg', magicId: 'pillar-lead', icon: 'compass', tone: 'info', badge: 'PILLAR 01', cap: 'Living Domain Brief', desc: 'One concise index separating verified reality from pending design.', watermark: true }
+      { type: 'indicator', icon: '⚡', cap: 'Key advantage', value: 'Single', unit: 'SSOT' }
+    { type: 'zestTile', surface: 'hairline', iconSize: 'lg', buildStep: 1, icon: 'check-double', tone: 'warning', badge: 'BUILD 01 · FLIP', cap: 'Executable Feature Map', desc: 'Checked in under 15s on every verify run.', tags: ['Today: Manual audit', 'Next: Auto gate'] }
+    { type: 'zestTile', surface: 'accent', iconSize: 'lg', buildStep: 2, icon: 'terminal', tone: 'success', badge: 'BUILD 02 · FLIP', cap: 'Source & Tests', desc: 'Real code and passing tests always win.' }
 ```
 
-### On-stage scenario switcher (`buttongroup-radio` + `@vars` + `zestBars`)
+### Real reactive on-stage scenario switcher (`@declare` + `@vars` + `options-radio` + live `zestBars` & KPIs)
 
-Switch live chart scenarios directly on stage without leaving Fullscreen; `clickAdvance` ignores `<jam-options>` (`buttongroup-radio`) clicks automatically.
+Bind `zestBars` `data` to a `@declare` lookup helper driven by `@vars` (`{{...}}`) so clicking **Conservative / Base Case / Stretch** updates the ECharts bars, KPI, YoY delta, and note live without leaving Fullscreen (`clickAdvance` ignores `<jam-options>` clicks automatically). Because `| [...]` pipe rows are static JSON, always use `data: '{{...}}'` for reactive charts.
 
 ```text
+@declare const SCENARIOS = { low: { arr: 1.8, growth: 0.24, note: 'Organic adoption only', bars: [['Quarter','Static','Live JAML'],['Q1',18,22],['Q2',20,31],['Q3',19,42],['Q4',21,56]] }, base: { arr: 3.4, growth: 0.48, note: 'Default engineering rollout', bars: [['Quarter','Static','Live JAML'],['Q1',18,28],['Q2',20,46],['Q3',19,68],['Q4',21,94]] }, high: { arr: 5.2, growth: 0.76, note: 'Company-wide offline bundles', bars: [['Quarter','Static','Live JAML'],['Q1',18,36],['Q2',20,64],['Q3',19,98],['Q4',21,138]] } };
 @vars { scenario: 'base' }
   @beat s_scenario
-  { type: 'stage-slide', ref: 's_scenario', preset: 'split', badge: '03 · LIVE SCENARIOS', title: 'Compare adoption curves on stage' }
+  { type: 'stage-slide', ref: 's_scenario', preset: 'split', badge: '03 · LIVE SCENARIOS', badgeIcon: 'chart-column', title: 'Compare adoption curves on stage' }
     { type: 'container', styles: ['layout.flex(direction:column;gap:s)'] }
-      { type: 'options-radio', value: '{{scenario}}', data: [{ name: 'Conservative', value: 'low' }, { name: 'Base', value: 'base' }, { name: 'Stretch', value: 'high' }] }
-      { type: 'zestBars', cap: 'Quarterly Adoption Index', style: { height: '19.5rem' } }
-        | ["Quarter","Static","Live JAML"]
-        | ["Q1",18,28]
-        | ["Q4",21,94]
-    { type: 'zestFigure', tone: 'primary', value: '3.4×', cap: 'Forecast multiplier', note: 'CLICK SCENARIO PILLS LIVE' }
+      { type: 'options-radio', value: '{{scenario}}', data: [{ name: 'Conservative', value: 'low' }, { name: 'Base Case', value: 'base' }, { name: 'Stretch', value: 'high' }] }
+      { type: 'zestBars', cap: 'Quarterly Adoption Index', data: '{{SCENARIOS[scenario].bars}}' }
+    { type: 'container', styles: ['layout.flex(direction:column;gap:m;align:stretch)'] }
+      { type: 'zestKpi', variant: 'neutral', icon: '💎', cap: 'Projected Annual Value', value: '{{SCENARIOS[scenario].arr}}', decimalPos: 1, unit: 'M USD' }
+        { type: 'zestDelta', cap: 'YoY acceleration', value: '{{SCENARIOS[scenario].growth}}' }
+        { type: 'zestSub', cap: '{{SCENARIOS[scenario].note}}' }
+      { type: 'zestCallout', buildStep: 1, color: 'info', icon: '✨', cap: 'Build 1 takeaway: One live scenario slide replaces three static appendix slides.' }
+```
+
+### Asymmetric featured bento (`bento-featured`), media split (`media-left`/`media-right`), top KPI strip (`hero-strip`), and 2×2 `matrix`
+
+```text
+  @beat s_featured
+  { type: 'stage-slide', ref: 's_featured', preset: 'bento-featured', badge: '04 · SPOTLIGHT', title: 'One dominant architecture anchor plus three metrics' }
+    { type: 'zestTile', surface: 'accent', iconSize: 'lg', icon: 'cubes', tone: 'primary', cap: 'Unified Runtime', desc: 'Charts, reactive forms, Lychee connectors, and Keynote builds share one single JAML tree.', watermark: true }
+    { type: 'zestFigure', tone: 'info', value: '14 ms', cap: 'Dispatch latency', note: '01 · SPEED' }
+    { type: 'zestFigure', tone: 'success', value: '0', unit: 'PNGs', cap: 'Stale screenshots', note: '02 · LIVE DATA' }
+    { type: 'zestFigure', tone: 'warning', value: '1', unit: 'HTML', cap: 'Offline bundle', note: '03 · PORTABLE' }
+```
+
+```text
+  @beat s_hero_strip
+  { type: 'stage-slide', ref: 's_hero_strip', preset: 'hero-strip', badge: '05 · EXECUTIVE', title: 'Top summary strip above full-width breakdown' }
+    { type: 'container', styles: ['layout.grid(columns:3;gap:m)'] }
+      { type: 'zestFigure', tone: 'primary', value: '93.6%', cap: 'Cache hit ratio' }
+      { type: 'zestFigure', tone: 'success', value: '1.62×', cap: 'Commit throughput' }
+      { type: 'zestFigure', tone: 'info', value: '-41%', cap: 'Turns per commit' }
+    { type: 'zestTrend', multi: true, cap: 'Weekly Efficiency Trajectory' }
+      | ["Week","Single Chat","Roles Fleet"]
+      | ["W1",54,78]
+      | ["W4",56,93.6]
+```
+
+```text
+  @beat s_matrix
+  { type: 'stage-slide', ref: 's_matrix', preset: 'matrix', badge: '06 · QUADRANT', title: 'Effort vs. Leverage 2×2 Matrix' }
+    { type: 'zestTile', surface: 'hairline', tone: 'success', badge: 'DO FIRST', cap: 'High Leverage · Low Effort', desc: 'Static lint gates and 0-token pre-tool hooks.' }
+    { type: 'zestTile', surface: 'hairline', tone: 'primary', badge: 'INVEST', cap: 'High Leverage · High Effort', desc: 'Native StarfruitStage transitions and Lychee routing.' }
+    { type: 'zestTile', surface: 'hairline', tone: 'slate', badge: 'DELEGATE', cap: 'Low Leverage · Low Effort', desc: 'Routine formatting and changelog sync.' }
+    { type: 'zestTile', surface: 'hairline', tone: 'danger', badge: 'AVOID', cap: 'Low Leverage · High Effort', desc: 'Hand-patching static HTML exports per deck.' }
 ```
 
 ### Asymmetric 2-column cover with hairline footer strip
@@ -181,20 +217,25 @@ Give ECharts containers an explicit slide-calibrated height (`21rem–23rem`) so
         { type: 'zestDelta', better: 'down', value: -0.41 }
 ```
 
-### Live What-If calculator (`@vars` + `input-number` / `input-range` + `zestVerdict`)
+### Live What-If calculator (`@vars` + quick-fill presets + state-mapped `progress` + `zestVerdict`)
 
 ```text
   @beat s04
-  { type: 'stage-slide', ref: 's04', preset: 'split-reverse', badge: '04 · LIVE ROI', meta: '04 / 10', title: 'Price Subscriptions by Marginal Leverage', subtitle: 'Adjust assumptions live on stage; inputs stay isolated from deck shortcuts.', styles: ['background.grid()'] }
-    { type: 'zestTile', icon: 'sliders', tone: 'warning', badge: 'LIVE INPUTS', cap: 'Monthly Compute Model', desc: 'Drag sliders or edit numbers to update net output immediately.' }
+  { type: 'stage-slide', ref: 's04', preset: 'split-reverse', badge: '04 · LIVE ROI', badgeIcon: 'sliders', meta: '04 / 10', title: 'Price Subscriptions by Marginal Leverage', subtitle: 'Adjust assumptions live on stage; inputs stay isolated from deck shortcuts.', styles: ['background.grid()'] }
+    { type: 'zestTile', icon: 'sliders', tone: 'warning', badge: 'LIVE INPUTS', cap: 'Monthly Compute Model', desc: 'Click a preset or drag sliders to update net output immediately.' }
       { type: 'container', styles: ['layout.flex(direction:column;gap:s)'] }
         { type: 'input-number', cap: 'Monthly Subscription (USD)', min: 20, max: 1000, step: 20, value: '{{subCost}}' }
         { type: 'input-range', cap: 'Reclaimed Hours: {{savedHours}} h', min: 4, max: 60, step: 2, value: '{{savedHours}}' }
         { type: 'input-number', cap: 'Hourly Leverage (USD/h)', min: 25, max: 300, step: 10, value: '{{hourlyRate}}' }
+        { type: 'container', styles: ['layout.flex(direction:row;wrap:wrap;gap:xs)'] }
+          { type: 'button', icon: 'seedling', cap: 'Solo (10h)', onclick() { this.model.vars.subCost = 40; this.model.vars.savedHours = 10; } }
+          { type: 'button', icon: 'building', cap: 'Team (24h)', onclick() { this.model.vars.subCost = 200; this.model.vars.savedHours = 24; } }
+          { type: 'button', icon: 'city', cap: 'Scale (48h)', onclick() { this.model.vars.subCost = 400; this.model.vars.savedHours = 48; } }
     { type: 'container', styles: ['layout.flex(direction:column;gap:m;align:stretch)'] }
       { type: 'zestKpi', variant: 'neutral', icon: '💰', cap: 'Monthly Reclaimed Value', value: '{{(savedHours || 0) * (hourlyRate || 0)}}', unit: 'USD / mo' }
         { type: 'zestSub', cap: 'Effective compute cost ≈ ${{Math.round((subCost || 0) / Math.max(1, savedHours || 1))}} / h' }
-      { type: 'zestVerdict', cap: 'Return Multiple', value: '{{Math.round(((savedHours || 0) * (hourlyRate || 0)) / Math.max(1, subCost || 1) * 10) / 10}}', decimalPos: 1, unit: '× ROI', stamp: 'KEEP SUB', color: 'success' }
+      { type: 'progress', cap: 'Utilization ({{Math.min(100, Math.round((savedHours || 0) / 60 * 100))}}%)', value: '{{Math.min(1, (savedHours || 0) / 60)}}', valueStates: { low: 'value<0.4', mid: 'value<0.75', high: 'value>=0.75' }, styles: ['color.stateMap(low:warn;mid:primary;high:success)'] }
+      { type: 'zestVerdict', buildStep: 1, cap: 'Return Multiple', value: '{{Math.round(((savedHours || 0) * (hourlyRate || 0)) / Math.max(1, subCost || 1) * 10) / 10}}', decimalPos: 1, unit: '× ROI', stamp: 'KEEP SUB', color: 'success' }
 ```
 
 ### Clean presentation table (`zestTable` `variant: 'presentation'` + aligned headers + semantic `pill: true` tags)
@@ -262,19 +303,29 @@ Use `animation.flipchild` together with `animation.entry.*` / `animation.exit.*`
     { type: 'button', cap: 'Reveal Next Pillar ({{buildStep}} / 3)', styles: ['button.solid(bg:primary)'], onclick() { this.model.vars.buildStep = this.model.vars.buildStep >= 3 ? 1 : this.model.vars.buildStep + 1; } }
 ```
 
-### 3. Direct-child `stage-edge`, `stage-mark`, and `stage-callout` on a deck
+### 3. Slide-scoped Lychee diagrams (`stage-edge`, `stage-mark`, `stage-callout` inside `stage-slide`)
 
-Mount `stage-edge`, `stage-trail`, `stage-mark`, and `stage-callout` as **direct children of `stage`** (2-space indent, targeting child `ref`s inside slides) so their coordinates resolve cleanly in `stageWorld` space across every slide.
+For node-and-arrow architecture or workflow diagrams inside a `layout: 'deck'` slide, indent `stage-edge`, `stage-trail`, `stage-mark`, and `stage-callout` **directly inside the `stage-slide`** (4-space indent, targeting child `ref`s on that slide). `StarfruitStage` routes them into the slide's own overlay layer so arrows travel with Keynote transitions (`magic`, `push`, `dissolve`, `scale`), inherit slide light/dark polarity, re-route automatically after `buildStep` FLIP reflow, and never pollute the slide body's CSS Grid tracks. Use 2-space indent (direct child of `stage`) only when connecting elements across different slides.
 
 ```text
   @beat s_arch
-  { type: 'stage-slide', ref: 's_arch', preset: 'pillars', title: 'Live Annotated Pipeline' }
-    { type: 'zestTile', ref: 'node_op', icon: 'compass', tone: 'info', cap: 'Operator', desc: 'Routes work and owns locks.' }
-    { type: 'zestTile', ref: 'node_spec', icon: 'bolt', tone: 'primary', cap: 'Specialist', desc: 'Implements, tests, commits locally.' }
-    { type: 'zestTile', ref: 'node_rev', icon: 'shield-halved', tone: 'success', cap: 'Reviewer', desc: 'Audits diff + pixels, runs git push.' }
-  { type: 'stage-edge', ref: 'edge_op_spec', from: 'node_op', to: 'node_spec', label: 'dispatch', variant: 'emphasis', path: 'orthogonal', enter: 'draw', duration: 550 }
-  { type: 'stage-edge', ref: 'edge_spec_rev', from: 'node_spec', to: 'node_rev', label: '[DONE]', variant: 'success', path: 'orthogonal', enter: 'draw', duration: 550 }
-  { type: 'stage-mark', ref: 'mark_rev', target: 'node_rev', shape: 'box', tone: 'forest' }
+  { type: 'stage-slide', ref: 's_arch', preset: 'pillars', badge: '07 · PIPELINE', badgeIcon: 'diagram-project', title: 'Live Annotated Pipeline with Lychee' }
+    { type: 'zestTile', ref: 'node_op', icon: 'compass', iconSize: 'md', tone: 'info', cap: 'Operator', desc: 'Routes work and owns locks.' }
+    { type: 'zestTile', ref: 'node_spec', icon: 'bolt', iconSize: 'md', tone: 'primary', cap: 'Specialist', desc: 'Implements, tests, commits locally.' }
+    { type: 'zestTile', ref: 'node_rev', icon: 'shield-halved', iconSize: 'md', tone: 'success', cap: 'Reviewer', desc: 'Audits diff + pixels, runs git push.' }
+    { type: 'stage-edge', ref: 'edge_op_spec', from: 'node_op', to: 'node_spec', label: 'dispatch', variant: 'emphasis', path: 'orthogonal', enter: 'draw', duration: 550 }
+    { type: 'stage-edge', ref: 'edge_spec_rev', from: 'node_spec', to: 'node_rev', label: '[DONE]', variant: 'success', path: 'orthogonal', enter: 'draw', duration: 550 }
+    { type: 'stage-mark', ref: 'mark_rev', target: 'node_rev', shape: 'box', tone: 'forest' }
+```
+
+### 4. Appending or editing slides live via `text jamll-patch`
+
+Instead of regenerating an entire deck artifact, append a new slide or update an existing tile in place with `text jamll-patch`:
+
+```text
+@insert into deck last
+  @beat s_next
+  { type: 'stage-slide', ref: 's_next', preset: 'divider', badge: 'BONUS', title: 'Appended Live via jamll-patch', subtitle: 'Prior slides stay mounted with zero reset.' }
 ```
 
 ### 4. Reduced-motion helper for standalone `javascript jaml-*` entry presets
