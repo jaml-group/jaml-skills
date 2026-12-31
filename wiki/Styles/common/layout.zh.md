@@ -168,7 +168,7 @@ export default [
 | `rows` | `numberOrString` | 未提供 | 行数 |
 | `cols` | `numberOrString` | 未提供 | 列数 |
 | `columns` | `numberOrString` | 未提供 | 列数（cols 的别名） |
-| `gap` | `numberOrString` | 未提供 | 行列间距：接受 CSS 长度或间距令牌；数值以 rem 为单位。两个值分别设置行、列间距。省略时保留已有间距。<br>单位: `rem` |
+| `gap` | `numberOrString` | 未提供 | 行列间距：接受 CSS 长度或间距令牌；数值以 rem 为单位。两个值分别设置行、列间距。省略时保留已有间距。<br>`{"cssKey":"gap"}` |
 | `padding` | `numberOrString` | 未提供 | 内边距：接受 CSS 长度或间距令牌；数值以 rem 为单位。支持一至四个方向值。省略时保留已有内边距。<br>单位: `rem` |
 | `size` | `array` | 未提供 | 行/列数<br>行/列数<br>支持简写 |
 | `withHeader` | `boolean` | `false` | 是否有头部 |

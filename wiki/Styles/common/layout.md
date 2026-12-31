@@ -166,7 +166,7 @@ Positional order: `rows` → `cols` → `columns` → `gap` → `padding` → `s
 | `rows` | `numberOrString` | Not supplied | Row count |
 | `cols` | `numberOrString` | Not supplied | Column count |
 | `columns` | `numberOrString` | Not supplied | Column count (alias of cols) |
-| `gap` | `numberOrString` | Not supplied | Row/column spacing: CSS lengths or spacing tokens; numbers use rem. Two values set row then column gaps. Omission preserves existing spacing.<br>Unit: `rem` |
+| `gap` | `numberOrString` | Not supplied | Row/column spacing: CSS lengths or spacing tokens; numbers use rem. Two values set row then column gaps. Omission preserves existing spacing.<br>`{"cssKey":"gap"}` |
 | `padding` | `numberOrString` | Not supplied | Inner spacing: CSS lengths or spacing tokens; numbers use rem. Accepts one to four side values. Omission preserves existing padding.<br>Unit: `rem` |
 | `size` | `array` | Not supplied | Row/column counts<br>Row/column counts<br>Shorthand |
 | `withHeader` | `boolean` | `false` | Include a header |

@@ -1789,6 +1789,29 @@ Removes labelLine and roseType, sets ring radii, hides the normal central label,
 
 Supply title text separately and apply explicit geometry afterward if a different center or radius is needed.
 
+## `echarts.axis.dual`
+
+<a id="entry-echarts-axis-dual"></a>
+
+Dual Y axes
+
+Plot two series with different units or scales on synchronized left and right value Y axes.
+
+Configures two value yAxis entries (left and right with alignTicks:true and right splitLine hidden), tints each axis name with the matching palette color, formats tick labels with leftUnit/rightUnit when provided, and assigns series[0] to yAxisIndex 0 and subsequent series without an explicit yAxisIndex to yAxisIndex 1.
+
+Used internally by zestTrend and zestBars when dualAxis:true, or applied directly to Cartesian chart-line / chart-bar elements with 2+ series.
+
+Only series without an explicit yAxisIndex are reassigned; provide at least two numeric series so both axes have data.
+
+Positional order: `leftUnit` → `rightUnit` → `leftName` → `rightName`.
+
+| Argument | Type | Default | Contract |
+| --- | --- | --- | --- |
+| `leftUnit` | `string` | `` | Unit suffix appended to left Y-axis tick labels (also defaults leftName when leftName is omitted) |
+| `rightUnit` | `string` | `` | Unit suffix appended to right Y-axis tick labels (also defaults rightName when rightName is omitted) |
+| `leftName` | `string` | `` | Explicit title for the left Y axis |
+| `rightName` | `string` | `` | Explicit title for the right Y axis |
+
 ## `echarts.axis.hide`
 
 <a id="entry-echarts-axis-hide"></a>
@@ -2596,11 +2619,12 @@ Pair highlightTop:3 with top-three podium tiles using layer.ribbon.medal(gold|si
 
 ECharts draws the first category row at the bottom and the last row at the top; list entries from worst to best so the top-ranked entries sit at the top and receive highlightTop colors.
 
-Positional order: `highlightTop` → `maxWidth` → `categoryGap` → `labelSpace`.
+Positional order: `highlightTop` → `inverse` → `maxWidth` → `categoryGap` → `labelSpace`.
 
 | Argument | Type | Default | Contract |
 | --- | --- | --- | --- |
 | `highlightTop` | `number` | `0` | Number of top-ranked bars (0–3, shorthand) to tint metallic gold, silver and bronze<br>Shorthand |
+| `inverse` | `boolean` | `false` | Invert the Y category axis so the first row sits at the top (true for descending input order) |
 | `maxWidth` | `number` | `16` | Maximum bar thickness in px |
 | `categoryGap` | `numberOrString` | `50%` | Gap between categories (barCategoryGap) |
 | `labelSpace` | `numberOrString` | `3.5rem` | Right grid margin reserved for bar value labels |

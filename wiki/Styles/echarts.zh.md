@@ -1843,6 +1843,29 @@ NiceStyle
 
 标题文本需另行提供；需要其他中心或半径时，在此之后应用显式几何设置。
 
+## `echarts.axis.dual`
+
+<a id="entry-echarts-axis-dual"></a>
+
+双 Y 轴
+
+在同步对齐的左右双数值 Y 轴上绘制不同单位或量纲的两个系列。
+
+生成左右两个数值 yAxis（右轴开启 alignTicks:true 并隐藏分割线），按调色板对应色为两轴标题着色，使用 leftUnit/rightUnit 格式化刻度，并将 series[0] 绑定到 yAxisIndex 0、其余未显式指定 yAxisIndex 的系列绑定到 yAxisIndex 1。
+
+zestTrend 与 zestBars 开启 dualAxis:true 时内部调用该样式，也可直接用于多系列的 chart-line / chart-bar 直角坐标图。
+
+仅重分配未显式声明 yAxisIndex 的系列；请至少提供两个数值系列以使双轴均有数据。
+
+位置参数顺序: `leftUnit` → `rightUnit` → `leftName` → `rightName`.
+
+| 参数 | 类型 | 默认值 | 契约 |
+| --- | --- | --- | --- |
+| `leftUnit` | `string` | `` | 左侧 Y 轴刻度标签的单位后缀（未设 leftName 时同时作为左轴标题） |
+| `rightUnit` | `string` | `` | 右侧 Y 轴刻度标签的单位后缀（未设 rightName 时同时作为右轴标题） |
+| `leftName` | `string` | `` | 左侧 Y 轴的显式标题 |
+| `rightName` | `string` | `` | 右侧 Y 轴的显式标题 |
+
 ## `echarts.axis.hide`
 
 <a id="entry-echarts-axis-hide"></a>
@@ -2650,11 +2673,12 @@ pie.ring 用它显示中心内容；title.text 需单独设置。
 
 ECharts 横向类目轴将首行画在底部、末行画在顶部；请按从低到高排列，使排名前列位于顶部并获得 highlightTop 高亮色。
 
-位置参数顺序: `highlightTop` → `maxWidth` → `categoryGap` → `labelSpace`.
+位置参数顺序: `highlightTop` → `inverse` → `maxWidth` → `categoryGap` → `labelSpace`.
 
 | 参数 | 类型 | 默认值 | 契约 |
 | --- | --- | --- | --- |
 | `highlightTop` | `number` | `0` | 使用金/银/铜金属色高亮顶部前 0–3 名柱条（简写）<br>支持简写 |
+| `inverse` | `boolean` | `false` | 反转 Y 类目轴方向使首行位于顶部（输入按降序排列时设为 true） |
 | `maxWidth` | `number` | `16` | 柱条最大厚度（px） |
 | `categoryGap` | `numberOrString` | `50%` | 类目间柱形距离（barCategoryGap） |
 | `labelSpace` | `numberOrString` | `3.5rem` | 为右侧数值标签预留的绘图区右边距 |
